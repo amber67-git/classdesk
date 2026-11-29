@@ -10575,7 +10575,7 @@ function ltRenderRate(){
   document.getElementById("ltq-save").disabled=!LTR.level||(has&&n>0&&n<4);
 }
 // v169 — what the teacher has picked or typed in this window and not yet saved is noted on the
-// device (cd_lt_rdraft = {"<student>|<skill>": {level,manual,rub,note,c1,c2,t}}), like the answers
+// device (cd_lt_rdraft = {"<student>|<skill>": {level,manual,rub,own,note,c1,c2,t}}), like the answers
 // of the questions: closing the window, or the app, loses nothing. Opening the skill again brings
 // it back with a line that says so; Save stores the rating and ends the note, Clear throws it away.
 const LT_RDRAFT_KEY="cd_lt_rdraft";
@@ -10584,7 +10584,11 @@ function ltRateDraftWrite(all){try{if(Object.keys(all).length)localStorage.setIt
 function ltRateDraftGet(sid,dom){
   const d=ltIsTrial(sid)?(ltGuestNotes(sid,"rdraft")||{})[dom]:ltRateDrafts()[ltDraftId(sid,dom)];
   if(!d||typeof d!=="object"||!(Date.now()-(+d.t||0)<LT_DRAFT_DAYS*864e5))return null;
-  const rub={};if(d.rub&&typeof d.rub==="object")LT_RUBRIC_IDS.forEach(k=>{if(Number.isInteger(d.rub[k])&&d.rub[k]>=0&&d.rub[k]<=5)rub[k]=d.rub[k];});
+  let rub={};if(d.rub&&typeof d.rub==="object")LT_RUBRIC_IDS.forEach(k=>{if(Number.isInteger(d.rub[k])&&d.rub[k]>=0&&d.rub[k]<=5)rub[k]=d.rub[k];});
+  // v185: points noted before this version say which level each looked like. Saving them now would
+  // store them as points for the level, so they are read the way a saved sheet of that kind is
+  // (ltRubricOwn) when the note has all four and a level, and left out when it does not.
+  if(d.own!==true&&Object.keys(rub).length)rub=ltRubricOwn({level:d.level,rubric:rub})||{};
   const str=v=>typeof v==="string"?v.slice(0,300):"";
   const o={level:AEA.LEVELS.includes(d.level)?d.level:"",manual:!!d.manual,rub,note:str(d.note),c1:str(d.c1).slice(0,3),c2:str(d.c2).slice(0,3)};
   return o.level||Object.keys(rub).length||o.note||o.c1||o.c2?o:null;
@@ -10598,7 +10602,7 @@ function ltRateDraftPut(){
   const mem=ltIsTrial(LTR.sid)?ltGuestNotes(LTR.sid,"rdraft"):null;       // a sample: on its stand-in, not on the device
   if(ltIsTrial(LTR.sid)&&!mem)return;
   const g=id=>document.getElementById(id).value,all=mem||ltRateDrafts(),k=mem?LTR.dom:ltDraftId(LTR.sid,LTR.dom);
-  const d={level:LTR.level,manual:LTR.manual,rub:Object.assign({},LTR.rub),note:g("ltq-note"),c1:g("ltq-c1"),c2:g("ltq-c2"),t:Date.now()};
+  const d={level:LTR.level,manual:LTR.manual,rub:Object.assign({},LTR.rub),own:true,note:g("ltq-note"),c1:g("ltq-c1"),c2:g("ltq-c2"),t:Date.now()};
   if(d.level||Object.keys(d.rub).length||d.note.trim()||d.c1||d.c2)all[k]=d;else delete all[k];
   // v170: the device could not keep it (storage full or blocked) — the window says so, so that the
   // teacher saves before closing instead of trusting a note that is not there.
@@ -11644,13 +11648,13 @@ function ltReportBlocks(s,a){
     if(ltScore(x)!=null)sub+=" · "+ltPointsText(x,LT_RUBRIC_KO)+" (각 5점)";
     const cnt=LT_COUNT_KO[d]?[["words",0],["sentences",1]].filter(([f])=>ltCount(x[f])!=null).map(([f,i])=>LT_COUNT_KO[d][i]+" "+x[f]+"개"):[];
     if(cnt.length)sub+="<br>"+cnt.join(" · ");
-    rows.push([LT_RD[d].ko,sub,x.level,sc,pv?pv.level+" "+ltScore100(pv):null,ltRubricOld(x)]);
+    rows.push([LT_RD[d].ko,sub,x.level,sc,pv?pv.level+" "+(ltRubricOld(pv)?"≈":"")+ltScore100(pv):null,ltRubricOld(x),!!pv&&ltRubricOld(pv)]);
   });
   const scored=rows.some(x=>x[3]!=null);
   B.push(`<div class="rp-sec"><h3>영역별 수준</h3><div class="rg${scored?" sc":""}"><div class="rg-row rg-head"><span></span>${LV.map(L=>`<span>${L}</span>`).join("")}${scored?"<span>점수</span>":""}</div>`+
     rows.map(x=>`<div class="rg-row"><span class="rg-name">${e(x[0])}<small>${x[1]}</small></span>${LV.map(L=>`<span class="rg-cell">${L===x[2]?`<i>${L}</i>`:""}</span>`).join("")}`+
       (scored?`<span class="rg-score">${x[3]!=null?`<b>${x[5]?"≈":""}${x[3]}</b>${x[4]!=null?`<small>지난번 ${e(x[4])}</small>`:""}`:""}</span>`:"")+`</div>`).join("")+
-    `</div>`+(scored?`<p class="rp-small">점수는 영역마다 <b>그 레벨 기준 100점 만점</b>입니다(왼쪽에 표시된 레벨에서 얼마나 해냈는지). 읽기와 문항으로 확인한 영역은 그 레벨 문항을 맞힌 비율이고, 말하기·쓰기는 네 항목(각 5점)을 더해 5를 곱한 점수입니다. 레벨만 정한 영역은 점수가 없습니다.${rows.some(x=>x[5])?" ≈ 표시는 예전 방식 채점표를 지금 기준으로 바꿔 읽은 점수입니다.":""}</p>`:"")+`</div>`);
+    `</div>`+(scored?`<p class="rp-small">점수는 영역마다 <b>그 레벨 기준 100점 만점</b>입니다(왼쪽에 표시된 레벨에서 얼마나 해냈는지). 읽기와 문항으로 확인한 영역은 그 레벨 문항을 맞힌 비율이고, 말하기·쓰기는 네 항목(각 5점)을 더해 5를 곱한 점수입니다. 레벨만 정한 영역은 점수가 없습니다.${rows.some(x=>x[5]||x[6])?" ≈ 표시는 예전 방식 채점표를 지금 기준으로 바꿔 읽은 점수입니다.":""}</p>`:"")+`</div>`);
   // v160: the books from the student's book checks, by band
   const bk=ltBooksFor(s,a);
   if(bk.n)B.push(`<div class="rp-sec"><h3>책 읽기</h3>`+LT_BK_BANDS.filter(b=>bk.by[b].length).map(b=>{const t=bk.by[b],more=t.length-LT_BK_REPORT_MAX;
@@ -11809,9 +11813,9 @@ function ltCsv(kind){
   const all=assessments.slice().sort((a,b)=>a.startedAt-b.startedAt),rows=[],ST=AEA.STAGES,nm=a=>{const s=ltStudent(a.studentId);return s?s.name||"":"";};
   const basis={high:"판정 근거 충분",medium:"판정 근거 보통",low:"판정 근거 부족"};
   if(kind==="ratings"){
-    rows.push(["학생","영역","평가일","레벨","점수(그 레벨 100점)","내용(5)","문장(5)","정확성(5)","흐름(5)","단어수","문장수","메모","문항 결과"]);
+    rows.push(["학생","영역","평가일","레벨","점수(그 레벨 100점)","내용(5)","문장(5)","정확성(5)","흐름(5)","단어수","문장수","메모","문항 결과","환산"]);
     students.forEach(s=>LT_DOMAIN_IDS.forEach(d=>ltRatings(s,d).forEach(x=>{const sc=ltScore100(x),own=ltRubricOwn(x);
-      rows.push([s.name||"",LT_RD[d].ko,x.date||"",x.level,sc??"",...LT_RUBRIC_IDS.map(k=>own?own[k]:""),ltCount(x.words)??"",ltCount(x.sentences)??"",x.note||"",ltSecText(x)]);})));
+      rows.push([s.name||"",LT_RD[d].ko,x.date||"",x.level,sc??"",...LT_RUBRIC_IDS.map(k=>own?own[k]:""),ltCount(x.words)??"",ltCount(x.sentences)??"",x.note||"",ltSecText(x),ltRubricOld(x)?"예전 방식 채점표 환산(≈)":""]);})));
   }else if(kind==="answers"){
     rows.push(["학생","평가일","세트","문항","스킬","선택번호","정답여부","응답시간ms","빠른응답"]);
     all.forEach(a=>(a.path||[]).forEach(p=>{const t=AEA.TL[p.testlet];if(!t)return;
