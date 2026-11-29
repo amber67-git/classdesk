@@ -5440,6 +5440,14 @@ function closeModal(id){document.getElementById(id)?.classList.remove("show");if
 let topModalZ=999;
 function openModal(id){
   const m=document.getElementById(id);if(!m)return;topModalZ++;m.style.zIndex=topModalZ;m.classList.add("show");
+  // v186: the box is a dialog with a name (its title) for a screen reader — set here, once, so that
+  // every window gets it and a new one cannot be written without it
+  const mb=m.querySelector(".mb");
+  if(mb&&!mb.hasAttribute("role")){
+    mb.setAttribute("role","dialog");mb.setAttribute("aria-modal","true");
+    const t=m.querySelector(".mt span")||m.querySelector(".mt");
+    if(t){if(!t.id)t.id=id+"-title";mb.setAttribute("aria-labelledby",t.id);}
+  }
   if(!window.matchMedia("(pointer:coarse)").matches)setTimeout(()=>{
     if(!m.classList.contains("show")||m.contains(document.activeElement))return;
     m.querySelector("input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([disabled]):not([readonly]),select:not([disabled]),textarea:not([disabled])")?.focus();
@@ -11315,7 +11323,8 @@ function ltLevelsPaste(){
 //           middle: the plan is made for the one who needs more);
 //   score — the middle score among the students at that level (a score is for its own level, so
 //           scores of different levels are never put together; with an even number, the mean of the
-//           two in the middle). None if nobody at that level has a score.
+//           two in the middle). None if nobody at that level has a score. With "≈" when a score
+//           it rests on was read from a sheet of the earlier kind (v185).
 // A box also says how far the group spreads (A–C) and how many of its students have a result.
 // Nothing is stored; students off the curriculum are left out unless the switch says otherwise.
 const LTG={open:"",off:false};
@@ -11328,8 +11337,9 @@ function ltgOf(s,c){
 function ltgMiddle(list){
   if(!list.length)return null;
   const LV=AEA.LEVELS,lv=list.map(x=>LV.indexOf(x.level)).sort((a,b)=>a-b),level=LV[lv[Math.floor((lv.length-1)/2)]];
-  const sc=list.filter(x=>x.level===level&&x.score!=null).map(x=>x.score).sort((a,b)=>a-b);
-  return {level,score:sc.length?Math.round((sc[Math.floor((sc.length-1)/2)]+sc[Math.floor(sc.length/2)])/2):null,low:LV[lv[0]],high:LV[lv[lv.length-1]]};
+  const sc=list.filter(x=>x.level===level&&x.score!=null).sort((a,b)=>a.score-b.score),a=sc[Math.floor((sc.length-1)/2)],b=sc[Math.floor(sc.length/2)];
+  // old: the middle score rests on a sheet of the earlier kind (read for its level, shown with ≈)
+  return {level,score:sc.length?Math.round((a.score+b.score)/2):null,old:sc.length>0&&!!(a.old||b.old),low:LV[lv[0]],high:LV[lv[lv.length-1]]};
 }
 function ltgGroups(){
   const act=students.filter(s=>!s.archived&&(LTG.off||!s.offPlan)),key=s=>PLAN_LEVELS.includes(s.group)?s.group:"";
@@ -11340,16 +11350,18 @@ function ltGroupsPick(g,c){const k=g+"|"+c;LTG.open=LTG.open===k?"":k;ltGroupsRe
 function ltGroupsOff(on){LTG.off=!!on;LTG.open="";ltGroupsRender();}
 function ltGroupsRender(){
   const box=document.getElementById("ltg-body");if(!box)return;
+  // the whole box is written again, so what had the focus is gone with it: note it and give it back
+  const act=document.activeElement,had=box.contains(act)?(act.id==="ltg-off"?"#ltg-off":act.classList.contains("ltg-cell")?`.ltg-cell[data-g="${act.dataset.g}"][data-c="${act.dataset.c}"]`:""):"";
   const e=escapeAttr,groups=ltgGroups(),anyOff=students.some(s=>!s.archived&&s.offPlan);
   const sw=anyOff?`<label class="sw ltg-opt"><input type="checkbox" id="ltg-off"${LTG.off?" checked":""} onchange="ltGroupsOff(this.checked)"/><span class="sw-track"></span> ${e(tx("Include students off the curriculum"))}</label>`:"";
-  if(!groups.length){box.innerHTML=`<p class="u-hint">${e(tx("No students yet"))}</p>`+sw;return;}
+  if(!groups.length){box.innerHTML=`<p class="u-hint">${e(tx("No students yet"))}</p>`+sw;if(had)box.querySelector(had)?.focus();return;}
   let h=`<div class="ltg-wrap"><table class="ltg"><thead><tr><th scope="col">${e(tx("Group|level test"))}</th>${LTG_COLS.map(c=>`<th scope="col">${e(ltgName(c))}</th>`).join("")}</tr></thead><tbody>`;
   groups.forEach(({g,list})=>{
     h+=`<tr><th scope="row">${g?ltLv(g):e(tx("No level yet"))}<small>${e(list.length===1?tx("1 student"):tx("{n} students",{n:list.length}))}</small></th>`+LTG_COLS.map(c=>{
       const got=list.map(s=>ltgOf(s,c)).filter(Boolean),m=ltgMiddle(got),on=LTG.open===g+"|"+c;
-      const count=tx("{k} of {n}",{k:got.length,n:list.length}),tip=ltgName(c)+" — "+(m?m.level+(m.score!=null?" · "+m.score+"/100":""):tx("no result yet"))+" — "+tx("{k} of {n} students have a result",{k:got.length,n:list.length});
+      const count=tx("{k} of {n}",{k:got.length,n:list.length}),tip=ltgName(c)+" — "+(m?m.level+(m.score!=null?" · "+(m.old?"≈":"")+m.score+"/100":""):tx("no result yet"))+" — "+tx("{k} of {n} students have a result",{k:got.length,n:list.length});
       return `<td><button type="button" class="ltg-cell${on?" on":""}" data-g="${e(g)}" data-c="${c}" aria-expanded="${on}" title="${e(tip)}" onclick="ltGroupsPick('${g}','${c}')">`+
-        (m?`<span class="ltg-v">${ltLv(m.level)}${m.score!=null?m.score:""}</span>`:`<span class="ltg-v">–</span>`)+
+        (m?`<span class="ltg-v">${ltLv(m.level)}${m.score!=null?(m.old?"≈":"")+m.score:""}</span>`:`<span class="ltg-v">–</span>`)+
         `<small>${m&&m.low!==m.high?e(m.low+"–"+m.high)+" · ":""}${e(count)}</small></button></td>`;}).join("")+`</tr>`;
   });
   h+=`</tbody></table></div>`+sw;
@@ -11363,6 +11375,7 @@ function ltGroupsRender(){
       (none.length?`<p class="u-hint" style="margin:6px 0 0">${e(tx("No result yet: {names}",{names:none.map(x=>x.s.name||"").join(", ")}))}</p>`:"")+`</div>`;
   }
   box.innerHTML=h;
+  if(had)box.querySelector(had)?.focus({preventScroll:true});
 }
 // ── Paste ratings (v178) ──
 // Ratings worked out outside the app — a list made from photos of the writing, say — are put in from
