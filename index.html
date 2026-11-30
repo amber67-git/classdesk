@@ -3772,7 +3772,7 @@ const I18N={ko:{
   "Appearance":"화면 모드",
   "Undo (Ctrl+Z)":"실행 취소 (Ctrl+Z)","Redo (Ctrl+Y)":"다시 실행 (Ctrl+Y)","Merge cells":"셀 병합","Merge":"병합","Cell colour":"셀 색",
   "Put the rows shown in date order, oldest first":"보이는 줄을 날짜 순서로 정렬 (오래된 것부터)","Sort":"정렬","Add row":"줄 추가","Cell":"셀",
-  "Drag to move the row":"끌어서 줄 옮기기","Moved {n} rows — the weeks stayed in place.":"{n}줄을 옮겼습니다 — 주차는 제자리에 그대로 있습니다.","{name} is now {when} — the weeks stayed in place.":"{name} → {when}. 주차는 제자리에 그대로 있습니다.","Row":"줄","Nothing to undo":"취소할 작업이 없습니다","Nothing to redo":"다시 실행할 작업이 없습니다",
+  "Drag to move the row":"끌어서 줄 옮기기","Moved {n} rows — the weeks stayed in place.":"{n}줄을 옮겼습니다 — 주차는 제자리에 그대로 있습니다.","{name} is now {when} — the weeks stayed in place.":"{name} → {when}. 주차는 제자리에 그대로 있습니다.","The sheet was changed after the move — use Undo in the sheet (Ctrl+Z) to go back step by step.":"옮긴 뒤에 표가 바뀌었습니다 — 표의 실행 취소(Ctrl+Z)로 한 단계씩 되돌리세요.","Row":"줄","Nothing to undo":"취소할 작업이 없습니다","Nothing to redo":"다시 실행할 작업이 없습니다",
   "Some rows were changed on another device and were left as they are":"다른 기기에서 바뀐 줄은 그대로 두었습니다",
   "Type a month like MAY or 5":"MAY나 5처럼 월을 입력하세요","{n} rows deleted":"{n}줄을 지웠습니다","Sorted by date, oldest first":"날짜 순서로 정렬했습니다 (오래된 것부터)",
   "Select two or more cells to merge":"병합할 셀을 두 개 이상 선택하세요","A merge can't cross the frozen columns":"고정된 열과 나머지 열에 걸쳐 병합할 수는 없습니다",
@@ -14008,7 +14008,11 @@ function csDatesStay(before){
 function csDatesStayToast(block,moved){
   if(!moved||!moved.length)return;
   const r=block[0],when=tx(r.month)+" "+tx("Wk")+" "+r.week,name=String(r.topic||"").split(/\s*·\s*/)[0].slice(0,30)||tx("Row");
-  showUndoToast(block.length>1?tx("Moved {n} rows — the weeks stayed in place.",{n:block.length}):tx("{name} is now {when} — the weeks stayed in place.",{name,when}),()=>csUndo());
+  // Undo on this line takes back the move, and only the move: if something else was changed in the
+  // sheet since, the sheet's own Undo (Ctrl+Z) goes back step by step and this button says so.
+  const step=CS.undo[CS.undo.length-1];
+  showUndoToast(block.length>1?tx("Moved {n} rows — the weeks stayed in place.",{n:block.length}):tx("{name} is now {when} — the weeks stayed in place.",{name,when}),
+    ()=>{if(step&&CS.undo[CS.undo.length-1]===step)csUndo();else showToast(tx("The sheet was changed after the move — use Undo in the sheet (Ctrl+Z) to go back step by step."));});
 }
 // The grip at the left edge. `id` is the row it stands on: the one under the mouse, else the selected one.
 const CSG={id:null,hover:null,drag:false};
