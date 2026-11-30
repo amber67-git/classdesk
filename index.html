@@ -3772,7 +3772,7 @@ const I18N={ko:{
   "Appearance":"화면 모드",
   "Undo (Ctrl+Z)":"실행 취소 (Ctrl+Z)","Redo (Ctrl+Y)":"다시 실행 (Ctrl+Y)","Merge cells":"셀 병합","Merge":"병합","Cell colour":"셀 색",
   "Put the rows shown in date order, oldest first":"보이는 줄을 날짜 순서로 정렬 (오래된 것부터)","Sort":"정렬","Add row":"줄 추가","Cell":"셀",
-  "Drag to move the row":"끌어서 줄 옮기기","Moved {n} rows — the weeks stayed in place.":"{n}줄을 옮겼습니다 — 주차는 제자리에 그대로 있습니다.","{name} is now {when} — the weeks stayed in place.":"{name} → {when}. 주차는 제자리에 그대로 있습니다.","The sheet was changed after the move — use Undo in the sheet (Ctrl+Z) to go back step by step.":"옮긴 뒤에 표가 바뀌었습니다 — 표의 실행 취소(Ctrl+Z)로 한 단계씩 되돌리세요.","Row":"줄","Nothing to undo":"취소할 작업이 없습니다","Nothing to redo":"다시 실행할 작업이 없습니다",
+  "Drag to move the row":"끌어서 줄 옮기기","Moved — the month and week went with the row, because the rows it passed have no date order to keep.":"옮겼습니다 — 지나간 줄들에 지킬 날짜 순서가 없어서 월·주차가 줄과 함께 움직였습니다.","A row of this move was changed on another device since, so the move was left as it is.":"옮긴 줄 가운데 다른 기기에서 바뀐 줄이 있어, 옮긴 상태 그대로 두었습니다.","Moved {n} rows — the weeks stayed in place.":"{n}줄을 옮겼습니다 — 주차는 제자리에 그대로 있습니다.","{name} is now {when} — the weeks stayed in place.":"{name} → {when}. 주차는 제자리에 그대로 있습니다.","The sheet was changed after the move — use Undo in the sheet (Ctrl+Z) to go back step by step.":"옮긴 뒤에 표가 바뀌었습니다 — 표의 실행 취소(Ctrl+Z)로 한 단계씩 되돌리세요.","Row":"줄","Nothing to undo":"취소할 작업이 없습니다","Nothing to redo":"다시 실행할 작업이 없습니다",
   "Some rows were changed on another device and were left as they are":"다른 기기에서 바뀐 줄은 그대로 두었습니다",
   "Type a month like MAY or 5":"MAY나 5처럼 월을 입력하세요","{n} rows deleted":"{n}줄을 지웠습니다","Sorted by date, oldest first":"날짜 순서로 정렬했습니다 (오래된 것부터)",
   "Select two or more cells to merge":"병합할 셀을 두 개 이상 선택하세요","A merge can't cross the frozen columns":"고정된 열과 나머지 열에 걸쳐 병합할 수는 없습니다",
@@ -13590,7 +13590,7 @@ function csBeginEdit(mode,initial){
   const ed=csEd(),rec=CS.vis[CS.r],col=CS.cols[CS.c];if(!ed||!rec)return;
   CS.edit={mode,id:rec.id,col};
   if(initial!==null)ed.value=initial;
-  ed.classList.add("on");csPlaceEditor();csGrow();csFocus();
+  ed.classList.add("on");csPlaceEditor();csGrow();csFocus();csGripPlace();
   if(mode==="edit"){const n=ed.value.length;ed.setSelectionRange(n,n);}
 }
 function csCommit(dr,dc){
@@ -13637,8 +13637,9 @@ function csSave(){
   if(CS.wkNote){showToast(CS.wkNote);CS.wkNote=null;}
   const top=CS.undo[CS.undo.length-1];
   if(top&&!top.after)csSealStep(top);
-  if(save()===false){csUndo(true);return;}   // storage full: put it back (the alert has been shown)
+  if(save()===false){csUndo(true);return false;}   // storage full: put it back (the alert has been shown)
   renderCurriculum();
+  return true;
 }
 // ── undo / redo ──
 // Each step keeps only the topics it changed, before and after. Undo puts back a topic only if it
@@ -13658,7 +13659,12 @@ function csSealStep(step){
   step.before=b;step.after=a;
 }
 // Move the records of a step from one side to the other. Returns how many could not be (changed elsewhere).
-function csApplyStep(from,to){
+function csApplyStep(from,to,whole){
+  // v188 — `whole`: a step that dealt the weeks out again among its rows (csDatesStay). Putting back
+  // only some of those rows would leave two rows on one week, so when any of them was changed
+  // elsewhere since, none is put back and the step is given up.
+  if(whole&&[...to.keys()].some(id=>{const r=curriculum.find(x=>x.id===id);return (r?csJson(r):undefined)!==from.get(id);})){
+    showToast(tx("A row of this move was changed on another device since, so the move was left as it is."));return false;}
   CS.keep={rid:CS.vis[CS.r]?.id,col:CS.cols[CS.c],arid:CS.vis[CS.ar]?.id,acol:CS.cols[CS.ac]};
   let skipped=0;
   to.forEach((json,id)=>{
@@ -13674,11 +13680,11 @@ function csApplyStep(from,to){
 function csUndo(silent){
   const step=CS.undo.pop();if(!step){if(!silent)showToast(tx("Nothing to undo"));return;}
   if(!step.after)csSealStep(step);
-  csApplyStep(step.after,step.before);CS.redo.push(step);
+  if(csApplyStep(step.after,step.before,step.whole)!==false)CS.redo.push(step);
 }
 function csRedo(){
   const step=CS.redo.pop();if(!step){showToast(tx("Nothing to redo"));return;}
-  csApplyStep(step.before,step.after);CS.undo.push(step);
+  if(csApplyStep(step.before,step.after,step.whole)!==false)CS.undo.push(step);
 }
 
 // ── keys ──
@@ -13820,7 +13826,7 @@ function csMoveRows(dir){
   csPlaceBlock(block,before);
   const moved=csDatesStay(full);                     // v188: the weeks stay where they are
   CS.keep={rid:CS.vis[CS.r].id,col:CS.cols[CS.c],arid:CS.vis[CS.ar].id,acol:CS.cols[CS.ac]};
-  csSave();csDatesStayToast(block,moved);
+  if(csSave())csDatesStayToast(block,moved);
 }
 function csSortRows(){
   const rows=CS.vis.slice();if(rows.length<2)return;
@@ -13986,7 +13992,9 @@ document.addEventListener("contextmenu",e=>{
 // between shift one week. `before` is the whole sheet in its order before the move. It is left as a
 // plain move (dates travel with the row, as before) when a row in that stretch has no month or week,
 // is hidden by a filter, has its month or week cell merged with a neighbour, or when the stretch was
-// not in date order to begin with — then there is no order to keep. Returns the rows that changed date.
+// not in date order to begin with — then there is no order to keep. Returns the rows that changed
+// date; false for such a plain move; null when the order did not change at all. The undo step of
+// the move (csSnap, by the caller) is marked `whole`: it is undone for all its rows or for none.
 function csDatesStay(before){
   const after=currOrdered();if(after.length!==before.length)return null;
   let i=0,j=before.length-1;
@@ -13995,24 +14003,28 @@ function csDatesStay(before){
   while(j>i&&before[j]===after[j])j--;
   const span=before.slice(i,j+1),shown=new Set(CS.vis);
   const dated=r=>!!r.month&&String(r.week??"").trim()!==""&&shown.has(r)&&!(r.mv&&(r.mv.month||r.mv.week));
-  if(!span.every(dated)||!span.every((r,k)=>!k||currLegacyCmp(span[k-1],r)<0))return null;
+  if(!span.every(dated)||!span.every((r,k)=>!k||currLegacyCmp(span[k-1],r)<0))return false;
   const slots=span.map(r=>({year:r.year,month:r.month,week:r.week})),moved=[];
   after.slice(i,j+1).forEach((r,k)=>{
     const s=slots[k];if(r.year===s.year&&r.month===s.month&&String(r.week)===String(s.week))return;
     if(s.year===undefined)delete r.year;else r.year=s.year;
     r.month=s.month;r.week=s.week;moved.push(r);
   });
+  const step=CS.undo[CS.undo.length-1];if(moved.length&&step&&!step.after)step.whole=true;
   return moved;
 }
-// What the teacher is told after such a move: where the row is now, and that Undo takes it back.
+// What the teacher is told after a move: where the row is now — or, for a plain move of a dated
+// row, that its month and week went with it (so it is plain why the weeks did not stay) — with Undo.
+// Undo on this line takes back the move, and only the move: if something else was changed in the
+// sheet since, the sheet's own Undo (Ctrl+Z) goes back step by step and the button says so.
 function csDatesStayToast(block,moved){
-  if(!moved||!moved.length)return;
-  const r=block[0],when=tx(r.month)+" "+tx("Wk")+" "+r.week,name=String(r.topic||"").split(/\s*·\s*/)[0].slice(0,30)||tx("Row");
-  // Undo on this line takes back the move, and only the move: if something else was changed in the
-  // sheet since, the sheet's own Undo (Ctrl+Z) goes back step by step and this button says so.
+  const r=block[0],dated=block.some(x=>!!x.month&&String(x.week??"").trim()!=="");
+  if(moved==null||(moved===false&&!dated)||(moved&&!moved.length))return;
+  const when=tx(r.month)+" "+tx("Wk")+" "+r.week,name=String(r.topic||"").split(/\s*·\s*/)[0].slice(0,30)||tx("Row");
+  const msg=moved===false?tx("Moved — the month and week went with the row, because the rows it passed have no date order to keep.")
+    :block.length>1?tx("Moved {n} rows — the weeks stayed in place.",{n:block.length}):tx("{name} is now {when} — the weeks stayed in place.",{name,when});
   const step=CS.undo[CS.undo.length-1];
-  showUndoToast(block.length>1?tx("Moved {n} rows — the weeks stayed in place.",{n:block.length}):tx("{name} is now {when} — the weeks stayed in place.",{name,when}),
-    ()=>{if(step&&CS.undo[CS.undo.length-1]===step)csUndo();else showToast(tx("The sheet was changed after the move — use Undo in the sheet (Ctrl+Z) to go back step by step."));});
+  showUndoToast(msg,()=>{if(step&&CS.undo[CS.undo.length-1]===step)csUndo();else showToast(tx("The sheet was changed after the move — use Undo in the sheet (Ctrl+Z) to go back step by step."));});
 }
 // The grip at the left edge. `id` is the row it stands on: the one under the mouse, else the selected one.
 const CSG={id:null,hover:null,drag:false};
@@ -14022,7 +14034,7 @@ function csGripEl(){
     const box=document.querySelector("#page-curriculum .tw");if(!box)return null;
     g=document.createElement("span");g.id="cs-lgrip";g.className="cs-grip cs-lgrip";g.hidden=true;g.title=tx("Drag to move the row");
     g.innerHTML='<i class="ti ti-grip-vertical" aria-hidden="true"></i>';
-    g.addEventListener("pointerdown",e=>{if(e.button!==0||!CSG.id)return;e.preventDefault();e.stopPropagation();csDragRows(e,CSG.id);});
+    g.addEventListener("pointerdown",e=>{if(e.button!==0||!CSG.id||CS.edit)return;e.preventDefault();e.stopPropagation();csDragRows(e,CSG.id);});
     box.appendChild(g);
     box.addEventListener("scroll",()=>csGripPlace(),{passive:true});
     box.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"||CSG.drag)return;const tr=e.target.closest?.("#curr-body tr[data-id]");const id=tr?tr.dataset.id:(g.contains(e.target)?CSG.hover:null);if(id!==CSG.hover){CSG.hover=id;csGripPlace();}});
@@ -14060,9 +14072,13 @@ function csDragRows(e,id){
     line.style.top=((i<trs.length?ref.top:ref.bottom)-b.top+box.scrollTop-1)+"px";
     line.style.width=box.scrollWidth+"px";
   };
-  const up=()=>{document.removeEventListener("pointermove",move);document.removeEventListener("pointerup",up);
-    document.removeEventListener("pointercancel",up);
-    document.body.style.cursor="";line.remove();CSG.drag=false;document.getElementById("cs-lgrip")?.classList.remove("on");
+  // the press is over: put everything away. A press that was cancelled (the browser took the
+  // gesture, a second finger, a call) ends here — only a real lift moves the rows.
+  const end=()=>{document.removeEventListener("pointermove",move);document.removeEventListener("pointerup",up);
+    document.removeEventListener("pointercancel",cancel);
+    document.body.style.cursor="";line.remove();CSG.drag=false;document.getElementById("cs-lgrip")?.classList.remove("on");};
+  const cancel=()=>{end();csGripPlace();};
+  const up=()=>{end();
     if(at==null){csGripPlace();return;}
     csSnap();
     const full=currOrdered(),rest=full.filter(x=>!block.includes(x));
@@ -14070,8 +14086,8 @@ function csDragRows(e,id){
     csPlaceBlock(block,before);
     const moved=csDatesStay(full);
     CS.keep={rid:block[0].id,col:CS.cols[0],arid:block[block.length-1].id,acol:CS.cols[CS.cols.length-1]};
-    csSave();csFocus();csDatesStayToast(block,moved);};
-  document.addEventListener("pointermove",move);document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);
+    const saved=csSave();csFocus();if(saved)csDatesStayToast(block,moved);};
+  document.addEventListener("pointermove",move);document.addEventListener("pointerup",up);document.addEventListener("pointercancel",cancel);
 }
 // ═══════════════════════════════════════════════
 // CURRICULUM SHEET, part 2 (v140) — the next things people reach for in Google Sheets
