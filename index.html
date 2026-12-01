@@ -9676,9 +9676,11 @@ function ltLastDay(a){
 // The day the Result window offers: the test's own, except for a test closed by hand on a later day
 // than it was started (before v190 that stamped the day of the press) — then the day it was started,
 // until the teacher has saved a day herself. Offered only; stored when she confirms.
+// A test closed by v190 or later carries dayBy:"work": its day already is the student's last working
+// day (which may well be the day of the press, days after the start), so nothing else is offered.
 function ltDateGuess(a){
   const T=a.teacher||{};
-  if(a.result&&a.result.provisional&&!a.paperDate&&!T.dated&&a.finishedAt&&typeof a.startedAt==="number"&&a.date===ltDay(a.finishedAt)&&ltDay(a.startedAt)<a.date)return ltDay(a.startedAt);
+  if(a.result&&a.result.provisional&&!a.paperDate&&!T.dated&&a.dayBy!=="work"&&a.finishedAt&&typeof a.startedAt==="number"&&a.date===ltDay(a.finishedAt)&&ltDay(a.startedAt)<a.date)return ltDay(a.startedAt);
   return a.date||"";
 }
 const ltDateOk=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&!isNaN(new Date(d+"T00:00:00").getTime())&&fmtDate(new Date(d+"T00:00:00"))===d&&d<=td();
@@ -9688,7 +9690,7 @@ function ltEndEarly(aid){
   let ok=false;
   const day=a.paperDate||ltLastDay(a);              // read before the save below moves _u
   // v187: the result counts the finished sets only — the same answers the level was judged from
-  if(!ltCommit(a,()=>{ok=AEA.provisionalFinish(a);a.date=day;a.finishedAt=Date.now();if(ok)Object.assign(a.result,ltCountAnswers(a));else{a.status="aborted";a.cur=null;}})){showToast(ltSaveFailed());return;}
+  if(!ltCommit(a,()=>{ok=AEA.provisionalFinish(a);a.date=day;if(!a.paperDate)a.dayBy="work";a.finishedAt=Date.now();if(ok)Object.assign(a.result,ltCountAnswers(a));else{a.status="aborted";a.cur=null;}})){showToast(ltSaveFailed());return;}
   if(curPage==="leveltest")renderLevelTest();
   if(ok)ltAfterReading(a);else{showToast(tx("Too few answers to judge — recorded as stopped."));ltAllTick();}
 }
@@ -9988,10 +9990,15 @@ const ltLexile=v=>{const t=String(v==null?"":v).trim();if(!t||/^BR/i.test(t))ret
 // title as typed first, then without a bracketed note at either end; a bare title that two different
 // books of the library share is not guessed at.
 const ltBkBare=t=>normTitle(String(t==null?"":t).replace(/^\s*[(\[][^)\]]*[)\]]\s*/,"").replace(/\s*[(\[][^)\]]*[)\]]\s*$/,""));
+// (Review of v190: the bare title used to be tried in the plain index first, which answered with a
+// book called exactly "River" although "River (other edition)" shares that bare title. Now only the
+// title as typed goes to the plain index; a bare title goes to the map below, which holds null when
+// two books with different full titles share it. Two entries with the very same title are one book.)
 function ltBkIndex(){
   const idx=bookLibIndex(),bare=new Map();
-  bookLib.forEach(b=>{const k=ltBkBare(b.title);if(!k)return;bare.set(k,bare.has(k)&&bare.get(k)!==b?null:b);});
-  return {find:t=>idx.get(normTitle(t))||idx.get(ltBkBare(t))||bare.get(ltBkBare(t))||null};
+  bookLib.forEach(b=>{const k=ltBkBare(b.title);if(!k)return;const had=bare.get(k);
+    bare.set(k,!bare.has(k)?b:had&&normTitle(had.title)===normTitle(b.title)?had:null);});
+  return {find:t=>idx.get(normTitle(t))||bare.get(ltBkBare(t))||null};
 }
 // v190: the published figures of the starter test books (LT_TEST_BOOKS), so a report shows them
 // without the teacher having to type them into Books. AR = ATOS book level, lx = Lexile as printed.
