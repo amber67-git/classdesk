@@ -442,6 +442,7 @@ textarea.cs-ed.on~.cs-fh,textarea.cs-ed.on~.cs-notetip{display:none!important}
 .seg-btn{border:none;background:none;height:28px;padding:0 12px;border-radius:6px;font-size:12px;font-weight:500;color:var(--txt2);cursor:pointer;font-family:var(--font);line-height:1.2;transition:all .12s;display:inline-flex;align-items:center;gap:5px}
 .seg-btn:hover:not(.active){background:var(--surf2);color:var(--txt)}
 .seg-btn.active{background:var(--grn-l);color:var(--grn-t);font-weight:600}
+.ws-ck{display:inline-flex;align-items:center;gap:6px;font-size:13px;min-height:28px;cursor:pointer}
 /* SELECTION BAR — contextual actions for checked rows; sits above the list, only while something is selected */
 .selbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 14px;margin-bottom:14px;background:var(--pri-l);border:1px solid var(--pri);border-radius:var(--r)}
 .selbar-count{font-size:12px;font-weight:600;color:var(--pri-t);display:inline-flex;align-items:center;gap:5px;margin-right:4px}
@@ -2481,6 +2482,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>How do I find out which books a student can read?</dt><dd>Level test → the student's <b>Details</b> → <b>Add a book check</b>. Pick a book, mark about 100 words in the middle, have the student read them aloud and count the words they miss or need help with; then ask what it was about. 5 or fewer missed in 100 is a book to read alone, 6 to 10 a book for lessons, more is too hard for now — and one band down if they could not say what it was about. Try an easier or a harder book until you have one of each: the lists at the top of the block are the range. Use the same pages for every student if you want to compare them, and avoid a book the student already knows.</dd>
           <dt>How do I test every skill in one go?</dt><dd>Level test → <b>Start test</b> on the student's row. <b>All skills</b> is picked: the reading test comes first, and when it ends a small window lists the seven skills — Reading, Listening, Grammar, Vocabulary, Phonics, Speaking, Writing — with what is done and what comes next. Press <b>Start</b> for the next skill, <b>Skip</b> to leave it for now, or <b>Stop here</b>. Listening, Grammar, Vocabulary and Phonics open on the student's screen from the reading level (on paper they open their window, to pick the level from the marked sheet); Speaking and Writing open their window, where you can record or add a photo and pick the level. At the end, <b>Reading result</b> opens the result to confirm the class level. If you stop in the middle, the student's <b>Details</b> → <b>All skills</b> picks the run up from where today's results stand. To test reading alone, pick <b>Reading only</b> in the start window.</dd>
           <dt>Can I end the test without Speaking and add it later?</dt><dd>Yes. In the window between the skills press <b>Skip</b> on Speaking (or <b>Stop here</b>) — the test ends with what is done, and nothing is lost. On the Level test page the student's row then shows <b>Still to rate</b> with a button for each skill that is not rated for this test; press <b>Speaking</b> in a later lesson, rate it, and it is done. The report follows the ratings: it takes Speaking in from the moment it is rated, so the report can be opened and printed after that. Until then the report window says, in a line above the paper, which skills are left out (or show an earlier rating) — the line is not printed. The buttons go quiet when every skill is rated, or when a new test is due.</dd>
+          <dt>Can I print a word list or a homework check sheet?</dt><dd>Yes — <b>Workbooks → Print study sheets</b>. Under <b>Vocabulary</b>, type the words from the book you are reading, one a line as <code>word | meaning</code>, and print a list to learn, a writing-practice page, a check quiz and its answers. Under <b>Homework check</b>, print a week's sheet for one student to tick at home, or a class list for yourself. Nothing here changes a record: the sheets are paper only, and what you typed stays on this device for next time.</dd>
           <dt>What does the parents' report say, and can I write the "recommended direction" myself?</dt><dd>The parents' copy (Level test → <b>Report</b> → <b>For parents</b>) is one page: each skill in one sentence, strengths beside points to work on, books, the recommended direction (권장 학습 방향), your comment, and a line on what the assessment is. It has no level letter and no score. Skills that were not part of this test are named in a small line under the rows. Strengths and weak points come only from what the test and this round's score sheets showed — when there is nothing, the report says so. The <b>recommended direction</b> is picked for each student; to write your own, open the test's result window, fill in <b>Recommended direction</b> (one short phrase a line, <b>Fill in the suggestion</b> gives you the app's pick to edit) and press Confirm. Your comment is the note in the same window.</dd>
           <dt>Where do I keep the paper record sheet, and how do I put in ratings from a list?</dt><dd><b>Record sheet photos</b>: Level test → the student's <b>Details</b> → <b>Record sheet</b>. Add photos of the sheet you filled in by hand; they are kept with the student (sign-in needed, like recordings and photos of the writing) and can be looked at larger or deleted. The photos are only kept — what is written on them is not read into the results. <b>Paste ratings</b> (button on the Level test page): for ratings worked out outside the app, for example a list made from photos of the writing. One rating a line, the parts divided by <b>|</b>: name | skill | level | four points (content, sentences, accuracy, flow — each 0 to 5 for that level, as in 4 4 3 5; a list made before v185 with points out of 100 in steps of 20 is still read, as a sheet of the earlier kind) | words | sentences | note. Only the first three are needed; points and counts are for Speaking and Writing. A line <b>date: 2026-11-24</b> dates the lines after it (otherwise today). A line <b>name | note | text</b> (or 의견) is not a rating but your note for the report: it goes on the student's newest finished test, shows in the result window under <b>What you noticed</b> — where you can change it — and prints as 선생님 의견. Press <b>Check</b> to see each line as it was understood, or why it was not, then <b>Apply</b> — nothing is saved before that, and Undo takes the saved ratings out again and puts a note back as it was.</dd>
           <dt>Can the AI read a photo of the writing and score it?</dt><dd>Yes, with your own Claude API key. <b>Once, on each device</b>: Settings → <b>Claude API</b> → paste the key → Save (get one at platform.claude.com; it is prepaid and one check costs a few US cents). The key is kept on this device only, not in your account and not in backups. <b>Then</b>: Level test → the student's Writing window → add the photo of the writing → <b>Check with AI</b>. In up to a minute a suggestion appears under the photos: what the student wrote, anything it was not sure of, help it saw on the sheet (another pen, a spelling hint), a level, the four points, the two counts, and what went well and what was hard. <b>Put in the sheet</b> copies it into the window; change what you like and press <b>Save</b> — nothing is saved before that, and the rating is yours. The newest day's photos are sent (up to four), with the task and the level descriptions. Nothing else goes: the student's name and records in the app are not sent, though a name written on the paper is in the photo. It reads handwriting well but not perfectly, so look at what it read before you use the points.</dd>
@@ -2522,6 +2524,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>What's new — recent changes</h3>
         <p>Newest first. Only changes that affect how you use the app are listed. The version you are running is shown at the bottom of the sidebar; if it is older than the top entry here, close the app fully and open it again.</p>
         <dl>
+          <dt>v194 · 2026-12-01</dt><dd><b>Workbooks: print a vocabulary set and a homework check sheet.</b> The Workbooks page has a new button, <b>Print study sheets</b>. <b>Vocabulary:</b> type the words you picked from a book, one a line as <code>word | meaning</code> (leave the meaning out and the children write it; up to 30 words), tick the sheets you want and press <b>Open to print</b>: a <b>word list to learn</b> with two boxes to tick ("I can read it", "I know what it means"), a <b>writing practice</b> page (look, cover, write — three times), a <b>check quiz</b> for the next lesson (meaning → word for half of the words, word → meaning for the rest, and words without a meaning as dictation) and the <b>quiz answers</b> for you. The quiz mixes the words the same way every time, so a quiz and a key printed on different days agree. Only your words are printed — nothing of a book's text. What you type is kept on this device for next time; it is not part of the account's data. <b>Homework check:</b> a sheet for one student — the week's days across, your homework lines down, a box to tick each day, a column for you and a line for a parent — or a class list for you, with the students down and the homework across. <b>Bring in the last homework</b> fills the lines from what that student was last set in a lesson; left empty, the sheet has blank lines to write on. The sheets open in a new window with a Print button, like the level-test sheets.</dd>
           <dt>v193 · 2026-12-01</dt><dd><b>Report for parents: a one-page diagnosis report, in a teacher's words.</b> The parents' copy was rewritten after a review of its wording and layout. The levels, the questions, the scoring and every stored result stay exactly as they are, and so does the teacher's copy (only its strengths and weak points are worded more carefully). The page is headed <b>영어 학습 진단 리포트</b> · English Learning Assessment, with the name and the day. Still no level letter, no score and no count. <b>Skills</b> come in the order Reading, Listening, Speaking, Writing, Grammar, Vocabulary, Phonics, each named in English with the Korean under it and said in one sentence. Reading is said from what the answers showed — which kinds of question went well and which need practice; the other skills get the sentence of their level, worded as something being learnt, so a level is not read as proof of everything in it. What was not looked at is one small line under the rows (not part of this assessment, left part-way, an earlier rating, a reading test ended early). <b>Strengths</b> and <b>points to work on</b> stand side by side as short phrases, three at most, and come only from this test and this round's ratings: the kinds of reading question, the points of the Speaking and Writing score sheets, and — when the reading result is firm — a skill whose level this round stands above or below it. No strength is made up when there is none (the line about concentration is gone). <b>Books:</b> the kind of book that suits, and the books you really read with the student as 독립 읽기, 지도 읽기 and 추후 도전 도서, each with its own AR and Lexile; without a book check only the kind is given. An estimated figure is marked <b>(추정)</b> ("AR 1.9(추정)" — it was "AR 약 1.9"), and no school grade is read out of an AR. <b>권장 학습 방향</b> (recommended direction): two or three short phrases picked for the student — first the kind of reading question that was hard, then the weakest point of a Speaking or Writing score sheet, then a skill that stands below reading, then the class level. It is a recommendation: the report promises no extra lessons, no separate plan for one student and no homework. Where the direction came from what the test showed, one or two light things to do at home are offered under it, marked as optional (선택); they are not printed beside lines you wrote yourself. You can write it yourself: the result window has a new box, <b>Recommended direction</b>, one phrase a line, with <b>Fill in the suggestion</b> to start from the app's pick. <b>선생님 코멘트</b> is still the note of the result window (or the pasted <code>name | 의견 | text</code> lines) and is printed as you wrote it. The text is larger than before and the page normally prints on one sheet of A4; a very long comment moves on to a second page instead of shrinking.</dd>
           <dt>v192 · 2026-12-01</dt><dd><b>Payments PIN: computers ask too, and Reports is locked as well.</b> The PIN was asked on tablets and phones only — a computer was taken to be yours, so the app opened on someone else's laptop showed the fees without a question — and it covered Payments but not Reports, which holds the same figures. Now <b>every device asks</b> unless you mark it as your own (Settings → Account → <b>This is my own device — never ask here</b>, which needs the PIN), and the PIN is asked before <b>Payments</b> or <b>Reports</b> opens. Where a PIN is in force the Dashboard starts with its amounts hidden, and the locked pages close when you leave them or put the app away — on a computer that includes switching to another tab. Making a PIN no longer marks the device as yours. A computer you marked as yours before keeps that mark: turn the switch off there if it should ask. Nothing changes if you have no PIN.</dd>
           <dt>v191 · 2026-12-01</dt><dd><b>Report for parents: plainer words.</b> The parents' copy read stiffly: under every skill the same kind of line said how it was checked ("…문제를 풀었습니다"), reading ended in "…하는 단계입니다", and the grammar and phonics lines were full of terms (be동사, 단문, 모음팀, 다음절). Now each skill has one sentence in everyday words for every level — grammar and phonics say what the student does with examples (am·is·are, cake·bike) instead of naming the term — reading is a full sentence followed by "이 정도 글에 익숙해지는 중입니다" and the like, and how the skills were looked at is said <b>once</b>, in one line under the list (which ones with questions, which ones by your own look in the lesson). <b>Books:</b> one book a line with its figures after the title, no range line, and the note under the list is cut to a sentence or two — what the number is and that it belongs to the book, not to the student. What the report says is the same: no levels, scores or counts, and the teacher's copy is unchanged. The report is shorter, so it fits its one page more easily. <b>Notes in one paste:</b> <b>Paste ratings</b> now also takes lines <b>name | note | text</b> (or 의견): each is put in as that student's note on the newest finished test — the same note the result window shows under <b>What you noticed</b>, where you can change it, and that the report prints as 선생님 의견. Check shows where each note goes and whether it replaces one; Undo puts the earlier note back.</dd>
@@ -2612,7 +2615,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <!-- Maintainers: every release that changes how the app is used adds a line under "What's new" above
              and sets the version below to APP_VERSION. validate.mjs fails when the two drift apart. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          Guide written against version: <b>v193</b> · FAQ current as of: <b>2026-12-01</b><br/>
+          Guide written against version: <b>v194</b> · FAQ current as of: <b>2026-12-01</b><br/>
           (Each release that changes how the app is used adds a "What's new" line and updates this version)
         </p>
 
@@ -2757,6 +2760,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>학생이 어떤 책까지 읽을 수 있는지 어떻게 알아보나요?</dt><dd>레벨테스트 → 학생의 <b>자세히</b> → <b>책 읽기 확인 추가</b>. 책을 고르고 중간쯤에서 100단어 정도를 표시해 둔 뒤, 소리 내어 읽게 하면서 틀리거나 도와준 단어를 세세요. 다 읽으면 무슨 내용이었는지 물어봅니다. 100단어 중 5개 이하로 틀리면 혼자 읽을 책, 6~10개면 수업용 책, 그보다 많으면 아직 어려운 책이고, 내용을 말하지 못했으면 한 단계 낮춥니다. 더 쉬운 책이나 더 어려운 책으로 바꿔 가며 각각 하나씩 나오면, 맨 위의 목록이 그 학생의 범위입니다. 학생끼리 비교하려면 같은 쪽을 읽히고, 이미 아는 책은 피하세요.</dd>
           <dt>모든 영역을 한 번에 테스트하려면요?</dt><dd>레벨테스트 → 학생 줄의 <b>테스트 시작</b>. <b>모든 영역</b>이 선택되어 있습니다: 읽기 테스트를 먼저 보고, 끝나면 작은 창에 일곱 영역(읽기, 듣기, 문법, 어휘, 파닉스, 말하기, 쓰기)이 끝난 것과 다음 차례와 함께 나옵니다. 다음 영역은 <b>시작</b>, 지금은 넘어가려면 <b>건너뛰기</b>, 그만하려면 <b>여기서 마치기</b>를 누르세요. 듣기·문법·어휘·파닉스는 읽기 결과 레벨부터 학생 화면에서 열리고(종이 시험이면 채점한 시험지를 보고 레벨을 고르는 창이 열립니다), 말하기·쓰기는 녹음이나 사진을 올리고 레벨을 고르는 창이 열립니다. 마지막에 <b>읽기 결과</b>를 누르면 결과 창에서 수업 레벨을 확정할 수 있습니다. 중간에 멈췄다면 학생의 <b>자세히</b> → <b>모든 영역</b>을 누르면 오늘 한 곳부터 이어집니다. 읽기만 보려면 시작 창에서 <b>읽기만</b>을 고르세요.</dd>
           <dt>말하기를 빼고 테스트를 먼저 끝내고, 나중에 넣을 수 있나요?</dt><dd>네. 영역 사이에 뜨는 창에서 말하기 차례에 <b>건너뛰기</b>(또는 <b>여기서 마치기</b>)를 누르면 지금까지 한 것으로 테스트가 끝나고, 없어지는 것은 없습니다. 그러면 레벨테스트 페이지의 학생 줄에 <b>남은 영역</b>과 함께 이번 테스트에서 아직 평가하지 않은 영역 버튼이 보입니다. 다음 수업에서 <b>말하기</b>를 눌러 평가하면 끝입니다. 리포트는 평가를 따라갑니다. 말하기를 평가한 때부터 리포트에 들어가므로, 리포트는 그 뒤에 열어 인쇄하면 됩니다. 그 전에 리포트를 열면 종이 위쪽 한 줄에 어떤 영역이 빠져 있는지(또는 예전 평가가 들어갔는지) 알려 주며, 이 줄은 인쇄되지 않습니다. 모든 영역을 평가했거나 다음 테스트 때가 되면 버튼은 사라집니다.</dd>
+          <dt>낱말 목록이나 숙제 확인표를 인쇄할 수 있나요?</dt><dd>네 — <b>교재 → 학습지 인쇄</b>. <b>어휘</b>에서는 읽고 있는 책의 낱말을 한 줄에 하나씩 <code>낱말 | 뜻</code>으로 적고, 낱말 목록, 쓰기 연습, 확인 시험과 정답을 인쇄합니다. <b>숙제 확인</b>에서는 학생이 집에서 표시하는 한 주 확인표나 선생님용 학생 명단을 인쇄합니다. 여기서는 어떤 기록도 바뀌지 않습니다. 종이로만 나오고, 적은 내용은 다음에 쓰도록 이 기기에 남습니다.</dd>
           <dt>학부모용 리포트에는 무엇이 들어가고, "권장 학습 방향"은 직접 쓸 수 있나요?</dt><dd>학부모용(레벨테스트 → <b>리포트</b> → <b>학부모용</b>)은 한 쪽입니다: 영역마다 한 문장, 좌우로 나란한 학습 강점과 보완할 영역, 독서 수준 및 추천 도서, 권장 학습 방향, 선생님 코멘트, 그리고 이 평가가 무엇인지 알리는 한 줄. 레벨 글자와 점수는 없습니다. 이번 평가에 포함되지 않은 영역은 영역 아래 작은 글씨로 적힙니다. 강점과 보완할 영역은 테스트와 이번 채점표에서 확인된 것만 나오고, 없으면 없다고 적습니다. <b>권장 학습 방향</b>은 학생마다 다르게 고릅니다. 직접 쓰려면 그 테스트의 결과 창에서 <b>권장 학습 방향</b> 칸에 한 줄에 짧은 구문 하나씩 적고 확정을 누르세요. <b>자동 제안 채우기</b>를 누르면 앱이 고른 내용이 들어가 고쳐 쓸 수 있습니다. 선생님 코멘트는 같은 창의 관찰 메모입니다.</dd>
           <dt>종이 기록지는 어디에 보관하고, 목록으로 된 평가는 어떻게 넣나요?</dt><dd><b>기록지 사진</b>: 레벨테스트 → 학생의 <b>자세히</b> → <b>학생 기록지</b>. 손으로 적은 기록지를 사진으로 추가하면 학생에게 보관됩니다(녹음·쓰기 사진처럼 로그인이 필요합니다). 크게 보거나 지울 수 있습니다. 사진은 보관만 하며, 적힌 내용이 결과로 자동 입력되지는 않습니다. <b>평가 붙여 넣기</b>(레벨테스트 페이지의 버튼): 앱 밖에서 정리한 평가, 예를 들어 쓰기 사진을 보고 만든 목록을 넣습니다. 한 줄에 평가 하나, <b>|</b> 로 나눕니다: 이름 | 영역 | 레벨 | 점수 네 개(내용, 문장, 정확성, 흐름 — 각 0~5점·그 레벨 기준, 예: 4 4 3 5. v185 전에 만든 목록의 100점 만점·20점 단위 점수도 예전 방식 채점표로 읽습니다) | 단어 수 | 문장 수 | 메모. 앞의 세 가지만 있어도 되고, 점수와 개수는 말하기·쓰기에만 넣습니다. <b>날짜: 2026-11-24</b> 줄을 넣으면 그 아래 줄들의 날짜가 됩니다(없으면 오늘). <b>이름 | 의견 | 문장</b> 줄은 평가가 아니라 리포트에 실을 선생님 의견입니다. 그 학생의 가장 최근에 끝난 테스트에 들어가고, 결과 창의 <b>관찰 메모</b>에 보이며(거기서 고칠 수 있습니다) 리포트에 "선생님 의견"으로 인쇄됩니다. <b>확인</b>을 누르면 줄마다 어떻게 읽었는지, 못 읽었으면 왜인지 보여 주고, <b>적용</b>을 눌러야 저장됩니다. 저장한 뒤 실행 취소를 누르면 평가는 다시 빠지고 의견은 전에 있던 대로 돌아갑니다.</dd>
           <dt>쓴 글 사진을 AI가 읽고 채점하게 할 수 있나요?</dt><dd>네, 선생님의 Claude API 키가 있으면 됩니다. <b>기기마다 한 번</b>: 설정 → <b>Claude API</b> → 키 붙여 넣기 → 저장(키는 platform.claude.com에서 발급하며, 선불 충전 방식이고 한 번 확인에 대략 수십 원에서 백 원 남짓입니다). 키는 이 기기에만 보관되고 계정에도 백업에도 들어가지 않습니다. <b>그다음</b>: 레벨테스트 → 학생의 쓰기 창 → 쓴 글 사진 올리기 → <b>AI로 확인</b>. 1분 안에 사진 아래에 제안이 나옵니다: 학생이 쓴 글, 확실하지 않은 부분, 종이에 보이는 도움(다른 펜, 철자 힌트), 레벨, 점수 네 개, 단어·문장 수, 잘한 점과 어려워한 점. <b>채점표에 넣기</b>를 누르면 창에 옮겨지고, 원하는 대로 고친 뒤 <b>저장</b>을 누릅니다. 그 전에는 아무것도 저장되지 않으며 평가는 선생님의 것입니다. 가장 최근 날짜의 사진(최대 4장)이 과제·레벨 설명과 함께 전송됩니다. 그 밖에는 보내지 않습니다. 앱에 있는 학생 이름과 기록은 보내지 않지만, 종이에 적힌 이름은 사진에 들어 있습니다. 손글씨를 잘 읽지만 완벽하지는 않으니, 점수를 쓰기 전에 읽은 글이 맞는지 먼저 보세요.</dd>
@@ -2798,6 +2802,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>새로운 기능 — 최근 변경 사항</h3>
         <p>최신순입니다. 앱을 쓰는 방법이 달라진 변경만 적었습니다. 지금 쓰는 버전은 사이드바 맨 아래에 나옵니다. 여기 맨 위 항목보다 낮다면 앱을 완전히 닫았다가 다시 여세요.</p>
         <dl>
+          <dt>v194 · 2026-12-01</dt><dd><b>교재: 어휘 학습지와 숙제 확인표를 인쇄합니다.</b> 교재 화면에 <b>학습지 인쇄</b> 버튼이 생겼습니다. <b>어휘:</b> 책에서 고른 낱말을 한 줄에 하나씩 <code>낱말 | 뜻</code>으로 적고(뜻을 비우면 아이들이 직접 씁니다, 30개까지) 필요한 종류를 고른 뒤 <b>인쇄 창 열기</b>를 누르세요. <b>낱말 목록</b>(읽어요 / 뜻을 알아요 두 칸에 표시), <b>쓰기 연습</b>(보고, 가리고, 세 번 쓰기), 다음 수업에 쓰는 <b>확인 시험</b>(절반은 뜻을 보고 낱말 쓰기, 나머지는 낱말을 보고 뜻 쓰기, 뜻이 없는 낱말은 받아쓰기), 그리고 선생님용 <b>시험 정답</b>이 나옵니다. 시험은 같은 낱말이면 늘 같은 순서로 섞이므로, 시험지와 정답을 다른 날 뽑아도 서로 맞습니다. 인쇄되는 것은 적으신 낱말뿐이고 책의 글은 들어가지 않습니다. 적은 내용은 다음에 쓰도록 이 기기에만 남고, 계정 자료에는 들어가지 않습니다. <b>숙제 확인:</b> 학생 한 명용은 가로에 그 주의 요일, 세로에 숙제가 있고 날마다 표시할 칸, 선생님 확인 칸, 부모님 확인 줄이 있습니다. 선생님용은 세로에 학생 이름, 가로에 숙제가 있는 명단입니다. <b>최근 숙제 불러오기</b>를 누르면 그 학생이 지난 수업에서 받은 숙제가 줄로 들어옵니다. 비워 두면 손으로 적을 빈 줄이 나옵니다. 레벨테스트 시험지처럼 새 창이 열리고 인쇄 버튼이 있습니다.</dd>
           <dt>v193 · 2026-12-01</dt><dd><b>학부모용 리포트: 선생님의 말로 쓴 한 쪽짜리 진단 리포트.</b> 문체와 구성을 검토해 학부모용을 새로 썼습니다. 레벨 체계, 문항, 채점 방식, 저장된 평가 결과는 그대로이고, 선생님용도 그대로입니다(강점과 보완할 점의 문장만 더 조심스럽게 고쳤습니다). 제목은 <b>영어 학습 진단 리포트</b> · English Learning Assessment이고 학생 이름과 평가일이 나옵니다. 레벨 글자, 점수, 개수는 여전히 없습니다. <b>영역별 학습 진단</b>은 Reading, Listening, Speaking, Writing, Grammar, Vocabulary, Phonics 순서이고, 영어 이름 아래 한국어 이름을 붙여 영역마다 한 문장으로 적습니다. 읽기는 답에서 확인된 내용으로 씁니다(잘 푼 문항 유형과 연습이 필요한 유형). 나머지 영역은 그 수준의 문장을 "익히고 있습니다", "능력을 기르고 있습니다"처럼 배우는 중인 모습으로 적어, 레벨만으로 그 내용을 다 해낸다고 읽히지 않게 했습니다. 이번에 확인하지 않은 것은 영역 아래 작은 글씨 한 줄로 적습니다(이번 평가에 포함되지 않음, 풀다가 멈춤, 이전 평가 내용, 일찍 끝낸 읽기 평가). <b>학습 강점</b>과 <b>보완할 영역</b>은 좌우로 나란히 짧은 구문으로 나오고 세 가지까지이며, 이번 테스트와 이번 회차의 평가에서 확인된 것만 들어갑니다: 독해 문항 유형, 말하기·쓰기 채점표의 항목, 그리고 읽기 결과가 충분히 확인된 경우 이번 회차에 읽기보다 높거나 낮게 나온 영역. 강점이 없을 때 지어내지 않습니다(집중해서 참여했다는 문장은 없앴습니다). <b>독서 수준 및 추천 도서:</b> 알맞은 도서 유형을 적고, 실제로 함께 읽어 본 책은 독립 읽기, 지도 읽기, 추후 도전 도서로 나누어 책마다 AR과 Lexile을 붙입니다. 책 확인 기록이 없으면 유형만 나옵니다. 어림한 지수는 <b>(추정)</b>으로 표시하고("AR 1.9(추정)", 전에는 "AR 약 1.9"), AR로 학년을 말하지 않습니다. <b>권장 학습 방향:</b> 학생마다 짧은 구문 두세 가지를 고릅니다. 독해 문항에서 어려워한 유형이 먼저이고, 말하기·쓰기 채점표에서 가장 약한 항목, 읽기보다 낮게 나온 영역, 수업 레벨 순서입니다. 권장 사항으로 적으며, 추가 수업이나 학생별 별도 계획, 숙제를 약속하지 않습니다. 권장 방향이 이번 평가 결과에서 나온 경우에는 그 아래에 가정에서 부담 없이 해 볼 수 있는 활동을 한두 가지 선택 사항으로 덧붙입니다. 직접 쓰신 내용 옆에는 붙지 않습니다. 직접 쓸 수도 있습니다. 결과 창에 <b>권장 학습 방향</b> 칸이 생겼고, 한 줄에 구문 하나씩 적습니다. <b>자동 제안 채우기</b>를 누르면 앱이 고른 내용에서 시작할 수 있습니다. <b>선생님 코멘트</b>는 지금처럼 결과 창의 관찰 메모(또는 붙여 넣은 <code>이름 | 의견 | 문장</code> 줄)이며 쓰신 그대로 실립니다. 글씨는 전보다 크고, 보통 A4 한 쪽에 인쇄됩니다. 코멘트가 아주 길면 글씨를 줄이지 않고 둘째 쪽으로 넘어갑니다.</dd>
           <dt>v192 · 2026-12-01</dt><dd><b>수업료 PIN: 컴퓨터에서도 묻고, 보고서도 잠급니다.</b> PIN은 태블릿과 휴대폰에서만 물었습니다. 컴퓨터는 내 것으로 보아서, 남의 노트북에서 앱을 열면 묻지 않고 수업료가 보였습니다. 또 수업료 화면만 잠그고, 같은 금액이 나오는 보고서는 잠그지 않았습니다. 이제 내 기기로 표시하지 않은 <b>모든 기기에서 묻고</b>(설정 → 계정 → <b>내 기기입니다 — 여기서는 묻지 않음</b>, 켤 때 PIN 필요), <b>수업료</b>와 <b>보고서</b>를 열 때 PIN을 묻습니다. PIN이 걸린 기기에서는 대시보드가 금액을 가린 채로 시작하고, 잠긴 화면은 떠나거나 앱을 내려 두면 닫힙니다(컴퓨터에서는 다른 탭으로 넘어가는 것도 포함). PIN을 만들어도 그 기기가 내 기기로 표시되지 않습니다. 전에 내 기기로 표시해 둔 컴퓨터는 그대로이니, 묻게 하려면 그 컴퓨터에서 스위치를 끄세요. PIN이 없으면 달라지는 것이 없습니다.</dd>
           <dt>v191 · 2026-12-01</dt><dd><b>학부모용 리포트: 더 쉬운 말로.</b> 학부모용이 딱딱하게 읽혔습니다. 영역마다 어떻게 확인했는지를 같은 식의 줄("…문제를 풀었습니다")로 되풀이했고, 읽기는 "…하는 단계입니다"로 끝났으며, 문법·파닉스 줄에는 용어(be동사, 단문, 모음팀, 다음절)가 많았습니다. 이제 영역마다 레벨별로 일상적인 말로 쓴 한 문장이 있습니다. 문법과 파닉스는 용어 대신 예(am·is·are, cake·bike)를 들어 학생이 무엇을 하는지 말합니다. 읽기는 온전한 문장 뒤에 "이 정도 글에 익숙해지는 중입니다" 같은 말이 붙고, 어떻게 확인했는지는 목록 아래 <b>한 줄</b>로 한 번만 적습니다(문제를 풀어 확인한 영역, 수업에서 직접 본 영역). <b>책:</b> 한 줄에 한 권씩 제목 뒤에 지수를 붙이고 범위 줄은 뺐습니다. 목록 아래 설명은 한두 문장으로 줄였습니다 — 그 숫자가 무엇인지, 그리고 학생의 점수가 아니라 책에 매겨진 값이라는 것. 리포트가 말하는 내용은 같습니다. 레벨·점수·개수가 없고, 선생님용은 그대로입니다. 분량이 줄어 한 쪽에 더 여유 있게 들어갑니다. <b>선생님 의견을 한 번에:</b> <b>평가 붙여 넣기</b>가 <b>이름 | 의견 | 문장</b> 줄도 받습니다. 줄마다 그 학생의 가장 최근에 끝난 테스트의 메모로 들어갑니다. 결과 창의 <b>관찰 메모</b>에 보이는 바로 그 메모라 거기서 고칠 수 있고, 리포트에는 "선생님 의견"으로 인쇄됩니다. 확인을 누르면 의견이 어느 테스트에 들어가는지, 있던 메모를 바꾸는지 보여 주고, 실행 취소를 누르면 전의 메모로 돌아갑니다.</dd>
@@ -2887,7 +2892,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 
         <!-- Maintainers: keep this Korean copy in step with the English one above. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          설명서 기준 버전: <b>v193</b> · 자주 묻는 질문 기준일: <b>2026-12-01</b><br/>
+          설명서 기준 버전: <b>v194</b> · 자주 묻는 질문 기준일: <b>2026-12-01</b><br/>
           (앱 사용 방법이 바뀌는 릴리스마다 "새로운 기능"에 한 줄을 더하고 이 버전을 올립니다)
         </p>
 
@@ -2909,6 +2914,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
     <input type="text" id="bk-search" placeholder="Search…" data-i18n-ph oninput="renderBooks()" class="u-w-220"/>
     <div class="fbar-right">
       <span id="bk-count" class="cell-muted2"></span>
+      <button class="btn" onclick="wsOpen()" data-i18n><i class="ti ti-printer"></i> Print study sheets</button>
       <button class="btn btn-p" onclick="openBookModal()" data-i18n><i class="ti ti-plus"></i> Add workbook</button>
     </div>
   </div>
@@ -4329,7 +4335,7 @@ const I18N={ko:{
   "By skill":"스킬별 기록",
   "Day of the test":"시험 본 날","The day of the test must be a date up to today.":"시험 본 날은 오늘까지의 날짜여야 합니다.",
   "This test was closed on {end}, but the student took it on {start}. The day is set to {start} — it is saved when you confirm.":"이 테스트는 {end}에 끝내기 처리했지만 학생이 본 날은 {start}입니다. 날짜를 {start}로 맞춰 두었습니다 — 확정하면 저장됩니다.",
-  "Your decision":"선생님 확정","Class level":"수업 레벨","What you noticed (optional)":"관찰 메모 (선택)","Recommended direction — for the parents' report (optional)":"권장 학습 방향 — 학부모용 리포트 (선택)","One short phrase a line, five at most. Left empty, the report picks two or three from what this test showed.":"한 줄에 짧은 구문 하나, 다섯 줄까지. 비워 두면 이번 평가 결과에 따라 리포트가 두세 가지를 고릅니다.","Fill in the suggestion":"자동 제안 채우기","The recommended direction takes five lines at most — there are {n}.":"권장 학습 방향은 다섯 줄까지입니다 — 지금 {n}줄입니다.","Replace what is written with the suggestion?":"적어 둔 내용을 자동 제안으로 바꿀까요?","Confirmed: {lv} · {date}":"확정함: {lv} · {date}",
+  "Your decision":"선생님 확정","Class level":"수업 레벨","What you noticed (optional)":"관찰 메모 (선택)","Recommended direction — for the parents' report (optional)":"권장 학습 방향 — 학부모용 리포트 (선택)","One short phrase a line, five at most. Left empty, the report picks two or three from what this test showed.":"한 줄에 짧은 구문 하나, 다섯 줄까지. 비워 두면 이번 평가 결과에 따라 리포트가 두세 가지를 고릅니다.","Fill in the suggestion":"자동 제안 채우기","Tick at least one kind of sheet.":"종류를 하나 이상 고르세요.","Print study sheets":"학습지 인쇄","Homework check":"숙제 확인","Book or unit":"책 또는 단원","Words":"낱말","One word a line: word | meaning. Leave the meaning out and the children write it. Up to 30 words. Kept on this device for next time.":"한 줄에 낱말 하나: 낱말 | 뜻. 뜻을 비우면 아이들이 직접 씁니다. 30개까지. 다음에 쓰도록 이 기기에 남겨 둡니다.","Word list to learn":"낱말 목록(외우기)","Writing practice":"쓰기 연습","Check quiz":"확인 시험","Quiz answers (teacher)":"시험 정답(선생님용)","Sheet":"종류","For a student — one week to tick at home":"학생용 — 집에서 표시하는 한 주","For the teacher — a class list":"선생님용 — 학생 명단","Students on the list":"명단에 넣을 학생","A day of the week to print":"인쇄할 주의 하루","One piece of homework a line, up to 8. Left empty, the sheet has blank lines to fill in by hand.":"한 줄에 숙제 하나, 8개까지. 비워 두면 손으로 적을 빈 줄이 나옵니다.","Bring in the last homework":"최근 숙제 불러오기","Open to print":"인쇄 창 열기","{n} word(s)":"낱말 {n}개","— a blank name —":"— 이름 빈칸 —","Pick a student first.":"먼저 학생을 고르세요.","No homework is recorded for this student yet.":"이 학생에게 기록된 숙제가 아직 없습니다.","Type at least one word.":"낱말을 하나 이상 적으세요.","A set takes up to {max} words — there are {n}.":"한 묶음은 {max}개까지입니다 — 지금 {n}개입니다.","Check the sheets, then print or save as PDF.":"내용을 확인한 뒤 인쇄하거나 PDF로 저장하세요.","The sheet takes up to {max} lines of homework.":"숙제는 {max}줄까지 들어갑니다.","The recommended direction takes five lines at most — there are {n}.":"권장 학습 방향은 다섯 줄까지입니다 — 지금 {n}줄입니다.","Replace what is written with the suggestion?":"적어 둔 내용을 자동 제안으로 바꿀까요?","Confirmed: {lv} · {date}":"확정함: {lv} · {date}",
   "This is not the app's result ({lv}). Both are kept, side by side.":"앱 결과({lv})와 다르게 확정합니다. 두 값은 따로 저장됩니다.",
   "Confirmed. Class level: {lv}":"확정했습니다. 수업 레벨: {lv}","Confirmed. The class level follows the newest test, so it was not changed.":"확정했습니다. 수업 레벨은 가장 최근 테스트를 따르므로 바꾸지 않았습니다.",
   "Confirmed. The class level will change once this device has synced — a newer test may exist on another device.":"확정했습니다. 다른 기기에 더 최근 테스트가 있을 수 있어서, 수업 레벨은 이 기기의 동기화가 끝나면 바뀝니다.",
@@ -4826,7 +4832,7 @@ const gs=id=>students.find(s=>s.id===id);
 // the device's own timezone or system clock setting — this app is for a Korea-based class
 // schedule, so dates shouldn't shift depending on where/how the computer is configured.
 // Bumped on every release; rendered bottom-left so the running version is always visible.
-const APP_VERSION="v193";
+const APP_VERSION="v194";
 // Korean (and other IME) typing: the Enter that finishes a syllable arrives as a keydown with
 // isComposing (Safari: keyCode 229). Every Enter-to-save/search handler checks this first so the
 // half-typed word is not saved or searched early.
@@ -11407,17 +11413,143 @@ function ltTaskBlocks(dom,kind,levels){
       (wr?`<div class="sh-lines">${"<i></i>".repeat(t.lines)}</div>`:"")+`</section>`);});
   return B;
 }
-function ltPrintDoc(title,note,blocks){
+function ltPrintDoc(title,note,blocks,css){
   const w=window.open("","_blank");                       // inside the click, or popup blockers stop it
   if(!w){alert(tx("Popup blocked. Please allow popups for this site."));return;}
   // every sheet after the first starts a new page
   let n=0;const body=blocks.join("").replace(/<section class="sh-page">/g,m=>n++?`<section class="sh-page brk">`:m);
   w.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>${title}</title>`+
-    `<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet"/><style>${LT_SHEET_CSS}${LT_SEC_CSS}</style></head><body>`+
+    `<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet"/><style>${LT_SHEET_CSS}${LT_SEC_CSS}${css||""}</style></head><body>`+
     `<div class="toolbar"><button onclick="window.print()">${escapeAttr(tx("Print"))}</button><span>${escapeAttr(note)}</span></div>`+
     `<div class="paper">${body}</div></body></html>`);
   w.document.close();
 }
+// ── v194 — sheets to print from the Workbooks page: a vocabulary set, and a homework check sheet ──
+// Vocabulary: the teacher types the words she picked from a book, one a line ("word | 뜻" — the
+// meaning may be left out, then the children write it). Nothing of a book's text is kept or
+// printed, only her words. From them: a list to learn, a page to practise writing, a quiz to check
+// the homework at the next lesson, and its key. What is typed is remembered on this device only
+// (WS_KEY) so next week's quiz can be printed again — it is not part of the account's data.
+// Homework check: a week's sheet for one student to tick at home, or a class list for the teacher.
+// The sheets are for children and parents: Korean with English, whatever language the screens use.
+const WS_KEY="cd_ws_draft",WS_MAX=30,WS_HW_MAX=8;
+function wsDraft(){try{const o=JSON.parse(localStorage.getItem(WS_KEY)||"{}");return o&&typeof o==="object"&&!Array.isArray(o)?o:{};}catch(e){return {};}}
+function wsDraftSave(patch){try{localStorage.setItem(WS_KEY,JSON.stringify({...wsDraft(),...patch}));}catch(e){}}
+// lines → [{w,m}]: "word | meaning" (a tab or " = " will do too); blank lines and repeats are dropped
+function wsParse(text){
+  const seen=new Set(),out=[];
+  String(text==null?"":text).replace(/\r/g,"").split("\n").forEach(line=>{
+    const p=line.split(/\s*\|\s*|\t+|\s+=\s+/),w=(p[0]||"").trim().replace(/\s+/g," ").slice(0,40),m=p.slice(1).join(" ").trim().replace(/\s+/g," ").slice(0,60);
+    const k=w.toLowerCase();if(!w||seen.has(k))return;seen.add(k);out.push({w,m});});
+  return out;
+}
+// The same order every time for the same words, so a quiz and a key printed apart agree.
+function wsShuffle(list){
+  let h=2166136261;list.forEach(x=>{for(const c of x.w)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;});
+  const a=list.slice();for(let i=a.length-1;i>0;i--){h=(Math.imul(h,1664525)+1013904223)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+// the quiz: words with a meaning are asked both ways (meaning → word for the first half, word →
+// meaning for the rest); words without one are dictated
+function wsQuiz(list){
+  const sh=wsShuffle(list),withM=sh.filter(x=>x.m),half=Math.ceil(withM.length/2);
+  return {toWord:withM.slice(0,half),toMeaning:withM.slice(half),dictate:sh.filter(x=>!x.m)};
+}
+const WS_CSS=`.ws-guide{font:13px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--muted);margin:0 0 10px}
+.ws-t{border-collapse:collapse;width:100%;font-size:16px}.ws-t th,.ws-t td{border:1px solid var(--rule);padding:7px 10px;text-align:left}.ws-t tr{break-inside:avoid}
+.ws-t th{background:var(--bg);font:600 12.5px system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;text-align:center}
+.ws-t td.n{width:34px;text-align:center;color:var(--muted);font-size:13px}.ws-t td.w{font-weight:700;font-size:18px}.ws-t td.m,.ws-t td.i{font:14.5px system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.ws-t th{word-break:keep-all}.ws-t td.c{width:78px;text-align:center}.ws-t .tk{width:66px}.ws-t td.b{height:40px}.ws-t td.i{height:40px}.ws-t td.d{width:42px;text-align:center}.ws-t td.s{width:150px;font:14.5px system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.ws-box{display:inline-block;width:17px;height:17px;border:1.5px solid var(--ink);border-radius:3px;vertical-align:middle}
+.ws-h3{font:600 14px system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;margin:16px 0 6px}
+.ws-q{display:grid;grid-template-columns:1fr 1fr;gap:2px 30px;font-size:16px;margin-bottom:8px}.ws-q div{display:flex;align-items:flex-end;gap:8px;padding:10px 0;break-inside:avoid}
+.ws-q i{flex:1;border-bottom:1px solid var(--ink);min-width:70px;height:22px}.ws-q b{font-weight:700}.ws-q .k{font:14.5px system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}.ws-q .n{color:var(--muted);font-size:13px;min-width:20px}
+.ws-sign{display:flex;gap:28px;margin-top:20px;font:13.5px system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}.ws-sign span{flex:1;border-bottom:1px solid var(--ink);padding-bottom:24px}
+@media(max-width:560px){.ws-q{grid-template-columns:1fr}.ws-t{font-size:14px}.ws-t td.w{font-size:16px}.ws-t td.s{width:auto}}`;
+const wsHead=(left,mid,right)=>`<div class="sh-head"><div class="sh-brand">${left}</div><div class="sh-title">${mid}</div><div class="sh-name">${right}</div></div>`;
+// the vocabulary sheets, in the order they are used: learn, practise, be checked, the key
+function wsVocabBlocks(title,list,want){
+  const e=escapeAttr,t=e(title||"Words"),B=[],name="Name ______________";
+  if(want.list)B.push(`<section class="sh-page">${wsHead(t,"Words to learn · 낱말 익히기",name)}<p class="ws-guide">낱말을 소리 내어 읽고 뜻을 익혀요. 읽을 수 있으면 첫째 칸에, 뜻을 알면 둘째 칸에 ✓ 해요.</p>`+
+    `<table class="ws-t"><tr><th></th><th>Word 낱말</th><th>Meaning 뜻</th><th>읽어요</th><th>뜻을 알아요</th></tr>${list.map((x,i)=>`<tr><td class="n">${i+1}</td><td class="w">${e(x.w)}</td><td class="m">${e(x.m)}</td><td class="c"><span class="ws-box"></span></td><td class="c"><span class="ws-box"></span></td></tr>`).join("")}</table></section>`);
+  if(want.practice)B.push(`<section class="sh-page">${wsHead(t,"Look, cover, write · 쓰기 연습",name)}<p class="ws-guide">낱말을 보고, 가리고, 써 보고, 맞는지 확인해요. 세 번 써요.</p>`+
+    `<table class="ws-t"><tr><th></th><th>Word 낱말</th><th>1</th><th>2</th><th>3</th></tr>${list.map((x,i)=>`<tr><td class="n">${i+1}</td><td class="w">${e(x.w)}</td><td class="b"></td><td class="b"></td><td class="b"></td></tr>`).join("")}</table></section>`);
+  const q=wsQuiz(list);let n=0;
+  if(want.quiz)B.push(`<section class="sh-page">${wsHead(t,"Word check · 낱말 확인",name+" &nbsp; Score ____ / "+list.length)}`+
+    (q.toWord.length?`<div class="ws-h3">뜻을 보고 낱말을 영어로 써요.</div><div class="ws-q">${q.toWord.map(x=>`<div><span class="n">${++n}</span><span class="k">${e(x.m)}</span><i></i></div>`).join("")}</div>`:"")+
+    (q.toMeaning.length?`<div class="ws-h3">낱말을 보고 뜻을 써요.</div><div class="ws-q">${q.toMeaning.map(x=>`<div><span class="n">${++n}</span><b>${e(x.w)}</b><i></i></div>`).join("")}</div>`:"")+
+    (q.dictate.length?`<div class="ws-h3">선생님이 불러 주는 낱말을 받아 써요.</div><div class="ws-q">${q.dictate.map(()=>`<div><span class="n">${++n}</span><i></i></div>`).join("")}</div>`:"")+`</section>`);
+  if(want.key){let k=0;B.push(`<section class="sh-page">${wsHead(t,"낱말 확인 정답 · 선생님용","")}<table class="ws-t"><tr><th></th><th>문제</th><th>정답</th></tr>`+
+    q.toWord.map(x=>`<tr><td class="n">${++k}</td><td class="m">${e(x.m)}</td><td class="w">${e(x.w)}</td></tr>`).join("")+
+    q.toMeaning.map(x=>`<tr><td class="n">${++k}</td><td class="w">${e(x.w)}</td><td class="m">${e(x.m)}</td></tr>`).join("")+
+    q.dictate.map(x=>`<tr><td class="n">${++k}</td><td class="m">받아쓰기 — 불러 줄 낱말</td><td class="w">${e(x.w)}</td></tr>`).join("")+`</table></section>`);}
+  return B;
+}
+// Monday of the week a day is in, and the seven days from it ("12/1")
+function wsWeek(day){
+  const p=String(day||"").split("-").map(Number),ok=p.length===3&&p.every(Number.isFinite),d=ok?new Date(p[0],p[1]-1,p[2]):new Date();
+  const mon=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7));
+  return [0,1,2,3,4,5,6].map(i=>{const x=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i);return (x.getMonth()+1)+"/"+x.getDate();});
+}
+const wsLines=(text,max)=>String(text==null?"":text).replace(/\r/g,"").split("\n").map(x=>x.trim().replace(/\s+/g," ").slice(0,60)).filter(Boolean).slice(0,max);
+function wsHwBlocks(kind,o){
+  const e=escapeAttr,days=wsWeek(o.week),DN=["월","화","수","목","금","토","일"],items=o.items.length?o.items:["","","","",""];
+  if(kind==="class"){
+    // the teacher's list: a row a student, a column a piece of homework (or eight empty ones to date by hand)
+    const cols=o.items.length?o.items:["","","","","","","",""],names=o.names.length?o.names:Array(12).fill("");
+    return [`<section class="sh-page">${wsHead("Homework check · 숙제 확인표","선생님용",e(days[0]+" – "+days[6]))}<p class="ws-guide">○ 다 함 &nbsp; △ 일부 &nbsp; × 안 함 &nbsp; — 빈칸에 적어요.</p>`+
+      `<table class="ws-t"><tr><th>이름</th>${cols.map(c=>`<th>${e(c)||"&nbsp;"}</th>`).join("")}</tr>${names.map(nm=>`<tr><td class="s">${e(nm)}</td>${cols.map(()=>`<td class="b"></td>`).join("")}</tr>`).join("")}</table></section>`];
+  }
+  return [`<section class="sh-page">${wsHead("Homework check · 숙제 확인표",e(days[0]+" – "+days[6]),"Name "+(o.name?`<b>${e(o.name)}</b>`:"______________"))}<p class="ws-guide">숙제를 한 날에 ✓ 해요. 다음 수업에 가져와요.</p>`+
+    `<table class="ws-t"><tr><th>Homework 숙제</th>${days.map((d,i)=>`<th>${DN[i]}<br>${e(d)}</th>`).join("")}<th class="tk">선생님 확인</th></tr>${items.map(x=>`<tr><td class="i">${e(x)}</td>${days.map(()=>`<td class="d"><span class="ws-box"></span></td>`).join("")}<td class="tk"></td></tr>`).join("")}</table>`+
+    `<div class="ws-sign"><span>부모님 확인</span><span>선생님 한마디</span></div></section>`];
+}
+let wsMode="vocab";
+function wsTab(k){
+  wsMode=k==="hw"?"hw":"vocab";
+  ["vocab","hw"].forEach(x=>{const on=x===wsMode,p=document.getElementById("ws-"+x),b=document.getElementById("ws-tab-"+x);if(p)p.hidden=!on;if(b){b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on));}});
+}
+function wsCount(){const el=document.getElementById("ws-count");if(el)el.textContent=tx("{n} word(s)",{n:wsParse(document.getElementById("ws-words")?.value).length});}
+function wsHwKind(){const cls=document.getElementById("ws-hw-kind")?.value==="class";document.getElementById("ws-hw-one").hidden=cls;document.getElementById("ws-hw-all").hidden=!cls;}
+const wsStudents=()=>students.filter(s=>!s.archived&&!s.trial);
+function wsOpen(){
+  const d=wsDraft(),e=escapeAttr,list=wsStudents();
+  document.getElementById("ws-title").value=typeof d.title==="string"?d.title:"";
+  document.getElementById("ws-words").value=typeof d.words==="string"?d.words:"";
+  document.getElementById("ws-hw-items").value=typeof d.items==="string"?d.items:"";
+  document.getElementById("ws-hw-week").value=td();
+  document.getElementById("ws-hw-sid").innerHTML=`<option value="">${e(tx("— a blank name —"))}</option>`+list.map(s=>`<option value="${e(s.id)}">${e(s.name||"")}</option>`).join("");
+  const groups=[...new Set(list.map(s=>s.group).filter(Boolean))].sort();
+  document.getElementById("ws-hw-group").innerHTML=`<option value="">${e(tx("All students"))}</option>`+groups.map(g=>`<option value="${e(g)}">${e(g)}</option>`).join("");
+  wsCount();wsHwKind();wsTab(wsMode);openModal("mo-ws");
+}
+// the homework that student was last given, as lines to edit
+function wsHwLast(){
+  const sid=document.getElementById("ws-hw-sid")?.value,box=document.getElementById("ws-hw-items");if(!box)return;
+  if(!sid){showToast(tx("Pick a student first."));return;}
+  const last=homeworkBefore(sid,null).map(h=>String(h.content||"").trim()).filter(Boolean);
+  if(!last.length){showToast(tx("No homework is recorded for this student yet."));return;}
+  box.value=last.slice(0,WS_HW_MAX).join("\n");
+}
+function wsPrint(){
+  if(wsMode==="vocab"){
+    const title=(document.getElementById("ws-title")?.value||"").trim().slice(0,80),raw=document.getElementById("ws-words")?.value||"",list=wsParse(raw);
+    if(!list.length){showToast(tx("Type at least one word."));document.getElementById("ws-words")?.focus();return;}
+    if(list.length>WS_MAX){showToast(tx("A set takes up to {max} words — there are {n}.",{max:WS_MAX,n:list.length}));document.getElementById("ws-words")?.focus();return;}
+    const want={};["list","practice","quiz","key"].forEach(k=>want[k]=!!document.getElementById("ws-s-"+k)?.checked);
+    if(!Object.values(want).some(Boolean)){showToast(tx("Tick at least one kind of sheet."));return;}
+    wsDraftSave({title,words:raw.slice(0,4000)});
+    ltPrintDoc(escapeAttr("words-"+(title||"set")),tx("Check the sheets, then print or save as PDF."),wsVocabBlocks(title,list,want),WS_CSS);
+    return;
+  }
+  const kind=document.getElementById("ws-hw-kind")?.value==="class"?"class":"one",raw=document.getElementById("ws-hw-items")?.value||"",items=wsLines(raw,WS_HW_MAX+1);
+  if(items.length>WS_HW_MAX){showToast(tx("The sheet takes up to {max} lines of homework.",{max:WS_HW_MAX}));document.getElementById("ws-hw-items")?.focus();return;}
+  const s=students.find(x=>x.id===document.getElementById("ws-hw-sid")?.value),g=document.getElementById("ws-hw-group")?.value||"";
+  wsDraftSave({items:raw.slice(0,1000)});
+  ltPrintDoc("homework-check",tx("Check the sheets, then print or save as PDF."),
+    wsHwBlocks(kind,{week:document.getElementById("ws-hw-week")?.value||td(),items,name:s?s.name||"":"",names:wsStudents().filter(x=>!g||x.group===g).map(x=>x.name||"")}),WS_CSS);
+}
+
 // ── Start levels (v176) ──
 // The level a student's test begins at is the student's level (group): the start window opens on
 // the level of the last test, else on this, else on B. This window sets it for everyone in one
@@ -19121,6 +19253,32 @@ document.addEventListener("DOMContentLoaded",()=>{
       <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap"><button type="button" class="btn btn-sm" onclick="ltLevelsPaste()" data-i18n>Apply</button><span class="u-hint" id="ltl-res" role="status" style="margin:0"></span></div>
     </details>
     <div class="mf"><span></span><button class="btn" onclick="closeModal('mo-lt-levels')" data-i18n>Close</button></div>
+  </div>
+</div>
+<div class="mo" id="mo-ws">
+  <div class="mb" style="max-width:520px">
+    <div class="mt"><span data-i18n>Print study sheets</span><button class="bic" onclick="closeModal('mo-ws')" title="Close" data-i18n-title><i class="ti ti-x"></i></button></div>
+    <div class="seg" role="group" style="margin-bottom:12px"><button type="button" class="seg-btn" id="ws-tab-vocab" onclick="wsTab('vocab')" data-i18n>Vocabulary</button><button type="button" class="seg-btn" id="ws-tab-hw" onclick="wsTab('hw')" data-i18n>Homework check</button></div>
+    <div id="ws-vocab">
+      <div class="fg"><label for="ws-title" data-i18n>Book or unit</label><input type="text" id="ws-title" maxlength="80"/></div>
+      <div class="fg"><label for="ws-words" data-i18n>Words</label><textarea id="ws-words" rows="8" oninput="wsCount()" placeholder="wolf | 늑대&#10;hungry | 배고픈"></textarea>
+        <p class="u-hint"><span data-i18n>One word a line: word | meaning. Leave the meaning out and the children write it. Up to 30 words. Kept on this device for next time.</span> <span id="ws-count"></span></p></div>
+      <div class="fg" style="display:flex;flex-wrap:wrap;gap:6px 16px">
+        <label class="ws-ck"><input type="checkbox" id="ws-s-list" checked/> <span data-i18n>Word list to learn</span></label>
+        <label class="ws-ck"><input type="checkbox" id="ws-s-practice" checked/> <span data-i18n>Writing practice</span></label>
+        <label class="ws-ck"><input type="checkbox" id="ws-s-quiz" checked/> <span data-i18n>Check quiz</span></label>
+        <label class="ws-ck"><input type="checkbox" id="ws-s-key" checked/> <span data-i18n>Quiz answers (teacher)</span></label>
+      </div>
+    </div>
+    <div id="ws-hw" hidden>
+      <div class="fg"><label for="ws-hw-kind" data-i18n>Sheet</label><select id="ws-hw-kind" onchange="wsHwKind()" data-i18n-opts><option value="one">For a student — one week to tick at home</option><option value="class">For the teacher — a class list</option></select></div>
+      <div class="fg" id="ws-hw-one"><label for="ws-hw-sid" data-i18n>Student</label><select id="ws-hw-sid"></select></div>
+      <div class="fg" id="ws-hw-all" hidden><label for="ws-hw-group" data-i18n>Students on the list</label><select id="ws-hw-group"></select></div>
+      <div class="fg"><label for="ws-hw-week" data-i18n>A day of the week to print</label><input type="date" id="ws-hw-week"/></div>
+      <div class="fg"><label for="ws-hw-items" data-i18n>Homework</label><textarea id="ws-hw-items" rows="5" placeholder="Read the book aloud&#10;Words: learn 1–10"></textarea>
+        <p class="u-hint"><span data-i18n>One piece of homework a line, up to 8. Left empty, the sheet has blank lines to fill in by hand.</span> <button type="button" class="btn btn-sm" onclick="wsHwLast()" data-i18n>Bring in the last homework</button></p></div>
+    </div>
+    <div class="mf"><button class="btn" onclick="closeModal('mo-ws')" data-i18n>Cancel</button><button class="btn btn-p" onclick="wsPrint()" data-i18n>Open to print</button></div>
   </div>
 </div>
 <div class="mo" id="mo-lt-sheets">
