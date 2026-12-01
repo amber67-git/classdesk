@@ -10013,30 +10013,31 @@ const LT_BOOK_FIGS=[
   {t:["Hey, Little Ant"],ar:"2.5"},
 ];
 const LT_BOOK_FIG_IX=(()=>{const m=new Map();LT_BOOK_FIGS.forEach(f=>f.t.forEach(t=>{m.set(normTitle(t),f);if(f.bare!==false)m.set(ltBkBare(t),f);}));return m;})();
-const ltBkBuiltin=t=>LT_BOOK_FIG_IX.get(normTitle(t))||LT_BOOK_FIG_IX.get(ltBkBare(t))||null;
+const ltBkBuiltin=t=>{const f=LT_BOOK_FIG_IX.get(normTitle(t))||LT_BOOK_FIG_IX.get(ltBkBare(t))||null;return f&&f.need&&!f.need.test(normTitle(t))?null:f;};
 // The figures of one book of the library: {ar, lx} as numbers (NaN when it has none or it is out of
 // range) and `text` as printed beside a title — "AR 1.6 · 320L"; a BR Lexile is printed as it is.
 // `own` (optional): the built-in figures of a starter test book — each used only where the Books page
 // has none of its own.
+// `about`: the AR shown is an estimate (a built-in entry marked `about`) — printed as "AR 약 1.2".
 function ltBkFig(b,own){
   const arOf=v=>{const a=parseFloat(v);return isFinite(a)&&a>=0&&a<=13?a:NaN;};
-  let ar=b?arOf(b.arLevel):NaN,lex=b?b.lexile:"";
-  if(!isFinite(ar)&&own&&own.ar)ar=arOf(own.ar);
+  let ar=b?arOf(b.arLevel):NaN,lex=b?b.lexile:"",about=false;
+  if(!isFinite(ar)&&own&&own.ar){ar=arOf(own.ar);about=!!own.about&&isFinite(ar);}
   if(!isFinite(ltLexile(lex))&&!ltLexBR(lex)&&own&&own.lx)lex=own.lx;
   const lx=ltLexile(lex),br=ltLexBR(lex);
-  const parts=[];if(isFinite(ar))parts.push("AR "+ar.toFixed(1));if(isFinite(lx))parts.push(lx+"L");else if(br)parts.push(String(lex).trim().toUpperCase().replace(/\s+/g,"").replace(/(\d)$/,"$1L"));
-  return {ar,lx,br,text:parts.join(" · ")};
+  const parts=[];if(isFinite(ar))parts.push("AR "+(about?"약 ":"")+ar.toFixed(1));if(isFinite(lx))parts.push(lx+"L");else if(br)parts.push(String(lex).trim().toUpperCase().replace(/\s+/g,"").replace(/(\d)$/,"$1L"));
+  return {ar,lx,br,about,text:parts.join(" · ")};
 }
 function ltBkLevels(titles){
-  const ix=ltBkIndex(),ar=[],lx=[],figs=[];let known=0;
-  titles.forEach(t=>{const f=ltBkFig(ix.find(t),ltBkBuiltin(t));figs.push(f.text);
+  const ix=ltBkIndex(),ar=[],lx=[],figs=[];let known=0,nAbout=0;
+  titles.forEach(t=>{const f=ltBkFig(ix.find(t),ltBkBuiltin(t));figs.push(f.text);if(f.about)nAbout++;
     if(isFinite(f.ar))ar.push(f.ar);if(isFinite(f.lx))lx.push(f.lx);if(f.text)known++;});
   const span=(v,f)=>{if(!v.length)return "";const lo=Math.min(...v),hi=Math.max(...v);return lo===hi?f(lo):f(lo)+"~"+f(hi);};
   const parts=[];
   if(ar.length)parts.push("AR "+span(ar,x=>x.toFixed(1)));
   if(lx.length)parts.push("Lexile "+span(lx,x=>String(x))+"L");
   // figs: the figure text of each title, in the order given ("" = none) · nAr/nLx: how many books have one
-  return {text:parts.join(" · "),known,missing:titles.length-known,figs,nAr:ar.length,nLx:lx.length};
+  return {text:parts.join(" · "),known,missing:titles.length-known,figs,nAr:ar.length,nLx:lx.length,nAbout};
 }
 const LT_BK_KO={easy:"혼자 읽기 편한 책",learn:"수업에서 함께 읽기 알맞은 책",hard:"조금 더 뒤에 읽을 책"};
 const LT_BK_REPORT_MAX=4;        // titles a band shows in the report; the rest is counted
@@ -11947,12 +11948,13 @@ function ltParentBlocks(s,a){
   // v190: the titles stay, each with its own figures beside it, so a parent can look for books like
   // them; a band with figures for more than one book also says the range. Under the list: what the
   // figures mean and how to use them — only for the figures that are shown.
-  let books=`<p class="rp-bk"><b>지금 알맞은 책</b><span>${e(LT_PR_BOOK[fin]||rec.reading)}</span></p>`,nAr=0,nLx=0;
-  if(bk.n)books+=LT_BK_BANDS.filter(b=>bk.by[b].length).map(b=>{const t=bk.by[b],lv=ltBkLevels(t),more=t.length-LT_BK_REPORT_MAX;nAr+=lv.nAr;nLx+=lv.nLx;
+  let books=`<p class="rp-bk"><b>지금 알맞은 책</b><span>${e(LT_PR_BOOK[fin]||rec.reading)}</span></p>`,nAr=0,nLx=0,nAbout=0;
+  if(bk.n)books+=LT_BK_BANDS.filter(b=>bk.by[b].length).map(b=>{const t=bk.by[b],lv=ltBkLevels(t),more=t.length-LT_BK_REPORT_MAX;nAr+=lv.nAr;nLx+=lv.nLx;nAbout+=lv.nAbout;
     return `<p class="rp-bk"><b>${LT_BK_KO[b]}</b><span>${t.slice(0,LT_BK_REPORT_MAX).map((x,i)=>e(x)+(lv.figs[i]?` <small class="rp-lv">${e(lv.figs[i])}</small>`:"")).join(", ")}${more>0?" 등":""}`+
       `${lv.text&&Math.max(lv.nAr,lv.nLx)>1?` <span class="rp-range">→ ${e(lv.text)} 정도</span>`:""}</span></p>`;}).join("");
   const about=nAr||nLx?" "+[nAr?"AR은 책의 글 난이도를 미국 학년으로 나타낸 지수입니다(AR 2.5 = 미국 초등 2학년 중반에 읽는 글).":"",
     nLx?"Lexile은 숫자가 클수록 어려운 글이라는 뜻의 지수입니다.":"",
+    nAbout?"‘약’이 붙은 지수는 그 책의 값이 확인되지 않아 같은 시리즈·같은 단계 책들의 지수로 어림한 값입니다.":"",
     "책을 고르실 때 ‘혼자 읽기 편한 책’과 비슷한 지수는 혼자 읽기에, ‘수업에서 함께 읽기 알맞은 책’과 비슷한 지수는 도움을 받아 읽기에 맞습니다.",
     "책에 매겨진 지수이며 학생의 시험 점수가 아닙니다. SR(스타 리딩)처럼 따로 치르는 시험의 점수는 이 안내에 없습니다."].filter(Boolean).join(" "):"";
   B.push(`<div class="rp-sec"><h3>책 읽기</h3>${books}`+(bk.n?`<p class="rp-small">책을 소리 내어 읽고 읽은 내용을 이야기해 보며 확인했습니다.${about}</p>`:"")+`</div>`);
