@@ -5450,8 +5450,9 @@ function showPage(p){
   document.getElementById("page-"+p)?.classList.add("active");
   document.querySelectorAll(".ni").forEach(n=>{if(n.dataset.page===p)n.classList.add("active");});
   // Untrusted device: leaving Payments or Reports locks them again — coming back asks for the PIN
-  // every time (going from one of the two to the other does not).
-  if(PIN_PAGES.has(curPage)&&!PIN_PAGES.has(p)&&!deviceTrusted())payUnlocked=false;
+  // every time (going from one of the two to the other does not). Any move to another page locks,
+  // so the pass given when a PIN is made or changed in Settings ends with the next page as well.
+  if(!PIN_PAGES.has(p)&&!deviceTrusted())payUnlocked=false;
   document.getElementById("tb-title").textContent=PT[p]||p;
   curPage=p;
   renderTopbarActions(p);
