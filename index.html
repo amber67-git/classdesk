@@ -2293,15 +2293,15 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
     <div class="card" style="margin-bottom:16px">
       <div class="ch"><div class="ct" data-i18n><i class="ti ti-lock"></i>Payments PIN</div></div>
       <div class="cb p">
-        <p class="u-hint" style="margin-bottom:12px" data-i18n>On tablets and phones, opening Payments or revealing hidden amounts on the Dashboard asks for this PIN, and Payments locks again as soon as you leave it. PCs never ask. The PIN applies to every device signed in with this account.</p>
+        <p class="u-hint" style="margin-bottom:12px" data-i18n>Opening Payments or Reports, or revealing hidden amounts on the Dashboard, asks for this PIN — on every device, computers too — and the pages lock again as soon as you leave them. The PIN applies to every device signed in with this account.</p>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <span id="pin-state" class="u-badge">Not set</span>
           <button class="btn btn-sm" onclick="setPayPin()"><i class="ti ti-key"></i> <span id="pin-set-lbl">Set PIN</span></button>
           <button class="btn btn-sm" id="pin-remove-btn" onclick="removePayPin()" style="display:none" data-i18n><i class="ti ti-trash"></i> Remove</button>
         </div>
         <div id="pin-trust-wrap" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid var(--bdr)">
-          <label class="sw"><input id="pin-trust" type="checkbox" onchange="setDeviceTrusted(this.checked)"/><span class="sw-track"></span><span data-i18n>Treat this device as my PC (never ask here)</span></label>
-          <p class="u-hint" style="margin-top:6px" data-i18n>Automatic: PCs never ask, tablets and phones always do. Use this switch only to override that on one device. Turning it on requires the PIN.</p>
+          <label class="sw"><input id="pin-trust" type="checkbox" onchange="setDeviceTrusted(this.checked)"/><span class="sw-track"></span><span data-i18n>This is my own device — never ask here</span></label>
+          <p class="u-hint" style="margin-top:6px" data-i18n>Off: this device asks for the PIN. On: it never asks. Turn it on only on a device nobody else uses. Turning it on requires the PIN.</p>
         </div>
       </div>
     </div>
@@ -2503,7 +2503,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>How do I put ClassDesk on my phone/tablet home screen?</dt><dd>Open the ClassDesk address, then — <b>Android (Chrome):</b> menu ⋮ → <b>Add to home screen</b> (or <b>Install app</b>). <b>iPhone/iPad (Safari):</b> Share button → <b>Add to Home Screen</b>. It then opens full-screen like an app, and still opens without internet. On <b>iPhone/iPad</b> the home-screen app gets its own storage, separate from Safari (on Android it shares Chrome's). Signing in brings back only what is in the cloud; anything you entered in Safari without being signed in stays there, so Export it in Safari (Settings → Backup → Export) and Import it in the home-screen app. If the new app shows the sample students (e.g. a Friday class for a student who moved to Thursday) and no payment marks, it simply isn't signed in yet: <b>sign in once inside it</b> (Settings → Account) and your cloud data replaces the samples. <b>Android says "This app is already installed" but ClassDesk is not on the phone (or "Could not open app")?</b> Android Chrome currently installs only one web app per site address (a known Chrome bug), and ClassDesk shares amber67-git.github.io with the owner's other apps, so another app from that address is installed. Type <code>chrome://webapks</code> in Chrome to see which. First Export a backup (Settings → Backup → Export). Then remove that app (phone Settings → Apps → that app → Uninstall) — if Chrome offers to delete site data or storage, say no: that would erase ClassDesk's data too. Then install ClassDesk from Chrome. StudyDesk moved to its own address (amber-studydesk.netlify.app) on Nov 4, 2026, so a StudyDesk installed from there no longer gets in the way. iPhone/iPad and ClassDesk in a PC browser tab are not affected. An app installed on a PC before v116 keeps working but stops getting icon/name updates; to refresh it, Export a backup, remove it (Chrome: chrome://apps → right-click ClassDesk → Remove, leaving "Also clear data from Chrome" unticked) and install again.</dd>
           <dt>Does anything remind me about fees that never arrived?</dt><dd>Yes. Last month's fees are expected by the <b>10th of this month</b>; from the <b>11th</b> on, if any of them are still outstanding, a popup lists who owes how much when you open the app, and it comes back <b>every 5 days</b> until you mark the money as received. Only the month immediately before the current one is checked, so it stops on its own when the month rolls over. On phones and tablets the names and amounts are left out of the popup — the same privacy rule the Dashboard and the Payments PIN follow — and "Open Payments" takes you straight to that month. The 5-day pause is remembered per device, so dismissing it on the PC doesn't silence the tablet.</dd>
           <dt>Why are the amounts on the Dashboard hidden (₩ •••••)?</dt><dd>Privacy — so students can't see tuition or who hasn't paid. Tap the small <b>eye icon</b> in the "Expected (month)" card to reveal amounts and Paid/Unpaid badges. On phones and tablets they are hidden again every time you leave and reopen the app. On a PC they're shown by default, and your Show/Hide choice is remembered.</dd>
-          <dt>Can I lock the Payments page on the tablet?</dt><dd>Yes — Settings → Account → <b>Payments PIN</b>. Once set, tablets and phones ask for the PIN before Payments opens or hidden amounts are revealed, and Payments locks again the moment you leave it. PCs never ask. The PIN is shared by every device signed in with your account, so set it once on the PC.</dd>
+          <dt>Can I lock the Payments and Reports pages?</dt><dd>Yes — Settings → Account → <b>Payments PIN</b>. Once set, <b>every device</b> — computers as well as tablets and phones — asks for the PIN before <b>Payments</b> or <b>Reports</b> opens or hidden amounts on the Dashboard are revealed; the pages lock again the moment you leave them or put the app away, and the Dashboard starts with its amounts hidden. The PIN is shared by every device signed in with your account, so it also protects the app when you open it on someone else's computer. On a device nobody else uses you can turn on <b>This is my own device — never ask here</b> (it needs the PIN). Until v192 computers never asked; a computer you had marked as yours before still does not — turn that switch off there if it should ask.</dd>
           <dt>How do I change the order of the topics?</dt><dd>On a tablet or computer, <b>drag the row</b> by its ⠿ handle: it appears at the <b>left edge</b> of the row you point at (or of the row you have selected — tap a cell first on a tablet), and there is one at the right end of every row. Drop it where the green line shows. <kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> moves the selected row one place. <b>The weeks stay where they are and the topics move</b>: a topic dragged from week 3 to the top takes week 1, and the topics it passed each move one week down — so the sheet stays in date order with one row a week, and there is nothing to retype. A line at the bottom says where the topic is now, with <b>Undo</b> (or <kbd>Ctrl</kbd>+<kbd>Z</kbd>). Select several rows first to move them together. The month and week travel with the row instead — as in an ordinary spreadsheet — only when the rows it passes have no order to keep: one of them has no month or week, is hidden by a filter or the search box, has its month or week cell merged, or the rows were not in date order to begin with.</dd>
           <dt>A curriculum column is too narrow to read</dt><dd>Drag the thin line on the right edge of that column's heading — like Google Sheets. Double-click the line to fit the column to its text; the ↔ button at the right end of the heading row resets all widths. Each device remembers its own widths.</dd>
           <dt>Editing the curriculum like a spreadsheet</dt><dd>On a tablet or computer: click a cell and type to replace it, or press Enter / F2 / double-click to change what is there (<kbd>Alt</kbd>+<kbd>Enter</kbd> starts a new line, <kbd>Esc</kbd> cancels). Enter, Tab and the arrow keys move; Shift+arrows or dragging selects several cells. <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>V</kbd> copy and paste — blocks from Google Sheets or Excel fill the cells, and rows past the end are added. Delete clears, <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd> undo and redo. <b>Rows:</b> <kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> or drag ⠿ to move a row (the ⠿ is at the left edge of the row you point at or have selected, and at the right end of every row; the weeks stay in place — see “How do I change the order of the topics?”); right-click (or ⋮) to insert, duplicate or delete. <b>Merge</b> joins the selected cells (all, vertically or horizontally); a merged cell keeps the top-left text, and in a vertical merge every week in it shares that text. Moving a row never cuts a merge in half. The palette button colours cells, and <b>Sort</b> puts the rows shown in date order, oldest first. <b>Style:</b> <kbd>Ctrl</kbd>+<kbd>B</kbd> bold, <kbd>Ctrl</kbd>+<kbd>I</kbd> italic, <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>5</kbd> strikethrough (or the B / I / S buttons). <b>Notes:</b> <kbd>Shift</kbd>+<kbd>F2</kbd> or right-click → Insert note; a cell with a note has a small corner mark and shows the note when selected. <b>Find and replace:</b> <kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>H</kbd> or 🔍 — matches are outlined, Enter goes to the next one, and Replace all can be undone in one step (month and week cells are found but not replaced). <b>Filter</b> hides rows by a column's values (only on this device, until you leave the page) and sorts the rows A → Z or Z → A by that column; rows held by a vertical merge stay together. <b>Fill handle:</b> drag the small green square at the corner of the selection down or up to repeat the cells with their colour and style; two week numbers (1, 2) carry on as 3, 4, 5. The line-height button clips each row to 3 lines or 1 line on this device. Every change is saved and synced straight away.</dd>
@@ -2521,6 +2521,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>What's new — recent changes</h3>
         <p>Newest first. Only changes that affect how you use the app are listed. The version you are running is shown at the bottom of the sidebar; if it is older than the top entry here, close the app fully and open it again.</p>
         <dl>
+          <dt>v192 · 2026-12-01</dt><dd><b>Payments PIN: computers ask too, and Reports is locked as well.</b> The PIN was asked on tablets and phones only — a computer was taken to be yours, so the app opened on someone else's laptop showed the fees without a question — and it covered Payments but not Reports, which holds the same figures. Now <b>every device asks</b> unless you mark it as your own (Settings → Account → <b>This is my own device — never ask here</b>, which needs the PIN), and the PIN is asked before <b>Payments</b> or <b>Reports</b> opens. Where a PIN is in force the Dashboard starts with its amounts hidden, and the locked pages close when you leave them or put the app away — on a computer that includes switching to another tab. Making a PIN no longer marks the device as yours. A computer you marked as yours before keeps that mark: turn the switch off there if it should ask. Nothing changes if you have no PIN.</dd>
           <dt>v191 · 2026-12-01</dt><dd><b>Report for parents: plainer words.</b> The parents' copy read stiffly: under every skill the same kind of line said how it was checked ("…문제를 풀었습니다"), reading ended in "…하는 단계입니다", and the grammar and phonics lines were full of terms (be동사, 단문, 모음팀, 다음절). Now each skill has one sentence in everyday words for every level — grammar and phonics say what the student does with examples (am·is·are, cake·bike) instead of naming the term — reading is a full sentence followed by "이 정도 글에 익숙해지는 중입니다" and the like, and how the skills were looked at is said <b>once</b>, in one line under the list (which ones with questions, which ones by your own look in the lesson). <b>Books:</b> one book a line with its figures after the title, no range line, and the note under the list is cut to a sentence or two — what the number is and that it belongs to the book, not to the student. What the report says is the same: no levels, scores or counts, and the teacher's copy is unchanged. The report is shorter, so it fits its one page more easily. <b>Notes in one paste:</b> <b>Paste ratings</b> now also takes lines <b>name | note | text</b> (or 의견): each is put in as that student's note on the newest finished test — the same note the result window shows under <b>What you noticed</b>, where you can change it, and that the report prints as 선생님 의견. Check shows where each note goes and whether it replaces one; Undo puts the earlier note back.</dd>
           <dt>v190 · 2026-12-01</dt><dd><b>Report for parents: book titles with their AR and Lexile, and what the figures mean.</b> Under <b>책 읽기</b> a list of checked books showed either the titles or — when Books had figures — only a range, so a parent could not see which book had which figure, and nothing said what AR is. Now each title stays and carries its own figures ("Smell My Foot! AR 1.7 · 250L"); a list with figures for more than one book also ends with the range. A few lines under the list explain AR (a US school grade: AR 2.5 = the middle of grade 2) and Lexile, how to choose a book by them (like the "comfortable alone" books for reading alone, like the "right for lessons" books for reading with help), that they are the books' figures and not a test score, and that SR is the score of a separate test and is not in the report. Only the figures that are shown are explained. <b>Finding the book:</b> a title typed with a note in brackets at the start or the end — "(ORT: level 5) The Dragon Tree" — is now matched with the book kept in Books without it (and the other way round), so its figures show. <b>Starter test books:</b> eleven of the twelve books of the starter lists carry their published AR (and, where listings agree, Lexile) in the app, so their figures show although Books has none; what you enter in Books wins. <b>Estimates:</b> where the book's own figure could not be confirmed — Mulan (World of Reading 1) and the Oxford Reading Tree stage 5 book The Dragon Tree — the report shows an estimate from books of the same series and stage, marked 약 ("AR 약 1.9"), and says so in one line. The student's own level is still never turned into AR, Lexile or SR, and the rest of the parents' copy has no numbers as before. To fill in a missing figure: Books → the book → AR / Lexile. <b>Day of the test:</b> a test closed with <b>End here and judge</b> was dated the day of the press, so a test taken last week and closed today said today in the report. It is now dated the day the student last worked on it. The result window has a new box, <b>Day of the test</b>, to change the day of any test (not in the future); for a test already closed on a later day it offers the day the test was started, and <b>Confirm the class level</b> saves it.</dd>
           <dt>v189 · 2026-12-01</dt><dd><b>Level test: the result window no longer mentions the 한글 switch.</b> Under the app's result there was a line such as "Korean was switched off during the test — the screen was in English only" (or "switched on"), listed with the points to weigh before confirming a level. It is gone: the switch only says how the screen was set — it may have been left as it was, and you may have explained the question aloud either way — so it is no ground for judging. It never changed a level or a score, and nothing stored is changed; the switch itself works as before.</dd>
@@ -2609,7 +2610,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <!-- Maintainers: every release that changes how the app is used adds a line under "What's new" above
              and sets the version below to APP_VERSION. validate.mjs fails when the two drift apart. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          Guide written against version: <b>v191</b> · FAQ current as of: <b>2026-12-01</b><br/>
+          Guide written against version: <b>v192</b> · FAQ current as of: <b>2026-12-01</b><br/>
           (Each release that changes how the app is used adds a "What's new" line and updates this version)
         </p>
 
@@ -2778,7 +2779,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>휴대폰·태블릿 홈 화면에 ClassDesk를 두려면요?</dt><dd>ClassDesk 주소를 연 다음 — <b>안드로이드(Chrome):</b> 메뉴 ⋮ → <b>홈 화면에 추가</b>(또는 <b>앱 설치</b>). <b>아이폰/아이패드(Safari):</b> 공유 버튼 → <b>홈 화면에 추가</b>. 그러면 앱처럼 전체 화면으로 열리고, 인터넷 없이도 열립니다. <b>아이폰/아이패드</b>에서는 홈 화면 앱이 Safari와 따로 저장 공간을 씁니다(안드로이드는 Chrome과 같이 씁니다). 로그인하면 클라우드에 있는 내용만 돌아오므로, 로그인하지 않은 채 Safari에서 입력한 내용은 Safari에서 내보내기(설정 → 백업 → 내보내기)한 뒤 홈 화면 앱에서 가져오기하세요. 새 앱에 예시 학생(예: 목요일로 옮긴 학생의 금요일 수업)이 보이고 수업료 표시가 없다면 아직 로그인하지 않은 것뿐입니다: <b>그 앱 안에서 한 번 로그인</b>(설정 → 계정)하면 클라우드 데이터가 예시를 대신합니다. <b>안드로이드에서 "이미 설치된 앱입니다"라는데 휴대폰에 ClassDesk가 없거나 "앱을 열 수 없습니다"가 나온다면?</b> 안드로이드 Chrome은 지금 사이트 주소 하나에 웹 앱 하나만 설치하는데(알려진 Chrome 버그), ClassDesk는 amber67-git.github.io를 운영자의 다른 앱과 함께 쓰기 때문에 그 주소의 다른 앱이 설치되어 있는 것입니다. Chrome에 <code>chrome://webapks</code>를 입력하면 어떤 앱인지 볼 수 있습니다. 먼저 백업을 내보내세요(설정 → 백업 → 내보내기). 그다음 그 앱을 삭제합니다(휴대폰 설정 → 애플리케이션 → 그 앱 → 삭제). Chrome이 사이트 데이터나 저장공간도 지울지 물으면 아니요를 누르세요 — 그러면 ClassDesk 데이터도 지워집니다. 그런 다음 Chrome에서 ClassDesk를 설치하세요. StudyDesk는 2026년 11월 4일에 자기 주소(amber-studydesk.netlify.app)로 옮겼으므로, 그 주소에서 설치한 StudyDesk는 더 이상 방해하지 않습니다. 아이폰/아이패드와 PC 브라우저 탭의 ClassDesk는 영향이 없습니다. v116 전에 PC에 설치한 앱은 계속 동작하지만 아이콘·이름이 더 이상 갱신되지 않습니다. 새로 고치려면 백업을 내보내고, 앱을 제거한 뒤(Chrome: chrome://apps → ClassDesk 오른쪽 클릭 → 삭제, "Chrome에서 데이터도 삭제"는 체크하지 않음) 다시 설치하세요.</dd>
           <dt>들어오지 않은 수업료를 알려 주나요?</dt><dd>네. 지난달 수업료는 <b>이번 달 10일</b>까지 받는 것으로 봅니다. <b>11일</b>부터 아직 남은 수업료가 있으면 앱을 열 때 누가 얼마를 내야 하는지 팝업으로 알려 주고, 받은 것으로 표시할 때까지 <b>5일마다</b> 다시 나옵니다. 바로 지난달만 확인하므로 달이 바뀌면 저절로 멈춥니다. 휴대폰과 태블릿에서는 팝업에 이름과 금액을 빼고 보여 줍니다 — 대시보드와 수업료 PIN과 같은 개인정보 규칙입니다. "수업료 열기"를 누르면 그 달로 바로 갑니다. 5일 쉬기는 기기마다 따로 기억하므로 PC에서 닫아도 태블릿에서는 다시 나옵니다.</dd>
           <dt>대시보드의 금액이 왜 가려져 있나요 (₩ •••••)?</dt><dd>개인정보 보호 — 학생들이 수업료나 미납 여부를 보지 못하게 하려는 것입니다. "이달 예상 수업료" 카드의 작은 <b>눈 아이콘</b>을 누르면 금액과 납부/미납 표시가 보입니다. 휴대폰과 태블릿에서는 앱을 나갔다 다시 열 때마다 다시 가려집니다. PC에서는 기본으로 보이고, 보이기/가리기 선택을 기억합니다.</dd>
-          <dt>태블릿에서 수업료 화면을 잠글 수 있나요?</dt><dd>네 — 설정 → 계정 → <b>수업료 PIN</b>. 설정하면 태블릿과 휴대폰에서는 수업료 화면을 열거나 가려진 금액을 볼 때 PIN을 묻고, 수업료 화면을 떠나는 순간 다시 잠깁니다. PC에서는 묻지 않습니다. PIN은 내 계정으로 로그인한 모든 기기가 함께 쓰므로 PC에서 한 번만 설정하면 됩니다.</dd>
+          <dt>수업료와 보고서 화면을 잠글 수 있나요?</dt><dd>네 — 설정 → 계정 → <b>수업료 PIN</b>. 설정하면 태블릿·휴대폰뿐 아니라 컴퓨터까지 <b>모든 기기</b>에서 <b>수업료</b>나 <b>보고서</b> 화면을 열 때, 대시보드의 가려진 금액을 볼 때 PIN을 묻습니다. 화면을 떠나거나 앱을 내려 두면 바로 다시 잠기고, 대시보드는 금액을 가린 채로 시작합니다. PIN은 내 계정으로 로그인한 모든 기기가 함께 쓰므로, 남의 컴퓨터에서 앱을 열었을 때도 보호됩니다. 다른 사람이 쓰지 않는 기기에서는 <b>내 기기입니다 — 여기서는 묻지 않음</b>을 켤 수 있습니다(켤 때 PIN이 필요합니다). v192 전에는 컴퓨터에서 묻지 않았습니다. 전에 내 기기로 표시해 둔 컴퓨터는 지금도 묻지 않으니, 묻게 하려면 그 컴퓨터에서 이 스위치를 끄세요.</dd>
           <dt>주제 순서를 바꾸려면?</dt><dd>태블릿이나 컴퓨터에서 <b>줄을 끌어 옮기면</b> 됩니다. ⠿ 손잡이는 마우스를 올린 줄(또는 고른 줄 — 태블릿에서는 먼저 셀을 누르세요)의 <b>왼쪽 끝</b>에 나타나고, 모든 줄의 오른쪽 끝에도 있습니다. 초록색 선이 보이는 곳에 놓으세요. <kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd>는 고른 줄을 한 칸 옮깁니다. <b>주차는 제자리에 남고 주제가 움직입니다</b>: 3주차 주제를 맨 위로 끌면 그 주제가 1주차가 되고, 지나온 주제들은 한 주씩 뒤로 밀립니다. 그래서 표는 날짜 순서 그대로, 한 주에 한 줄로 남고 숫자를 다시 적을 일이 없습니다. 화면 아래에 주제가 지금 어디인지와 <b>되돌리기</b>가 나옵니다(<kbd>Ctrl</kbd>+<kbd>Z</kbd>도 됩니다). 여러 줄을 먼저 고르면 함께 옮깁니다. 지나가는 줄들에 지킬 순서가 없을 때만 보통 스프레드시트처럼 월·주차가 줄과 함께 움직입니다: 그중에 월이나 주차가 빈 줄이 있거나, 필터·검색으로 가려진 줄이 있거나, 월·주차 칸이 병합되어 있거나, 원래부터 날짜 순서가 아니었을 때입니다.</dd>
           <dt>커리큘럼 열이 좁아서 잘 안 보여요</dt><dd>그 열 제목 오른쪽 끝의 가는 선을 끌어 넓히세요 — Google 스프레드시트처럼요. 선을 두 번 누르면 글에 맞게 너비가 맞춰지고, 제목 줄 오른쪽 끝의 ↔ 버튼은 모든 너비를 처음으로 되돌립니다. 너비는 기기마다 따로 기억합니다.</dd>
           <dt>커리큘럼을 스프레드시트처럼 고치기</dt><dd>태블릿이나 컴퓨터에서: 셀을 누르고 입력하면 내용이 바뀌고, Enter·F2·두 번 누르기로는 있던 내용을 고칩니다(<kbd>Alt</kbd>+<kbd>Enter</kbd>는 줄 바꿈, <kbd>Esc</kbd>는 취소). Enter·Tab·방향키로 이동하고, Shift+방향키나 끌기로 여러 셀을 고릅니다. <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>V</kbd>로 복사·붙여넣기를 하며, Google 스프레드시트나 엑셀에서 복사한 칸을 붙이면 셀이 채워지고 모자란 줄은 새로 생깁니다. Delete는 지우기, <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd>는 실행 취소와 다시 실행입니다. <b>줄:</b> <kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd>나 ⠿를 끌어 줄을 옮기고(⠿는 마우스를 올리거나 고른 줄의 왼쪽 끝과, 모든 줄의 오른쪽 끝에 있습니다. 주차는 제자리에 남습니다 — “주제 순서를 바꾸려면?” 참고), 오른쪽 클릭(또는 ⋮)으로 삽입·복제·삭제합니다. <b>병합</b>은 고른 셀을 하나로 합칩니다(모두·세로·가로). 병합한 셀에는 왼쪽 맨 위 내용이 남고, 세로로 병합하면 그 안의 모든 주가 같은 내용을 씁니다. 줄을 옮겨도 병합이 반으로 잘리지 않습니다. 팔레트 버튼은 셀에 색을 칠하고, <b>정렬</b>은 보이는 줄을 날짜 순서(오래된 것부터)로 놓습니다. <b>글자 모양:</b> <kbd>Ctrl</kbd>+<kbd>B</kbd> 굵게, <kbd>Ctrl</kbd>+<kbd>I</kbd> 기울임, <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>5</kbd> 취소선(또는 B·I·S 버튼). <b>메모:</b> <kbd>Shift</kbd>+<kbd>F2</kbd>나 오른쪽 클릭 → 메모 넣기. 메모가 있는 셀은 모서리에 작은 표시가 있고, 셀을 고르면 메모가 보입니다. <b>찾기 및 바꾸기:</b> <kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>H</kbd> 또는 🔍. 찾은 셀에 테두리가 생기고 Enter로 다음으로 가며, 모두 바꾸기도 실행 취소 한 번으로 되돌립니다(월·주 칸은 찾기만 하고 바꾸지 않습니다). <b>필터</b>는 한 열의 값으로 줄을 숨기고(이 기기에서, 페이지를 떠날 때까지), 그 열 기준으로 오름차순·내림차순 정렬도 합니다. 세로 병합으로 묶인 줄은 함께 움직입니다. <b>채우기 핸들:</b> 고른 칸 모서리의 작은 초록 네모를 아래나 위로 끌면 색과 글자 모양까지 그대로 반복됩니다. 주차 두 개(1, 2)를 끌면 3, 4, 5로 이어집니다. 줄 높이 버튼은 이 기기에서 줄마다 3줄이나 1줄까지만 보이게 합니다. 바꾼 내용은 바로 저장되고 동기화됩니다.</dd>
@@ -2794,6 +2795,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>새로운 기능 — 최근 변경 사항</h3>
         <p>최신순입니다. 앱을 쓰는 방법이 달라진 변경만 적었습니다. 지금 쓰는 버전은 사이드바 맨 아래에 나옵니다. 여기 맨 위 항목보다 낮다면 앱을 완전히 닫았다가 다시 여세요.</p>
         <dl>
+          <dt>v192 · 2026-12-01</dt><dd><b>수업료 PIN: 컴퓨터에서도 묻고, 보고서도 잠급니다.</b> PIN은 태블릿과 휴대폰에서만 물었습니다. 컴퓨터는 내 것으로 보아서, 남의 노트북에서 앱을 열면 묻지 않고 수업료가 보였습니다. 또 수업료 화면만 잠그고, 같은 금액이 나오는 보고서는 잠그지 않았습니다. 이제 내 기기로 표시하지 않은 <b>모든 기기에서 묻고</b>(설정 → 계정 → <b>내 기기입니다 — 여기서는 묻지 않음</b>, 켤 때 PIN 필요), <b>수업료</b>와 <b>보고서</b>를 열 때 PIN을 묻습니다. PIN이 걸린 기기에서는 대시보드가 금액을 가린 채로 시작하고, 잠긴 화면은 떠나거나 앱을 내려 두면 닫힙니다(컴퓨터에서는 다른 탭으로 넘어가는 것도 포함). PIN을 만들어도 그 기기가 내 기기로 표시되지 않습니다. 전에 내 기기로 표시해 둔 컴퓨터는 그대로이니, 묻게 하려면 그 컴퓨터에서 스위치를 끄세요. PIN이 없으면 달라지는 것이 없습니다.</dd>
           <dt>v191 · 2026-12-01</dt><dd><b>학부모용 리포트: 더 쉬운 말로.</b> 학부모용이 딱딱하게 읽혔습니다. 영역마다 어떻게 확인했는지를 같은 식의 줄("…문제를 풀었습니다")로 되풀이했고, 읽기는 "…하는 단계입니다"로 끝났으며, 문법·파닉스 줄에는 용어(be동사, 단문, 모음팀, 다음절)가 많았습니다. 이제 영역마다 레벨별로 일상적인 말로 쓴 한 문장이 있습니다. 문법과 파닉스는 용어 대신 예(am·is·are, cake·bike)를 들어 학생이 무엇을 하는지 말합니다. 읽기는 온전한 문장 뒤에 "이 정도 글에 익숙해지는 중입니다" 같은 말이 붙고, 어떻게 확인했는지는 목록 아래 <b>한 줄</b>로 한 번만 적습니다(문제를 풀어 확인한 영역, 수업에서 직접 본 영역). <b>책:</b> 한 줄에 한 권씩 제목 뒤에 지수를 붙이고 범위 줄은 뺐습니다. 목록 아래 설명은 한두 문장으로 줄였습니다 — 그 숫자가 무엇인지, 그리고 학생의 점수가 아니라 책에 매겨진 값이라는 것. 리포트가 말하는 내용은 같습니다. 레벨·점수·개수가 없고, 선생님용은 그대로입니다. 분량이 줄어 한 쪽에 더 여유 있게 들어갑니다. <b>선생님 의견을 한 번에:</b> <b>평가 붙여 넣기</b>가 <b>이름 | 의견 | 문장</b> 줄도 받습니다. 줄마다 그 학생의 가장 최근에 끝난 테스트의 메모로 들어갑니다. 결과 창의 <b>관찰 메모</b>에 보이는 바로 그 메모라 거기서 고칠 수 있고, 리포트에는 "선생님 의견"으로 인쇄됩니다. 확인을 누르면 의견이 어느 테스트에 들어가는지, 있던 메모를 바꾸는지 보여 주고, 실행 취소를 누르면 전의 메모로 돌아갑니다.</dd>
           <dt>v190 · 2026-12-01</dt><dd><b>학부모용 리포트: 책 제목 옆에 AR·Lexile, 그리고 지수 설명.</b> <b>책 읽기</b> 칸은 확인한 책의 제목만 보여 주거나, 도서에 지수가 있으면 범위만 보여 주어서 어느 책이 어느 지수인지 알 수 없었고 AR이 무엇인지도 적혀 있지 않았습니다. 이제 제목은 그대로 두고 책마다 그 책의 지수를 옆에 붙입니다("Smell My Foot! AR 1.7 · 250L"). 지수가 있는 책이 둘 이상인 묶음은 끝에 범위도 나옵니다. 목록 아래 몇 줄로 AR(미국 학년 기준: AR 2.5 = 2학년 중반)과 Lexile이 무엇인지, 책을 고를 때 어떻게 쓰는지("혼자 읽기 편한 책"과 비슷한 지수는 혼자 읽기에, "수업에서 함께 읽기 알맞은 책"과 비슷한 지수는 도움을 받아 읽기에), 책에 매겨진 지수이지 시험 점수가 아니라는 점, SR은 따로 치르는 시험의 점수라 싣지 않는다는 점을 설명합니다. 보이는 지수만 설명합니다. <b>책 찾기:</b> 제목 앞이나 뒤에 "(ORT: level 5) Dragon Tree"처럼 괄호로 붙인 말이 있어도 도서에 그 말 없이 둔 같은 책을 찾아(반대도 같음) 지수가 나옵니다. <b>기본 시험용 책:</b> 기본 목록 12권 중 11권은 출판된 AR(자료가 일치하는 책은 Lexile도)을 앱이 갖고 있어, 도서에 값이 없어도 지수가 나옵니다. 도서에 넣은 값이 우선입니다. <b>어림값:</b> 그 책 자체의 지수가 확인되지 않은 Mulan (World of Reading 1)과 Oxford Reading Tree 5단계의 Dragon Tree는 같은 시리즈·같은 단계 책들로 어림한 값을 "약"과 함께 보여 주고("AR 약 1.9"), 그 뜻을 한 줄로 적습니다. 학생의 레벨을 AR·Lexile·SR로 바꾸지 않는 것은 전과 같고, 학부모용의 나머지 부분에 숫자가 없는 것도 그대로입니다. 빠진 지수 채우기: 도서 → 그 책 → AR / Lexile. <b>시험 본 날:</b> <b>여기서 끝내고 판정</b>으로 닫은 테스트는 누른 날 날짜가 찍혀서, 지난주에 본 테스트를 오늘 닫으면 리포트에 오늘 날짜가 나왔습니다. 이제 학생이 마지막으로 푼 날로 찍힙니다. 결과 창에 <b>시험 본 날</b> 칸이 생겨 어떤 테스트든 날짜를 바꿀 수 있습니다(미래 날짜는 안 됨). 이미 다른 날 닫은 테스트는 시작한 날을 채워 주며, <b>수업 레벨 확정</b>을 누르면 저장됩니다.</dd>
           <dt>v189 · 2026-12-01</dt><dd><b>레벨테스트: 결과 창에서 한글 스위치 메모를 뺐습니다.</b> 앱 결과 아래, 레벨을 확정하기 전에 살펴볼 점들 사이에 "테스트 중에 한글을 껐습니다 — 화면이 영어로만 보였습니다"(또는 "켰습니다") 줄이 있었습니다. 이 줄을 없앴습니다. 스위치는 화면이 어떻게 설정되어 있었는지만 알려 줄 뿐이고 — 끄는 것을 잊었을 수도 있고, 어느 쪽이든 선생님이 문제를 말로 설명해 주셨을 수 있어 — 판단 근거가 되지 못합니다. 이 줄은 원래 레벨이나 점수를 바꾸지 않았고, 저장된 기록도 그대로입니다. 스위치 자체는 전과 같이 작동합니다.</dd>
@@ -2881,7 +2883,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 
         <!-- Maintainers: keep this Korean copy in step with the English one above. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          설명서 기준 버전: <b>v191</b> · 자주 묻는 질문 기준일: <b>2026-12-01</b><br/>
+          설명서 기준 버전: <b>v192</b> · 자주 묻는 질문 기준일: <b>2026-12-01</b><br/>
           (앱 사용 방법이 바뀌는 릴리스마다 "새로운 기능"에 한 줄을 더하고 이 버전을 올립니다)
         </p>
 
@@ -3956,12 +3958,12 @@ const I18N={ko:{
   "Find first lessons":"첫 수업 찾기","Platform lesson · {rate}/h":"플랫폼 수업 · {rate}/시간","Platform lesson · student's rate":"플랫폼 수업 · 학생 수업료","Own lesson · student's rate":"내 수업 · 학생 수업료",
   "Connected for this session":"이번 세션 동안 연결됨","Not connected (you'll be asked to sign in on first use)":"연결 안 됨 (처음 사용할 때 로그인을 요청합니다)","Google Calendar settings saved":"Google 캘린더 설정을 저장했습니다","Google Calendar disconnected":"Google 캘린더 연결을 해제했습니다",
   // settings: account / PIN
-  "Payments PIN":"수업료 PIN","On tablets and phones, opening Payments or revealing hidden amounts on the Dashboard asks for this PIN, and Payments locks again as soon as you leave it. PCs never ask. The PIN applies to every device signed in with this account.":"태블릿과 폰에서는 수업료 페이지를 열거나 대시보드의 숨긴 금액을 볼 때 이 PIN을 묻고, 페이지를 벗어나면 다시 잠깁니다. PC는 묻지 않습니다. PIN은 이 계정으로 로그인한 모든 기기에 적용됩니다.",
-  "Treat this device as my PC (never ask here)":"이 기기를 내 PC로 취급 (여기서는 묻지 않음)","Automatic: PCs never ask, tablets and phones always do. Use this switch only to override that on one device. Turning it on requires the PIN.":"자동 판단: PC는 묻지 않고 태블릿·폰은 항상 묻습니다. 한 기기에서만 그 규칙을 바꾸고 싶을 때 이 스위치를 쓰세요. 켜려면 PIN이 필요합니다.",
+  "Payments PIN":"수업료 PIN","Opening Payments or Reports, or revealing hidden amounts on the Dashboard, asks for this PIN — on every device, computers too — and the pages lock again as soon as you leave them. The PIN applies to every device signed in with this account.":"수업료나 보고서 페이지를 열거나 대시보드의 숨긴 금액을 볼 때 이 PIN을 묻습니다. 컴퓨터를 포함한 모든 기기에서 묻고, 페이지를 벗어나면 다시 잠깁니다. PIN은 이 계정으로 로그인한 모든 기기에 적용됩니다.",
+  "This is my own device — never ask here":"내 기기입니다 — 여기서는 묻지 않음","Off: this device asks for the PIN. On: it never asks. Turn it on only on a device nobody else uses. Turning it on requires the PIN.":"끔: 이 기기에서 PIN을 묻습니다. 켬: 묻지 않습니다. 다른 사람이 쓰지 않는 기기에서만 켜세요. 켜려면 PIN이 필요합니다.",
   "Not set":"설정 안 됨","PIN set":"PIN 설정됨","Set PIN":"PIN 설정","Change PIN":"PIN 변경","Set a PIN":"PIN 설정","Enter PIN":"PIN 입력","New PIN (4–8 digits)":"새 PIN (숫자 4–8자리)","Confirm PIN":"PIN 확인",
-  "Enter 4–8 digits.":"숫자 4–8자리를 입력하세요.","The two PINs don't match.":"두 PIN이 다릅니다.","Payments are protected on this device.":"이 기기에서는 수업료 페이지가 보호됩니다.","Wrong PIN — try again.":"PIN이 틀립니다 — 다시 입력하세요.",
-  "Asked on tablets and phones before Payments opens or hidden amounts are revealed. PCs never ask.":"태블릿과 폰에서 수업료 페이지를 열거나 숨긴 금액을 볼 때 묻습니다. PC는 묻지 않습니다.",
-  "Remove the Payments PIN? Every device will open Payments without asking.":"수업료 PIN을 없앨까요? 모든 기기에서 묻지 않고 수업료 페이지가 열립니다.","Not locked — set a PIN":"잠기지 않음 — PIN 설정",
+  "Enter 4–8 digits.":"숫자 4–8자리를 입력하세요.","The two PINs don't match.":"두 PIN이 다릅니다.","Payments and Reports are protected on this device.":"이 기기에서는 수업료와 보고서 페이지가 보호됩니다.","Wrong PIN — try again.":"PIN이 틀립니다 — 다시 입력하세요.",
+  "Asked on every device before Payments or Reports opens or hidden amounts are revealed.":"모든 기기에서 수업료·보고서 페이지를 열거나 숨긴 금액을 볼 때 묻습니다.",
+  "Remove the Payments PIN? Every device will open Payments and Reports without asking.":"수업료 PIN을 없앨까요? 모든 기기에서 묻지 않고 수업료와 보고서 페이지가 열립니다.","Not locked — set a PIN":"잠기지 않음 — PIN 설정",
   "Sign in with Google to enable data sync across your devices. Your sign-in is remembered, so you won't need to log in every time.":"Google로 로그인하면 기기 간에 데이터가 동기화됩니다. 로그인 상태가 유지되므로 매번 로그인하지 않아도 됩니다.",
   "Sign in with Google":"Google로 로그인","☁️ Cloud sync on — every device signed in with this account shares the same data.":"☁️ 클라우드 동기화 켜짐 — 이 계정으로 로그인한 모든 기기가 같은 데이터를 씁니다.","Sign out":"로그아웃","Loading Firebase…":"Firebase 불러오는 중…",
   "(no name)":"(이름 없음)","Firebase hasn't loaded yet. Please try again in a moment.":"Firebase가 아직 로드되지 않았습니다. 잠시 후 다시 시도하세요.","Sign-in failed: {msg}":"로그인 실패: {msg}",
@@ -4820,7 +4822,7 @@ const gs=id=>students.find(s=>s.id===id);
 // the device's own timezone or system clock setting — this app is for a Korea-based class
 // schedule, so dates shouldn't shift depending on where/how the computer is configured.
 // Bumped on every release; rendered bottom-left so the running version is always visible.
-const APP_VERSION="v191";
+const APP_VERSION="v192";
 // Korean (and other IME) typing: the Enter that finishes a syllable arrives as a keydown with
 // isComposing (Safari: keyCode 229). Every Enter-to-save/search handler checks this first so the
 // half-typed word is not saved or searched early.
@@ -4919,9 +4921,9 @@ document.addEventListener("visibilitychange",()=>{
   if(document.visibilityState!=="hidden")return;
   if(!deviceTrusted()){
     payUnlocked=false;
-    if(curPage==="payments"&&settings.payPin)showPage("dashboard");
+    if(PIN_PAGES.has(curPage)&&settings.payPin)showPage("dashboard");
   }
-  if(isTouchDevice()&&!privacyHidden){privacyHidden=true;if(curPage==="dashboard")renderDash();}
+  if((isTouchDevice()||(settings.payPin&&!deviceTrusted()))&&!privacyHidden){privacyHidden=true;if(curPage==="dashboard")renderDash();}
   // An unpaid-fee popup left open with names on it must be masked before the app is seen again
   if(typeof refreshFeeAlert==="function")refreshFeeAlert();
 });
@@ -4931,20 +4933,29 @@ function renderTopbarActions(p){
 // ── Payments PIN ──
 // A student handling the tablet shouldn't be able to open Payments or reveal amounts. The PIN is
 // stored hashed in settings (so every device of this account shares it). It is asked on every
-// device except the ones marked "trusted" (a per-device flag — the owner's own PC), and a
+// device except the ones marked "trusted" (a per-device flag — the owner's own device), and a
 // non-trusted device locks again whenever the app is left.
 let payUnlocked=false;
 const TRUST_KEY="cd_pin_trusted";
-// Rule: tablets and phones (anything touch-capable) always ask; a PC never does. The per-device
-// switch in Settings only overrides that for odd cases (a touchscreen laptop, a tablet with a mouse).
-const touchCapable=()=>window.matchMedia("(pointer:coarse)").matches||(navigator.maxTouchPoints||0)>0;
+// v192 — every device asks unless it was marked as the owner's own. Until now a PC was taken to be
+// the owner's (anything without a touch screen never asked), so the app opened on someone else's
+// laptop, or on a shared computer, showed the fees without a question. A device is trusted only by
+// the switch in Settings, which itself needs the PIN to turn on. The PIN also covers Reports now:
+// that page holds the same figures (fees collected, month by month, per student).
 function deviceTrusted(){
   let f=null;try{f=localStorage.getItem(TRUST_KEY);}catch(e){}
-  if(f==="1")return true;
-  if(f==="0")return false;
-  return !touchCapable();
+  return f==="1";
 }
+const PIN_PAGES=new Set(["payments","reports"]);
 function pinRequired(){return !!settings.payPin&&!deviceTrusted()&&!payUnlocked;}
+// Where a PIN is in force, the amounts on the Dashboard start hidden (a PC used to start with them
+// shown), and a locked page that is on screen is left — at start-up, and when the PIN arrives from
+// another device after sign-in.
+function pinGuard(){
+  if(!settings.payPin||deviceTrusted()||payUnlocked)return;
+  if(!privacyHidden){privacyHidden=true;if(curPage==="dashboard"&&typeof renderDash==="function")try{renderDash();}catch(e){}}
+  if(PIN_PAGES.has(curPage))showPage("dashboard");
+}
 async function setDeviceTrusted(on){
   // Trusting a device is itself protected — otherwise a student could just flip the switch.
   if(on&&!(await verifyPin())){renderPinState();return;}
@@ -4991,7 +5002,7 @@ function pinDialog({title,hint,confirm=false,error=""}){
 async function verifyPin(){
   let error="";
   for(;;){
-    const v=await pinDialog({title:tx("Enter PIN"),hint:tx("Payments are protected on this device."),error});
+    const v=await pinDialog({title:tx("Enter PIN"),hint:tx("Payments and Reports are protected on this device."),error});
     if(v===null)return false;
     if(await sha256Hex(v)===settings.payPin){payUnlocked=true;return true;}
     error=tx("Wrong PIN — try again.");
@@ -5000,17 +5011,18 @@ async function verifyPin(){
 async function setPayPin(){
   const had=!!settings.payPin;
   if(had&&!deviceTrusted()&&!(await verifyPin()))return; // changing it on an untrusted device needs the old one
-  const v=await pinDialog({title:had?tx("Change PIN"):tx("Set a PIN"),hint:tx("Asked on tablets and phones before Payments opens or hidden amounts are revealed. PCs never ask."),confirm:true});
+  const v=await pinDialog({title:had?tx("Change PIN"):tx("Set a PIN"),hint:tx("Asked on every device before Payments or Reports opens or hidden amounts are revealed."),confirm:true});
   if(v===null)return;
   settings.payPin=await sha256Hex(v);
-  // The device you create the PIN on is your own — trust it so the PC doesn't start asking.
-  if(!had){try{localStorage.setItem(TRUST_KEY,"1");}catch(e){}}
+  // v192: making the PIN no longer marks this device as trusted — it asks here too, unless the
+  // switch below is turned on. The one who just typed it is let in for now.
+  payUnlocked=true;
   save();renderPinState();
 }
 async function removePayPin(){
   if(!settings.payPin)return;
   if(!deviceTrusted()&&!(await verifyPin()))return;
-  if(!confirm(tx("Remove the Payments PIN? Every device will open Payments without asking.")))return;
+  if(!confirm(tx("Remove the Payments PIN? Every device will open Payments and Reports without asking.")))return;
   delete settings.payPin;payUnlocked=false;
   save();renderPinState();
 }
@@ -5423,12 +5435,12 @@ function toggleMobileSidebar(){
 
 function showPage(p){
   if(!pageEnabled(p))p="dashboard"; // Settings → Features turned that page off
-  if(p==="payments"&&pinRequired()){
+  if(PIN_PAGES.has(p)&&pinRequired()){
     // Ask for the PIN before touching the page. Cancel must leave the current page as it is —
     // until v80 the Payments page had already been switched in and stayed visible after Cancel.
     document.querySelector(".sb")?.classList.remove("mob-open");
     document.getElementById("mob-overlay")?.classList.remove("show");
-    verifyPin().then(ok=>{if(ok)showPage("payments");});
+    verifyPin().then(ok=>{if(ok)showPage(p);});
     return;
   }
   document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
@@ -5437,8 +5449,9 @@ function showPage(p){
   document.getElementById("mob-overlay")?.classList.remove("show");
   document.getElementById("page-"+p)?.classList.add("active");
   document.querySelectorAll(".ni").forEach(n=>{if(n.dataset.page===p)n.classList.add("active");});
-  // Untrusted device: leaving Payments locks it again — coming back asks for the PIN every time.
-  if(curPage==="payments"&&p!=="payments"&&!deviceTrusted())payUnlocked=false;
+  // Untrusted device: leaving Payments or Reports locks them again — coming back asks for the PIN
+  // every time (going from one of the two to the other does not).
+  if(PIN_PAGES.has(curPage)&&!PIN_PAGES.has(p)&&!deviceTrusted())payUnlocked=false;
   document.getElementById("tb-title").textContent=PT[p]||p;
   curPage=p;
   renderTopbarActions(p);
@@ -17649,7 +17662,7 @@ function afterRemoteApplied(key){
     if(key==="settings")_lastSaved.settings=cmpJson(val);
     else{const m=new Map();val.forEach(r=>m.set(r.id,cmpJson(r)));_lastSaved[key]=m;}
   }finally{syncApplyingRemote=false;}
-  if(key==="settings"){applyFeatures();applyGridHidden();}
+  if(key==="settings"){applyFeatures();applyGridHidden();pinGuard();}
   // Kept values go back up: forgetting what was last saved makes save() see a change, stamp a newer
   // _u and upload the merged copy — which still holds every value the remote device did send.
   if(key==="settings"&&_settingsRepush){_settingsRepush=false;_lastSaved.settings=null;setTimeout(()=>save(),0);}
@@ -18763,6 +18776,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     m.addEventListener("mousedown",e=>{downOnBackdrop=(e.target===m);});
     m.addEventListener("click",e=>{if(downOnBackdrop&&e.target===m)m.classList.remove("show");downOnBackdrop=false;});
   });
+  pinGuard();               // v192: with a PIN in force the Dashboard starts with its amounts hidden
   showPage("dashboard");
   ltOpenAgain();            // v168: closed in the middle of a level test — back to that student's test
   ltLevelsFromLink();       // v181: a list of start levels that came with the address
