@@ -2502,7 +2502,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>I deleted something by mistake</dt><dd>Right after deleting, an <b>Undo</b> button appears at the bottom for 6 seconds. If you missed it, you can recover by Importing a backup file.</dd>
           <dt>How do I put ClassDesk on my phone/tablet home screen?</dt><dd>Open the ClassDesk address, then — <b>Android (Chrome):</b> menu ⋮ → <b>Add to home screen</b> (or <b>Install app</b>). <b>iPhone/iPad (Safari):</b> Share button → <b>Add to Home Screen</b>. It then opens full-screen like an app, and still opens without internet. On <b>iPhone/iPad</b> the home-screen app gets its own storage, separate from Safari (on Android it shares Chrome's). Signing in brings back only what is in the cloud; anything you entered in Safari without being signed in stays there, so Export it in Safari (Settings → Backup → Export) and Import it in the home-screen app. If the new app shows the sample students (e.g. a Friday class for a student who moved to Thursday) and no payment marks, it simply isn't signed in yet: <b>sign in once inside it</b> (Settings → Account) and your cloud data replaces the samples. <b>Android says "This app is already installed" but ClassDesk is not on the phone (or "Could not open app")?</b> Android Chrome currently installs only one web app per site address (a known Chrome bug), and ClassDesk shares amber67-git.github.io with the owner's other apps, so another app from that address is installed. Type <code>chrome://webapks</code> in Chrome to see which. First Export a backup (Settings → Backup → Export). Then remove that app (phone Settings → Apps → that app → Uninstall) — if Chrome offers to delete site data or storage, say no: that would erase ClassDesk's data too. Then install ClassDesk from Chrome. StudyDesk moved to its own address (amber-studydesk.netlify.app) on Nov 4, 2026, so a StudyDesk installed from there no longer gets in the way. iPhone/iPad and ClassDesk in a PC browser tab are not affected. An app installed on a PC before v116 keeps working but stops getting icon/name updates; to refresh it, Export a backup, remove it (Chrome: chrome://apps → right-click ClassDesk → Remove, leaving "Also clear data from Chrome" unticked) and install again.</dd>
           <dt>Does anything remind me about fees that never arrived?</dt><dd>Yes. Last month's fees are expected by the <b>10th of this month</b>; from the <b>11th</b> on, if any of them are still outstanding, a popup lists who owes how much when you open the app, and it comes back <b>every 5 days</b> until you mark the money as received. Only the month immediately before the current one is checked, so it stops on its own when the month rolls over. On phones and tablets the names and amounts are left out of the popup — the same privacy rule the Dashboard and the Payments PIN follow — and "Open Payments" takes you straight to that month. The 5-day pause is remembered per device, so dismissing it on the PC doesn't silence the tablet.</dd>
-          <dt>Why are the amounts on the Dashboard hidden (₩ •••••)?</dt><dd>Privacy — so students can't see tuition or who hasn't paid. Tap the small <b>eye icon</b> in the "Expected (month)" card to reveal amounts and Paid/Unpaid badges. On phones and tablets they are hidden again every time you leave and reopen the app. On a PC they're shown by default, and your Show/Hide choice is remembered.</dd>
+          <dt>Why are the amounts on the Dashboard hidden (₩ •••••)?</dt><dd>Privacy — so students can't see tuition or who hasn't paid. Tap the small <b>eye icon</b> in the "Expected (month)" card to reveal amounts and Paid/Unpaid badges. On phones and tablets they are hidden again every time you leave and reopen the app. On a PC they're shown by default, and your Show/Hide choice is remembered — unless a <b>Payments PIN</b> is set and that PC is not marked as your own device: there they are hidden every time the app is opened, and showing them asks for the PIN.</dd>
           <dt>Can I lock the Payments and Reports pages?</dt><dd>Yes — Settings → Account → <b>Payments PIN</b>. Once set, <b>every device</b> — computers as well as tablets and phones — asks for the PIN before <b>Payments</b> or <b>Reports</b> opens or hidden amounts on the Dashboard are revealed; the pages lock again the moment you leave them or put the app away, and the Dashboard starts with its amounts hidden. The PIN is shared by every device signed in with your account, so it also protects the app when you open it on someone else's computer. On a device nobody else uses you can turn on <b>This is my own device — never ask here</b> (it needs the PIN). Until v192 computers never asked; a computer you had marked as yours before still does not — turn that switch off there if it should ask.</dd>
           <dt>How do I change the order of the topics?</dt><dd>On a tablet or computer, <b>drag the row</b> by its ⠿ handle: it appears at the <b>left edge</b> of the row you point at (or of the row you have selected — tap a cell first on a tablet), and there is one at the right end of every row. Drop it where the green line shows. <kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> moves the selected row one place. <b>The weeks stay where they are and the topics move</b>: a topic dragged from week 3 to the top takes week 1, and the topics it passed each move one week down — so the sheet stays in date order with one row a week, and there is nothing to retype. A line at the bottom says where the topic is now, with <b>Undo</b> (or <kbd>Ctrl</kbd>+<kbd>Z</kbd>). Select several rows first to move them together. The month and week travel with the row instead — as in an ordinary spreadsheet — only when the rows it passes have no order to keep: one of them has no month or week, is hidden by a filter or the search box, has its month or week cell merged, or the rows were not in date order to begin with.</dd>
           <dt>A curriculum column is too narrow to read</dt><dd>Drag the thin line on the right edge of that column's heading — like Google Sheets. Double-click the line to fit the column to its text; the ↔ button at the right end of the heading row resets all widths. Each device remembers its own widths.</dd>
@@ -2778,7 +2778,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>실수로 지웠어요</dt><dd>지운 직후 화면 아래에 <b>되돌리기</b> 버튼이 6초 동안 나타납니다. 놓쳤다면 백업 파일을 가져오기해서 되살릴 수 있습니다.</dd>
           <dt>휴대폰·태블릿 홈 화면에 ClassDesk를 두려면요?</dt><dd>ClassDesk 주소를 연 다음 — <b>안드로이드(Chrome):</b> 메뉴 ⋮ → <b>홈 화면에 추가</b>(또는 <b>앱 설치</b>). <b>아이폰/아이패드(Safari):</b> 공유 버튼 → <b>홈 화면에 추가</b>. 그러면 앱처럼 전체 화면으로 열리고, 인터넷 없이도 열립니다. <b>아이폰/아이패드</b>에서는 홈 화면 앱이 Safari와 따로 저장 공간을 씁니다(안드로이드는 Chrome과 같이 씁니다). 로그인하면 클라우드에 있는 내용만 돌아오므로, 로그인하지 않은 채 Safari에서 입력한 내용은 Safari에서 내보내기(설정 → 백업 → 내보내기)한 뒤 홈 화면 앱에서 가져오기하세요. 새 앱에 예시 학생(예: 목요일로 옮긴 학생의 금요일 수업)이 보이고 수업료 표시가 없다면 아직 로그인하지 않은 것뿐입니다: <b>그 앱 안에서 한 번 로그인</b>(설정 → 계정)하면 클라우드 데이터가 예시를 대신합니다. <b>안드로이드에서 "이미 설치된 앱입니다"라는데 휴대폰에 ClassDesk가 없거나 "앱을 열 수 없습니다"가 나온다면?</b> 안드로이드 Chrome은 지금 사이트 주소 하나에 웹 앱 하나만 설치하는데(알려진 Chrome 버그), ClassDesk는 amber67-git.github.io를 운영자의 다른 앱과 함께 쓰기 때문에 그 주소의 다른 앱이 설치되어 있는 것입니다. Chrome에 <code>chrome://webapks</code>를 입력하면 어떤 앱인지 볼 수 있습니다. 먼저 백업을 내보내세요(설정 → 백업 → 내보내기). 그다음 그 앱을 삭제합니다(휴대폰 설정 → 애플리케이션 → 그 앱 → 삭제). Chrome이 사이트 데이터나 저장공간도 지울지 물으면 아니요를 누르세요 — 그러면 ClassDesk 데이터도 지워집니다. 그런 다음 Chrome에서 ClassDesk를 설치하세요. StudyDesk는 2026년 11월 4일에 자기 주소(amber-studydesk.netlify.app)로 옮겼으므로, 그 주소에서 설치한 StudyDesk는 더 이상 방해하지 않습니다. 아이폰/아이패드와 PC 브라우저 탭의 ClassDesk는 영향이 없습니다. v116 전에 PC에 설치한 앱은 계속 동작하지만 아이콘·이름이 더 이상 갱신되지 않습니다. 새로 고치려면 백업을 내보내고, 앱을 제거한 뒤(Chrome: chrome://apps → ClassDesk 오른쪽 클릭 → 삭제, "Chrome에서 데이터도 삭제"는 체크하지 않음) 다시 설치하세요.</dd>
           <dt>들어오지 않은 수업료를 알려 주나요?</dt><dd>네. 지난달 수업료는 <b>이번 달 10일</b>까지 받는 것으로 봅니다. <b>11일</b>부터 아직 남은 수업료가 있으면 앱을 열 때 누가 얼마를 내야 하는지 팝업으로 알려 주고, 받은 것으로 표시할 때까지 <b>5일마다</b> 다시 나옵니다. 바로 지난달만 확인하므로 달이 바뀌면 저절로 멈춥니다. 휴대폰과 태블릿에서는 팝업에 이름과 금액을 빼고 보여 줍니다 — 대시보드와 수업료 PIN과 같은 개인정보 규칙입니다. "수업료 열기"를 누르면 그 달로 바로 갑니다. 5일 쉬기는 기기마다 따로 기억하므로 PC에서 닫아도 태블릿에서는 다시 나옵니다.</dd>
-          <dt>대시보드의 금액이 왜 가려져 있나요 (₩ •••••)?</dt><dd>개인정보 보호 — 학생들이 수업료나 미납 여부를 보지 못하게 하려는 것입니다. "이달 예상 수업료" 카드의 작은 <b>눈 아이콘</b>을 누르면 금액과 납부/미납 표시가 보입니다. 휴대폰과 태블릿에서는 앱을 나갔다 다시 열 때마다 다시 가려집니다. PC에서는 기본으로 보이고, 보이기/가리기 선택을 기억합니다.</dd>
+          <dt>대시보드의 금액이 왜 가려져 있나요 (₩ •••••)?</dt><dd>개인정보 보호 — 학생들이 수업료나 미납 여부를 보지 못하게 하려는 것입니다. "이달 예상 수업료" 카드의 작은 <b>눈 아이콘</b>을 누르면 금액과 납부/미납 표시가 보입니다. 휴대폰과 태블릿에서는 앱을 나갔다 다시 열 때마다 다시 가려집니다. PC에서는 기본으로 보이고, 보이기/가리기 선택을 기억합니다. 다만 <b>수업료 PIN</b>이 있고 내 기기로 표시하지 않은 PC에서는 앱을 열 때마다 가려져 있고, 보려면 PIN을 묻습니다.</dd>
           <dt>수업료와 보고서 화면을 잠글 수 있나요?</dt><dd>네 — 설정 → 계정 → <b>수업료 PIN</b>. 설정하면 태블릿·휴대폰뿐 아니라 컴퓨터까지 <b>모든 기기</b>에서 <b>수업료</b>나 <b>보고서</b> 화면을 열 때, 대시보드의 가려진 금액을 볼 때 PIN을 묻습니다. 화면을 떠나거나 앱을 내려 두면 바로 다시 잠기고, 대시보드는 금액을 가린 채로 시작합니다. PIN은 내 계정으로 로그인한 모든 기기가 함께 쓰므로, 남의 컴퓨터에서 앱을 열었을 때도 보호됩니다. 다른 사람이 쓰지 않는 기기에서는 <b>내 기기입니다 — 여기서는 묻지 않음</b>을 켤 수 있습니다(켤 때 PIN이 필요합니다). v192 전에는 컴퓨터에서 묻지 않았습니다. 전에 내 기기로 표시해 둔 컴퓨터는 지금도 묻지 않으니, 묻게 하려면 그 컴퓨터에서 이 스위치를 끄세요.</dd>
           <dt>주제 순서를 바꾸려면?</dt><dd>태블릿이나 컴퓨터에서 <b>줄을 끌어 옮기면</b> 됩니다. ⠿ 손잡이는 마우스를 올린 줄(또는 고른 줄 — 태블릿에서는 먼저 셀을 누르세요)의 <b>왼쪽 끝</b>에 나타나고, 모든 줄의 오른쪽 끝에도 있습니다. 초록색 선이 보이는 곳에 놓으세요. <kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd>는 고른 줄을 한 칸 옮깁니다. <b>주차는 제자리에 남고 주제가 움직입니다</b>: 3주차 주제를 맨 위로 끌면 그 주제가 1주차가 되고, 지나온 주제들은 한 주씩 뒤로 밀립니다. 그래서 표는 날짜 순서 그대로, 한 주에 한 줄로 남고 숫자를 다시 적을 일이 없습니다. 화면 아래에 주제가 지금 어디인지와 <b>되돌리기</b>가 나옵니다(<kbd>Ctrl</kbd>+<kbd>Z</kbd>도 됩니다). 여러 줄을 먼저 고르면 함께 옮깁니다. 지나가는 줄들에 지킬 순서가 없을 때만 보통 스프레드시트처럼 월·주차가 줄과 함께 움직입니다: 그중에 월이나 주차가 빈 줄이 있거나, 필터·검색으로 가려진 줄이 있거나, 월·주차 칸이 병합되어 있거나, 원래부터 날짜 순서가 아니었을 때입니다.</dd>
           <dt>커리큘럼 열이 좁아서 잘 안 보여요</dt><dd>그 열 제목 오른쪽 끝의 가는 선을 끌어 넓히세요 — Google 스프레드시트처럼요. 선을 두 번 누르면 글에 맞게 너비가 맞춰지고, 제목 줄 오른쪽 끝의 ↔ 버튼은 모든 너비를 처음으로 되돌립니다. 너비는 기기마다 따로 기억합니다.</dd>
@@ -4921,6 +4921,9 @@ document.addEventListener("visibilitychange",()=>{
   if(document.visibilityState!=="hidden")return;
   if(!deviceTrusted()){
     payUnlocked=false;
+    // A PIN question that is open, or a check of a typed PIN still being worked out, ends here:
+    // an answer from before the app was put away must not unlock anything afterwards.
+    pinGen++;if(!document.getElementById("pin-inp2"))document.getElementById("pin-cancel")?.click();
     if(PIN_PAGES.has(curPage)&&settings.payPin)showPage("dashboard");
   }
   if((isTouchDevice()||(settings.payPin&&!deviceTrusted()))&&!privacyHidden){privacyHidden=true;if(curPage==="dashboard")renderDash();}
@@ -4935,7 +4938,7 @@ function renderTopbarActions(p){
 // stored hashed in settings (so every device of this account shares it). It is asked on every
 // device except the ones marked "trusted" (a per-device flag — the owner's own device), and a
 // non-trusted device locks again whenever the app is left.
-let payUnlocked=false;
+let payUnlocked=false,pinGen=0;
 const TRUST_KEY="cd_pin_trusted";
 // v192 — every device asks unless it was marked as the owner's own. Until now a PC was taken to be
 // the owner's (anything without a touch screen never asked), so the app opened on someone else's
@@ -4954,6 +4957,8 @@ function pinRequired(){return !!settings.payPin&&!deviceTrusted()&&!payUnlocked;
 function pinGuard(){
   if(!settings.payPin||deviceTrusted()||payUnlocked)return;
   if(!privacyHidden){privacyHidden=true;if(curPage==="dashboard"&&typeof renderDash==="function")try{renderDash();}catch(e){}}
+  // an unpaid-fee popup that is open with names and amounts on it is drawn again, masked
+  if(typeof refreshFeeAlert==="function")try{refreshFeeAlert();}catch(e){}
   if(PIN_PAGES.has(curPage))showPage("dashboard");
 }
 async function setDeviceTrusted(on){
@@ -5000,11 +5005,13 @@ function pinDialog({title,hint,confirm=false,error=""}){
 }
 // Ask for the PIN until it's right or the user gives up. Resolves true when unlocked.
 async function verifyPin(){
-  let error="";
+  let error="";const gen=pinGen;        // pinGen moves when the app is put away on a device that asks
   for(;;){
     const v=await pinDialog({title:tx("Enter PIN"),hint:tx("Payments and Reports are protected on this device."),error});
-    if(v===null)return false;
-    if(await sha256Hex(v)===settings.payPin){payUnlocked=true;return true;}
+    if(v===null||gen!==pinGen)return false;
+    const ok=await sha256Hex(v)===settings.payPin;
+    if(gen!==pinGen)return false;
+    if(ok){payUnlocked=true;return true;}
     error=tx("Wrong PIN — try again.");
   }
 }
