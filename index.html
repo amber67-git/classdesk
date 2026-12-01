@@ -4191,6 +4191,7 @@ const I18N={ko:{
   "Teacher's note":"선생님 의견","for the test of {date}":"{date} 테스트에","Replaces the note that is there now.":"지금 있는 메모를 바꿉니다.","The note is empty.":"의견 내용이 비어 있습니다.",
   "A note takes up to {n} characters — this one has {m}.":"의견은 {n}자까지입니다 — 이 줄은 {m}자입니다.","This student has no finished test yet — end or finish the test first.":"이 학생은 끝난 테스트가 아직 없습니다 — 먼저 테스트를 끝내 주세요.",
   "This student has a note in the list twice.":"이 학생의 의견이 목록에 두 번 있습니다.","{n} note(s) saved":"선생님 의견 {n}개 저장됨",
+  "A note or a test has changed since Check — nothing was saved. Press Check again.":"확인한 뒤에 메모나 테스트가 바뀌었습니다 — 아무것도 저장하지 않았습니다. 확인을 다시 눌러 주세요.",
   "Changed — press Check again.":"내용이 바뀌었습니다 — 확인을 다시 누르세요.","Not a date up to today.":"오늘까지의 날짜가 아닙니다.","Needs a name, a skill and a level, divided by |.":"이름, 영역, 레벨이 | 로 나뉘어 있어야 합니다.",
   "That name fits more than one student.":"그 이름에 맞는 학생이 두 명 이상입니다.","No student has that name.":"그 이름의 학생이 없습니다.","Not a skill: {x}":"영역 이름이 아닙니다: {x}","The level is a letter from A to E.":"레벨은 A–E 중 하나입니다.",
   "Points and counts are for Speaking and Writing only.":"점수와 개수는 말하기·쓰기에만 넣습니다.","The points are four numbers from 0 to 5 (for example 4 4 3 5).":"점수는 0~5 사이 숫자 네 개입니다(예: 4 4 3 5).","This student and skill are in the list twice.":"같은 학생·영역이 목록에 두 번 있습니다.",
@@ -11583,6 +11584,14 @@ function ltRPasteCheck(){
 }
 function ltRPasteApply(){
   const rows=LTRP.rows;if(!rows.length)return;
+  // (Review of v191) Check showed each note beside what it would replace. If that has changed since —
+  // the note was edited in the Result window or came in from another device, or the student has a
+  // newer finished test — nothing is applied: the teacher presses Check again and sees the note as
+  // it is now. So Apply never writes over a note unseen, and Undo puts back what Check showed.
+  const noteNow=a=>a&&a.teacher&&typeof a.teacher.note==="string"&&a.teacher.note?a.teacher.note:null;
+  if(rows.some(r=>{if(r.kind!=="note")return false;const a=ltGet(r.aid),last=ltLatest(r.s.id);return !a||!last||last.id!==r.aid||noteNow(a)!==r.had;})){
+    LTRP.rows=[];document.getElementById("ltrp-apply").disabled=true;document.getElementById("ltrp-list").innerHTML="";
+    document.getElementById("ltrp-res").textContent=tx("A note or a test has changed since Check — nothing was saved. Press Check again.");return;}
   const done=[];
   for(const r of rows){
     if(r.kind==="note"){const a=ltGet(r.aid);if(!a||!ltCommit(a,()=>{a.teacher={...(a.teacher||{}),note:r.text};}))break;done.push(r);continue;}
