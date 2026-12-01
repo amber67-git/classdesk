@@ -774,10 +774,14 @@ button.lt-skill:hover{border-color:var(--bdr2)}
 .ltai .lt-ph{margin-top:0}.ltai-t{margin:4px 0 6px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono);font-size:12px;color:var(--txt)}
 .ltai-l{margin:4px 0 0;font-size:var(--fs-sm);color:var(--txt2);overflow-wrap:anywhere}.ltai-l b{font-weight:600;color:var(--txt)}
 .ltai-s{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:8px 0 0;font-size:var(--fs-sm)}.ltai-s .lt-lv{width:22px;height:22px;font-size:12px;border-radius:6px}
-#ltrp-list{max-height:40vh;overflow-y:auto;margin-bottom:6px}   /* v178: pasted ratings, as understood */
+#ltrp-list,#ltjp-list{max-height:40vh;overflow-y:auto;margin-bottom:6px}   /* v178: pasted ratings, as understood */
 .ltrp-row{display:grid;gap:2px;padding:6px 0;border-bottom:1px solid var(--bdr);font-size:var(--fs-sm)}.ltrp-row:last-child{border-bottom:0}
 .ltrp-main{display:flex;align-items:center;gap:6px;flex-wrap:wrap;overflow-wrap:anywhere}.ltrp-main .lt-lv{width:22px;height:22px;font-size:12px;border-radius:6px}
 .ltrp-x{color:var(--txt2);overflow-wrap:anywhere}.ltrp-row.bad .ltrp-main{font-family:var(--mono);color:var(--txt2)}.ltrp-row.bad .ltrp-x{color:var(--red-t)}
+/* v195: report text from a file — a row that waits for the teacher's tick, what to look at, the text itself; and the wording boxes of the Result window */
+.ltjp-ask{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:8px;background:var(--amb-l);color:var(--amb-t);cursor:pointer}.ltjp-ask input{flex:none;margin-top:3px}
+.ltrp-x.ltjp-warn{color:var(--amb-t)}.ltjp-text summary{cursor:pointer;color:var(--txt2)}.ltjp-text p{margin:4px 0 0;overflow-wrap:anywhere}
+.ltr-rt{margin-top:10px;border:1px solid var(--bdr);border-radius:8px;padding:8px 12px}.ltr-rt summary{cursor:pointer;font-weight:600;font-size:var(--fs-sm)}.ltr-rt .fg{margin-top:8px}
 @media(max-width:600px){.lt-leftb{min-height:44px;padding:1px 14px}}
 .lt-acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:auto}
 .lt-hist{background:var(--surf2);border-bottom:1px solid var(--bdr);padding:6px 14px 8px 56px}
@@ -1985,7 +1989,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 
 <!-- LEVEL TEST (v145) -->
 <div id="page-leveltest" class="page">
-  <div class="fbar"><div id="lt-sum" class="tag-list"></div><div class="fbar-right"><button class="btn" onclick="ltOpenTrial()" title="A test without a student — for a trial lesson, or to see the test yourself" data-i18n data-i18n-title><i class="ti ti-player-play"></i> Sample test</button><button class="btn" onclick="ltOpenScript()" title="What to read aloud and the answers, on this screen" data-i18n data-i18n-title><i class="ti ti-message-2"></i> Teacher's script</button><button class="btn" onclick="ltOpenSheets()" title="Test sheets and the answer key, for a test on paper" data-i18n data-i18n-title><i class="ti ti-printer"></i> Print sheets</button><button class="btn" onclick="ltOpenLevels()" title="Each student's start level — where their test begins and which sheets are printed for them" data-i18n data-i18n-title><i class="ti ti-stairs-up"></i> Start levels</button><button class="btn" onclick="ltOpenGroups()" title="The middle level and score of each group, skill by skill" data-i18n data-i18n-title><i class="ti ti-users-group"></i> Group summary</button><button class="btn" onclick="ltOpenRPaste()" title="Put in ratings from a list — for example one made from photos of the writing" data-i18n data-i18n-title><i class="ti ti-clipboard-text"></i> Paste ratings</button><button class="btn" onclick="openModal('mo-lt-export')" title="Save the test records as a spreadsheet file" data-i18n data-i18n-title><i class="ti ti-download"></i> Save as CSV</button></div></div>
+  <div class="fbar"><div id="lt-sum" class="tag-list"></div><div class="fbar-right"><button class="btn" onclick="ltOpenTrial()" title="A test without a student — for a trial lesson, or to see the test yourself" data-i18n data-i18n-title><i class="ti ti-player-play"></i> Sample test</button><button class="btn" onclick="ltOpenScript()" title="What to read aloud and the answers, on this screen" data-i18n data-i18n-title><i class="ti ti-message-2"></i> Teacher's script</button><button class="btn" onclick="ltOpenSheets()" title="Test sheets and the answer key, for a test on paper" data-i18n data-i18n-title><i class="ti ti-printer"></i> Print sheets</button><button class="btn" onclick="ltOpenLevels()" title="Each student's start level — where their test begins and which sheets are printed for them" data-i18n data-i18n-title><i class="ti ti-stairs-up"></i> Start levels</button><button class="btn" onclick="ltOpenGroups()" title="The middle level and score of each group, skill by skill" data-i18n data-i18n-title><i class="ti ti-users-group"></i> Group summary</button><button class="btn" onclick="ltOpenRPaste()" title="Put in ratings from a list — for example one made from photos of the writing" data-i18n data-i18n-title><i class="ti ti-clipboard-text"></i> Paste ratings</button><button class="btn" onclick="ltOpenJPaste()" title="Put in the wording of the parents' reports from a file checked elsewhere — for many students at once" data-i18n data-i18n-title><i class="ti ti-file-text"></i> Paste report text</button><button class="btn" onclick="openModal('mo-lt-export')" title="Save the test records as a spreadsheet file" data-i18n data-i18n-title><i class="ti ti-download"></i> Save as CSV</button></div></div>
 <div class="pc">
   <div class="curr-plan" id="lt-nosync" hidden></div>
   <div class="card"><div id="lt-list"></div></div>
@@ -2483,7 +2487,9 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>How do I test every skill in one go?</dt><dd>Level test → <b>Start test</b> on the student's row. <b>All skills</b> is picked: the reading test comes first, and when it ends a small window lists the seven skills — Reading, Listening, Grammar, Vocabulary, Phonics, Speaking, Writing — with what is done and what comes next. Press <b>Start</b> for the next skill, <b>Skip</b> to leave it for now, or <b>Stop here</b>. Listening, Grammar, Vocabulary and Phonics open on the student's screen from the reading level (on paper they open their window, to pick the level from the marked sheet); Speaking and Writing open their window, where you can record or add a photo and pick the level. At the end, <b>Reading result</b> opens the result to confirm the class level. If you stop in the middle, the student's <b>Details</b> → <b>All skills</b> picks the run up from where today's results stand. To test reading alone, pick <b>Reading only</b> in the start window.</dd>
           <dt>Can I end the test without Speaking and add it later?</dt><dd>Yes. In the window between the skills press <b>Skip</b> on Speaking (or <b>Stop here</b>) — the test ends with what is done, and nothing is lost. On the Level test page the student's row then shows <b>Still to rate</b> with a button for each skill that is not rated for this test; press <b>Speaking</b> in a later lesson, rate it, and it is done. The report follows the ratings: it takes Speaking in from the moment it is rated, so the report can be opened and printed after that. Until then the report window says, in a line above the paper, which skills are left out (or show an earlier rating) — the line is not printed. The buttons go quiet when every skill is rated, or when a new test is due.</dd>
           <dt>Can I print a word list or a homework check sheet?</dt><dd>Yes — <b>Workbooks → Print study sheets</b>. Under <b>Vocabulary</b>, type the words from the book you are reading, one a line as <code>word | meaning</code>, and print a list to learn, a writing-practice page, a check quiz and its answers. Under <b>Homework check</b>, print a week's sheet for one student to tick at home, or a class list for yourself. Nothing here changes a record: the sheets are paper only, and what you typed stays on this device for next time.</dd>
-          <dt>What does the parents' report say, and can I write the "recommended direction" myself?</dt><dd>The parents' copy (Level test → <b>Report</b> → <b>For parents</b>) is one page: each skill in one sentence, strengths beside points to work on, books, the recommended direction (권장 학습 방향), your comment, and a line on what the assessment is. It has no level letter and no score. Skills that were not part of this test are named in a small line under the rows. Strengths and weak points come only from what the test and this round's score sheets showed — when there is nothing, the report says so. The <b>recommended direction</b> is picked for each student; to write your own, open the test's result window, fill in <b>Recommended direction</b> (one short phrase a line, <b>Fill in the suggestion</b> gives you the app's pick to edit) and press Confirm. Your comment is the note in the same window.</dd>
+          <dt>What does the parents' report say, and can I write the "recommended direction" myself?</dt><dd>The parents' copy (Level test → <b>Report</b> → <b>For parents</b>) is one page: each skill in one sentence, strengths beside points to work on, books, the recommended direction (권장 학습 방향), your comment, and a line on what the assessment is. It has no level letter and no score. Skills that were not part of this test are named in a small line under the rows. Strengths and weak points come only from what the test and this round's score sheets showed — when there is nothing, the report says so. The <b>recommended direction</b> is picked for each student; to write your own, open the test's result window, fill in <b>Recommended direction</b> (one short phrase a line, <b>Fill in the suggestion</b> gives you the app's pick to edit) and press Confirm. Your comment is the note in the same window. The same window has <b>Wording of the parents' report</b>, where you can put your own sentence in place of the app's for any skill, the strengths, the points to work on and the kind of book (an empty box keeps the app's wording), and <b>Further suggestion</b>, which prints as 추가 학습 제안 only when you write it. The app itself never adds a home activity.</dd>
+          <dt>How do I put in report wording for many students that was checked elsewhere?</dt><dd>Level test → <b>Paste report text</b>. Paste the whole file, or choose it; for each student it gives the name, the date of the test and the text (JSON, with any text around it). Press <b>Check</b>: each student is shown with the test the text goes on, what goes in, what it replaces, and <b>Read the text</b>. A name that fits no student or more than one is left out. A date that is not the student's newest finished test waits for your tick. Text for a skill the app has no rating of is left out; a rated skill without text keeps the app's sentence. Press <b>Apply</b> to save, <b>Undo</b> to take it back. Only the wording of that test's parents' copy changes — no level, score, answer, rating or book check. To change one sentence later, open the test's result window and edit <b>Wording of the parents' report</b>.</dd>
+          <dt>Why does a book in the parents' report have no AR or Lexile?</dt><dd>The report prints only a figure entered on the Books page, or one of the few built-in figures that published listings agree on. Nothing is estimated. The note above the report names the books without a figure: look at the edition of your copy (the ISBN on the back), find its figure, and enter it for that book on the Books page — it then shows in every report. Within a group the books are in order of AR; the group itself (독립 읽기 / 지도 읽기 / 추후 도전 도서) comes from your reading check, not from the figures.</dd>
           <dt>Where do I keep the paper record sheet, and how do I put in ratings from a list?</dt><dd><b>Record sheet photos</b>: Level test → the student's <b>Details</b> → <b>Record sheet</b>. Add photos of the sheet you filled in by hand; they are kept with the student (sign-in needed, like recordings and photos of the writing) and can be looked at larger or deleted. The photos are only kept — what is written on them is not read into the results. <b>Paste ratings</b> (button on the Level test page): for ratings worked out outside the app, for example a list made from photos of the writing. One rating a line, the parts divided by <b>|</b>: name | skill | level | four points (content, sentences, accuracy, flow — each 0 to 5 for that level, as in 4 4 3 5; a list made before v185 with points out of 100 in steps of 20 is still read, as a sheet of the earlier kind) | words | sentences | note. Only the first three are needed; points and counts are for Speaking and Writing. A line <b>date: 2026-11-24</b> dates the lines after it (otherwise today). A line <b>name | note | text</b> (or 의견) is not a rating but your note for the report: it goes on the student's newest finished test, shows in the result window under <b>What you noticed</b> — where you can change it — and prints as 선생님 의견. Press <b>Check</b> to see each line as it was understood, or why it was not, then <b>Apply</b> — nothing is saved before that, and Undo takes the saved ratings out again and puts a note back as it was.</dd>
           <dt>Can the AI read a photo of the writing and score it?</dt><dd>Yes, with your own Claude API key. <b>Once, on each device</b>: Settings → <b>Claude API</b> → paste the key → Save (get one at platform.claude.com; it is prepaid and one check costs a few US cents). The key is kept on this device only, not in your account and not in backups. <b>Then</b>: Level test → the student's Writing window → add the photo of the writing → <b>Check with AI</b>. In up to a minute a suggestion appears under the photos: what the student wrote, anything it was not sure of, help it saw on the sheet (another pen, a spelling hint), a level, the four points, the two counts, and what went well and what was hard. <b>Put in the sheet</b> copies it into the window; change what you like and press <b>Save</b> — nothing is saved before that, and the rating is yours. The newest day's photos are sent (up to four), with the task and the level descriptions. Nothing else goes: the student's name and records in the app are not sent, though a name written on the paper is in the photo. It reads handwriting well but not perfectly, so look at what it read before you use the points.</dd>
           <dt>How are the scores out of 100 worked out?</dt><dd>Every score is <b>out of 100 for the student's own level</b>, and is always shown with that level: <b>B · 85/100</b> means 85 at level B. The level says where the student is; the score says how well they do what that level asks. When the level goes up, the score starts again against the new level, so compare scores only at the same level. The parts under a score are always <b>out of 5</b>. <b>Reading</b>: the share right at the result level × 100, over the sets done at that level (7 of 10 at C = C · 70). <b>Listening, Grammar, Vocabulary, Phonics</b> checked with questions: the share right at the result level × 100 (4 of 5 at B = B · 80). <b>Speaking, Writing</b>: the four points of the score sheet are each 0 to 5 for the task of that level — 5 does everything the level asks, 4 most, 3 about half, 2 a little, 1 hardly any, 0 nothing — and the score is the four added up × 5 (4 4 3 5 = 80). The points no longer move the level: the sheet is for the level of the task shown, or the one you pick. A total of 90 or more suggests trying the next level's task; 40 or less the one below. <b>A level with nothing to count</b> (picked by hand, or a level the questions did not reach) has no score — just the level. <b>By skill</b> in the reading result shows every skill on the same five dots, with the number of questions beside it. <b>Sheets saved before v185</b> scored each point by the level it looked like; they are not changed in what is stored, and are read as points for the rating's own level (at that level or above 4, one level below 2, two below 1) and shown with <b>≈</b> until the skill is rated again. The reading score is the score of the test itself: confirming a different class level does not change it. The scores are for you: on the student's row and Details, in the result window, in the teacher's copy of the report, in the CSV, and on the printed record sheet and rule card. The parents' copy still has no numbers.</dd>
@@ -2524,6 +2530,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>What's new — recent changes</h3>
         <p>Newest first. Only changes that affect how you use the app are listed. The version you are running is shown at the bottom of the sidebar; if it is older than the top entry here, close the app fully and open it again.</p>
         <dl>
+          <dt>v195 · 2026-12-01</dt><dd><b>Report for parents: your own wording for one test, books in order of AR.</b> The parents' copy of a test can now carry text you wrote or checked yourself in place of the app's sentences: each skill's sentence, the strengths, the points to work on and the kind of book. It belongs to that one test and changes nothing but how its parents' copy reads — levels, scores, answers, ratings and book checks stay as they are, the teacher's copy is the same, and other students keep the app's wording. <b>Two ways in.</b> In the result window, open <b>Wording of the parents' report</b>: there is a box for reading and for each rated skill, with the app's sentence shown in grey; an empty box keeps it. Or use <b>Paste report text</b> on the Level test page for many students at once: paste (or choose) a file that gives, for each student, the name, the date of the test and the text. <b>Check</b> shows who was matched and what would change. The name must be exactly one student's and the date that of the student's newest finished test; where the date is another test's or no test's, the row waits for your tick. Text for a skill the app has no rating of is left out, and you are told. Nothing is saved until <b>Apply</b>, and <b>Undo</b> puts back what was there. <b>No home activity is made up any more.</b> The line 가정에서 부담 없이 해 볼 수 있는 활동(선택) is gone; if you want to suggest something, write it in <b>Further suggestion</b> in the result window and it prints as 추가 학습 제안. <b>Books.</b> The line that says what AR and Lexile are now stands right under the heading. The books of each group are printed in order of AR, lowest first (then Lexile, then title; a book without an AR last) — which group a book is in still comes only from your reading check. A Lexile keeps its code (GN250L, AD580L). Estimated figures are no longer printed: a book whose own figure could not be confirmed (Mulan — World of Reading 1, The Dragon Tree) shows its title only, and the note above the report names the books to check so you can enter the figure of your edition on the Books page.</dd>
           <dt>v194 · 2026-12-01</dt><dd><b>Workbooks: print a vocabulary set and a homework check sheet.</b> The Workbooks page has a new button, <b>Print study sheets</b>. <b>Vocabulary:</b> pick the level group the words are for (<b>A·B</b>, <b>C</b> or <b>D·E</b> — each keeps its own title and words, and the group is not printed), type the words you picked from a book, one a line as <code>word | meaning</code> (leave the meaning out and the children write it; up to 30 words), tick the sheets you want and press <b>Open to print</b>: a <b>word list to learn</b> with two boxes to tick ("I can read it", "I know what it means"), a <b>writing practice</b> page (look, cover, write — three times), a <b>check quiz</b> for the next lesson (meaning → word for half of the words, word → meaning for the rest, and words without a meaning as dictation) and the <b>quiz answers</b> for you. The quiz mixes the words the same way every time, so a quiz and a key printed on different days agree. Only your words are printed — nothing of a book's text. What you type is kept on this device for next time; it is not part of the account's data. <b>Homework check:</b> a sheet for one student — the week's days across, your homework lines down, a box to tick each day, a column for you and a line for a parent — or a class list for you, with the students down and the homework across. <b>Bring in the last homework</b> fills the lines from what that student was last set in a lesson; left empty, the sheet has blank lines to write on. The sheets open in a new window with a Print button, like the level-test sheets.</dd>
           <dt>v193 · 2026-12-01</dt><dd><b>Report for parents: a one-page diagnosis report, in a teacher's words.</b> The parents' copy was rewritten after a review of its wording and layout. The levels, the questions, the scoring and every stored result stay exactly as they are, and so does the teacher's copy (only its strengths and weak points are worded more carefully). The page is headed <b>영어 학습 진단 리포트</b> · English Learning Assessment, with the name and the day. Still no level letter, no score and no count. <b>Skills</b> come in the order Reading, Listening, Speaking, Writing, Grammar, Vocabulary, Phonics, each named in English with the Korean under it and said in one sentence. Reading is said from what the answers showed — which kinds of question went well and which need practice; the other skills get the sentence of their level, worded as something being learnt, so a level is not read as proof of everything in it. What was not looked at is one small line under the rows (not part of this assessment, left part-way, an earlier rating, a reading test ended early). <b>Strengths</b> and <b>points to work on</b> stand side by side as short phrases, three at most, and come only from this test and this round's ratings: the kinds of reading question, the points of the Speaking and Writing score sheets, and — when the reading result is firm — a skill whose level this round stands above or below it. No strength is made up when there is none (the line about concentration is gone). <b>Books:</b> the kind of book that suits, and the books you really read with the student as 독립 읽기, 지도 읽기 and 추후 도전 도서, each with its own AR and Lexile; without a book check only the kind is given. An estimated figure is marked <b>(추정)</b> ("AR 1.9(추정)" — it was "AR 약 1.9"), and no school grade is read out of an AR. <b>권장 학습 방향</b> (recommended direction): two or three short phrases picked for the student — first the kind of reading question that was hard, then the weakest point of a Speaking or Writing score sheet, then a skill that stands below reading, then the class level. It is a recommendation: the report promises no extra lessons, no separate plan for one student and no homework. Where the direction came from what the test showed, one or two light things to do at home are offered under it, marked as optional (선택); they are not printed beside lines you wrote yourself. You can write it yourself: the result window has a new box, <b>Recommended direction</b>, one phrase a line, with <b>Fill in the suggestion</b> to start from the app's pick. <b>선생님 코멘트</b> is still the note of the result window (or the pasted <code>name | 의견 | text</code> lines) and is printed as you wrote it. The text is larger than before and the page normally prints on one sheet of A4; a very long comment moves on to a second page instead of shrinking.</dd>
           <dt>v192 · 2026-12-01</dt><dd><b>Payments PIN: computers ask too, and Reports is locked as well.</b> The PIN was asked on tablets and phones only — a computer was taken to be yours, so the app opened on someone else's laptop showed the fees without a question — and it covered Payments but not Reports, which holds the same figures. Now <b>every device asks</b> unless you mark it as your own (Settings → Account → <b>This is my own device — never ask here</b>, which needs the PIN), and the PIN is asked before <b>Payments</b> or <b>Reports</b> opens. Where a PIN is in force the Dashboard starts with its amounts hidden, and the locked pages close when you leave them or put the app away — on a computer that includes switching to another tab. Making a PIN no longer marks the device as yours. A computer you marked as yours before keeps that mark: turn the switch off there if it should ask. Nothing changes if you have no PIN.</dd>
@@ -2615,7 +2622,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <!-- Maintainers: every release that changes how the app is used adds a line under "What's new" above
              and sets the version below to APP_VERSION. validate.mjs fails when the two drift apart. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          Guide written against version: <b>v194</b> · FAQ current as of: <b>2026-12-01</b><br/>
+          Guide written against version: <b>v195</b> · FAQ current as of: <b>2026-12-01</b><br/>
           (Each release that changes how the app is used adds a "What's new" line and updates this version)
         </p>
 
@@ -2761,7 +2768,9 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>모든 영역을 한 번에 테스트하려면요?</dt><dd>레벨테스트 → 학생 줄의 <b>테스트 시작</b>. <b>모든 영역</b>이 선택되어 있습니다: 읽기 테스트를 먼저 보고, 끝나면 작은 창에 일곱 영역(읽기, 듣기, 문법, 어휘, 파닉스, 말하기, 쓰기)이 끝난 것과 다음 차례와 함께 나옵니다. 다음 영역은 <b>시작</b>, 지금은 넘어가려면 <b>건너뛰기</b>, 그만하려면 <b>여기서 마치기</b>를 누르세요. 듣기·문법·어휘·파닉스는 읽기 결과 레벨부터 학생 화면에서 열리고(종이 시험이면 채점한 시험지를 보고 레벨을 고르는 창이 열립니다), 말하기·쓰기는 녹음이나 사진을 올리고 레벨을 고르는 창이 열립니다. 마지막에 <b>읽기 결과</b>를 누르면 결과 창에서 수업 레벨을 확정할 수 있습니다. 중간에 멈췄다면 학생의 <b>자세히</b> → <b>모든 영역</b>을 누르면 오늘 한 곳부터 이어집니다. 읽기만 보려면 시작 창에서 <b>읽기만</b>을 고르세요.</dd>
           <dt>말하기를 빼고 테스트를 먼저 끝내고, 나중에 넣을 수 있나요?</dt><dd>네. 영역 사이에 뜨는 창에서 말하기 차례에 <b>건너뛰기</b>(또는 <b>여기서 마치기</b>)를 누르면 지금까지 한 것으로 테스트가 끝나고, 없어지는 것은 없습니다. 그러면 레벨테스트 페이지의 학생 줄에 <b>남은 영역</b>과 함께 이번 테스트에서 아직 평가하지 않은 영역 버튼이 보입니다. 다음 수업에서 <b>말하기</b>를 눌러 평가하면 끝입니다. 리포트는 평가를 따라갑니다. 말하기를 평가한 때부터 리포트에 들어가므로, 리포트는 그 뒤에 열어 인쇄하면 됩니다. 그 전에 리포트를 열면 종이 위쪽 한 줄에 어떤 영역이 빠져 있는지(또는 예전 평가가 들어갔는지) 알려 주며, 이 줄은 인쇄되지 않습니다. 모든 영역을 평가했거나 다음 테스트 때가 되면 버튼은 사라집니다.</dd>
           <dt>낱말 목록이나 숙제 확인표를 인쇄할 수 있나요?</dt><dd>네 — <b>교재 → 학습지 인쇄</b>. <b>어휘</b>에서는 읽고 있는 책의 낱말을 한 줄에 하나씩 <code>낱말 | 뜻</code>으로 적고, 낱말 목록, 쓰기 연습, 확인 시험과 정답을 인쇄합니다. <b>숙제 확인</b>에서는 학생이 집에서 표시하는 한 주 확인표나 선생님용 학생 명단을 인쇄합니다. 여기서는 어떤 기록도 바뀌지 않습니다. 종이로만 나오고, 적은 내용은 다음에 쓰도록 이 기기에 남습니다.</dd>
-          <dt>학부모용 리포트에는 무엇이 들어가고, "권장 학습 방향"은 직접 쓸 수 있나요?</dt><dd>학부모용(레벨테스트 → <b>리포트</b> → <b>학부모용</b>)은 한 쪽입니다: 영역마다 한 문장, 좌우로 나란한 학습 강점과 보완할 영역, 독서 수준 및 추천 도서, 권장 학습 방향, 선생님 코멘트, 그리고 이 평가가 무엇인지 알리는 한 줄. 레벨 글자와 점수는 없습니다. 이번 평가에 포함되지 않은 영역은 영역 아래 작은 글씨로 적힙니다. 강점과 보완할 영역은 테스트와 이번 채점표에서 확인된 것만 나오고, 없으면 없다고 적습니다. <b>권장 학습 방향</b>은 학생마다 다르게 고릅니다. 직접 쓰려면 그 테스트의 결과 창에서 <b>권장 학습 방향</b> 칸에 한 줄에 짧은 구문 하나씩 적고 확정을 누르세요. <b>자동 제안 채우기</b>를 누르면 앱이 고른 내용이 들어가 고쳐 쓸 수 있습니다. 선생님 코멘트는 같은 창의 관찰 메모입니다.</dd>
+          <dt>학부모용 리포트에는 무엇이 들어가고, "권장 학습 방향"은 직접 쓸 수 있나요?</dt><dd>학부모용(레벨테스트 → <b>리포트</b> → <b>학부모용</b>)은 한 쪽입니다: 영역마다 한 문장, 좌우로 나란한 학습 강점과 보완할 영역, 독서 수준 및 추천 도서, 권장 학습 방향, 선생님 코멘트, 그리고 이 평가가 무엇인지 알리는 한 줄. 레벨 글자와 점수는 없습니다. 이번 평가에 포함되지 않은 영역은 영역 아래 작은 글씨로 적힙니다. 강점과 보완할 영역은 테스트와 이번 채점표에서 확인된 것만 나오고, 없으면 없다고 적습니다. <b>권장 학습 방향</b>은 학생마다 다르게 고릅니다. 직접 쓰려면 그 테스트의 결과 창에서 <b>권장 학습 방향</b> 칸에 한 줄에 짧은 구문 하나씩 적고 확정을 누르세요. <b>자동 제안 채우기</b>를 누르면 앱이 고른 내용이 들어가 고쳐 쓸 수 있습니다. 선생님 코멘트는 같은 창의 관찰 메모입니다. 같은 창의 <b>학부모용 리포트 문구</b>에서는 영역별 문장, 학습 강점, 보완할 영역, 권장 도서 유형을 앱 문장 대신 직접 쓸 수 있고(비워 두면 앱 문장), <b>추가 학습 제안</b>은 쓰셨을 때만 ‘추가 학습 제안’으로 실립니다. 앱이 가정 활동을 스스로 넣는 일은 없습니다.</dd>
+          <dt>다른 곳에서 검토한 리포트 문구를 여러 학생에게 한 번에 넣으려면?</dt><dd>레벨테스트 → <b>리포트 문구 붙여 넣기</b>. 파일 내용을 통째로 붙여 넣거나 파일을 고르세요. 학생마다 이름, 평가일, 문구가 들어 있어야 합니다(JSON, 앞뒤에 다른 글이 있어도 됩니다). <b>확인</b>을 누르면 학생마다 어느 테스트에 들어가는지, 무엇이 들어가고 무엇을 바꾸는지 나오고, <b>문구 보기</b>로 내용을 읽을 수 있습니다. 이름이 맞는 학생이 없거나 둘 이상이면 빠집니다. 평가일이 그 학생의 가장 최근 끝난 테스트가 아니면 선생님이 체크해야 들어갑니다. 앱에 평가 기록이 없는 영역의 문구는 빠지고, 평가는 있는데 문구가 없는 영역은 앱 문장이 실립니다. <b>적용</b>으로 저장하고 <b>되돌리기</b>로 취소합니다. 그 테스트의 학부모용 문구만 바뀌고 레벨, 점수, 답, 평가, 책 읽기 기록은 바뀌지 않습니다. 나중에 한 문장만 고치려면 그 테스트의 결과 창에서 <b>학부모용 리포트 문구</b>를 고치세요.</dd>
+          <dt>학부모용 리포트의 책에 AR·Lexile이 안 나오는 이유는?</dt><dd>리포트에는 도서 화면에 넣은 수치, 또는 여러 공개 자료가 일치하는 몇 권의 내장 수치만 실립니다. 추정한 수치는 싣지 않습니다. 리포트 위 안내에 수치가 없는 책 이름이 나옵니다. 가지고 계신 책의 판본(뒤표지 ISBN)을 확인해 수치를 찾은 뒤 도서 화면에서 그 책에 넣으면 모든 리포트에 나옵니다. 구분 안에서 책은 AR 순서로 나오고, 구분 자체(독립 읽기 / 지도 읽기 / 추후 도전 도서)는 수치가 아니라 책 읽기 확인 결과로 정해집니다.</dd>
           <dt>종이 기록지는 어디에 보관하고, 목록으로 된 평가는 어떻게 넣나요?</dt><dd><b>기록지 사진</b>: 레벨테스트 → 학생의 <b>자세히</b> → <b>학생 기록지</b>. 손으로 적은 기록지를 사진으로 추가하면 학생에게 보관됩니다(녹음·쓰기 사진처럼 로그인이 필요합니다). 크게 보거나 지울 수 있습니다. 사진은 보관만 하며, 적힌 내용이 결과로 자동 입력되지는 않습니다. <b>평가 붙여 넣기</b>(레벨테스트 페이지의 버튼): 앱 밖에서 정리한 평가, 예를 들어 쓰기 사진을 보고 만든 목록을 넣습니다. 한 줄에 평가 하나, <b>|</b> 로 나눕니다: 이름 | 영역 | 레벨 | 점수 네 개(내용, 문장, 정확성, 흐름 — 각 0~5점·그 레벨 기준, 예: 4 4 3 5. v185 전에 만든 목록의 100점 만점·20점 단위 점수도 예전 방식 채점표로 읽습니다) | 단어 수 | 문장 수 | 메모. 앞의 세 가지만 있어도 되고, 점수와 개수는 말하기·쓰기에만 넣습니다. <b>날짜: 2026-11-24</b> 줄을 넣으면 그 아래 줄들의 날짜가 됩니다(없으면 오늘). <b>이름 | 의견 | 문장</b> 줄은 평가가 아니라 리포트에 실을 선생님 의견입니다. 그 학생의 가장 최근에 끝난 테스트에 들어가고, 결과 창의 <b>관찰 메모</b>에 보이며(거기서 고칠 수 있습니다) 리포트에 "선생님 의견"으로 인쇄됩니다. <b>확인</b>을 누르면 줄마다 어떻게 읽었는지, 못 읽었으면 왜인지 보여 주고, <b>적용</b>을 눌러야 저장됩니다. 저장한 뒤 실행 취소를 누르면 평가는 다시 빠지고 의견은 전에 있던 대로 돌아갑니다.</dd>
           <dt>쓴 글 사진을 AI가 읽고 채점하게 할 수 있나요?</dt><dd>네, 선생님의 Claude API 키가 있으면 됩니다. <b>기기마다 한 번</b>: 설정 → <b>Claude API</b> → 키 붙여 넣기 → 저장(키는 platform.claude.com에서 발급하며, 선불 충전 방식이고 한 번 확인에 대략 수십 원에서 백 원 남짓입니다). 키는 이 기기에만 보관되고 계정에도 백업에도 들어가지 않습니다. <b>그다음</b>: 레벨테스트 → 학생의 쓰기 창 → 쓴 글 사진 올리기 → <b>AI로 확인</b>. 1분 안에 사진 아래에 제안이 나옵니다: 학생이 쓴 글, 확실하지 않은 부분, 종이에 보이는 도움(다른 펜, 철자 힌트), 레벨, 점수 네 개, 단어·문장 수, 잘한 점과 어려워한 점. <b>채점표에 넣기</b>를 누르면 창에 옮겨지고, 원하는 대로 고친 뒤 <b>저장</b>을 누릅니다. 그 전에는 아무것도 저장되지 않으며 평가는 선생님의 것입니다. 가장 최근 날짜의 사진(최대 4장)이 과제·레벨 설명과 함께 전송됩니다. 그 밖에는 보내지 않습니다. 앱에 있는 학생 이름과 기록은 보내지 않지만, 종이에 적힌 이름은 사진에 들어 있습니다. 손글씨를 잘 읽지만 완벽하지는 않으니, 점수를 쓰기 전에 읽은 글이 맞는지 먼저 보세요.</dd>
           <dt>100점 만점 점수는 어떻게 정해지나요?</dt><dd>모든 점수는 <b>그 학생 레벨 기준 100점 만점</b>이고, 항상 레벨과 함께 보여 줍니다: <b>B · 85/100</b>은 B 레벨에서 85점이라는 뜻입니다. 레벨은 학생이 어디에 있는지, 점수는 그 레벨이 요구하는 것을 얼마나 해내는지를 말합니다. 레벨이 오르면 점수는 새 레벨 기준으로 다시 시작하므로, 점수는 같은 레벨끼리만 비교하세요. 점수 아래의 세부 항목은 언제나 <b>5점 만점</b>입니다. <b>읽기</b>: 결과 레벨에서 푼 문항 중 맞은 비율 × 100 (C에서 10개 중 7개 = C · 70). <b>듣기·문법·어휘·파닉스</b>(문항으로 확인): 결과 레벨에서 맞힌 비율 × 100 (B에서 5개 중 4개 = B · 80). <b>말하기·쓰기</b>: 채점표 네 항목을 그 레벨 과제 기준으로 각각 0~5점으로 매기고 — 5는 그 레벨이 요구하는 것을 다 해냄, 4는 대부분, 3은 절반쯤, 2는 조금, 1은 거의 못함, 0은 반응 없음 — 네 항목을 더해 5를 곱한 것이 점수입니다(4 4 3 5 = 80). 이제 항목 점수가 레벨을 바꾸지 않습니다. 채점표는 화면에 보이는 과제의 레벨(또는 선생님이 직접 고른 레벨) 기준입니다. 합계가 90 이상이면 다음 레벨 과제를, 40 이하면 아래 레벨 과제를 해 보라고 알려 줍니다. <b>셀 것이 없는 레벨</b>(직접 고른 레벨, 문항이 닿지 않은 레벨)은 점수 없이 레벨만 보여 줍니다. 읽기 결과 창의 <b>스킬별</b>은 모든 스킬을 똑같이 점 다섯 개로 보여 주고, 옆에 문항 수를 적습니다. <b>v185 전에 저장한 채점표</b>는 항목마다 "어느 레벨의 모습인지"로 매긴 것입니다. 저장된 내용은 바꾸지 않고, 그 평가의 레벨 기준 점수로 바꿔 읽어(그 레벨 이상 4, 한 레벨 아래 2, 두 레벨 아래 1) 그 영역을 다시 평가할 때까지 <b>≈</b>와 함께 보여 줍니다. 읽기 점수는 테스트 자체의 점수라서, 수업 레벨을 다르게 확정해도 바뀌지 않습니다. 점수는 선생님만 봅니다: 학생 줄과 자세히, 결과 창, 선생님용 리포트, CSV, 인쇄하는 기록지와 진행 카드. 학부모용 리포트에는 여전히 숫자가 없습니다.</dd>
@@ -2802,6 +2811,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>새로운 기능 — 최근 변경 사항</h3>
         <p>최신순입니다. 앱을 쓰는 방법이 달라진 변경만 적었습니다. 지금 쓰는 버전은 사이드바 맨 아래에 나옵니다. 여기 맨 위 항목보다 낮다면 앱을 완전히 닫았다가 다시 여세요.</p>
         <dl>
+          <dt>v195 · 2026-12-01</dt><dd><b>학부모용 리포트: 테스트마다 직접 쓴 문구, 책은 AR 순서로.</b> 학부모용 리포트에 앱 문장 대신 직접 쓰거나 검토한 문구를 실을 수 있습니다: 영역별 문장, 학습 강점, 보완할 영역, 권장 도서 유형. 그 테스트 하나에만 적용되고 학부모용이 어떻게 읽히는지만 바뀝니다 — 레벨, 점수, 답, 평가, 책 읽기 기록은 그대로이고 선생님용도 같으며, 다른 학생은 앱 문장이 그대로 나옵니다. <b>넣는 방법은 두 가지입니다.</b> 결과 창에서 <b>학부모용 리포트 문구</b>를 열면 읽기와 평가한 영역마다 칸이 있고, 앱 문장이 회색으로 보입니다. 칸을 비워 두면 앱 문장이 실립니다. 여러 학생을 한 번에 넣으려면 레벨테스트 화면의 <b>리포트 문구 붙여 넣기</b>를 누르고, 학생마다 이름·평가일·문구가 들어 있는 파일을 통째로 붙여 넣거나 고르세요. <b>확인</b>을 누르면 누구와 맞았는지, 무엇이 바뀌는지 보여 줍니다. 이름은 학생 한 명과 정확히 맞아야 하고, 평가일은 그 학생의 가장 최근 끝난 테스트 날짜여야 합니다. 날짜가 다른 테스트의 것이거나 그날 테스트가 없으면 그 줄은 선생님이 체크해야 들어갑니다. 앱에 평가 기록이 없는 영역의 문구는 빼고 알려 줍니다. <b>적용</b>을 누르기 전에는 아무것도 저장되지 않고, <b>되돌리기</b>를 누르면 전에 있던 내용으로 돌아갑니다. <b>가정 활동은 더 이상 자동으로 넣지 않습니다.</b> ‘가정에서 부담 없이 해 볼 수 있는 활동(선택)’ 줄은 없어졌습니다. 제안하고 싶은 것이 있으면 결과 창의 <b>추가 학습 제안</b>에 쓰세요. ‘추가 학습 제안’으로 실립니다. <b>도서.</b> AR·Lexile이 무엇인지 알리는 줄이 제목 바로 아래로 올라왔습니다. 구분마다 책은 AR이 낮은 것부터 나옵니다(같으면 Lexile, 그다음 제목 순서, AR이 없는 책은 맨 뒤). 어느 구분에 들어가는지는 지금처럼 책 읽기 확인 결과로만 정해집니다. Lexile은 앞의 기호까지 그대로 적습니다(GN250L, AD580L). 추정 수치는 더 이상 싣지 않습니다. 책 자체의 수치를 확인하지 못한 책(기본 시험용 책 중 Mulan, Dragon Tree)은 제목만 나오고, 리포트 위 안내에 확인이 필요한 책 이름이 나오니 가지고 계신 판본의 수치를 도서 화면에 넣어 주세요.</dd>
           <dt>v194 · 2026-12-01</dt><dd><b>교재: 어휘 학습지와 숙제 확인표를 인쇄합니다.</b> 교재 화면에 <b>학습지 인쇄</b> 버튼이 생겼습니다. <b>어휘:</b> 낱말 묶음(<b>A·B</b>, <b>C</b>, <b>D·E</b>)을 고르고 — 묶음마다 제목과 낱말을 따로 간직하며 묶음 이름은 인쇄되지 않습니다 — 책에서 고른 낱말을 한 줄에 하나씩 <code>낱말 | 뜻</code>으로 적고(뜻을 비우면 아이들이 직접 씁니다, 30개까지) 필요한 종류를 고른 뒤 <b>인쇄 창 열기</b>를 누르세요. <b>낱말 목록</b>(읽어요 / 뜻을 알아요 두 칸에 표시), <b>쓰기 연습</b>(보고, 가리고, 세 번 쓰기), 다음 수업에 쓰는 <b>확인 시험</b>(절반은 뜻을 보고 낱말 쓰기, 나머지는 낱말을 보고 뜻 쓰기, 뜻이 없는 낱말은 받아쓰기), 그리고 선생님용 <b>시험 정답</b>이 나옵니다. 시험은 같은 낱말이면 늘 같은 순서로 섞이므로, 시험지와 정답을 다른 날 뽑아도 서로 맞습니다. 인쇄되는 것은 적으신 낱말뿐이고 책의 글은 들어가지 않습니다. 적은 내용은 다음에 쓰도록 이 기기에만 남고, 계정 자료에는 들어가지 않습니다. <b>숙제 확인:</b> 학생 한 명용은 가로에 그 주의 요일, 세로에 숙제가 있고 날마다 표시할 칸, 선생님 확인 칸, 부모님 확인 줄이 있습니다. 선생님용은 세로에 학생 이름, 가로에 숙제가 있는 명단입니다. <b>최근 숙제 불러오기</b>를 누르면 그 학생이 지난 수업에서 받은 숙제가 줄로 들어옵니다. 비워 두면 손으로 적을 빈 줄이 나옵니다. 레벨테스트 시험지처럼 새 창이 열리고 인쇄 버튼이 있습니다.</dd>
           <dt>v193 · 2026-12-01</dt><dd><b>학부모용 리포트: 선생님의 말로 쓴 한 쪽짜리 진단 리포트.</b> 문체와 구성을 검토해 학부모용을 새로 썼습니다. 레벨 체계, 문항, 채점 방식, 저장된 평가 결과는 그대로이고, 선생님용도 그대로입니다(강점과 보완할 점의 문장만 더 조심스럽게 고쳤습니다). 제목은 <b>영어 학습 진단 리포트</b> · English Learning Assessment이고 학생 이름과 평가일이 나옵니다. 레벨 글자, 점수, 개수는 여전히 없습니다. <b>영역별 학습 진단</b>은 Reading, Listening, Speaking, Writing, Grammar, Vocabulary, Phonics 순서이고, 영어 이름 아래 한국어 이름을 붙여 영역마다 한 문장으로 적습니다. 읽기는 답에서 확인된 내용으로 씁니다(잘 푼 문항 유형과 연습이 필요한 유형). 나머지 영역은 그 수준의 문장을 "익히고 있습니다", "능력을 기르고 있습니다"처럼 배우는 중인 모습으로 적어, 레벨만으로 그 내용을 다 해낸다고 읽히지 않게 했습니다. 이번에 확인하지 않은 것은 영역 아래 작은 글씨 한 줄로 적습니다(이번 평가에 포함되지 않음, 풀다가 멈춤, 이전 평가 내용, 일찍 끝낸 읽기 평가). <b>학습 강점</b>과 <b>보완할 영역</b>은 좌우로 나란히 짧은 구문으로 나오고 세 가지까지이며, 이번 테스트와 이번 회차의 평가에서 확인된 것만 들어갑니다: 독해 문항 유형, 말하기·쓰기 채점표의 항목, 그리고 읽기 결과가 충분히 확인된 경우 이번 회차에 읽기보다 높거나 낮게 나온 영역. 강점이 없을 때 지어내지 않습니다(집중해서 참여했다는 문장은 없앴습니다). <b>독서 수준 및 추천 도서:</b> 알맞은 도서 유형을 적고, 실제로 함께 읽어 본 책은 독립 읽기, 지도 읽기, 추후 도전 도서로 나누어 책마다 AR과 Lexile을 붙입니다. 책 확인 기록이 없으면 유형만 나옵니다. 어림한 지수는 <b>(추정)</b>으로 표시하고("AR 1.9(추정)", 전에는 "AR 약 1.9"), AR로 학년을 말하지 않습니다. <b>권장 학습 방향:</b> 학생마다 짧은 구문 두세 가지를 고릅니다. 독해 문항에서 어려워한 유형이 먼저이고, 말하기·쓰기 채점표에서 가장 약한 항목, 읽기보다 낮게 나온 영역, 수업 레벨 순서입니다. 권장 사항으로 적으며, 추가 수업이나 학생별 별도 계획, 숙제를 약속하지 않습니다. 권장 방향이 이번 평가 결과에서 나온 경우에는 그 아래에 가정에서 부담 없이 해 볼 수 있는 활동을 한두 가지 선택 사항으로 덧붙입니다. 직접 쓰신 내용 옆에는 붙지 않습니다. 직접 쓸 수도 있습니다. 결과 창에 <b>권장 학습 방향</b> 칸이 생겼고, 한 줄에 구문 하나씩 적습니다. <b>자동 제안 채우기</b>를 누르면 앱이 고른 내용에서 시작할 수 있습니다. <b>선생님 코멘트</b>는 지금처럼 결과 창의 관찰 메모(또는 붙여 넣은 <code>이름 | 의견 | 문장</code> 줄)이며 쓰신 그대로 실립니다. 글씨는 전보다 크고, 보통 A4 한 쪽에 인쇄됩니다. 코멘트가 아주 길면 글씨를 줄이지 않고 둘째 쪽으로 넘어갑니다.</dd>
           <dt>v192 · 2026-12-01</dt><dd><b>수업료 PIN: 컴퓨터에서도 묻고, 보고서도 잠급니다.</b> PIN은 태블릿과 휴대폰에서만 물었습니다. 컴퓨터는 내 것으로 보아서, 남의 노트북에서 앱을 열면 묻지 않고 수업료가 보였습니다. 또 수업료 화면만 잠그고, 같은 금액이 나오는 보고서는 잠그지 않았습니다. 이제 내 기기로 표시하지 않은 <b>모든 기기에서 묻고</b>(설정 → 계정 → <b>내 기기입니다 — 여기서는 묻지 않음</b>, 켤 때 PIN 필요), <b>수업료</b>와 <b>보고서</b>를 열 때 PIN을 묻습니다. PIN이 걸린 기기에서는 대시보드가 금액을 가린 채로 시작하고, 잠긴 화면은 떠나거나 앱을 내려 두면 닫힙니다(컴퓨터에서는 다른 탭으로 넘어가는 것도 포함). PIN을 만들어도 그 기기가 내 기기로 표시되지 않습니다. 전에 내 기기로 표시해 둔 컴퓨터는 그대로이니, 묻게 하려면 그 컴퓨터에서 스위치를 끄세요. PIN이 없으면 달라지는 것이 없습니다.</dd>
@@ -2892,7 +2902,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 
         <!-- Maintainers: keep this Korean copy in step with the English one above. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          설명서 기준 버전: <b>v194</b> · 자주 묻는 질문 기준일: <b>2026-12-01</b><br/>
+          설명서 기준 버전: <b>v195</b> · 자주 묻는 질문 기준일: <b>2026-12-01</b><br/>
           (앱 사용 방법이 바뀌는 릴리스마다 "새로운 기능"에 한 줄을 더하고 이 버전을 올립니다)
         </p>
 
@@ -4170,7 +4180,6 @@ const I18N={ko:{
   "Save as CSV":"CSV 저장","Phonics":"파닉스","Skills":"영역별 수준","Reading|skill":"읽기","{name}: rating saved":"{name} 평가를 저장했습니다","Note (optional)":"메모 (선택)","Details":"자세히","Tests ({n})":"테스트 ({n})","No tests yet.":"아직 테스트 기록이 없습니다.",
   "Report|for parents":"리포트","Report":"리포트","The result as a report, to print or save as PDF: a copy in words for the parents and the full record for you":"결과를 리포트로 열어 인쇄하거나 PDF로 저장 — 학부모용(글로 풀어 쓴 것)과 선생님용(레벨·점수 기록)",
   "Which copy":"어느 쪽","For parents":"학부모용","For the teacher":"선생님용","In words, without levels or scores.":"레벨·점수 없이 글로 풀어 쓴 안내입니다.","Your record: levels, scores and counts. Not for handing out.":"선생님 기록용입니다(레벨·점수·개수). 나눠 드리는 문서가 아닙니다.",
-  "{n} of the books checked have no AR or Lexile in Books, so they are left out of the range.":"확인한 책 중 {n}권은 도서 목록에 AR·Lexile이 없어 범위에서 빠졌습니다.",
   "Check the text, then print or save as PDF.":"내용을 확인한 뒤 인쇄하거나 PDF로 저장하세요.","Not confirmed yet — this report uses the app's result. Confirm the class level first if it should say yours.":"아직 확정 전이라 앱 결과로 만든 리포트입니다. 선생님이 정한 레벨로 나오게 하려면 먼저 수업 레벨을 확정하세요.",
   "Save the test records as a spreadsheet file":"테스트 기록을 스프레드시트 파일로 저장","Save test records as CSV":"테스트 기록을 CSV로 저장","A CSV file opens in Excel or Google Sheets. It holds student names, so keep it to yourself.":"CSV 파일은 엑셀이나 구글 스프레드시트에서 열립니다. 학생 이름이 들어 있으니 다른 사람에게 주지 마세요.",
   "Results — one row per test":"결과 — 테스트 한 번에 한 줄","Answers — one row per question":"답 — 문항 하나에 한 줄","There are no test records yet.":"아직 테스트 기록이 없습니다.",
@@ -4198,6 +4207,8 @@ const I18N={ko:{
   "Another row has the same record number as this week, so they cannot be told apart: nothing can be picked for it here. Delete one of the two and add it again.":"다른 줄이 이 주와 같은 기록 번호를 쓰고 있어 둘을 구분할 수 없습니다. 여기서는 이 주에 기사를 넣을 수 없습니다. 둘 중 하나를 지우고 다시 추가하세요.",
   // v184 — one row a week
   "Week {w} of {m} already has \"{t}\". One row a week — put what differs in the columns to the right.":"{m} {w}주에는 이미 \"{t}\"이(가) 있습니다. 한 주에는 한 줄만 둡니다 — 나눌 내용은 그 줄의 오른쪽 칸에 넣으세요.","Another row of this month has the same week. One row a week — move one of them to a free week, or its contents to the columns to the right of the other.":"이 달에 같은 주차의 줄이 또 있습니다. 한 주에는 한 줄만 둡니다 — 하나를 빈 주차로 옮기거나, 내용을 다른 줄의 오른쪽 칸으로 옮기세요.","A week has more than one row in {n} places: {w}. One row a week — the red week numbers show where.":"주차가 겹친 곳이 {n}군데 있습니다: {w}. 한 주에는 한 줄만 둡니다 — 빨간 주차 숫자가 겹친 곳입니다.","{n} of them kept no week: another row already has that week.":"그중 {n}개는 그 주차에 이미 다른 줄이 있어 주차를 비워 두었습니다.","December 2026 now follows the new plan: {n} topics of the old sheet were taken out.":"2026년 12월을 새 계획으로 맞췄습니다: 원래 시트 주제 {n}개를 뺐습니다.",
+  "Put in the wording of the parents' reports from a file checked elsewhere — for many students at once":"다른 곳에서 검토한 학부모용 리포트 문구를 여러 학생에게 한 번에 넣기","For wording of the parents' report that was written and checked elsewhere. Paste the whole file, or choose it: for each student it gives the name, the date of the test and the text. Check shows who was matched and what would change. Nothing is saved until you press Apply, and Undo puts back what was there. Levels, scores, answers, ratings and book checks are never changed.":"다른 곳에서 쓰고 검토한 학부모용 리포트 문구를 넣는 창입니다. 파일 내용을 통째로 붙여 넣거나 파일을 고르세요. 학생마다 이름, 평가일, 문구가 들어 있어야 합니다. 확인을 누르면 누구와 맞았는지, 무엇이 바뀌는지 보여 줍니다. 적용을 누르기 전에는 아무것도 저장되지 않고, 되돌리기를 누르면 전에 있던 내용으로 돌아갑니다. 레벨, 점수, 답, 평가, 책 읽기 기록은 바뀌지 않습니다.","Choose a file":"파일 고르기","That file is too large for a list of report text.":"리포트 문구 파일로는 너무 큽니다.","The file could not be read.":"파일을 읽지 못했습니다.","No student name.":"학생 이름이 없습니다.","This student is in the list twice.":"이 학생이 목록에 두 번 있습니다.","No test date (2026-11-24) is given with this student.":"이 학생의 평가일(예: 2026-11-24)이 없습니다.","The test of {date} is not this student's newest (that is {last}). Tick to put the text on the test of {date} all the same.":"{date} 테스트는 이 학생의 가장 최근 테스트가 아닙니다(최근은 {last}). 그래도 {date} 테스트에 넣으려면 체크하세요.","No finished test on {date} — the newest is {last}. Tick only if that is the test this text was written for.":"{date}에 끝난 테스트가 없습니다. 가장 최근 테스트는 {last}입니다. 이 문구가 그 테스트를 보고 쓴 것이 맞을 때만 체크하세요.","The skills are not a list of name and text.":"영역이 ‘이름: 문구’ 형식이 아닙니다.","{x} is there twice.":"{x}이(가) 두 번 있습니다.","{x} has no text.":"{x}에 문구가 없습니다.","{x}: up to {n} characters — this has {m}.":"{x}: {n}자까지 — 지금 {m}자입니다.","Left out — the app has no rating of this skill for that test, so the report has no row for it: {list}.":"빠짐 — 앱에 이 테스트의 해당 영역 평가 기록이 없어 리포트에 줄이 없습니다: {list}.","Rated in the app but without text in the file — the report prints the app's own sentence: {list}.":"앱에는 평가가 있는데 파일에 문구가 없습니다 — 리포트에는 앱 문장이 실립니다: {list}.","{name}: {k} lines at most, each up to {n} characters.":"{name}: {k}줄까지, 한 줄에 {n}자까지입니다.","The kind of book: up to {n} characters.":"도서 유형: {n}자까지입니다.","The recommended direction takes five lines at most, {n} characters in all.":"권장 학습 방향은 5줄까지, 모두 합쳐 {n}자까지입니다.","The comment is not text.":"코멘트가 글이 아닙니다.","Replaces the comment that is there now: “{old}”":"지금 있는 코멘트를 바꿉니다: “{old}”","The further suggestion takes two lines at most, {n} characters in all.":"추가 학습 제안은 2줄까지, 모두 합쳐 {n}자까지입니다.","Nothing for the report is given with this student.":"이 학생에게 넣을 리포트 문구가 없습니다.","Replaces the recommended direction that is there now.":"지금 있는 권장 학습 방향을 바꿉니다.","Replaces the report wording you saved for this test before.":"이 테스트에 전에 저장한 리포트 문구를 바꿉니다.","The file was written from a report that said reading was only partly done; the app's record of this test does not. The report follows the app's record.":"파일은 ‘읽기 평가 일부만 진행’이라고 나온 리포트를 보고 쓴 것인데, 앱 기록에는 그렇게 되어 있지 않습니다. 리포트의 안내 줄은 앱 기록을 따릅니다.","The app's record says reading was only partly done; the file was written from a report that did not. The report follows the app's record.":"앱 기록에는 읽기 평가가 일부만 진행된 것으로 되어 있는데, 파일은 그렇지 않은 리포트를 보고 쓴 것입니다. 리포트의 안내 줄은 앱 기록을 따릅니다.","Already there — nothing to change.":"이미 들어 있습니다 — 바뀔 것이 없습니다.","No list of reports was found in this text. Paste the whole file, or choose it.":"이 글에서 리포트 목록을 찾지 못했습니다. 파일 내용을 통째로 붙여 넣거나 파일을 고르세요.","Read the text":"문구 보기","{n} not matched — they are left out.":"{n}명은 맞추지 못해 빠졌습니다.","{n} already there.":"{n}명은 이미 들어 있습니다.","{n} wait for your tick.":"{n}명은 체크를 기다립니다.","A test or its text has changed since Check — nothing was saved. Press Check again.":"확인한 뒤에 테스트나 문구가 바뀌었습니다 — 저장하지 않았습니다. 확인을 다시 누르세요.","{n} saved, then the device could not save any more. Press Check again to see what is left.":"{n}명 저장한 뒤 기기에 더 저장하지 못했습니다. 확인을 다시 눌러 남은 것을 보세요.","Report text saved for {n} student(s)":"{n}명의 리포트 문구를 저장했습니다","Further suggestion — for the parents' report (optional)":"추가 학습 제안 — 학부모용 리포트 (선택)","Printed as 추가 학습 제안 under the recommended direction, only when you write it. Two lines at most.":"쓰셨을 때만 권장 학습 방향 아래에 ‘추가 학습 제안’으로 실립니다. 두 줄까지입니다.","Wording of the parents' report (optional)":"학부모용 리포트 문구 (선택)","{n} part(s) in your words":"직접 쓴 부분 {n}곳","Write only what should stand in place of the app's sentence. An empty box keeps the app's wording, shown in grey. This changes the parents' copy of this test only — no level or score.":"앱 문장 대신 넣을 내용만 쓰세요. 비워 두면 회색으로 보이는 앱 문장이 그대로 실립니다. 이 테스트의 학부모용 리포트에만 적용되고 레벨·점수는 바뀌지 않습니다.","Strengths — one a line":"학습 강점 — 한 줄에 하나","To work on — one a line":"보완할 영역 — 한 줄에 하나","Kind of book":"권장 도서 유형","To check — no AR or Lexile yet, so none is printed: {list}. Look at the edition of your copy, then put its figure in on the Books page.":"확인 필요 — AR·Lexile이 아직 없어 숫자 없이 실립니다: {list}. 가지고 계신 책의 판본을 확인한 뒤 도서 화면에 수치를 넣어 주세요.",
+  "Paste report text":"리포트 문구 붙여 넣기","Paste the whole file here":"파일 내용을 통째로 여기에 붙여 넣으세요",
   "Paste ratings":"평가 붙여 넣기","Put in ratings from a list — for example one made from photos of the writing":"목록으로 평가 넣기 — 예: 쓰기 사진을 보고 만든 목록","Check":"확인",
   "For ratings worked out elsewhere — for example a list made from photos of the writing. One rating a line: name | skill | level | content sentences accuracy flow (each 0 to 5, for that level) | words | sentences | note. Only the first three are needed. A teacher's note for the report: name | note | text. Check first; nothing is saved until you press Apply.":"앱 밖에서 정리한 평가를 넣는 곳입니다 — 예: 쓰기 사진을 보고 만든 목록. 한 줄에 평가 하나: 이름 | 영역 | 레벨 | 내용 문장 정확성 흐름(각 0~5점, 그 레벨 기준) | 단어 수 | 문장 수 | 메모. 앞의 세 가지만 있어도 됩니다. 리포트에 실을 선생님 의견은: 이름 | 의견 | 문장. 먼저 확인을 누르세요. 적용을 누르기 전에는 아무것도 저장되지 않습니다.",
   "Teacher's note":"선생님 의견","for the test of {date}":"{date} 테스트에","Replaces the note that is there now.":"지금 있는 메모를 바꿉니다.","The note is empty.":"의견 내용이 비어 있습니다.",
@@ -4832,7 +4843,7 @@ const gs=id=>students.find(s=>s.id===id);
 // the device's own timezone or system clock setting — this app is for a Korea-based class
 // schedule, so dates shouldn't shift depending on where/how the computer is configured.
 // Bumped on every release; rendered bottom-left so the running version is always visible.
-const APP_VERSION="v194";
+const APP_VERSION="v195";
 // Korean (and other IME) typing: the Enter that finishes a syllable arrives as a keydown with
 // isComposing (Safari: keyCode 229). Every Enter-to-save/search handler checks this first so the
 // half-typed word is not saved or searched early.
@@ -10044,11 +10055,10 @@ function ltBkIndex(){
 // catalogue AR records, school book suppliers — looked up 2026-12-01); where listings disagree or
 // only one was found the figure is left out. A figure entered on the Books page always wins over these.
 // `bare:false` — the title without its bracketed note is too general to stand for this edition.
-// `about:true` — no listing of the book itself could be confirmed, so the AR is an estimate from books
-// of the same series and stage, printed as "AR …(추정)" with a line that says so: Mulan from nine Disney
-// World of Reading Level 1 titles (1.5–2.4, median 1.9); The Dragon Tree from seven Oxford Reading Tree
-// Stage 5 titles (1.3–1.6) and one unconfirmed listing of the book itself (1.2).
-// `need` — a word the typed title must carry before a general title stands for this book.
+// (v195) No estimates any more: a book whose own figure could not be confirmed has none here and is
+// named on the teacher's screen as one to check. Mulan (World of Reading 1) and The Dragon Tree were
+// estimates from their series until v194 and are out; Happy Pig Day! has no Lexile because listings
+// give both BR170L and 170L, Jessica Finch none because they give 410L and 480L.
 const LT_BOOK_FIGS=[
   {t:["Happy Pig Day!"],ar:"0.7"},
   {t:["Smell My Foot!","Chick and Brain: Smell My Foot!"],ar:"1.7",lx:"GN250L"},
@@ -10061,35 +10071,44 @@ const LT_BOOK_FIGS=[
   {t:["The Great Kapok Tree"],ar:"3.8"},
   {t:["Hey, Little Ant"],ar:"2.5"},
   {t:["The Witch Goes to School"],ar:"2.4"},
-  {t:["Mulan (World of Reading 1)"],ar:"1.9",about:true},
-  {t:["The Dragon Tree"],ar:"1.3",about:true,need:/\b(ort|oxford|biff|kipper)\b/},
 ];
 const LT_BOOK_FIG_IX=(()=>{const m=new Map();LT_BOOK_FIGS.forEach(f=>f.t.forEach(t=>{m.set(normTitle(t),f);if(f.bare!==false)m.set(ltBkBare(t),f);}));return m;})();
-const ltBkBuiltin=t=>{const f=LT_BOOK_FIG_IX.get(normTitle(t))||LT_BOOK_FIG_IX.get(ltBkBare(t))||null;return f&&f.need&&!f.need.test(normTitle(t))?null:f;};
+const ltBkBuiltin=t=>LT_BOOK_FIG_IX.get(normTitle(t))||LT_BOOK_FIG_IX.get(ltBkBare(t))||null;
 // The figures of one book of the library: {ar, lx} as numbers (NaN when it has none or it is out of
 // range) and `text` as printed beside a title — "AR 1.6 · 320L"; a BR Lexile is printed as it is.
 // `own` (optional): the built-in figures of a starter test book — each used only where the Books page
 // has none of its own.
-// `about`: the AR shown is an estimate (a built-in entry marked `about`) — printed as "AR 1.2(추정)" (v193; "AR 약 1.2" before).
+// (v195) The Lexile is printed with its code as the book has it — "GN250L", "AD580L" — since the code
+// is part of the measure; `lx` stays the number (for ranges and for sorting).
+const ltLexText=v=>{const t=String(v==null?"":v).trim().toUpperCase().replace(/\s+/g,""),m=t.match(/^(AD|NC|HL|IG|GN|BR|NP)?(\d{1,4})L?$/);return m?(m[1]||"")+m[2]+"L":"";};
 function ltBkFig(b,own){
   const arOf=v=>{const a=parseFloat(v);return isFinite(a)&&a>=0&&a<=13?a:NaN;};
-  let ar=b?arOf(b.arLevel):NaN,lex=b?b.lexile:"",about=false;
-  if(!isFinite(ar)&&own&&own.ar){ar=arOf(own.ar);about=!!own.about&&isFinite(ar);}
+  let ar=b?arOf(b.arLevel):NaN,lex=b?b.lexile:"";
+  if(!isFinite(ar)&&own&&own.ar)ar=arOf(own.ar);
   if(!isFinite(ltLexile(lex))&&!ltLexBR(lex)&&own&&own.lx)lex=own.lx;
   const lx=ltLexile(lex),br=ltLexBR(lex);
-  const parts=[];if(isFinite(ar))parts.push("AR "+ar.toFixed(1)+(about?"(추정)":""));if(isFinite(lx))parts.push(lx+"L");else if(br)parts.push(String(lex).trim().toUpperCase().replace(/\s+/g,"").replace(/(\d)$/,"$1L"));
-  return {ar,lx,br,about,text:parts.join(" · ")};
+  const parts=[];if(isFinite(ar))parts.push("AR "+ar.toFixed(1));if(isFinite(lx))parts.push(ltLexText(lex)||lx+"L");else if(br)parts.push(String(lex).trim().toUpperCase().replace(/\s+/g,"").replace(/(\d)$/,"$1L"));
+  // lxn: the Lexile as a number to sort by — a BR measure lies below 0L
+  return {ar,lx,br,lxn:br?-(+String(lex).replace(/\D/g,"")||0):lx,text:parts.join(" · ")};
+}
+// v195 — the books of one group in the order they are printed for parents: by AR from the lowest,
+// then by Lexile (a BR measure lies below 0L), then by title; a book without an AR comes last. Only
+// the order: which group a book is in comes from the reading check, never from these figures.
+function ltBkByAr(titles){
+  const ix=ltBkIndex(),n=v=>isFinite(v)?v:Infinity;
+  return titles.map(t=>{const f=ltBkFig(ix.find(t),ltBkBuiltin(t));return {t,fig:f.text,ar:n(f.ar),lx:n(f.lxn)};})
+    .sort((p,q)=>(p.ar-q.ar||0)||(p.lx-q.lx||0)||String(p.t).localeCompare(String(q.t)));
 }
 function ltBkLevels(titles){
-  const ix=ltBkIndex(),ar=[],lx=[],figs=[];let known=0,nAbout=0;
-  titles.forEach(t=>{const f=ltBkFig(ix.find(t),ltBkBuiltin(t));figs.push(f.text);if(f.about)nAbout++;
+  const ix=ltBkIndex(),ar=[],lx=[],figs=[];let known=0;
+  titles.forEach(t=>{const f=ltBkFig(ix.find(t),ltBkBuiltin(t));figs.push(f.text);
     if(isFinite(f.ar))ar.push(f.ar);if(isFinite(f.lx))lx.push(f.lx);if(f.text)known++;});
   const span=(v,f)=>{if(!v.length)return "";const lo=Math.min(...v),hi=Math.max(...v);return lo===hi?f(lo):f(lo)+"~"+f(hi);};
   const parts=[];
   if(ar.length)parts.push("AR "+span(ar,x=>x.toFixed(1)));
   if(lx.length)parts.push("Lexile "+span(lx,x=>String(x))+"L");
   // figs: the figure text of each title, in the order given ("" = none) · nAr/nLx: how many books have one
-  return {text:parts.join(" · "),known,missing:titles.length-known,figs,nAr:ar.length,nLx:lx.length,nAbout};
+  return {text:parts.join(" · "),known,missing:titles.length-known,figs,nAr:ar.length,nLx:lx.length};
 }
 const LT_BK_KO={easy:"혼자 읽기 편한 책",learn:"수업에서 함께 읽기 알맞은 책",hard:"조금 더 뒤에 읽을 책"};
 const LT_BK_REPORT_MAX=4;        // titles a band shows in the report; the rest is counted
@@ -11803,6 +11822,166 @@ function ltRPasteApply(){
     if(curPage==="leveltest")renderLevelTest();
   });
 }
+// v195 — "Paste report text": the wording of the parents' copy for many students at once, from a file
+// that was written and checked outside the app (JSON: {reports:[{studentName, assessmentDate, areas,
+// strengths, learningNeeds, recommendedLearning, teacherComment, recommendedBookType,
+// optionalHomeActivity}]}; the whole file may be pasted or chosen, with the text around the JSON).
+// Check shows each student as understood: the name must be exactly one student's, and the date that
+// of the student's newest finished test. Where the date is another test's, or no test's, the row is
+// left out unless the teacher ticks it herself. Nothing is saved until Apply; Apply saves what Check
+// showed, and Undo puts back what was there. Only the text goes in (teacher.report · plan · note ·
+// extra of that one test): no level, score, answer, rating or book check is read from the file.
+const LTJP={rows:[]};
+const LT_JP_SKILL={reading:["reading","읽기"],listening:["listening","듣기"],speaking:["speaking","말하기"],writing:["writing","쓰기"],grammar:["grammar","문법"],vocabulary:["vocabulary","vocab","어휘"],phonics:["phonics","파닉스"]};
+const LT_JP_MAX=400000;
+function ltOpenJPaste(){LTJP.rows=[];document.getElementById("ltjp-list").innerHTML="";document.getElementById("ltjp-res").textContent="";document.getElementById("ltjp-apply").disabled=true;openModal("mo-lt-jpaste");}
+function ltJPasteStale(){if(!LTJP.rows.length)return;LTJP.rows=[];document.getElementById("ltjp-apply").disabled=true;document.getElementById("ltjp-res").textContent=tx("Changed — press Check again.");document.getElementById("ltjp-list").innerHTML="";}
+function ltJPasteFile(inp){
+  const f=inp.files&&inp.files[0];inp.value="";if(!f)return;
+  if(f.size>LT_JP_MAX){document.getElementById("ltjp-res").textContent=tx("That file is too large for a list of report text.");return;}
+  const rd=new FileReader();
+  rd.onload=()=>{document.getElementById("ltjp-text").value=String(rd.result||"");ltJPasteStale();ltJPasteCheck();};
+  rd.onerror=()=>{document.getElementById("ltjp-res").textContent=tx("The file could not be read.");};
+  rd.readAsText(f);
+}
+// The reports in the text, or null: the JSON itself, a ```json block of a longer text, or the part
+// from the first { to the last }.
+function ltJPasteRead(text){
+  const t=String(text||"").trim();if(!t||t.length>LT_JP_MAX)return null;
+  const tryJ=x=>{try{return JSON.parse(x);}catch(e){return undefined;}};
+  let j=tryJ(t);
+  if(j===undefined){const m=t.match(/```(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n```/i);if(m)j=tryJ(m[1]);}
+  if(j===undefined){const i=t.indexOf("{"),k=t.lastIndexOf("}");if(i>=0&&k>i)j=tryJ(t.slice(i,k+1));}
+  const L=Array.isArray(j)?j:j&&Array.isArray(j.reports)?j.reports:j&&typeof j==="object"&&(j.studentName||j.name)?[j]:null;
+  return L&&L.length&&L.length<=200?L:null;
+}
+// What the test carries now of the four things this window writes — to see a change since Check, and for Undo.
+const ltJHad=a=>{const T=a&&a.teacher||{};return {report:T.report==null?null:T.report,plan:T.plan==null?null:T.plan,note:T.note==null?null:T.note,extra:T.extra==null?null:T.extra};};
+const ltJPut=(a,o)=>{const T={...(a.teacher||{})};["report","plan","note","extra"].forEach(k=>{if(o[k]==null)delete T[k];else T[k]=o[k];});a.teacher=T;};
+// The rows: {label, ok, why?, s, aid, date, ask?, set, had, parts[], warn[], text[]}
+function ltJPasteParse(text){
+  const list=ltJPasteRead(text);if(!list)return null;
+  const norm=t=>String(t||"").toLowerCase().replace(/[\s\-_.·]/g,""),act=students.filter(x=>!x.archived&&!x.trial),rows=[],seen=new Set();
+  const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),pick=(o,keys)=>{const k=keys.find(x=>has(o,x));return k?{v:o[k]}:null;};
+  list.forEach((x,n)=>{
+    const ok=x&&typeof x==="object"&&!Array.isArray(x),name=ok?String(x.studentName||x.name||"").trim():"",date=ok?String(x.assessmentDate||x.date||"").trim():"";
+    const label=(name||"#"+(n+1))+(date?" · "+date:""),bad=why=>{rows.push({label,ok:false,why});};
+    if(!ok||!name)return bad(tx("No student name."));
+    const key=norm(name),hit=act.filter(s=>norm(s.name)===key||norm(s.k)===key);
+    if(hit.length!==1)return bad(hit.length?tx("That name fits more than one student."):tx("No student has that name."));
+    const s=hit[0];
+    // (a second entry is refused whatever became of the first — also one that had nothing to change)
+    if(seen.has(s.id))return bad(tx("This student is in the list twice."));seen.add(s.id);
+    if(!ltDateOk(date))return bad(tx("No test date (2026-11-24) is given with this student."));
+    const done=ltDone(s.id),last=done[done.length-1];
+    if(!last)return bad(tx("This student has no finished test yet — end or finish the test first."));
+    const on=done.filter(a=>a.date===date),a=on.length?on[on.length-1]:last;
+    const ask=a.id===last.id&&on.length?"":on.length?tx("The test of {date} is not this student's newest (that is {last}). Tick to put the text on the test of {date} all the same.",{date,last:last.date}):
+      tx("No finished test on {date} — the newest is {last}. Tick only if that is the test this text was written for.",{date,last:last.date});
+    // the parts, each only if the file names it
+    const rated=ltRatingsFor(s,a),cur=ltRtOf(a)||ltRtNone(),rep={areas:{...cur.areas},good:cur.good,need:cur.need,kind:cur.kind},had=ltJHad(a),set={...had},parts=[],warn=[],textOut=[];
+    const str=v=>typeof v==="string"?v.replace(/\s+/g," ").trim():"",arr=v=>v==null?[]:Array.isArray(v)?(v.every(t=>typeof t==="string")?ltRtLines(v):null):typeof v==="string"?ltRtLines(v):null;
+    const ar=pick(x,["areas"]);
+    if(ar){
+      if(ar.v!=null&&(typeof ar.v!=="object"||Array.isArray(ar.v)))return bad(tx("The skills are not a list of name and text."));
+      const got={},left=[];
+      for(const k of Object.keys(ar.v||{})){
+        const d=Object.keys(LT_JP_SKILL).find(id=>LT_JP_SKILL[id].includes(norm(k))),t=str(ar.v[k]);
+        if(!d)return bad(tx("Not a skill: {x}",{x:k}));
+        if(got[d]||left.includes(d))return bad(tx("{x} is there twice.",{x:LT_PR_EN[d]}));
+        if(!t)return bad(tx("{x} has no text.",{x:LT_PR_EN[d]}));
+        if(t.length>LT_RT_AREA)return bad(tx("{x}: up to {n} characters — this has {m}.",{x:LT_PR_EN[d],n:LT_RT_AREA,m:t.length}));
+        if(d==="reading"||rated[d])got[d]=t;else left.push(d);
+      }
+      rep.areas=got;
+      const shown=["reading"].concat(LT_PR_ROWS.filter(d=>rated[d])),auto=shown.filter(d=>!got[d]);
+      parts.push(tx("Skills")+": "+(Object.keys(got).length?shown.filter(d=>got[d]).map(d=>LT_PR_EN[d]).join(", "):"–"));
+      shown.filter(d=>got[d]).forEach(d=>textOut.push([LT_PR_EN[d],got[d]]));
+      if(left.length)warn.push(tx("Left out — the app has no rating of this skill for that test, so the report has no row for it: {list}.",{list:left.map(d=>LT_PR_EN[d]).join(", ")}));
+      if(auto.length)warn.push(tx("Rated in the app but without text in the file — the report prints the app's own sentence: {list}.",{list:auto.map(d=>LT_PR_EN[d]).join(", ")}));
+    }
+    for(const [keys,to,name] of [[["strengths","good"],"good","학습 강점"],[["learningNeeds","needs","need"],"need","보완할 영역"]]){
+      const p=pick(x,keys);if(!p)continue;const l=arr(p.v);
+      if(!l||l.length>LT_RT_LIST||l.some(t=>t.length>LT_RT_ITEM))return bad(tx("{name}: {k} lines at most, each up to {n} characters.",{name,k:LT_RT_LIST,n:LT_RT_ITEM}));
+      rep[to]=l;parts.push(name+" "+l.length);if(l.length)textOut.push([name,l.join(" / ")]);
+    }
+    const bt=pick(x,["recommendedBookType","bookType"]);
+    if(bt){const t=str(bt.v);if(bt.v!=null&&typeof bt.v!=="string"||t.length>LT_RT_KIND)return bad(tx("The kind of book: up to {n} characters.",{n:LT_RT_KIND}));rep.kind=t;parts.push("도서 유형");if(t)textOut.push(["도서 유형",t]);}
+    const canon=o=>{const c=ltRtClean(o),st=c?ltRtStore(c):{};return Object.keys(st).length?st:null;};
+    if(ar||pick(x,["strengths","good","learningNeeds","needs","need","recommendedBookType","bookType"]))set.report=canon(rep);
+    const pl=pick(x,["recommendedLearning","plan"]);
+    if(pl){const l=arr(pl.v);
+      if(!l||l.length>LT_PLAN_LINES||l.join("\n").length>LT_PLAN_MAX)return bad(tx("The recommended direction takes five lines at most, {n} characters in all.",{n:LT_PLAN_MAX}));
+      set.plan=l.length?l.join("\n"):null;parts.push("권장 학습 방향 "+l.length);if(l.length)textOut.push(["권장 학습 방향",l.join(" / ")]);}
+    const cm=pick(x,["teacherComment","comment","note"]),ct=cm?str(cm.v):"";
+    if(cm&&cm.v!=null&&typeof cm.v!=="string")return bad(tx("The comment is not text."));
+    if(ct){
+      if(ct.length>LT_NOTE_MAX)return bad(tx("A note takes up to {n} characters — this one has {m}.",{n:LT_NOTE_MAX,m:ct.length}));
+      set.note=ct;parts.push("선생님 코멘트");textOut.push(["선생님 코멘트",ct]);
+      if(typeof had.note==="string"&&had.note&&had.note!==ct)warn.push(tx("Replaces the comment that is there now: “{old}”",{old:had.note}));
+    }
+    const ex=pick(x,["optionalHomeActivity","extra"]);
+    if(ex){const l=arr(ex.v);
+      if(!l||l.length>LT_RT_EXTRA_LINES||l.join("\n").length>LT_RT_EXTRA)return bad(tx("The further suggestion takes two lines at most, {n} characters in all.",{n:LT_RT_EXTRA}));
+      set.extra=l.length?l.join("\n"):null;if(l.length){parts.push("추가 학습 제안");textOut.push(["추가 학습 제안",l.join(" / ")]);}}
+    if(!parts.length)return bad(tx("Nothing for the report is given with this student."));
+    if(typeof had.plan==="string"&&had.plan&&pl&&had.plan!==set.plan)warn.push(tx("Replaces the recommended direction that is there now."));
+    if(had.report&&JSON.stringify(had.report)!==JSON.stringify(set.report))warn.push(tx("Replaces the report wording you saved for this test before."));
+    if(typeof x.readingPartialAsShown==="boolean"&&x.readingPartialAsShown!==!!(a.result&&a.result.provisional))warn.push(x.readingPartialAsShown?
+      tx("The file was written from a report that said reading was only partly done; the app's record of this test does not. The report follows the app's record."):
+      tx("The app's record says reading was only partly done; the file was written from a report that did not. The report follows the app's record."));
+    if(JSON.stringify({...set,report:canon(set.report)})===JSON.stringify({...had,report:canon(had.report)}))return rows.push({label,ok:false,same:true,why:tx("Already there — nothing to change.")});
+    rows.push({label,ok:true,s,aid:a.id,date:a.date||"",ask,set,had,parts,warn,text:textOut});
+  });
+  return rows;
+}
+function ltJPasteCheck(){
+  const e=escapeAttr,box=document.getElementById("ltjp-text"),rows=ltJPasteParse(box.value),res=document.getElementById("ltjp-res"),list=document.getElementById("ltjp-list");
+  if(!rows){LTJP.rows=[];list.innerHTML="";document.getElementById("ltjp-apply").disabled=true;
+    res.textContent=box.value.trim()?tx("No list of reports was found in this text. Paste the whole file, or choose it."):tx("Nothing to apply yet.");return;}
+  const ok=rows.filter(r=>r.ok),bad=rows.filter(r=>!r.ok&&!r.same).length,same=rows.filter(r=>r.same).length;
+  LTJP.rows=ok;ok.forEach((r,i)=>{r.i=i;r.on=!r.ask;});
+  list.innerHTML=rows.map(r=>{
+    if(!r.ok)return `<div class="ltrp-row${r.same?"":" bad"}"><span class="ltrp-main">${e(r.label)}</span><span class="ltrp-x">${e(r.why)}</span></div>`;
+    return `<div class="ltrp-row${r.ask?" ask":""}"><span class="ltrp-main"><b>${e(r.s.name||"")}</b> ${e(tx("for the test of {date}",{date:r.date}))}</span>`+
+      (r.ask?`<label class="ltjp-ask"><input type="checkbox" data-i="${r.i}" onchange="ltJPasteTick(this)"/> <span>${e(r.ask)}</span></label>`:"")+
+      `<span class="ltrp-x">${e(r.parts.join(" · "))}</span>`+r.warn.map(w=>`<span class="ltrp-x ltjp-warn">${e(w)}</span>`).join("")+
+      `<details class="ltjp-text"><summary>${e(tx("Read the text"))}</summary>${r.text.map(t=>`<p><b>${e(t[0])}</b> ${e(t[1])}</p>`).join("")}</details></div>`;}).join("");
+  res.dataset.tail=[bad?tx("{n} not matched — they are left out.",{n:bad}):"",same?tx("{n} already there.",{n:same}):""].filter(Boolean).join(" ");
+  ltJPasteCount();
+}
+function ltJPasteCount(){
+  const res=document.getElementById("ltjp-res"),n=LTJP.rows.filter(r=>r.on).length,wait=LTJP.rows.length-n;
+  document.getElementById("ltjp-apply").disabled=!n;
+  res.textContent=[tx("{n} ready to save.",{n}),wait?tx("{n} wait for your tick.",{n:wait}):"",res.dataset.tail||""].filter(Boolean).join(" ");
+}
+function ltJPasteTick(el){const r=LTJP.rows[+el.dataset.i];if(!r)return;r.on=!!el.checked;ltJPasteCount();}
+function ltJPasteApply(){
+  const rows=LTJP.rows.filter(r=>r.on);if(!rows.length)return;
+  // Check showed each text beside the test it goes on and what it replaces. If any of that has changed
+  // since — a newer finished test, a comment edited in the Result window or on another device —
+  // nothing is applied; the teacher presses Check again and sees it as it is now.
+  const same=(p,q)=>JSON.stringify(p)===JSON.stringify(q);
+  if(rows.some(r=>{const a=ltGet(r.aid),s=ltStudent(r.s.id);if(!a||!s||a.status!=="done")return true;
+      const done=ltDone(s.id),last=done[done.length-1];return !last||(!r.ask&&last.id!==r.aid)||!same(ltJHad(a),r.had);})){
+    LTJP.rows=[];document.getElementById("ltjp-apply").disabled=true;document.getElementById("ltjp-list").innerHTML="";
+    document.getElementById("ltjp-res").textContent=tx("A test or its text has changed since Check — nothing was saved. Press Check again.");return;}
+  const done=[];
+  for(const r of rows){const a=ltGet(r.aid);if(!ltCommit(a,()=>ltJPut(a,r.set)))break;done.push(r);}
+  if(curPage==="leveltest")renderLevelTest();
+  if(done.length<rows.length){
+    LTJP.rows=[];document.getElementById("ltjp-apply").disabled=true;document.getElementById("ltjp-list").innerHTML="";
+    document.getElementById("ltjp-res").textContent=done.length?tx("{n} saved, then the device could not save any more. Press Check again to see what is left.",{n:done.length}):ltSaveFailed();
+    if(!done.length)return;}
+  else{document.getElementById("ltjp-text").value="";closeModal("mo-lt-jpaste");}
+  showUndoToast(tx("Report text saved for {n} student(s)",{n:done.length}),()=>{
+    // each goes back to what was there — unless it has been changed since (then it is left alone)
+    let left=0;
+    done.forEach(r=>{const a=ltGet(r.aid);if(!a||!same(ltJHad(a),r.set))return;if(!ltCommit(a,()=>ltJPut(a,r.had)))left++;});
+    if(left)showToast(ltSaveFailed());
+    if(curPage==="leveltest")renderLevelTest();
+  });
+}
 // v181 — a list of start levels can come in with the address (…/#levels=Mina%20B;Jun%20C): the
 // Start levels window opens with the list in its box, to look at and press Apply. Opening the link
 // saves nothing, and the part after # never leaves the device.
@@ -12263,25 +12442,41 @@ const LT_PLAN_GEN={
   grammar:{A:"기본 문장 구조를 익혀 짧은 문장에 활용하기",B:"학습한 문법을 실제 문장에 활용하기",C:"학습한 문법을 말과 글의 문장에 활용하기",D:"시제와 비교 표현을 살려 문장을 정확하게 쓰기",E:"복합적인 문법 구조를 말과 글에 활용하기"},
   vocabulary:{A:"일상 기초 어휘를 그림, 소리와 연결해 익히기",B:"새로 익힌 어휘를 문장 속에서 활용하기",C:"문맥을 활용해 어휘의 의미를 파악하고 문장에 활용하기",D:"문맥으로 낯선 어휘의 의미 추론하기",E:"학습 관련 어휘를 다양한 문맥에서 활용하기"},
   phonics:{A:"기본 자음과 모음의 소리를 익혀 단어 읽기에 적용하기",B:"자음 결합과 Magic E 패턴을 단어 읽기에 적용하기",C:"모음 조합의 소리와 철자 패턴 익히기",D:"여러 음절 단어를 끊어 읽기",E:"복잡한 단어의 소리와 철자 패턴 정리하기"}};
-// Something light to do at home, one a skill — offered, never asked: the lessons follow a common
-// plan by level, so the report promises no extra teaching and sets no homework. It is printed (one
-// or two) only where the direction came from what this test showed, and never beside lines the
-// teacher wrote herself.
-const LT_PLAN_HOME={reading:"읽은 책의 내용을 우리말이나 영어로 짧게 이야기해 보기",listening:"영어 음원이나 영상을 부담 없이 자주 접하기",speaking:"그날 있었던 일을 영어 한두 문장으로 말해 보기",
-  writing:"짧은 영어 문장 쓰기를 가볍게 이어 가기",grammar:"배운 표현을 넣어 문장을 하나씩 만들어 보기",vocabulary:"새로 익힌 단어를 생활 속에서 한 번씩 사용해 보기",phonics:"쉬운 책을 소리 내어 읽어 보기"};
+// (v195) No line about things to do at home is made up any more (LT_PLAN_HOME of v193 is gone). The
+// teacher can write one herself — teacher.extra, printed as "추가 학습 제안" — and only then is it there.
+// v195 — the parents' copy of one test can carry text the teacher has written or checked herself, in
+// place of what the app would word: teacher.report = {areas:{reading:"…",speaking:"…"}, good:[…],
+// need:[…], kind:"…"}. It belongs to that one test and changes nothing but how its parents' copy
+// reads: no level, score, answer or rating is touched, the teacher's copy stays as it is, and other
+// tests and students keep the app's own sentences. A part left out falls back to the app's wording.
+// An area's text is printed only for a skill the report has a record of (reading, or a rating).
+const LT_RT_AREA=300,LT_RT_LIST=4,LT_RT_ITEM=60,LT_RT_KIND=80,LT_RT_EXTRA=200,LT_RT_EXTRA_LINES=2;
+const ltRtLines=t=>(Array.isArray(t)?t:String(t==null?"":t).replace(/\r/g,"").split("\n")).map(x=>typeof x==="string"?x.replace(/\s+/g," ").trim():"").filter(Boolean);
+// What is stored, read with care (it may come from another device or a backup): only the known
+// parts, as trimmed text within the limits; null when nothing is left.
+function ltRtClean(o){
+  if(!o||typeof o!=="object"||Array.isArray(o))return null;
+  const areas={},one=(v,n)=>typeof v==="string"?v.replace(/\s+/g," ").trim().slice(0,n):"";
+  if(o.areas&&typeof o.areas==="object"&&!Array.isArray(o.areas))["reading"].concat(LT_DOMAIN_IDS).forEach(d=>{const t=one(o.areas[d],LT_RT_AREA);if(t)areas[d]=t;});
+  const list=v=>Array.isArray(v)?ltRtLines(v).slice(0,LT_RT_LIST).map(x=>x.slice(0,LT_RT_ITEM)):[];
+  const r={areas,good:list(o.good),need:list(o.need),kind:one(o.kind,LT_RT_KIND)};
+  return Object.keys(areas).length||r.good.length||r.need.length||r.kind?r:null;
+}
+const ltRtOf=a=>ltRtClean(a&&a.teacher&&a.teacher.report),ltRtNone=()=>({areas:{},good:[],need:[],kind:""});
+const ltRtStore=r=>{const o={};if(Object.keys(r.areas).length)o.areas=r.areas;if(r.good.length)o.good=r.good;if(r.need.length)o.need=r.need;if(r.kind)o.kind=r.kind;return o;};
+const ltExtraLines=a=>a&&a.teacher&&typeof a.teacher.extra==="string"?ltRtLines(a.teacher.extra.slice(0,LT_RT_EXTRA)).slice(0,LT_RT_EXTRA_LINES):[];
 const LT_PLAN_MAX=400,LT_PLAN_LINES=5,LT_PLAN_ORDER=["reading","speaking","writing","listening","grammar","vocabulary","phonics"];
 // `fin`: the class level to go by (the Result window passes the one picked there, saved or not)
 function ltPlanAuto(a,rated,old,fin){
   const r=ltRes(a),base=a.result||r,LV=AEA.LEVELS,f=AEA.skillFindings(r.skills||{}),out=[];
   fin=LV.includes(fin)?fin:(ltFinal(a)||base.level);old=old||[];
-  // `gen`: a general goal of a level; `why`: it came from what this test showed (a kind of
-  // question, a point of a score sheet, a skill below reading) — only those bring a home activity
-  const add=(d,t,gen,why)=>{if(out.length<3&&t&&!out.some(x=>x.d===d||x.t===t))out.push({d,t,gen:!!gen,why:!!why});};
-  const k=f.need.find(x=>LT_PLAN_READ[x]);if(k)add("reading",LT_PLAN_READ[k],false,true);
-  ["speaking","writing"].forEach(d=>{const lo=ltRubricLow(rated[d],old.includes(d))[0];if(lo)add(d,LT_PLAN_RUB[d][lo],false,true);});
+  // `gen`: a general goal of a level (the others come from what this test showed)
+  const add=(d,t,gen)=>{if(out.length<3&&t&&!out.some(x=>x.d===d||x.t===t))out.push({d,t,gen:!!gen});};
+  const k=f.need.find(x=>LT_PLAN_READ[x]);if(k)add("reading",LT_PLAN_READ[k]);
+  ["speaking","writing"].forEach(d=>{const lo=ltRubricLow(rated[d],old.includes(d))[0];if(lo)add(d,LT_PLAN_RUB[d][lo]);});
   if(!ltReadThin(a,fin)){const ri=LV.indexOf(base.level);
     LT_DOMAIN_IDS.filter(d=>rated[d]&&!old.includes(d)&&LV.indexOf(rated[d].level)<ri).sort((p,q)=>LV.indexOf(rated[p].level)-LV.indexOf(rated[q].level))
-      .forEach(d=>add(d,LT_PLAN_GEN[d]&&LT_PLAN_GEN[d][rated[d].level],true,true));}
+      .forEach(d=>add(d,LT_PLAN_GEN[d]&&LT_PLAN_GEN[d][rated[d].level],true));}
   LT_PLAN_ORDER.forEach(d=>{const x=rated[d];add(d,LT_PLAN_GEN[d][d!=="reading"&&x&&!old.includes(d)?x.level:fin],true);});
   return out;
 }
@@ -12297,13 +12492,14 @@ function ltPlanFill(){
 }
 function ltParentBlocks(s,a){
   const e=escapeAttr,r=a.result,fin=ltFinal(a)||r.level,rec=AEA.RECS[fin],rated=ltRatingsFor(s,a),KO=LT_PR_KO,EN=LT_PR_EN,B=[];
-  const old=ltRoundLeft(s,a).old,many=l=>ltJosa(l.map(d=>KO[d]).join(", "),"은","는");
+  const old=ltRoundLeft(s,a).old,many=l=>ltJosa(l.map(d=>KO[d]).join(", "),"은","는"),rt=ltRtOf(a)||ltRtNone();
   B.push(`<div class="rp-head"><div class="rp-title">영어 학습 진단 리포트<small>English Learning Assessment</small></div><div class="rp-meta"><b>${e(s.name||"")}</b><br>평가일 ${e(String(a.date||"").replace(/-/g,"."))}</div></div>`);
   // 1 — each skill in one sentence. (v173: no word about the test before — that is in the teacher's copy.)
-  const rows=[["reading",ltParentRead(a,fin)]],none=[],paused=[];
+  // (v195: the teacher's own sentence for a skill, where she wrote one — only for a skill with a record)
+  const rows=[["reading",rt.areas.reading||ltParentRead(a,fin)]],none=[],paused=[];
   LT_PR_ROWS.filter(d=>LT_DOMAIN_IDS.includes(d)).forEach(d=>{const x=rated[d];
     if(!x){let dr=null;try{dr=ltDraftGet(s.id,d);}catch(err){}(dr?paused:none).push(d);return;}
-    rows.push([d,ltParentNow(d,x.level)]);});
+    rows.push([d,rt.areas[d]||ltParentNow(d,x.level)]);});
   // what was not looked at this time, in one small line
   const left=[r.provisional?"읽기 평가는 일부만 진행되어 참고 자료로 해석합니다.":AEA.effectiveBasis(a)==="low"?"읽기 평가는 근거가 충분하지 않아 참고 자료로 해석합니다.":"",
     none.length?many(none)+" 이번 평가에 포함되지 않았습니다.":"",paused.length?many(paused)+" 이번 평가에서 마치지 못했습니다.":"",
@@ -12311,29 +12507,33 @@ function ltParentBlocks(s,a){
   B.push(`<div class="rp-sec"><h3>영역별 학습 진단</h3>${rows.map(x=>`<div class="rp-area"><b>${EN[x[0]]}<small>${KO[x[0]]}</small></b><div><p>${e(x[1])}</p></div></div>`).join("")}`+
     (left?`<p class="rp-small rp-left">${e(left)}</p>`:"")+`</div>`);
   // 2 — strengths and what to work on, side by side: short phrases, only what this test and its ratings showed
-  const fd=ltFindings(a,rated,true,old);
+  // (v195: a list the teacher wrote stands as it is — nothing is added to it)
+  const fd0=ltFindings(a,rated,true,old),fd={good:rt.good.length?rt.good:fd0.good,need:rt.need.length?rt.need:fd0.need};
   B.push(`<div class="rp-sec rp-two"><div><h3>학습 강점</h3><ul>${fd.good.map(x=>`<li>${e(x)}</li>`).join("")}</ul></div><div><h3>보완할 영역</h3><ul>${fd.need.map(x=>`<li>${e(x)}</li>`).join("")}</ul></div></div>`);
   // 3 — books: the kind of book that suits; and, only when books were really read with the student,
   // those books by how they went, each with its own AR and Lexile (the book's figure, never the
-  // student's; an estimate is marked as one). No school grade is read out of an AR.
-  const bk=ltBooksFor(s,a),kind=e(LT_PR_BOOK[fin]||rec.reading);
-  let books,nFig=0,nAbout=0;
+  // student's). No school grade is read out of an AR. v195: the line about the figures stands right
+  // under the heading, and the books of a group are in order of AR (ltBkByAr) — the same books as
+  // before (the newest LT_BK_REPORT_MAX of a group), only their order.
+  const bk=ltBooksFor(s,a),kind=e(rt.kind||LT_PR_BOOK[fin]||rec.reading);
+  let books,nFig=0;
   if(!bk.n)books=`<p class="rp-bk"><b>추천 도서 유형</b><span>${kind}</span></p>`;
-  else books=`<p class="rp-bk"><b>현재 권장 도서 유형</b><span>${kind}</span></p>`+LT_BK_BANDS.filter(b=>bk.by[b].length).map(b=>{const t=bk.by[b],lv=ltBkLevels(t.slice(0,LT_BK_REPORT_MAX)),more=t.length-LT_BK_REPORT_MAX;nFig+=lv.figs.filter(Boolean).length;nAbout+=lv.nAbout;
-    return `<p class="rp-bk"><b>${LT_BK_PR[b]}</b><span>${t.slice(0,LT_BK_REPORT_MAX).map((x,i)=>e(x)+(lv.figs[i]?` <span class="rp-fig">| ${e(lv.figs[i])}</span>`:"")).join("<br>")}${more>0?" 등":""}</span></p>`;}).join("");
-  const bnote=[nFig?"AR과 Lexile은 도서의 읽기 난이도를 나타내는 참고 지표이며, 학생 개인의 평가 점수와는 다릅니다.":"",nAbout?"일부 수치는 동일 시리즈 등을 참고한 추정값입니다.":""].filter(Boolean).join(" ");
-  B.push(`<div class="rp-sec"><h3>독서 수준 및 추천 도서</h3>${books}${bnote?`<p class="rp-small">${e(bnote)}</p>`:""}</div>`);
-  // 4 — the recommended direction: the teacher's own lines, or what ltPlanAuto picks
-  const own=ltPlanLines(a.teacher&&a.teacher.plan),auto=own.length?[]:ltPlanAuto(a,rated,old),home=auto.filter(x=>x.why&&LT_PLAN_HOME[x.d]).slice(0,2).map(x=>LT_PLAN_HOME[x.d]);
+  else books=`<p class="rp-bk"><b>현재 권장 도서 유형</b><span>${kind}</span></p>`+LT_BK_BANDS.filter(b=>bk.by[b].length).map(b=>{const t=bk.by[b],L=ltBkByAr(t.slice(0,LT_BK_REPORT_MAX)),more=t.length-LT_BK_REPORT_MAX;nFig+=L.filter(x=>x.fig).length;
+    return `<p class="rp-bk"><b>${LT_BK_PR[b]}</b><span>${L.map(x=>e(x.t)+(x.fig?` <span class="rp-fig">| ${e(x.fig)}</span>`:"")).join("<br>")}${more>0?" 등":""}</span></p>`;}).join("");
+  B.push(`<div class="rp-sec"><h3>독서 수준 및 추천 도서</h3>${nFig?`<p class="rp-small rp-bknote">AR과 Lexile은 도서의 읽기 난이도를 나타내는 참고 지표이며, 학생 개인의 평가 점수와는 다릅니다.</p>`:""}${books}</div>`);
+  // 4 — the recommended direction: the teacher's own lines, or what ltPlanAuto picks; then, only if
+  // the teacher wrote one, a further suggestion (teacher.extra)
+  const own=ltPlanLines(a.teacher&&a.teacher.plan),auto=own.length?[]:ltPlanAuto(a,rated,old),extra=ltExtraLines(a);
   B.push(`<div class="rp-sec"><h3>권장 학습 방향</h3><ul class="rp-dir">${(own.length?own:auto.map(x=>x.t)).map(x=>`<li>${e(x)}</li>`).join("")}</ul>`+
-    (home.length?`<p class="rp-home"><b>가정에서 부담 없이 해 볼 수 있는 활동(선택)</b> ${e(home.join(" · "))}</p>`:"")+`</div>`);
+    (extra.length?`<p class="rp-home"><b>추가 학습 제안</b> ${e(extra.join(" · "))}</p>`:"")+`</div>`);
   if(a.teacher&&a.teacher.note)B.push(`<div class="rp-sec"><h3>선생님 코멘트</h3><p class="rp-note${String(a.teacher.note).length>300?" long":""}">${ltNoteHtml(a.teacher.note)}</p></div>`);
   B.push(`<div class="rp-sec rp-foot">본 리포트는 학생의 현재 영어 학습 수준을 파악하기 위한 자체 진단 자료입니다. 평가 결과는 평소 수업에서의 학습 수행 및 관찰 내용과 함께 해석합니다.</div>`);
   return B;
 }
 // How many of the checked books have no AR or Lexile in the Books library (the teacher is told on
 // the screen, with either copy — both show the figures; not on the paper).
-function ltParentBooksMissing(s,a){const bk=ltBooksFor(s,a);return LT_BK_BANDS.reduce((n,b)=>n+ltBkLevels(bk.by[b]).missing,0);}
+// v195: by title, so she knows which book to look up (the edition, then its figure on the Books page).
+function ltParentBooksMissing(s,a){const bk=ltBooksFor(s,a),out=[];LT_BK_BANDS.forEach(b=>{const t=bk.by[b],lv=ltBkLevels(t);t.forEach((x,i)=>{if(!lv.figs[i])out.push(x);});});return out;}
 const LT_REPORT_CSS=LT_PRINT_TOKENS+`*{box-sizing:border-box}body{margin:0;background:var(--desk);color:var(--ink);font:14px/1.6 "Inter",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;word-break:keep-all}
 .toolbar{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--white);padding:10px 14px;display:flex;gap:10px;align-items:center;font-size:13px}
 .toolbar button{font:inherit;padding:6px 14px;border-radius:8px;border:0;background:var(--white);color:var(--ink);font-weight:600;cursor:pointer}
@@ -12345,7 +12545,7 @@ h3{margin:0 0 6px;font-size:14.5px;font-weight:600;color:var(--brand)}p{margin:6
 .rp-sum{display:flex;align-items:center;gap:12px}.k{font-size:12.5px;color:var(--muted)}.v{font-size:18px;font-weight:600;line-height:1.3}
 .lv.big{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;flex:none;border-radius:12px;background:var(--brand);color:var(--white);font-weight:700;font-size:26px}
 .rp-stage{font-size:13px;font-weight:600;background:var(--amber-soft);color:var(--amber-ink);padding:2px 8px;border-radius:999px;white-space:nowrap}
-.rp-small{font-size:12.5px;color:var(--muted)}.rp-bk{display:grid;grid-template-columns:190px 1fr;gap:10px;margin:0 0 3px;font-size:13.5px}.rp-bk b{font-weight:600}.rp-goal{display:grid;grid-template-columns:104px 1fr;gap:10px;margin:0 0 4px;font-size:13.5px}.rp-goal b{font-weight:600}.rp-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.rp-small{font-size:12.5px;color:var(--muted)}.rp-bknote{margin:-2px 0 6px}.rp-bk{display:grid;grid-template-columns:190px 1fr;gap:10px;margin:0 0 3px;font-size:13.5px}.rp-bk b{font-weight:600}.rp-goal{display:grid;grid-template-columns:104px 1fr;gap:10px;margin:0 0 4px;font-size:13.5px}.rp-goal b{font-weight:600}.rp-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .rp-lv{font-size:12px;color:var(--muted);white-space:nowrap}.rp-area{display:grid;grid-template-columns:128px 1fr;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.rp-area b{font-size:15px;line-height:1.35}.rp-area b small{display:block;font-size:12px;font-weight:400;color:var(--muted)}.rp-left{margin-top:4px;padding-top:6px;border-top:1px solid var(--line)}#rp-parent li{margin-bottom:3px}#rp-parent li::marker{color:var(--brand)}#rp-parent .rp-bk{font-size:inherit;margin-bottom:4px}.rp-fig{white-space:nowrap}.rp-home{margin-top:6px;font-size:13px;color:var(--muted)}.rp-home b{font-weight:600;color:var(--ink);margin-right:6px}.rp-area:first-of-type{border-top:0}.rp-area b{font-weight:600}.rp-area p{margin:0}.rp-area p+p{margin-top:2px}
 .rp-teacher{margin:0 0 12px;padding:7px 12px;border-radius:8px;background:var(--amber-soft);color:var(--amber-ink);font-size:12.5px;font-weight:600}
 .toolbar .seg{display:inline-flex;gap:2px;padding:2px;border-radius:10px;background:var(--white)}.toolbar .seg button{padding:5px 12px;border-radius:8px;background:transparent;font-weight:500}.toolbar .seg button[aria-pressed="true"]{background:var(--ink);color:var(--white);font-weight:600}
@@ -12384,7 +12584,7 @@ function ltOpenReport(aid){
     `<button onclick="window.print()">${e(tx("Print"))}</button><span id="rv-note"></span>${warn?`<span class="rv-warn" id="rv-warn" role="status">${e(warn)}</span>`:""}</div>`+
     `<div class="paper" id="rp-parent">${ltParentBlocks(s,a).join("")}</div>`+
     `<div class="paper" id="rp-teacher" hidden><div class="rp-teacher">선생님용 기록 · 레벨과 점수가 들어 있습니다. 학부모께는 "학부모용"을 드립니다.</div>${ltReportBlocks(s,a).join("")}</div>`+
-    `<script>var RV_NOTE=${JSON.stringify((m=>({parent:tx("In words, without levels or scores.")+" "+note+m,teacher:tx("Your record: levels, scores and counts. Not for handing out.")+" "+note+m}))(miss?" "+tx("{n} of the books checked have no AR or Lexile in Books, so they are left out of the range.",{n:miss}):"")).replace(/</g,"\\u003c")},RV_DATE=${JSON.stringify(a.date||"").replace(/</g,"\\u003c")};`+
+    `<script>var RV_NOTE=${JSON.stringify((m=>({parent:tx("In words, without levels or scores.")+" "+note+m,teacher:tx("Your record: levels, scores and counts. Not for handing out.")+" "+note+m}))(miss.length?" "+tx("To check — no AR or Lexile yet, so none is printed: {list}. Look at the edition of your copy, then put its figure in on the Books page.",{list:miss.slice(0,6).join(", ")+(miss.length>6?" …":"")}):"")).replace(/</g,"\\u003c")},RV_DATE=${JSON.stringify(a.date||"").replace(/</g,"\\u003c")};`+
     `function rv(k){["parent","teacher"].forEach(function(x){document.getElementById("rp-"+x).hidden=x!==k;document.getElementById("rv-"+x).setAttribute("aria-pressed",String(x===k));});`+
     `document.getElementById("rv-note").textContent=RV_NOTE[k];document.title=(k==="teacher"?"report-teacher-":"report-")+RV_DATE;document.body.className="rv-"+k;}rv("parent");<\/script></body></html>`);
   w.document.close();
@@ -12468,7 +12668,7 @@ function ltRenderReview(){
     `<p class="u-hint" id="ltr-diff" hidden></p></div>`+
     `<div class="fg"><label for="ltr-note">${e(tx("What you noticed (optional)"))}</label><textarea id="ltr-note" rows="3" maxlength="600">${e(T.note||"")}</textarea></div>`+
     `<div class="fg"><label for="ltr-plan">${e(tx("Recommended direction — for the parents' report (optional)"))}</label><textarea id="ltr-plan" rows="3" maxlength="${LT_PLAN_MAX}">${e(T.plan||"")}</textarea>`+
-    `<p class="u-hint">${e(tx("One short phrase a line, five at most. Left empty, the report picks two or three from what this test showed."))} <button type="button" class="btn btn-sm" onclick="ltPlanFill()">${e(tx("Fill in the suggestion"))}</button></p></div>`+
+    `<p class="u-hint">${e(tx("One short phrase a line, five at most. Left empty, the report picks two or three from what this test showed."))} <button type="button" class="btn btn-sm" onclick="ltPlanFill()">${e(tx("Fill in the suggestion"))}</button></p></div>`+ltRtFields(s,a,fin)+
     (T.reviewedAt?`<p class="u-hint">${e(tx("Confirmed: {lv} · {date}",{lv:T.finalLevel,date:fmtDate(new Date(T.reviewedAt))}))}</p>`:"");
   h+=`<h3 class="ltr-h">${e(tx("How the test went"))}</h3>`+a.path.map((p,pi)=>{
     const t=AEA.TL[p.testlet];if(!t)return "";
@@ -12503,6 +12703,22 @@ function ltRenderReview(){
   body.innerHTML=h;
   ltReviewHint();
 }
+// v195 — in the Result window: a further suggestion for the parents' copy, and its wording to read
+// and to change. An empty box keeps the app's own sentence (shown as the placeholder).
+function ltRtFields(s,a,fin){
+  const e=escapeAttr,T=a.teacher||{};
+  let h=`<div class="fg"><label for="ltr-extra">${e(tx("Further suggestion — for the parents' report (optional)"))}</label><textarea id="ltr-extra" rows="2" maxlength="${LT_RT_EXTRA}">${e(typeof T.extra==="string"?T.extra:"")}</textarea>`+
+    `<p class="u-hint">${e(tx("Printed as 추가 학습 제안 under the recommended direction, only when you write it. Two lines at most."))}</p></div>`;
+  if(!s)return h;
+  const rt=ltRtOf(a)||ltRtNone(),rated=ltRatingsFor(s,a),fd=ltFindings(a,rated,true,ltRoundLeft(s,a).old),ids=["reading"].concat(LT_PR_ROWS.filter(d=>rated[d]));
+  const n=ids.filter(d=>rt.areas[d]).length+(rt.good.length?1:0)+(rt.need.length?1:0)+(rt.kind?1:0);
+  const box=(id,label,val,ph,max,attr)=>`<div class="fg"><label for="${id}">${e(label)}</label><textarea id="${id}" rows="${max?2:3}"${max?` maxlength="${max}"`:""}${attr||""} placeholder="${e(ph)}">${e(val)}</textarea></div>`;
+  return h+`<details class="ltr-rt" id="ltr-rt"${n?" open":""}><summary>${e(tx("Wording of the parents' report (optional)"))}${n?` <span class="badge bpa">${e(tx("{n} part(s) in your words",{n}))}</span>`:""}</summary>`+
+    `<p class="u-hint">${e(tx("Write only what should stand in place of the app's sentence. An empty box keeps the app's wording, shown in grey. This changes the parents' copy of this test only — no level or score."))}</p>`+
+    ids.map(d=>box("ltr-rt-"+d,LT_PR_EN[d]+" · "+LT_PR_KO[d],rt.areas[d]||"",d==="reading"?ltParentRead(a,fin):ltParentNow(d,rated[d].level),LT_RT_AREA,` data-rt="${d}"`)).join("")+
+    box("ltr-rt-good",tx("Strengths — one a line"),rt.good.join("\n"),fd.good.join("\n"),0)+box("ltr-rt-need",tx("To work on — one a line"),rt.need.join("\n"),fd.need.join("\n"),0)+
+    `<div class="fg"><label for="ltr-rt-kind">${e(tx("Kind of book"))}</label><input id="ltr-rt-kind" type="text" maxlength="${LT_RT_KIND}" value="${e(rt.kind)}" placeholder="${e(LT_PR_BOOK[fin]||"")}"/></div></details>`;
+}
 function ltReviewHint(){
   const a=ltGet(ltReviewId),sel=document.getElementById("ltr-final"),p=document.getElementById("ltr-diff");
   if(!a||!a.result||!sel||!p)return;
@@ -12521,6 +12737,12 @@ function ltSaveReview(){
   if(dayIn&&!ltDateOk(dayIn)){showToast(tx("The day of the test must be a date up to today."));document.getElementById("ltr-date")?.focus();return;}
   const planN=ltPlanCount(document.getElementById("ltr-plan")?.value);
   if(planN>LT_PLAN_LINES){showToast(tx("The recommended direction takes five lines at most — there are {n}.",{n:planN}));document.getElementById("ltr-plan")?.focus();return;}
+  // v195: the further suggestion and the lists of the report wording — checked before anything is changed
+  const extraL=ltRtLines(document.getElementById("ltr-extra")?.value),rtEl=document.getElementById("ltr-rt");
+  if(extraL.length>LT_RT_EXTRA_LINES){showToast(tx("The further suggestion takes two lines at most, {n} characters in all.",{n:LT_RT_EXTRA}));document.getElementById("ltr-extra")?.focus();return;}
+  const rtL={good:ltRtLines(document.getElementById("ltr-rt-good")?.value),need:ltRtLines(document.getElementById("ltr-rt-need")?.value)};
+  for(const [k,name] of [["good","학습 강점"],["need","보완할 영역"]])if(rtL[k].length>LT_RT_LIST||rtL[k].some(x=>x.length>LT_RT_ITEM)){
+    showToast(tx("{name}: {k} lines at most, each up to {n} characters.",{name,k:LT_RT_LIST,n:LT_RT_ITEM}));if(rtEl)rtEl.open=true;document.getElementById("ltr-rt-"+k)?.focus();return;}
   const snap=JSON.stringify(a),oldDay=a.date;
   if(dayIn){a.date=dayIn;if(dayIn!==oldDay||offered!==oldDay)a.teacher={...(a.teacher||{}),dated:true};}
   // Only the newest finished test moves the class level; confirming an older one is a record only.
@@ -12535,6 +12757,12 @@ function ltSaveReview(){
   // v193: the teacher's own lines for "향후 학습 방향" of the parents' copy — kept only when written
   const plan=(document.getElementById("ltr-plan")?.value||"").replace(/\r/g,"").trim().slice(0,LT_PLAN_MAX);
   if(plan)a.teacher.plan=plan;else delete a.teacher.plan;
+  // v195: the further suggestion, and the wording of the parents' copy (a box left empty keeps the app's sentence)
+  if(document.getElementById("ltr-extra")){const x=extraL.join("\n").slice(0,LT_RT_EXTRA);if(x)a.teacher.extra=x;else delete a.teacher.extra;}
+  if(rtEl){const areas={...(ltRtOf(a)||ltRtNone()).areas};
+    rtEl.querySelectorAll("textarea[data-rt]").forEach(el=>{const t=el.value.replace(/\s+/g," ").trim();if(t)areas[el.dataset.rt]=t;else delete areas[el.dataset.rt];});
+    const c=ltRtClean({areas,good:rtL.good,need:rtL.need,kind:document.getElementById("ltr-rt-kind")?.value||""});
+    if(c)a.teacher.report=ltRtStore(c);else delete a.teacher.report;}
   if(newest&&!sure)a.teacher.held=true;else delete a.teacher.held;
   if(move)s.group=lv;
   if(save()===false){
@@ -19202,6 +19430,16 @@ document.addEventListener("DOMContentLoaded",()=>{
     <div id="nw-list"></div>
     <details id="nw-shelf" class="nw-shelf"><summary data-i18n>Issues on my shelf</summary><div id="nw-shelf-body"></div></details>
     <div class="mf"><span class="u-hint" id="nw-foot" style="margin:0"></span><button class="btn" onclick="closeModal('mo-news')" data-i18n>Close</button></div>
+  </div>
+</div>
+<div class="mo" id="mo-lt-jpaste">
+  <div class="mb" style="max-width:680px">
+    <div class="mt"><span data-i18n>Paste report text</span><button class="bic" onclick="closeModal('mo-lt-jpaste')" title="Close" data-i18n-title><i class="ti ti-x"></i></button></div>
+    <p class="u-hint" style="margin-bottom:8px" data-i18n>For wording of the parents' report that was written and checked elsewhere. Paste the whole file, or choose it: for each student it gives the name, the date of the test and the text. Check shows who was matched and what would change. Nothing is saved until you press Apply, and Undo puts back what was there. Levels, scores, answers, ratings and book checks are never changed.</p>
+    <textarea id="ltjp-text" rows="6" placeholder="Paste the whole file here" data-i18n-ph style="font-family:var(--mono);font-size:12px" oninput="ltJPasteStale()"></textarea>
+    <div style="display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap"><button type="button" class="btn btn-sm" onclick="ltJPasteCheck()" data-i18n>Check</button><label class="btn btn-sm" style="cursor:pointer"><span data-i18n>Choose a file</span><input type="file" accept=".json,.md,.txt,application/json,text/plain,text/markdown" onchange="ltJPasteFile(this)" hidden/></label><span class="u-hint" id="ltjp-res" role="status" style="margin:0"></span></div>
+    <div id="ltjp-list"></div>
+    <div class="mf"><span></span><span style="display:flex;gap:8px"><button class="btn" onclick="closeModal('mo-lt-jpaste')" data-i18n>Close</button><button class="btn btn-p" id="ltjp-apply" onclick="ltJPasteApply()" disabled data-i18n>Apply</button></span></div>
   </div>
 </div>
 <div class="mo" id="mo-lt-rpaste">
