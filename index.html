@@ -828,7 +828,32 @@ button.lt-skill:hover{border-color:var(--bdr2)}
 .ltg-cell .ltg-v{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:var(--fs-md);font-variant-numeric:tabular-nums}
 .ltg-cell .lt-lv{width:24px;height:24px;font-size:12px;border-radius:6px}
 .ltg-cell small{color:var(--txt3);font-size:var(--fs-xs);white-space:nowrap}
-/* v198: Final levels — the two views of the Level test page, and every student's levels in one table */
+/* v199: Levels — every student's level in each skill, to read and to change (the table keeps .ltg/.ltf of v198) */
+.lvm-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px 0}
+.lvm-bar input[type=search]{width:180px;max-width:100%}.lvm-bar select{width:auto;max-width:100%}
+.lvm-tools{display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.lvm-pend,.lvm-bulk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 14px 10px;padding:8px 12px;border-radius:8px;font-size:var(--fs-sm)}
+.lvm-pend{background:var(--amb-l);color:var(--amb-t);justify-content:space-between;align-items:flex-start}.lvm-pend summary{cursor:pointer;font-weight:600}.lvm-pend ul{margin:6px 0 0;padding-left:18px}
+.lvm-pbtns{display:inline-flex;gap:6px;flex:none}.lvm-bulk{background:var(--surf2)}.lvm-bulk input{width:84px}.lvm-bulk select{width:auto}
+.lvm-msg,.lvm-none{margin:0;padding:0 14px 10px}
+.lvm .lvm-ck{width:34px;min-width:34px;padding:4px 0 4px 10px}.lvm-ck input{width:16px;height:16px;padding:0;vertical-align:middle;cursor:pointer}.lvm td{min-width:58px;padding:4px 2px}
+.lvm-h{border:none;background:none;font:inherit;font-weight:600;color:inherit;cursor:pointer;padding:2px 4px;border-radius:6px;white-space:nowrap}.lvm-h:hover,.lvm-h.on{color:var(--grn-t)}
+.lvm-c{position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:2px;min-width:46px;padding:5px 6px;border:1px solid transparent;border-radius:8px;background:none;cursor:pointer;font-family:var(--font);color:var(--txt)}
+.lvm-c:hover{background:var(--surf2)}.lvm-c.man{background:var(--amb-l);border-color:var(--amb-t)}.lvm-c.pend{box-shadow:0 0 0 2px var(--grn)}
+.lvm-c small{font-size:var(--fs-xs);color:var(--txt3);white-space:nowrap}
+.lvm-flag{position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:50%;background:var(--red-t);color:#fff;font-size:11px;font-weight:700;font-style:normal;line-height:16px;text-align:center}
+.lt-lv.lvm-lv{width:auto;min-width:26px;height:26px;padding:0 6px;font-size:13px;border-radius:7px}.lt-lv.lvm-lv.none{background:var(--surf2);color:var(--txt3)}
+.lvm-c[data-l=A] .lvm-lv,.lvm-pb[data-lv=A]{background:var(--cyn-l);color:var(--cyn-t)}.lvm-c[data-l=B] .lvm-lv,.lvm-pb[data-lv=B]{background:var(--pri-l);color:var(--pri-t)}
+.lvm-c[data-l=C] .lvm-lv,.lvm-pb[data-lv=C]{background:var(--blu-l);color:var(--blu-t)}.lvm-c[data-l=D] .lvm-lv,.lvm-pb[data-lv=D]{background:var(--ind-l);color:var(--ind-t)}
+.lvm-c[data-l=E] .lvm-lv,.lvm-pb[data-lv=E]{background:var(--pur-l);color:var(--pur-t)}
+.lvm-pop{position:fixed;z-index:2500;width:270px;max-width:calc(100vw - 16px);padding:12px;border:1px solid var(--bdr2);border-radius:12px;background:var(--surf);box-shadow:0 12px 32px rgba(0,0,0,.22);font-size:var(--fs-sm);color:var(--txt)}
+.lvm-pt{margin-bottom:8px}.lvm-pl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.lvm-pl select{width:auto;margin-left:auto}
+.lvm-pb{width:36px;height:36px;border:2px solid transparent;border-radius:8px;font:700 15px var(--font);cursor:pointer}.lvm-pb.on{border-color:var(--txt)}
+.lvm-pg{margin:8px 0 4px;min-height:2.8em;color:var(--txt2)}.lvm-pi{margin:0;color:var(--txt3)}.lvm-pr{margin:6px 0 0;color:var(--red-t)}
+.lvm-pa{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lvm-pa:empty{display:none}.lvm-plog{margin:8px 0 0;padding:6px 0 0 16px;border-top:1px solid var(--bdr);color:var(--txt3);font-size:var(--fs-xs)}
+.lvm-g td{text-align:left;vertical-align:top;min-width:150px;padding:8px;font-size:var(--fs-xs);line-height:1.45}.lvm-g .lt-lv{width:24px;height:24px;font-size:12px;border-radius:6px}
+@media(pointer:coarse){.lvm-c{min-width:48px;min-height:44px;justify-content:center}.lvm-pb{width:44px;height:44px}}
+/* v198: the two views of the Level test page */
 #lt-tabs{margin-bottom:12px}.ltf-hint{margin:0;padding:12px 14px 10px}#lt-list .ltg-wrap{border:0;border-top:1px solid var(--bdr);border-radius:0}
 .ltf td{min-width:66px;padding:8px 4px}.ltf-cls{background:var(--surf2)}
 .ltf-v{display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}.ltf-v .lt-lv,.ltf-cls .lt-lv{width:26px;height:26px;font-size:13px;border-radius:7px}
@@ -2000,7 +2025,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
   <div class="curr-plan" id="lt-nosync" hidden></div>
   <div class="seg" id="lt-tabs">
     <button type="button" class="seg-btn active" data-v="list" aria-pressed="true" onclick="ltSetView('list')" data-i18n><i class="ti ti-list"></i> Students</button>
-    <button type="button" class="seg-btn" data-v="levels" aria-pressed="false" onclick="ltSetView('levels')" data-i18n><i class="ti ti-stairs"></i> Final levels</button>
+    <button type="button" class="seg-btn" data-v="levels" aria-pressed="false" onclick="ltSetView('levels')" data-i18n><i class="ti ti-stairs"></i> Levels</button>
   </div>
   <div class="card"><div id="lt-list"></div></div>
 </div>
@@ -2503,7 +2528,8 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>Where do I keep the paper record sheet, and how do I put in ratings from a list?</dt><dd><b>Record sheet photos</b>: Level test → the student's <b>Details</b> → <b>Record sheet</b>. Add photos of the sheet you filled in by hand; they are kept with the student (sign-in needed, like recordings and photos of the writing) and can be looked at larger or deleted. The photos are only kept — what is written on them is not read into the results. <b>Paste ratings</b> (button on the Level test page): for ratings worked out outside the app, for example a list made from photos of the writing. One rating a line, the parts divided by <b>|</b>: name | skill | level | four points (content, sentences, accuracy, flow — each 0 to 5 for that level, as in 4 4 3 5; a list made before v185 with points out of 100 in steps of 20 is still read, as a sheet of the earlier kind) | words | sentences | note. Only the first three are needed; points and counts are for Speaking and Writing. A line <b>date: 2026-11-24</b> dates the lines after it (otherwise today). A line <b>name | note | text</b> (or 의견) is not a rating but your note for the report: it goes on the student's newest finished test, shows in the result window under <b>What you noticed</b> — where you can change it — and prints as 선생님 의견. Press <b>Check</b> to see each line as it was understood, or why it was not, then <b>Apply</b> — nothing is saved before that, and Undo takes the saved ratings out again and puts a note back as it was.</dd>
           <dt>Can the AI read a photo of the writing and score it?</dt><dd>Yes, with your own Claude API key. <b>Once, on each device</b>: Settings → <b>Claude API</b> → paste the key → Save (get one at platform.claude.com; it is prepaid and one check costs a few US cents). The key is kept on this device only, not in your account and not in backups. <b>Then</b>: Level test → the student's Writing window → add the photo of the writing → <b>Check with AI</b>. In up to a minute a suggestion appears under the photos: what the student wrote, anything it was not sure of, help it saw on the sheet (another pen, a spelling hint), a level, the four points, the two counts, and what went well and what was hard. <b>Put in the sheet</b> copies it into the window; change what you like and press <b>Save</b> — nothing is saved before that, and the rating is yours. The newest day's photos are sent (up to four), with the task and the level descriptions. Nothing else goes: the student's name and records in the app are not sent, though a name written on the paper is in the photo. It reads handwriting well but not perfectly, so look at what it read before you use the points.</dd>
           <dt>How are the scores out of 100 worked out?</dt><dd>Every score is <b>out of 100 for the student's own level</b>, and is always shown with that level: <b>B · 85/100</b> means 85 at level B. The level says where the student is; the score says how well they do what that level asks. When the level goes up, the score starts again against the new level, so compare scores only at the same level. The parts under a score are always <b>out of 5</b>. <b>Reading</b>: the share right at the result level × 100, over the sets done at that level (7 of 10 at C = C · 70). <b>Listening, Grammar, Vocabulary, Phonics</b> checked with questions: the share right at the result level × 100 (4 of 5 at B = B · 80). <b>Speaking, Writing</b>: the four points of the score sheet are each 0 to 5 for the task of that level — 5 does everything the level asks, 4 most, 3 about half, 2 a little, 1 hardly any, 0 nothing — and the score is the four added up × 5 (4 4 3 5 = 80). The points no longer move the level: the sheet is for the level of the task shown, or the one you pick. A total of 90 or more suggests trying the next level's task; 40 or less the one below. <b>A level with nothing to count</b> (picked by hand, or a level the questions did not reach) has no score — just the level. <b>By skill</b> in the reading result shows every skill on the same five dots, with the number of questions beside it. <b>Sheets saved before v185</b> scored each point by the level it looked like; they are not changed in what is stored, and are read as points for the rating's own level (at that level or above 4, one level below 2, two below 1) and shown with <b>≈</b> until the skill is rated again. The reading score is the score of the test itself: confirming a different class level does not change it. The scores are for you: on the student's row and Details, in the result window, in the teacher's copy of the report, in the CSV, and on the printed record sheet and rule card. The parents' copy still has no numbers.</dd>
-          <dt>Where can I see every student's final level at once?</dt><dd>Level test → <b>Final levels</b> (the switch at the top of the page, beside <b>Students</b>). One row a student: the class level you confirmed, then Reading from the newest test and the newest rating of each other skill, with the score out of 100 for that level. The line under a name says whether the newest test is confirmed. Press a name to open that student's Details. It is a view for you only; nothing is stored by it.</dd>
+          <dt>Where do I see and set every student's level in each skill?</dt><dd>Level test → <b>Levels</b> (the switch at the top of the page, beside <b>Students</b>). Each cell shows the newest test result of that skill by itself. To use another level, press the cell and pick one (A–E, or with a step: C.4), then press <b>Save changes</b>. A cell you set is tinted; <b>Back to the test level</b> removes your level. When a later test says something else than your level, the cell is marked and you choose: keep yours, take the test's, or set another. A skill that was never tested stays "–" until you set it. <b>Level guide</b> shows what each level means; <b>Save as CSV</b> / <b>Bring in a CSV</b> move the table to a spreadsheet and back.</dd>
+          <dt>Why is Story comprehension apart from Reading?</dt><dd>Reading is what a student can read alone. Story comprehension is how well they follow a story that is read to them. A child may be A in Reading and C in Story comprehension, and should then get reading material at A but story and speaking work at C. No skill's level is taken from another: Story comprehension has no test, so it shows "–" until you set it in <b>Levels</b>.</dd>
           <dt>How do I see where each group stands?</dt><dd>Level test → <b>Group summary</b>. A group is the students of one class level (the same groups as the tags over the list); students with no level yet are a group of their own. Each box is one skill of one group and shows the <b>middle</b>: the level of the middle student, then the middle score among the students at that level — a score is for its own level, so scores of different levels are never mixed. With an even number of students the level is the lower of the two in the middle, so the plan fits the one who needs more. Under it the box says how far the group spreads (A–C, when the students are not all at one level) and how many have a result (3 of 5). Reading goes by each student's last finished test, the other skills by their last rating. Press a box to see its students from low to high, with the ones at the middle level marked ●, and the names of those with no result yet. Students marked <b>Not on my curriculum</b> are left out unless you turn the switch on. Nothing is saved — it is worked out when you open it.</dd>
           <dt>A student stopped in the middle of the reading test. How do I close it, and what is counted?</dt><dd>On the Level test page the student's row says <b>In progress</b>. Open <b>Details</b> and press <b>End here and judge</b> on the test. The result is worked out from the <b>sets the student finished</b>: the level and stage, the score, the number of questions and right answers, <b>By skill</b>, and the strengths and points to work on in the report. A set that was left part-way is not counted at all — its answers stay in the record (you can still open them under <b>How the test went</b>, marked <b>Not finished · not counted</b>), and the result window says how many answers were left out. If the student had passed a level securely and stopped in the next one, the result is that next level at the beginning stage with no score, because no set of that level was finished: confirm the class level yourself. A test with no finished set is recorded as stopped, with no level. The test is dated the <b>day the student last worked on it</b>, not the day you close it, so the report's "확인한 날" is the day of the lesson. The day can be changed in the result window (<b>Day of the test</b>, saved with <b>Confirm the class level</b>); for a test closed before v190 on a later day, the window offers the day it was started. A test closed this way cannot be continued; start a new one if the student should go on. The other skills can still be rated afterwards (<b>Still to rate</b>). Tests ended early before v187 are shown by the same rule; what is stored is not changed.</dd>
           <dt>How does a student start at the level I expect, and how do I pick a test book without typing?</dt><dd><b>Start level.</b> Level test → <b>Start levels</b>: press a level beside each student, or paste a list under <b>Set many at once</b>. From then on everything for that student begins there: <b>Start test</b>, the window between the skills (All skills), and each skill opened from Details or from <b>Still to rate</b> — its questions and its task open at that level. A student who has taken a reading test starts from that result, and a skill already rated starts from its last rating. A list can also come with a link (the address ends in <b>#levels=</b> and the list): the Start levels window opens with the list in its box and nothing is saved until you press <b>Apply</b>. <b>Test books.</b> The Book check window shows the books kept for a level as buttons, on the student's start level; press another level to see its books. Press a book and its title is in — then only the words missed are left to type. To change a level's list, type a title and press <b>Add to level …</b>, or press <b>Edit the list</b> and take one out. The lists are yours and go with your account; until you change them they are a starter set (level A is empty). Any other title can still be typed.</dd>
@@ -2541,6 +2567,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>What's new — recent changes</h3>
         <p>Newest first. Only changes that affect how you use the app are listed. The version you are running is shown at the bottom of the sidebar; if it is older than the top entry here, close the app fully and open it again.</p>
         <dl>
+          <dt>v199 · 2026-12-02</dt><dd><b>Level test: Levels — every student's level in each skill, set once and kept.</b> The second view of the Level test page is now <b>Levels</b> (it was Final levels), and you can change it. One row a student, one column a skill: Overall, Phonics, Vocabulary, Listening, Reading, Grammar, Speaking, Writing and <b>Story comprehension</b> (understanding a story that is read aloud — kept apart from Reading, so a child who cannot yet read alone can still be given harder story work). <b>Automatic by default.</b> Every cell shows the newest test result of that skill; you confirm nothing. <b>Change only what you see differently.</b> Press a cell, pick A–E (and, if you like, a step such as C.4); the window shows what the level means and what the test said. Cells you set yourself are tinted, and <b>Back to the test level</b> undoes one. Changes wait in the table — a bar lists them — until you press <b>Save changes</b>; <b>Discard</b> drops them, and after saving Undo takes them back. <b>A new test never writes over your level.</b> Where a newer result says something else, the cell gets a red mark: keep yours, take the test's, or set another. A skill nobody tested stays "–"; it is never filled in from another skill or from Overall. <b>Also:</b> search by name, show tested students only / a skill not set / set by you / to look at again, filter by Overall, sort by any column, tick several students and set one skill for all of them, <b>Show test results</b> under each level, <b>Level guide</b> (what A–E mean in each skill), <b>Save as CSV</b> and <b>Bring in a CSV</b> (the same file, changed in a spreadsheet: levels that differ are put in the table for you to look over and save). Each saved change is kept with its date. Overall is the class level the rest of the app already uses. These are working levels for choosing material — not a score, and they do not appear in the parents' report.</dd>
           <dt>v198 · 2026-12-02</dt><dd><b>Level test: Final levels — everyone's levels in one table.</b> The Level test page now has two views, switched at the top: <b>Students</b> (the list as before) and <b>Final levels</b>. Final levels is one table of all your students: the <b>class level</b> (the level you confirmed), then Reading from the newest test and each other skill's newest rating, each with its score out of 100 for that level. Under each name it says whether the newest test is confirmed yet. Students are in order of class level, then name; a skill without a result shows –. Press a name to jump to that student's Details in the list. Nothing is stored or worked out anew — these are the same figures Details and Group summary show, so only you see them; the parents' report still carries no level or score.</dd>
           <dt>v197 · 2026-12-02</dt><dd><b>Report for parents: a rough level for books without a confirmed figure.</b> In v195 a book whose own AR could not be confirmed showed its title only, so parents could not tell about how hard a book under 추후 도전 도서 is. Three starter books now carry a guide again, clearly marked: <b>Mulan (World of Reading 1)</b> prints as AR 약 1.9(추정) (from other titles of the series), <b>The Dragon Tree</b> (Oxford Reading Tree) as AR 약 1.2(추정) (listed for the book, edition not confirmed), and <b>That's a Fruit?</b>, which has no AR anywhere, with its publisher's level, Reading A-Z Level C(추정). When one of these is printed, the line under the heading adds 일부 수치는 동일 시리즈 등을 참고한 추정값입니다. The note above the report names the books printed as estimates as well as those with no figure. An AR you enter for the book on the Books page replaces the estimate, without the mark; a Lexile alone is printed beside the estimated AR, which stays marked (for That's a Fruit?, either figure takes the place of the publisher's level). The estimate is only for the book named: a plain "Mulan" or another edition gets none. In your own copy, a range of AR that includes an estimate says (추정 포함). The order within a group counts an estimated AR like any other.</dd>
           <dt>v196 · 2026-12-02</dt><dd><b>2027 plan: The Wolf Who Cried Boy in the first week of December 2026.</b> The plan's first week (30 November – 6 December) now reads <b>[동화] 양치기 늑대 · The Wolf Who Cried Boy</b> in place of The Nutcracker, with the same workbook (How to Write a Story 1-3: Retell a Fairy Tale) and grammar. The books and the writing and speaking of each level go with the new story, and the week has no activities line: A·B write two sentences ("The wolf wants ___.") and practise speaking lesson 23 (How does he feel?); C retell the story with first, then, finally; D·E explain why the wolves stopped believing Little Wolf and compare the story with <i>The Boy Who Cried Wolf</i>. If the plan is in your app, the Curriculum page shows <b>The 2027 plan has changed</b>: <b>Update my plan</b> renames that week's topic and changes its cells, except the ones you have changed yourself; Undo takes it back. <b>Keep mine</b> leaves your plan as it is. <b>New books for December 2026:</b> The Boy Who Cried Wolf (Usborne First Reading) in week 1, Vivi Loves Science: Sink or Float in week 2, The Gift of Everything and The Quiltmaker's Gift in week 4, The Night Before New Year's and The Couch Potato in week 5. They come into the Books cell of that week the same way. Week 4 (Giving and Receiving Gifts) no longer has an activities line.</dd>
@@ -2636,7 +2663,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <!-- Maintainers: every release that changes how the app is used adds a line under "What's new" above
              and sets the version below to APP_VERSION. validate.mjs fails when the two drift apart. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          Guide written against version: <b>v198</b> · FAQ current as of: <b>2026-12-02</b><br/>
+          Guide written against version: <b>v199</b> · FAQ current as of: <b>2026-12-02</b><br/>
           (Each release that changes how the app is used adds a "What's new" line and updates this version)
         </p>
 
@@ -2788,7 +2815,8 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>종이 기록지는 어디에 보관하고, 목록으로 된 평가는 어떻게 넣나요?</dt><dd><b>기록지 사진</b>: 레벨테스트 → 학생의 <b>자세히</b> → <b>학생 기록지</b>. 손으로 적은 기록지를 사진으로 추가하면 학생에게 보관됩니다(녹음·쓰기 사진처럼 로그인이 필요합니다). 크게 보거나 지울 수 있습니다. 사진은 보관만 하며, 적힌 내용이 결과로 자동 입력되지는 않습니다. <b>평가 붙여 넣기</b>(레벨테스트 페이지의 버튼): 앱 밖에서 정리한 평가, 예를 들어 쓰기 사진을 보고 만든 목록을 넣습니다. 한 줄에 평가 하나, <b>|</b> 로 나눕니다: 이름 | 영역 | 레벨 | 점수 네 개(내용, 문장, 정확성, 흐름 — 각 0~5점·그 레벨 기준, 예: 4 4 3 5. v185 전에 만든 목록의 100점 만점·20점 단위 점수도 예전 방식 채점표로 읽습니다) | 단어 수 | 문장 수 | 메모. 앞의 세 가지만 있어도 되고, 점수와 개수는 말하기·쓰기에만 넣습니다. <b>날짜: 2026-11-24</b> 줄을 넣으면 그 아래 줄들의 날짜가 됩니다(없으면 오늘). <b>이름 | 의견 | 문장</b> 줄은 평가가 아니라 리포트에 실을 선생님 의견입니다. 그 학생의 가장 최근에 끝난 테스트에 들어가고, 결과 창의 <b>관찰 메모</b>에 보이며(거기서 고칠 수 있습니다) 리포트에 "선생님 의견"으로 인쇄됩니다. <b>확인</b>을 누르면 줄마다 어떻게 읽었는지, 못 읽었으면 왜인지 보여 주고, <b>적용</b>을 눌러야 저장됩니다. 저장한 뒤 실행 취소를 누르면 평가는 다시 빠지고 의견은 전에 있던 대로 돌아갑니다.</dd>
           <dt>쓴 글 사진을 AI가 읽고 채점하게 할 수 있나요?</dt><dd>네, 선생님의 Claude API 키가 있으면 됩니다. <b>기기마다 한 번</b>: 설정 → <b>Claude API</b> → 키 붙여 넣기 → 저장(키는 platform.claude.com에서 발급하며, 선불 충전 방식이고 한 번 확인에 대략 수십 원에서 백 원 남짓입니다). 키는 이 기기에만 보관되고 계정에도 백업에도 들어가지 않습니다. <b>그다음</b>: 레벨테스트 → 학생의 쓰기 창 → 쓴 글 사진 올리기 → <b>AI로 확인</b>. 1분 안에 사진 아래에 제안이 나옵니다: 학생이 쓴 글, 확실하지 않은 부분, 종이에 보이는 도움(다른 펜, 철자 힌트), 레벨, 점수 네 개, 단어·문장 수, 잘한 점과 어려워한 점. <b>채점표에 넣기</b>를 누르면 창에 옮겨지고, 원하는 대로 고친 뒤 <b>저장</b>을 누릅니다. 그 전에는 아무것도 저장되지 않으며 평가는 선생님의 것입니다. 가장 최근 날짜의 사진(최대 4장)이 과제·레벨 설명과 함께 전송됩니다. 그 밖에는 보내지 않습니다. 앱에 있는 학생 이름과 기록은 보내지 않지만, 종이에 적힌 이름은 사진에 들어 있습니다. 손글씨를 잘 읽지만 완벽하지는 않으니, 점수를 쓰기 전에 읽은 글이 맞는지 먼저 보세요.</dd>
           <dt>100점 만점 점수는 어떻게 정해지나요?</dt><dd>모든 점수는 <b>그 학생 레벨 기준 100점 만점</b>이고, 항상 레벨과 함께 보여 줍니다: <b>B · 85/100</b>은 B 레벨에서 85점이라는 뜻입니다. 레벨은 학생이 어디에 있는지, 점수는 그 레벨이 요구하는 것을 얼마나 해내는지를 말합니다. 레벨이 오르면 점수는 새 레벨 기준으로 다시 시작하므로, 점수는 같은 레벨끼리만 비교하세요. 점수 아래의 세부 항목은 언제나 <b>5점 만점</b>입니다. <b>읽기</b>: 결과 레벨에서 푼 문항 중 맞은 비율 × 100 (C에서 10개 중 7개 = C · 70). <b>듣기·문법·어휘·파닉스</b>(문항으로 확인): 결과 레벨에서 맞힌 비율 × 100 (B에서 5개 중 4개 = B · 80). <b>말하기·쓰기</b>: 채점표 네 항목을 그 레벨 과제 기준으로 각각 0~5점으로 매기고 — 5는 그 레벨이 요구하는 것을 다 해냄, 4는 대부분, 3은 절반쯤, 2는 조금, 1은 거의 못함, 0은 반응 없음 — 네 항목을 더해 5를 곱한 것이 점수입니다(4 4 3 5 = 80). 이제 항목 점수가 레벨을 바꾸지 않습니다. 채점표는 화면에 보이는 과제의 레벨(또는 선생님이 직접 고른 레벨) 기준입니다. 합계가 90 이상이면 다음 레벨 과제를, 40 이하면 아래 레벨 과제를 해 보라고 알려 줍니다. <b>셀 것이 없는 레벨</b>(직접 고른 레벨, 문항이 닿지 않은 레벨)은 점수 없이 레벨만 보여 줍니다. 읽기 결과 창의 <b>스킬별</b>은 모든 스킬을 똑같이 점 다섯 개로 보여 주고, 옆에 문항 수를 적습니다. <b>v185 전에 저장한 채점표</b>는 항목마다 "어느 레벨의 모습인지"로 매긴 것입니다. 저장된 내용은 바꾸지 않고, 그 평가의 레벨 기준 점수로 바꿔 읽어(그 레벨 이상 4, 한 레벨 아래 2, 두 레벨 아래 1) 그 영역을 다시 평가할 때까지 <b>≈</b>와 함께 보여 줍니다. 읽기 점수는 테스트 자체의 점수라서, 수업 레벨을 다르게 확정해도 바뀌지 않습니다. 점수는 선생님만 봅니다: 학생 줄과 자세히, 결과 창, 선생님용 리포트, CSV, 인쇄하는 기록지와 진행 카드. 학부모용 리포트에는 여전히 숫자가 없습니다.</dd>
-          <dt>모든 학생의 최종 레벨을 한 번에 보려면?</dt><dd>레벨테스트 → <b>최종 레벨</b>(화면 위쪽, <b>학생</b> 옆의 전환 버튼). 학생마다 한 줄씩, 선생님이 확정한 수업 레벨, 그다음 읽기(가장 최근 테스트)와 나머지 영역의 가장 최근 평가가 그 레벨 기준 100점 만점 점수와 함께 나옵니다. 이름 아래 줄에서 가장 최근 테스트가 확정되었는지 알 수 있습니다. 이름을 누르면 그 학생의 자세히 보기가 열립니다. 선생님만 보는 화면이고, 이 화면이 새로 저장하는 것은 없습니다.</dd>
+          <dt>모든 학생의 영역별 레벨은 어디서 보고 정하나요?</dt><dd>레벨테스트 → <b>레벨 관리</b>(화면 위쪽, <b>학생</b> 옆의 전환 버튼). 칸마다 그 영역의 가장 최근 테스트 결과가 자동으로 나옵니다. 다른 레벨을 쓰려면 칸을 눌러 고르고(A~E, 또는 C.4 같은 세부 레벨) <b>변경 저장</b>을 누르세요. 직접 정한 칸은 연한 색으로 표시되고, <b>테스트 레벨로 복원</b>을 누르면 직접 정한 레벨이 지워집니다. 나중에 본 테스트가 선생님이 정한 레벨과 다르면 그 칸에 표시가 붙고, 유지 / 테스트 레벨 적용 / 다른 레벨 중에서 고릅니다. 테스트한 적 없는 영역은 직접 정하기 전까지 ‘–’입니다. <b>레벨 기준</b>에서 레벨의 뜻을 볼 수 있고, <b>CSV 저장</b> / <b>CSV 불러오기</b>로 표를 스프레드시트로 옮겼다가 다시 가져올 수 있습니다.</dd>
+          <dt>이야기 이해는 왜 읽기와 따로 있나요?</dt><dd>읽기는 학생이 혼자 읽을 수 있는 수준이고, 이야기 이해는 읽어 주는 이야기를 얼마나 따라오는지입니다. 읽기는 A인데 이야기 이해는 C인 학생이 있을 수 있고, 그런 학생에게는 읽기 자료는 A, 이야기·말하기 활동은 C로 줍니다. 어떤 영역의 레벨도 다른 영역에서 가져오지 않습니다. 이야기 이해는 테스트가 없어서 <b>레벨 관리</b>에서 직접 정하기 전까지 ‘–’로 나옵니다.</dd>
           <dt>그룹마다 어느 정도인지 한눈에 볼 수 있나요?</dt><dd>레벨테스트 → <b>그룹 요약</b>. 그룹은 수업 레벨이 같은 학생들입니다(목록 위의 표시와 같은 묶음). 레벨이 아직 없는 학생들은 따로 한 그룹입니다. 칸 하나가 한 그룹의 한 영역이고 <b>가운데 값</b>을 보여 줍니다: 가운데 학생의 레벨, 그리고 그 레벨 학생들의 가운데 점수 — 점수는 그 레벨 기준이라 레벨이 다른 점수는 섞지 않습니다. 학생 수가 짝수면 가운데 두 명 중 낮은 쪽 레벨로 잡아, 도움이 더 필요한 학생에게 계획이 맞도록 했습니다. 그 아래에는 그룹이 얼마나 퍼져 있는지(레벨이 서로 다를 때 A–C)와 결과가 있는 학생 수(5명 중 3)가 나옵니다. 읽기는 학생의 마지막 테스트, 다른 영역은 마지막 평가를 봅니다. 칸을 누르면 그 그룹 학생들이 낮은 순서로 나오고, 가운데 레벨 학생에는 ● 표시가, 아래에는 아직 결과가 없는 학생 이름이 나옵니다. <b>커리큘럼 외</b>로 표시한 학생은 스위치를 켜야 포함됩니다. 저장되는 것은 없고, 열 때마다 계산합니다.</dd>
           <dt>읽기 테스트를 풀다 만 학생은 어떻게 끝내고, 무엇이 계산되나요?</dt><dd>레벨테스트 페이지의 학생 줄에 <b>진행 중</b>이 보입니다. <b>자세히</b>를 열고 그 테스트의 <b>여기서 끝내고 판정</b>을 누릅니다. 결과는 <b>끝까지 푼 세트</b>만으로 계산합니다: 레벨과 단계, 점수, 문항 수와 정답 수, <b>스킬별</b>, 리포트의 강점과 보완할 점. 풀다 만 세트는 전혀 계산하지 않습니다 — 답은 기록에 그대로 남아 있고(<b>진행 경로</b>에서 <b>미완료 · 계산 제외</b>로 볼 수 있습니다), 결과 창에 몇 개를 뺐는지 나옵니다. 한 레벨을 안정적으로 통과하고 다음 레벨을 풀다 멈췄다면, 결과는 그 다음 레벨의 시작 단계이고 점수는 없습니다(그 레벨의 세트를 끝내지 않았기 때문입니다). 수업 레벨은 선생님이 직접 확정하세요. 끝까지 푼 세트가 하나도 없으면 레벨 없이 중단으로 기록됩니다. 테스트 날짜는 끝내기를 누른 날이 아니라 <b>학생이 마지막으로 푼 날</b>로 찍히므로, 리포트의 "확인한 날"이 수업한 날이 됩니다. 날짜는 결과 창의 <b>시험 본 날</b>에서 바꿀 수 있고 <b>수업 레벨 확정</b>을 누르면 저장됩니다. v190 전에 다른 날 끝내기 처리한 테스트는 결과 창이 시작한 날을 채워 줍니다. 이렇게 끝낸 테스트는 이어서 풀 수 없으니, 더 풀게 하려면 새 테스트를 시작하세요. 다른 영역은 끝낸 뒤에도 평가할 수 있습니다(<b>남은 영역</b>). v187 전에 중간에 끝낸 테스트도 같은 기준으로 보여 주며, 저장된 내용은 바꾸지 않습니다.</dd>
           <dt>학생이 예상 레벨에서 바로 시작하게 하려면요? 테스트용 책을 입력하지 않고 고르려면요?</dt><dd><b>시작 레벨.</b> 레벨테스트 → <b>시작 레벨</b>: 학생 옆의 레벨을 누르거나, <b>여러 명 한 번에 넣기</b>에 목록을 붙여 넣습니다. 그 뒤로는 그 학생의 모든 것이 그 레벨에서 시작합니다: <b>테스트 시작</b>, 영역 사이 창(모든 영역), 그리고 자세히나 <b>남은 영역</b>에서 연 각 영역 — 문항과 과제가 그 레벨로 열립니다. 읽기 테스트를 본 학생은 그 결과에서, 이미 평가한 영역은 마지막 평가에서 시작합니다. 목록은 링크로도 올 수 있습니다(주소 끝이 <b>#levels=</b>와 목록). 시작 레벨 창이 목록을 채운 채 열리고, <b>적용</b>을 누르기 전에는 저장되지 않습니다. <b>테스트용 책.</b> 책 읽기 확인 창에 그 레벨의 책이 버튼으로 보입니다(학생의 시작 레벨이 먼저). 다른 레벨을 누르면 그 레벨의 책이 나옵니다. 책을 누르면 제목이 들어가고, 틀린 단어 수만 적으면 됩니다. 레벨의 목록을 바꾸려면 제목을 적고 <b>레벨 …에 추가</b>를 누르거나, <b>목록 편집</b>을 눌러 뺍니다. 목록은 선생님 것이고 계정과 함께 갑니다. 바꾸기 전에는 기본 묶음이 들어 있습니다(레벨 A는 비어 있음). 다른 제목도 여전히 직접 적을 수 있습니다.</dd>
@@ -2826,6 +2854,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>새로운 기능 — 최근 변경 사항</h3>
         <p>최신순입니다. 앱을 쓰는 방법이 달라진 변경만 적었습니다. 지금 쓰는 버전은 사이드바 맨 아래에 나옵니다. 여기 맨 위 항목보다 낮다면 앱을 완전히 닫았다가 다시 여세요.</p>
         <dl>
+          <dt>v199 · 2026-12-02</dt><dd><b>레벨테스트: 레벨 관리 — 학생별·영역별 레벨을 한 번 정해 두고 계속 씁니다.</b> 레벨테스트 화면의 두 번째 보기가 <b>레벨 관리</b>가 되었고(전에는 최종 레벨), 이제 고칠 수 있습니다. 학생마다 한 줄, 영역마다 한 칸입니다: 전체, 파닉스, 어휘, 듣기, 읽기, 문법, 말하기, 쓰기, 그리고 <b>이야기 이해</b>(읽어 주는 이야기를 이해하는 능력 — 읽기와 따로 두어, 아직 혼자 읽지 못하는 학생에게도 더 높은 수준의 이야기 활동을 줄 수 있습니다). <b>기본은 자동입니다.</b> 칸마다 그 영역의 가장 최근 테스트 결과가 나오고, 선생님이 승인할 것은 없습니다. <b>다르게 보시는 칸만 고치세요.</b> 칸을 눌러 A~E(원하면 C.4 같은 세부 레벨)를 고르면 되고, 작은 창에 그 레벨의 뜻과 테스트 결과가 나옵니다. 직접 고친 칸은 연한 색으로 표시되고, <b>테스트 레벨로 복원</b>으로 되돌립니다. 고친 내용은 표에 모여 있다가(위쪽 띠에 목록이 나옵니다) <b>변경 저장</b>을 눌러야 저장됩니다. <b>취소</b>로 버릴 수 있고, 저장한 뒤에는 되돌리기가 됩니다. <b>새 테스트가 선생님이 정한 레벨을 덮어쓰지 않습니다.</b> 새 결과가 다르면 그 칸에 빨간 표시가 붙고, 지금 레벨 유지 / 테스트 레벨 적용 / 다른 레벨 선택 중에서 고릅니다. 테스트하지 않은 영역은 ‘–’로 남고, 다른 영역이나 전체 레벨로 채우지 않습니다. <b>그 밖에:</b> 이름 검색, 테스트 본 학생만 / 미설정 영역 있음 / 직접 설정한 학생 / 재확인 필요 보기, 전체 레벨로 거르기, 아무 열로나 정렬, 여러 학생을 체크해 한 영역을 한 번에 설정, 레벨 아래에 <b>테스트 결과 함께 보기</b>, <b>레벨 기준</b>(영역마다 A~E의 뜻), <b>CSV 저장</b>과 <b>CSV 불러오기</b>(같은 파일을 스프레드시트에서 고쳐 오면 달라진 레벨이 표에 들어오고, 확인한 뒤 저장합니다). 저장한 변경은 날짜와 함께 남습니다. 전체 레벨은 앱의 다른 화면이 이미 쓰는 수업 레벨입니다. 수업 자료를 고르기 위한 내부 레벨이며 점수가 아니고, 학부모용 리포트에는 나오지 않습니다.</dd>
           <dt>v198 · 2026-12-02</dt><dd><b>레벨테스트: 최종 레벨 — 모든 학생의 레벨을 표 하나로.</b> 레벨테스트 화면 위쪽에서 두 가지 보기를 바꿀 수 있습니다: <b>학생</b>(지금까지의 목록)과 <b>최종 레벨</b>. 최종 레벨은 모든 학생을 한 표에 보여 줍니다. <b>수업 레벨</b>(선생님이 확정한 레벨), 그다음 읽기(가장 최근 테스트 결과)와 나머지 영역(가장 최근 평가)이 나오고, 각각 그 레벨 기준 100점 만점 점수가 옆에 붙습니다. 이름 아래에는 가장 최근 테스트가 확정되었는지가 나옵니다. 수업 레벨 순서, 그다음 이름 순서이고, 결과가 없는 영역은 –로 나옵니다. 이름을 누르면 목록에서 그 학생의 자세히 보기로 갑니다. 새로 저장하거나 계산하는 것은 없고 자세히 보기·그룹 요약과 같은 수치입니다. 선생님만 보는 화면이며, 학부모용 리포트에는 여전히 레벨과 점수가 나오지 않습니다.</dd>
           <dt>v197 · 2026-12-02</dt><dd><b>학부모용 리포트: 수치가 확인되지 않은 책에도 대략의 수준을.</b> v195에서는 책 자체의 AR을 확인하지 못한 책은 제목만 나와서, ‘추후 도전 도서’에 있는 책이 어느 정도 수준인지 학부모가 알기 어려웠습니다. 기본 시험용 책 세 권에 참고 수치를 추정 표시와 함께 다시 싣습니다. <b>Mulan</b>(World of Reading 1)은 ‘AR 약 1.9(추정)’(같은 시리즈의 다른 책 기준), <b>Dragon Tree</b>(Oxford Reading Tree)는 ‘AR 약 1.2(추정)’(이 책의 값으로 올라 있으나 판본 미확인), AR 자료가 없는 <b>That's a Fruit?</b>은 출판사 레벨인 ‘Reading A-Z Level C(추정)’으로 나옵니다. 이 중 하나라도 실리면 제목 아래 안내에 ‘일부 수치는 동일 시리즈 등을 참고한 추정값입니다.’가 붙습니다. 리포트 위 안내에는 수치가 없는 책뿐 아니라 추정값으로 실린 책 이름도 나옵니다. 도서 화면에서 그 책에 AR을 넣으시면 추정 표시 없이 그 값으로 바뀝니다. Lexile만 넣으면 추정 AR 옆에 Lexile이 함께 나오고 추정 표시는 남습니다(That's a Fruit?은 AR이나 Lexile 어느 쪽이든 넣으면 출판사 레벨 대신 그 값이 나옵니다). 추정은 그 책에만 붙습니다 — 제목을 ‘Mulan’으로만 적었거나 다른 판본이면 붙지 않습니다. 선생님용에서 AR 범위에 추정값이 들어 있으면 ‘(추정 포함)’이라고 나옵니다. 구분 안의 순서는 추정 AR도 다른 AR과 똑같이 셉니다.</dd>
           <dt>v196 · 2026-12-02</dt><dd><b>2027 계획: 2026년 12월 첫 주는 양치기 늑대.</b> 계획의 첫 주(11월 30일 – 12월 6일)가 호두까기 인형 대신 <b>[동화] 양치기 늑대 · The Wolf Who Cried Boy</b>입니다. 교재(How to Write a Story 1-3: Retell a Fairy Tale)와 문법은 같습니다. 도서와 레벨별 쓰기·말하기는 새 이야기에 맞게 바뀌었고, 활동 칸은 비웠습니다: A·B는 두 문장 쓰기("The wolf wants ___.")와 말하기 23회차(How does he feel?), C는 first, then, finally로 이야기 다시 쓰기, D·E는 늑대들이 왜 Little Wolf를 더 믿지 않았는지 설명하고 <i>The Boy Who Cried Wolf</i>와 비교합니다. 앱에 계획이 들어 있으면 커리큘럼 페이지에 <b>2027 계획이 바뀌었습니다</b> 줄이 나옵니다. <b>내 계획에 반영</b>을 누르면 그 주의 주제 이름과 칸이 바뀌고, 직접 고친 칸은 그대로 둡니다. 되돌리기로 취소할 수 있습니다. <b>그대로 두기</b>를 누르면 아무것도 바꾸지 않습니다. <b>2026년 12월 새 도서:</b> 1주 The Boy Who Cried Wolf(Usborne First Reading), 2주 Vivi Loves Science: Sink or Float, 4주 The Gift of Everything·The Quiltmaker's Gift, 5주 The Night Before New Year's·The Couch Potato. 같은 방식으로 그 주의 도서 칸에 들어갑니다. 4주(선물 주고받기)의 활동 칸도 비웠습니다.</dd>
@@ -2920,7 +2949,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 
         <!-- Maintainers: keep this Korean copy in step with the English one above. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          설명서 기준 버전: <b>v198</b> · 자주 묻는 질문 기준일: <b>2026-12-02</b><br/>
+          설명서 기준 버전: <b>v199</b> · 자주 묻는 질문 기준일: <b>2026-12-02</b><br/>
           (앱 사용 방법이 바뀌는 릴리스마다 "새로운 기능"에 한 줄을 더하고 이 버전을 올립니다)
         </p>
 
@@ -4228,8 +4257,8 @@ const I18N={ko:{
   "Put in the wording of the parents' reports from a file checked elsewhere — for many students at once":"다른 곳에서 검토한 학부모용 리포트 문구를 여러 학생에게 한 번에 넣기","For wording of the parents' report that was written and checked elsewhere. Paste the whole file, or choose it: for each student it gives the name, the date of the test and the text. Check shows who was matched and what would change. Nothing is saved until you press Apply, and Undo puts back what was there. Levels, scores, answers, ratings and book checks are never changed.":"다른 곳에서 쓰고 검토한 학부모용 리포트 문구를 넣는 창입니다. 파일 내용을 통째로 붙여 넣거나 파일을 고르세요. 학생마다 이름, 평가일, 문구가 들어 있어야 합니다. 확인을 누르면 누구와 맞았는지, 무엇이 바뀌는지 보여 줍니다. 적용을 누르기 전에는 아무것도 저장되지 않고, 되돌리기를 누르면 전에 있던 내용으로 돌아갑니다. 레벨, 점수, 답, 평가, 책 읽기 기록은 바뀌지 않습니다.","Choose a file":"파일 고르기","That file is too large for a list of report text.":"리포트 문구 파일로는 너무 큽니다.","The file could not be read.":"파일을 읽지 못했습니다.","No student name.":"학생 이름이 없습니다.","This student is in the list twice.":"이 학생이 목록에 두 번 있습니다.","No test date (2026-11-24) is given with this student.":"이 학생의 평가일(예: 2026-11-24)이 없습니다.","The test of {date} is not this student's newest (that is {last}). Tick to put the text on the test of {date} all the same.":"{date} 테스트는 이 학생의 가장 최근 테스트가 아닙니다(최근은 {last}). 그래도 {date} 테스트에 넣으려면 체크하세요.","No finished test on {date} — the newest is {last}. Tick only if that is the test this text was written for.":"{date}에 끝난 테스트가 없습니다. 가장 최근 테스트는 {last}입니다. 이 문구가 그 테스트를 보고 쓴 것이 맞을 때만 체크하세요.","The skills are not a list of name and text.":"영역이 ‘이름: 문구’ 형식이 아닙니다.","{x} is there twice.":"{x}이(가) 두 번 있습니다.","{x} has no text.":"{x}에 문구가 없습니다.","{x}: up to {n} characters — this has {m}.":"{x}: {n}자까지 — 지금 {m}자입니다.","Left out — the app has no rating of this skill for that test, so the report has no row for it: {list}.":"빠짐 — 앱에 이 테스트의 해당 영역 평가 기록이 없어 리포트에 줄이 없습니다: {list}.","Rated in the app but without text in the file — the report prints the app's own sentence: {list}.":"앱에는 평가가 있는데 파일에 문구가 없습니다 — 리포트에는 앱 문장이 실립니다: {list}.","{name}: {k} lines at most, each up to {n} characters.":"{name}: {k}줄까지, 한 줄에 {n}자까지입니다.","The kind of book: up to {n} characters.":"도서 유형: {n}자까지입니다.","The recommended direction takes five lines at most, {n} characters in all.":"권장 학습 방향은 5줄까지, 모두 합쳐 {n}자까지입니다.","The comment is not text.":"코멘트가 글이 아닙니다.","Replaces the comment that is there now: “{old}”":"지금 있는 코멘트를 바꿉니다: “{old}”","The further suggestion takes two lines at most, {n} characters in all.":"추가 학습 제안은 2줄까지, 모두 합쳐 {n}자까지입니다.","Nothing for the report is given with this student.":"이 학생에게 넣을 리포트 문구가 없습니다.","Replaces the recommended direction that is there now.":"지금 있는 권장 학습 방향을 바꿉니다.","Replaces the report wording you saved for this test before.":"이 테스트에 전에 저장한 리포트 문구를 바꿉니다.","The file was written from a report that said reading was only partly done; the app's record of this test does not. The report follows the app's record.":"파일은 ‘읽기 평가 일부만 진행’이라고 나온 리포트를 보고 쓴 것인데, 앱 기록에는 그렇게 되어 있지 않습니다. 리포트의 안내 줄은 앱 기록을 따릅니다.","The app's record says reading was only partly done; the file was written from a report that did not. The report follows the app's record.":"앱 기록에는 읽기 평가가 일부만 진행된 것으로 되어 있는데, 파일은 그렇지 않은 리포트를 보고 쓴 것입니다. 리포트의 안내 줄은 앱 기록을 따릅니다.","Already there — nothing to change.":"이미 들어 있습니다 — 바뀔 것이 없습니다.","No list of reports was found in this text. Paste the whole file, or choose it.":"이 글에서 리포트 목록을 찾지 못했습니다. 파일 내용을 통째로 붙여 넣거나 파일을 고르세요.","Read the text":"문구 보기","{n} not matched — they are left out.":"{n}명은 맞추지 못해 빠졌습니다.","{n} already there.":"{n}명은 이미 들어 있습니다.","{n} wait for your tick.":"{n}명은 체크를 기다립니다.","A test or its text has changed since Check — nothing was saved. Press Check again.":"확인한 뒤에 테스트나 문구가 바뀌었습니다 — 저장하지 않았습니다. 확인을 다시 누르세요.","{n} saved, then the device could not save any more. Press Check again to see what is left.":"{n}명 저장한 뒤 기기에 더 저장하지 못했습니다. 확인을 다시 눌러 남은 것을 보세요.","Report text saved for {n} student(s)":"{n}명의 리포트 문구를 저장했습니다","Further suggestion — for the parents' report (optional)":"추가 학습 제안 — 학부모용 리포트 (선택)","Printed as 추가 학습 제안 under the recommended direction, only when you write it. Two lines at most.":"쓰셨을 때만 권장 학습 방향 아래에 ‘추가 학습 제안’으로 실립니다. 두 줄까지입니다.","Wording of the parents' report (optional)":"학부모용 리포트 문구 (선택)","{n} part(s) in your words":"직접 쓴 부분 {n}곳","Write only what should stand in place of the app's sentence. An empty box keeps the app's wording, shown in grey. This changes the parents' copy of this test only — no level or score.":"앱 문장 대신 넣을 내용만 쓰세요. 비워 두면 회색으로 보이는 앱 문장이 그대로 실립니다. 이 테스트의 학부모용 리포트에만 적용되고 레벨·점수는 바뀌지 않습니다.","Strengths — one a line":"학습 강점 — 한 줄에 하나","To work on — one a line":"보완할 영역 — 한 줄에 하나","Kind of book":"권장 도서 유형","To check — no AR or Lexile yet, so none is printed: {list}. Look at the edition of your copy, then put its figure in on the Books page.":"확인 필요 — AR·Lexile이 아직 없어 숫자 없이 실립니다: {list}. 가지고 계신 책의 판본을 확인한 뒤 도서 화면에 수치를 넣어 주세요.",
   "{n} left as they are — their text was changed after it was put in.":"{n}명은 그대로 두었습니다 — 넣은 뒤에 문구가 바뀌었습니다.",
   "Printed as an estimate (추정) — the book's own figure is not confirmed: {list}. The book's AR, put in on the Books page, replaces it.":"추정값으로 실림 — 책 자체의 수치는 확인되지 않았습니다: {list}. 도서 화면에 그 책의 AR을 넣으면 그 값으로 바뀝니다.",
-  "Final levels":"최종 레벨","As of {date}":"{date} 기준","Open this student's details":"이 학생의 자세히 보기 열기","Test of {date} — not confirmed yet":"{date} 테스트 — 아직 확정 전","Confirmed — test of {date}":"확정 — {date} 테스트",
-  "Class level is the level you confirmed. Reading is the app's result of the newest test; the other skills show the newest rating. The small number is the score out of 100 for that level.":"수업 레벨은 선생님이 확정한 레벨입니다. 읽기는 가장 최근 테스트의 앱 결과이고, 다른 영역은 가장 최근 평가입니다. 작은 숫자는 그 레벨 기준 100점 만점 점수입니다.",
+  "Open this student's details":"이 학생의 자세히 보기 열기",
+  "Levels":"레벨 관리","Overall":"전체","Story comprehension":"이야기 이해","Test result: {lv}":"테스트 결과: {lv}","No test for this skill — set by you.":"이 영역은 테스트가 없습니다 — 직접 설정합니다.","Not assessed yet.":"아직 평가 전입니다.","Set by you.":"직접 설정한 레벨입니다.","The newest test result says something else — look at it again.":"가장 최근 테스트 결과가 다릅니다 — 다시 확인해 주세요.","kept as it is":"그대로 유지","back to the test level":"테스트 레벨로 복원","1 change not saved":"저장 안 된 변경 1건","{n} changes not saved":"저장 안 된 변경 {n}건","Discard":"취소","Save changes":"변경 저장","{n} selected":"{n}명 선택","Set for the selected":"선택한 학생에게 적용","Back to the test level":"테스트 레벨로 복원","Clear the selection":"선택 해제","No student fits.":"조건에 맞는 학생이 없습니다.","Sort by this skill":"이 영역으로 정렬","Select {name}":"{name} 선택","test {lv}":"테스트 {lv}","Search name":"이름 검색","Which students":"학생 범위","Tested students only":"테스트 본 학생만","A skill not set":"미설정 영역 있음","Set by you":"직접 설정한 학생","To look at again":"재확인 필요","Show test results":"테스트 결과 함께 보기","Level guide":"레벨 기준","Bring in a CSV":"CSV 불러오기","Each skill shows the newest test result. Press a level to set your own — only what you change is kept, and it is tinted. Nothing is saved until you press Save changes.":"영역마다 가장 최근 테스트 결과가 자동으로 나옵니다. 레벨을 눌러 직접 바꿀 수 있고, 바꾼 칸만 저장되며 연한 색으로 표시됩니다. ‘변경 저장’을 누르기 전에는 저장되지 않습니다.","Step within the level":"세부 레벨","no step":"세부 없음","Press a level to see what it means.":"레벨을 누르면 그 뜻이 나옵니다.","Keep my level":"지금 레벨 유지","Back to the test level ({lv})":"테스트 레벨({lv})로 복원","Take my level away":"설정한 레벨 지우기","Overall is a letter from A to E.":"전체 레벨은 A~E 글자 하나입니다.","Type a level: a letter from A to E, or with a step — C.4.":"레벨을 입력하세요: A~E 글자, 또는 세부 레벨(C.4).","1 level saved":"레벨 1건을 저장했습니다","{n} levels saved":"레벨 {n}건을 저장했습니다","{n} left as they are — changed again since.":"{n}명은 그대로 두었습니다 — 그 뒤에 다시 바뀌었습니다.","No rows were found in the file.":"파일에서 줄을 찾지 못했습니다.","The first line needs a Student (or Student ID) column and at least one skill.":"첫 줄에 Student(또는 Student ID) 열과 영역 열이 하나 이상 있어야 합니다.","That file is too large for a list of levels.":"레벨 목록 파일로는 너무 큽니다.","{n} level(s) from the file are in the table — look them over, then press Save changes.":"파일의 레벨 {n}건을 표에 넣었습니다 — 확인한 뒤 ‘변경 저장’을 누르세요.","Not matched to one student: {list}.":"학생 한 명으로 맞추지 못함: {list}.","Not a level: {list}.":"레벨이 아님: {list}.","What each level means in each skill. These are ClassDesk's own working levels for choosing lesson material — not an official test standard, and not a score.":"영역마다 각 레벨이 뜻하는 내용입니다. 수업 자료를 고르기 위한 ClassDesk 내부 기준이며, 공인 평가 기준이나 점수가 아닙니다.","You have level changes that are not saved.":"저장하지 않은 레벨 변경이 있습니다.",
   "Paste report text":"리포트 문구 붙여 넣기","Paste the whole file here":"파일 내용을 통째로 여기에 붙여 넣으세요",
   "Paste ratings":"평가 붙여 넣기","Put in ratings from a list — for example one made from photos of the writing":"목록으로 평가 넣기 — 예: 쓰기 사진을 보고 만든 목록","Check":"확인",
   "For ratings worked out elsewhere — for example a list made from photos of the writing. One rating a line: name | skill | level | content sentences accuracy flow (each 0 to 5, for that level) | words | sentences | note. Only the first three are needed. A teacher's note for the report: name | note | text. Check first; nothing is saved until you press Apply.":"앱 밖에서 정리한 평가를 넣는 곳입니다 — 예: 쓰기 사진을 보고 만든 목록. 한 줄에 평가 하나: 이름 | 영역 | 레벨 | 내용 문장 정확성 흐름(각 0~5점, 그 레벨 기준) | 단어 수 | 문장 수 | 메모. 앞의 세 가지만 있어도 됩니다. 리포트에 실을 선생님 의견은: 이름 | 의견 | 문장. 먼저 확인을 누르세요. 적용을 누르기 전에는 아무것도 저장되지 않습니다.",
@@ -4865,7 +4894,7 @@ const gs=id=>students.find(s=>s.id===id);
 // the device's own timezone or system clock setting — this app is for a Korea-based class
 // schedule, so dates shouldn't shift depending on where/how the computer is configured.
 // Bumped on every release; rendered bottom-left so the running version is always visible.
-const APP_VERSION="v198";
+const APP_VERSION="v199";
 // Korean (and other IME) typing: the Enter that finishes a syllable arrives as a keydown with
 // isComposing (Safari: keyCode 229). Every Enter-to-save/search handler checks this first so the
 // half-typed word is not saved or searched early.
@@ -8985,7 +9014,7 @@ function renderLevelTest(){
   if(sum)sum.innerHTML=PLAN_LEVELS.filter(L=>counts[L]).map(L=>`<span class="tag"><b>${L}</b> ${counts[L]}</span>`).join("")+
     (counts[""]?`<span class="tag">${escapeAttr(tx("No level yet"))} ${counts[""]}</span>`:"");
   if(!list.length){box.innerHTML=`<div class="lt-empty">${escapeAttr(tx("Add a student first — the level test is started from the student's row here. To see the test without a student, press “Sample test” above."))}</div>`+ltTrialHtml();return;}
-  if(ltView==="levels"){box.innerHTML=ltFinalsHtml(list);return;}
+  if(ltView==="levels"){box.innerHTML=lvmHtml();return;}
   const today=td();
   box.innerHTML=ltTrialHtml()+list.map(s=>{
     const sid=escapeAttr(s.id),all=ltOf(s.id),last=ltLatest(s.id),ip=ltInProgress(s.id),left=!ip&&ltDraftAny(s.id);
@@ -9018,29 +9047,301 @@ function renderLevelTest(){
     return h;
   }).join("");
 }
-// v198 — "Final levels": every student's levels in one table, to read at a glance. The class level
-// (the student's level — moved by the result the teacher confirmed), then reading from the newest
-// finished test and each skill's newest rating with its score. Nothing is stored or worked out anew:
-// the figures are the ones Details and Group summary show (ltgOf). Sorted by class level, then name;
-// a name opens that student's Details in the list.
+// v198 — the Level test page has two views: the list of students, and (v199) Levels.
 let ltView="list";
 function ltSetView(v){
   ltView=v==="levels"?"levels":"list";
   document.querySelectorAll("#lt-tabs .seg-btn").forEach(b=>{const on=b.dataset.v===ltView;b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on));});
   renderLevelTest();
 }
-function ltFinalsHtml(list){
-  const e=escapeAttr,LV=PLAN_LEVELS,key=s=>LV.includes(s.group)?LV.indexOf(s.group):LV.length;
-  const rows=list.slice().sort((a,b)=>key(a)-key(b)||String(a.name||"").localeCompare(String(b.name||"")));
-  const cell=r=>r?`<td title="${e(tx("As of {date}",{date:r.date||"–"}))}"><span class="ltf-v">${ltLv(r.level)}${r.score!=null?`<span class="lt-score">${r.old?"≈":""}${r.score}</span>`:""}</span></td>`:`<td><span class="ltf-none">–</span></td>`;
-  return `<p class="u-hint ltf-hint">${e(tx("Class level is the level you confirmed. Reading is the app's result of the newest test; the other skills show the newest rating. The small number is the score out of 100 for that level."))}</p>`+
-    `<div class="ltg-wrap"><table class="ltg ltf"><thead><tr><th scope="col">${e(tx("Student"))}</th><th scope="col">${e(tx("Class level"))}</th>${LTG_COLS.map(c=>`<th scope="col">${e(ltgName(c))}</th>`).join("")}</tr></thead><tbody>`+
-    rows.map(s=>{
-      const last=ltLatest(s.id),lvl=LV.includes(s.group)?s.group:"",wait=!!last&&!ltFinal(last);
-      const state=!last?tx("Not tested yet"):wait?tx("Test of {date} — not confirmed yet",{date:last.date}):tx("Confirmed — test of {date}",{date:last.date});
-      return `<tr><th scope="row"><button type="button" class="ltf-name" data-lt="who" data-sid="${e(s.id)}" title="${e(tx("Open this student's details"))}">${e(s.name||"")}</button>${s.k?` <span class="cell-muted2">${e(s.k)}</span>`:""}${offPlanBadge(s)}<small${wait?` class="wait"`:""}>${e(state)}</small></th>`+
-        `<td class="ltf-cls">${ltLv(lvl)}</td>`+LTG_COLS.map(c=>cell(ltgOf(s,c))).join("")+`</tr>`;}).join("")+`</tbody></table></div>`;
+// v199 — Student levels (the "Levels" view of the Level test page). One table of every student's
+// level in each skill, to read, change and keep.
+//   applied level = the level the teacher set herself (an override, kept only where she set one)
+//                   ?? the newest test result of that skill ?? not set
+// Nothing is copied: a test result stays where it is (the finished test for reading, the newest
+// rating for the other skills) and is read each time; only an override is stored —
+// student.lv = {speaking:{l:"C.4", was:"B"}} — `l` the level (A–E, or with a step: C.4), `was` the
+// test level it was set against. A newer test result never writes over an override: where it says
+// something else than `was`, the cell is marked to look at again, and the teacher keeps hers, takes
+// the test's, or sets another. Overall is the class level the rest of the app goes by
+// (student.group); until one is set it shows the level of the newest test.
+// Story comprehension has no test — it is set by hand or stays "not set". A skill without a level
+// is never filled in from another skill or from Overall.
+// Changes are made in the table first and saved together; each saved change is kept in
+// student.lvLog (skill, from, to, when). lvApplied(s,d) and lvSet(level) are what a sheet builder
+// goes by: A·B → "ab", C → "c", D·E → "de" (the sets of Print study sheets).
+const LV_SKILLS=["phonics","vocabulary","listening","reading","grammar","speaking","writing","story"];
+const LV_COLS=["overall",...LV_SKILLS];
+const LV_CSV={overall:"Overall",phonics:"Phonics",vocabulary:"Vocabulary",listening:"Listening",reading:"Reading",grammar:"Grammar",speaking:"Speaking",writing:"Writing",story:"Story Comprehension"};
+const LV_LOG_MAX=100;
+const lvName=d=>d==="overall"?tx("Overall"):d==="story"?tx("Story comprehension"):d==="reading"?tx("Reading|skill"):LT_DOMAIN_NAME[d];
+const lvOk=v=>typeof v==="string"&&/^[A-E](\.[0-9])?$/.test(v);
+const lvBase=v=>lvOk(v)?v[0]:"";
+const lvRank=v=>lvOk(v)?PLAN_LEVELS.indexOf(v[0])*10+(v.length>1?+v[2]:0):-1;
+// what was typed, as a level: "c", "C.4", "c4", "C 4" → "C" / "C.4"; anything else → ""
+const lvParse=t=>{const m=String(t==null?"":t).trim().toUpperCase().replace(",",".").match(/^([A-E])(?:\s*\.?\s*([0-9]))?$/);return m?m[1]+(m[2]!=null?"."+m[2]:""):"";};
+const lvSet=L=>({A:"ab",B:"ab",C:"c",D:"de",E:"de"})[lvBase(L)]||"";
+// the newest test result of a skill: {level, score, date, old} or null
+function lvTest(s,d){
+  if(!s||d==="story")return null;
+  if(d==="overall"){const a=ltLatest(s.id),L=a?(ltFinal(a)||(a.result&&a.result.level)||""):"";return AEA.LEVELS.includes(L)?{level:L,score:null,date:a.date||"",old:false}:null;}
+  return ltgOf(s,d);
 }
+const lvOver=(s,d)=>{const o=d!=="overall"&&s&&s.lv&&typeof s.lv==="object"&&!Array.isArray(s.lv)?s.lv[d]:null;return o&&typeof o==="object"&&lvOk(o.l)?o:null;};
+function lvApplied(s,d){
+  if(d==="overall"){if(PLAN_LEVELS.includes(s.group))return s.group;const t=lvTest(s,d);return t?t.level:"";}
+  const o=lvOver(s,d);if(o)return o.l;const t=lvTest(s,d);return t?t.level:"";
+}
+// set by the teacher, not given by a test
+function lvManual(s,d){if(d==="overall"){const t=lvTest(s,d);return PLAN_LEVELS.includes(s.group)&&(!t||t.level!==s.group);}return !!lvOver(s,d);}
+// a test result newer than the one the teacher's level was set against says something else
+function lvReview(s,d){
+  const t=lvTest(s,d);if(!t)return false;
+  if(d==="overall"){const a=ltLatest(s.id);return PLAN_LEVELS.includes(s.group)&&t.level!==s.group&&!!a&&!ltFinal(a);}
+  const o=lvOver(s,d);return !!o&&t.level!==(o.was||"")&&t.level!==lvBase(o.l);
+}
+// what each level means in a skill: the bank's own descriptions (the ones a rating is chosen by), the
+// reading levels, and for Story comprehension the owner's. settings.lvGuide = {skill:{A:"…"}} wins,
+// so the wording can be changed without touching the code.
+const LV_GUIDE_STORY={
+  ko:{A:"이야기 속 등장인물과 사물을 알아봅니다.",B:"이야기의 주요 사건을 이해합니다.",C:"사건의 순서와 원인을 이해합니다.",D:"등장인물의 동기와 감정을 추론합니다.",E:"관점과 교훈을 파악하고 이야기를 비판적으로 분석합니다."},
+  en:{A:"Knows the characters and things in a story.",B:"Understands the main events.",C:"Understands the order of events and why they happen.",D:"Infers what the characters want and feel.",E:"Sees the point of view and the lesson, and reads the story critically."}};
+function lvGuide(d,L){
+  const own=settings&&settings.lvGuide&&settings.lvGuide[d]&&settings.lvGuide[d][L];if(typeof own==="string"&&own.trim())return own.trim();
+  if(d==="story")return LV_GUIDE_STORY[LANG==="ko"?"ko":"en"][L]||"";
+  if(d==="reading"||d==="overall"){const i=AEA.LEVEL_INFO[L];return i?(LANG==="ko"?i.ko:i.name):"";}
+  return LT_RD[d]?ltDomLevel(d,L)||"":"";
+}
+
+// ── the table ──
+// LVM.edit: what was changed in the table and is not saved yet — "sid|skill" → {to:"C.4"} (set),
+// {to:null} (back to the test level) or {keep:true} (keep mine against the newer test result)
+const LVM={q:"",only:"",lv:"",sort:"",dir:1,cmp:false,edit:{},sel:new Set(),msg:""};
+const lvmKey=(sid,d)=>sid+"|"+d;
+const lvmPend=(s,d)=>Object.prototype.hasOwnProperty.call(LVM.edit,lvmKey(s.id,d))?LVM.edit[lvmKey(s.id,d)]:null;
+function lvShown(s,d){const p=lvmPend(s,d);if(!p||p.keep)return lvApplied(s,d);if(p.to)return p.to;const t=lvTest(s,d);return t?t.level:"";}
+// put a change in the table (not saved): a level, null (back to the test level) or "keep"
+function lvmStage(s,d,val){
+  const k=lvmKey(s.id,d),t=lvTest(s,d),tl=t?t.level:"";let p=null;
+  if(d==="overall"){
+    const cur=PLAN_LEVELS.includes(s.group)?s.group:"",to=val===null?tl:lvBase(val);
+    if(val!=="keep"&&to!==cur)p=to?{to}:{to:null};
+  }else{
+    const o=lvOver(s,d);
+    if(val==="keep"){if(o&&lvReview(s,d))p={keep:true};}
+    else if(val===null||val===tl){if(o)p={to:null};}                 // the test's own level is no override
+    else if(lvOk(val)&&(!o||o.l!==val))p={to:val};
+  }
+  if(p)LVM.edit[k]=p;else delete LVM.edit[k];
+}
+const lvmList=()=>students.filter(s=>!s.archived);
+function lvmRows(){
+  const q=LVM.q.trim().toLowerCase(),LV=PLAN_LEVELS;
+  let rows=lvmList().filter(s=>!q||String(s.name||"").toLowerCase().includes(q)||String(s.k||"").toLowerCase().includes(q));
+  if(LVM.lv)rows=rows.filter(s=>(lvBase(lvShown(s,"overall"))||"-")===LVM.lv);
+  if(LVM.only==="tested")rows=rows.filter(s=>LV_COLS.some(d=>lvTest(s,d)));
+  else if(LVM.only==="unset")rows=rows.filter(s=>LV_COLS.some(d=>d!=="story"&&!lvShown(s,d)));
+  else if(LVM.only==="manual")rows=rows.filter(s=>LV_COLS.some(d=>lvManual(s,d)||lvmPend(s,d)));
+  else if(LVM.only==="review")rows=rows.filter(s=>LV_COLS.some(d=>lvReview(s,d)));
+  const byName=(a,b)=>String(a.name||"").localeCompare(String(b.name||"")),rk=(s,d)=>{const r=lvRank(lvShown(s,d));return r<0?Infinity:r;};
+  const col=LV_COLS.includes(LVM.sort)?LVM.sort:"overall",dir=LV_COLS.includes(LVM.sort)?LVM.dir:1;
+  // a level not set stays last whichever way the column is sorted
+  return rows.sort((a,b)=>{const x=rk(a,col),y=rk(b,col);return (x===y?0:x===Infinity?1:y===Infinity?-1:(x-y)*dir)||byName(a,b);});
+}
+const lvmChip=L=>`<span class="lt-lv lvm-lv${L?"":" none"}">${L?escapeAttr(L):"–"}</span>`;
+function lvmCellTitle(s,d){
+  const t=lvTest(s,d),o=lvOver(s,d),L=lvShown(s,d),parts=[lvName(d)+(L?" "+L:"")];
+  if(L)parts.push(lvGuide(d,lvBase(L)));
+  parts.push(t?tx("Test result: {lv}",{lv:t.level+(t.score!=null?" · "+(t.old?"≈":"")+t.score+"/100":"")+(t.date?" · "+t.date:"")}):d==="story"?tx("No test for this skill — set by you."):tx("Not assessed yet."));
+  if(o||(d==="overall"&&lvManual(s,d)))parts.push(tx("Set by you."));
+  if(lvReview(s,d))parts.push(tx("The newest test result says something else — look at it again."));
+  return parts.filter(Boolean).join("\n");
+}
+function lvmBodyHtml(){
+  const e=escapeAttr,rows=lvmRows(),all=lvmList(),nPend=Object.keys(LVM.edit).length,sel=[...LVM.sel].filter(id=>all.some(s=>String(s.id)===id));
+  LVM.sel=new Set(sel);
+  let h="";
+  if(nPend){
+    const lines=Object.keys(LVM.edit).map(k=>{const i=k.lastIndexOf("|"),s=all.find(x=>String(x.id)===k.slice(0,i)),d=k.slice(i+1);if(!s)return "";const p=LVM.edit[k];
+      return `<li><b>${e(s.name||"")}</b> ${e(lvName(d))}: ${e(lvApplied(s,d)||"–")} → ${p.keep?e(tx("kept as it is")):e(lvShown(s,d)||"–")+(p.to===null?" <small>("+e(tx("back to the test level"))+")</small>":"")}</li>`;}).join("");
+    h+=`<div class="lvm-pend" role="status"><details><summary>${e(nPend===1?tx("1 change not saved"):tx("{n} changes not saved",{n:nPend}))}</summary><ul>${lines}</ul></details>`+
+      `<span class="lvm-pbtns"><button type="button" class="btn btn-sm" data-lvm="discard">${e(tx("Discard"))}</button><button type="button" class="btn btn-sm btn-p" data-lvm="save">${e(tx("Save changes"))}</button></span></div>`;
+  }
+  if(sel.length)h+=`<div class="lvm-bulk"><b>${e(tx("{n} selected",{n:sel.length}))}</b><select id="lvm-bd" aria-label="${e(tx("Skill"))}">${LV_COLS.map(d=>`<option value="${d}">${e(lvName(d))}</option>`).join("")}</select>`+
+    `<input id="lvm-bv" type="text" maxlength="4" placeholder="C / C.4" aria-label="${e(tx("Level"))}" autocomplete="off"/>`+
+    `<button type="button" class="btn btn-sm" data-lvm="bulk">${e(tx("Set for the selected"))}</button><button type="button" class="btn btn-sm" data-lvm="bulktest">${e(tx("Back to the test level"))}</button><button type="button" class="btn btn-sm" data-lvm="unsel">${e(tx("Clear the selection"))}</button></div>`;
+  if(LVM.msg)h+=`<p class="u-hint lvm-msg" role="status">${e(LVM.msg)}</p>`;
+  if(!rows.length)return h+`<p class="u-hint lvm-none">${e(tx("No student fits."))}</p>`;
+  const allOn=rows.every(s=>LVM.sel.has(String(s.id)));
+  h+=`<div class="ltg-wrap"><table class="ltg ltf lvm"><thead><tr><th scope="col" class="lvm-ck"><input type="checkbox" data-lvm="all" aria-label="${e(tx("Select all"))}"${allOn?" checked":""}/></th><th scope="col">${e(tx("Student"))}</th>`+
+    LV_COLS.map(d=>{const on=LVM.sort===d;return `<th scope="col" aria-sort="${on?(LVM.dir>0?"ascending":"descending"):"none"}"><button type="button" class="lvm-h${on?" on":""}" data-lvm="sort" data-d="${d}" title="${e(tx("Sort by this skill"))}">${e(lvName(d))}${on?(LVM.dir>0?" ↑":" ↓"):""}</button></th>`;}).join("")+`</tr></thead><tbody>`+
+    rows.map(s=>{const sid=e(String(s.id)),tested=LV_COLS.some(d=>lvTest(s,d));
+      return `<tr><td class="lvm-ck"><input type="checkbox" data-lvm="pick" data-sid="${sid}" aria-label="${e(tx("Select {name}",{name:s.name||""}))}"${LVM.sel.has(String(s.id))?" checked":""}/></td>`+
+        `<th scope="row"><button type="button" class="ltf-name" data-lt="who" data-sid="${sid}" title="${e(tx("Open this student's details"))}">${e(s.name||"")}</button>${s.k?` <span class="cell-muted2">${e(s.k)}</span>`:""}${offPlanBadge(s)}${tested?"":`<small>${e(tx("Not tested yet"))}</small>`}</th>`+
+        LV_COLS.map(d=>{const L=lvShown(s,d),p=lvmPend(s,d),t=lvTest(s,d),man=p?!!p.to||(p.keep&&true):lvManual(s,d),rev=!p&&lvReview(s,d);
+          return `<td class="${d==="overall"?"ltf-cls":""}"><button type="button" class="lvm-c${man?" man":""}${p?" pend":""}${rev?" rev":""}" data-l="${lvBase(L)}" data-lvm="cell" data-sid="${sid}" data-d="${d}" title="${e(lvmCellTitle(s,d))}">${lvmChip(L)}${rev?`<i class="lvm-flag" aria-hidden="true">!</i>`:""}`+
+            (LVM.cmp?`<small>${t?e(tx("test {lv}",{lv:t.level+(t.score!=null?" "+(t.old?"≈":"")+t.score:"")})):"–"}</small>`:"")+`</button></td>`;}).join("")+`</tr>`;}).join("")+`</tbody></table></div>`;
+  return h;
+}
+function lvmHtml(){
+  const e=escapeAttr,opt=(v,t,cur)=>`<option value="${v}"${cur===v?" selected":""}>${e(t)}</option>`;
+  return `<div class="lvm-bar"><input type="search" id="lvm-q" value="${e(LVM.q)}" placeholder="${e(tx("Search name"))}" aria-label="${e(tx("Search name"))}" autocomplete="off" enterkeyhint="search" oninput="lvmSetF('q',this.value)"/>`+
+    `<select id="lvm-only" aria-label="${e(tx("Which students"))}" onchange="lvmSetF('only',this.value)">${opt("",tx("All students"),LVM.only)}${opt("tested",tx("Tested students only"),LVM.only)}${opt("unset",tx("A skill not set"),LVM.only)}${opt("manual",tx("Set by you"),LVM.only)}${opt("review",tx("To look at again"),LVM.only)}</select>`+
+    `<select id="lvm-lv" aria-label="${e(tx("Overall"))}" onchange="lvmSetF('lv',this.value)">${opt("",tx("All levels"),LVM.lv)}${PLAN_LEVELS.map(L=>opt(L,tx("Overall")+" "+L,LVM.lv)).join("")}${opt("-",tx("No level yet"),LVM.lv)}</select>`+
+    `<label class="sw"><input type="checkbox" id="lvm-cmp"${LVM.cmp?" checked":""} onchange="lvmSetF('cmp',this.checked)"/><span class="sw-track"></span> ${e(tx("Show test results"))}</label>`+
+    `<span class="lvm-tools"><button type="button" class="btn btn-sm" onclick="lvmGuideOpen()"><i class="ti ti-help-circle"></i> ${e(tx("Level guide"))}</button>`+
+    `<button type="button" class="btn btn-sm" onclick="lvmExport()"><i class="ti ti-download"></i> ${e(tx("Save as CSV"))}</button>`+
+    `<button type="button" class="btn btn-sm" onclick="document.getElementById('lvm-file').click()"><i class="ti ti-upload"></i> ${e(tx("Bring in a CSV"))}</button><input type="file" id="lvm-file" accept=".csv,text/csv,text/plain" onchange="lvmImportFile(this)" hidden style="display:none" tabindex="-1" aria-hidden="true"/></span></div>`+
+    `<p class="u-hint ltf-hint">${e(tx("Each skill shows the newest test result. Press a level to set your own — only what you change is kept, and it is tinted. Nothing is saved until you press Save changes."))}</p>`+
+    `<div id="lvm-body">${lvmBodyHtml()}</div>`;
+}
+function lvmRefresh(){const b=document.getElementById("lvm-body");if(b)b.innerHTML=lvmBodyHtml();lvmPopClose();}
+function lvmSetF(k,v){LVM[k]=v;LVM.msg="";lvmRefresh();}
+// the little window on a cell: the five levels, a step, and the way back to the test level
+function lvmPopClose(){document.getElementById("lvm-pop")?.remove();}
+function lvmPopOpen(btn){
+  lvmPopClose();
+  const e=escapeAttr,s=students.find(x=>String(x.id)===btn.dataset.sid),d=btn.dataset.d;if(!s||!LV_COLS.includes(d))return;
+  const cur=lvShown(s,d),base=lvBase(cur),step=cur.length>1?cur[2]:"",t=lvTest(s,d),o=lvOver(s,d),p=lvmPend(s,d),rev=!p&&lvReview(s,d),log=(Array.isArray(s.lvLog)?s.lvLog:[]).filter(x=>x&&x.d===d).slice(-2).reverse();
+  const pop=document.createElement("div");pop.id="lvm-pop";pop.className="lvm-pop";pop.setAttribute("role","dialog");pop.setAttribute("aria-label",(s.name||"")+" · "+lvName(d));pop.dataset.sid=String(s.id);pop.dataset.d=d;
+  pop.innerHTML=`<div class="lvm-pt"><b>${e(s.name||"")}</b> · ${e(lvName(d))}</div>`+
+    `<div class="lvm-pl">${PLAN_LEVELS.map(L=>`<button type="button" class="lvm-pb${L===base?" on":""}" data-lvm="set" data-lv="${L}" title="${e(lvGuide(d,L))}">${L}</button>`).join("")}`+
+    (d==="overall"?"":`<select id="lvm-step" aria-label="${e(tx("Step within the level"))}" title="${e(tx("Step within the level"))}"${base?"":" disabled"}><option value="">${e(tx("no step"))}</option>${[0,1,2,3,4,5,6,7,8,9].map(n=>`<option value="${n}"${String(n)===step?" selected":""}>.${n}</option>`).join("")}</select>`)+`</div>`+
+    `<p class="lvm-pg" id="lvm-pg">${e(base?lvGuide(d,base):tx("Press a level to see what it means."))}</p>`+
+    `<p class="lvm-pi">${e(t?tx("Test result: {lv}",{lv:t.level+(t.score!=null?" · "+(t.old?"≈":"")+t.score+"/100":"")+(t.date?" · "+t.date:"")}):d==="story"?tx("No test for this skill — set by you."):tx("Not assessed yet."))}</p>`+
+    (rev?`<p class="lvm-pr">${e(tx("The newest test result says something else — look at it again."))}</p>`:"")+
+    `<div class="lvm-pa">`+(rev?`<button type="button" class="btn btn-sm" data-lvm="keep">${e(tx("Keep my level"))}</button>`:"")+
+    ((d==="overall"?lvManual(s,d)||!!p:!!o||!!p)?`<button type="button" class="btn btn-sm" data-lvm="set" data-lv="">${e(t?tx("Back to the test level ({lv})",{lv:t.level}):tx("Take my level away"))}</button>`:"")+`</div>`+
+    (log.length?`<ul class="lvm-plog">${log.map(x=>`<li>${e(fmtDate(new Date(x.at)))} · ${e(x.from||"–")} → ${e(x.to||"–")}</li>`).join("")}</ul>`:"");
+  document.body.appendChild(pop);
+  const r=btn.getBoundingClientRect(),w=pop.offsetWidth,hh=pop.offsetHeight;
+  pop.style.left=Math.max(8,Math.min(r.left+r.width/2-w/2,innerWidth-w-8))+"px";
+  pop.style.top=(r.bottom+hh+8>innerHeight&&r.top-hh-6>0?r.top-hh-6:r.bottom+6)+"px";
+  (pop.querySelector(".lvm-pb.on")||pop.querySelector(".lvm-pb"))?.focus();
+  LVM.from=btn.dataset.sid+"|"+d;
+}
+function lvmPopSet(letter,close){
+  const pop=document.getElementById("lvm-pop");if(!pop)return;
+  const s=students.find(x=>String(x.id)===pop.dataset.sid),d=pop.dataset.d;if(!s)return;
+  const step=d==="overall"?"":(document.getElementById("lvm-step")?.value||"");
+  lvmStage(s,d,letter?letter+(step!==""?"."+step:""):null);
+  const k=LVM.from;LVM.msg="";lvmRefresh();
+  if(!close){const b=[...document.querySelectorAll("#lvm-body [data-lvm=cell]")].find(x=>x.dataset.sid+"|"+x.dataset.d===k);if(b)lvmPopOpen(b);return;}
+  [...document.querySelectorAll("#lvm-body [data-lvm=cell]")].find(x=>x.dataset.sid+"|"+x.dataset.d===k)?.focus();
+}
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest?ev.target.closest("[data-lvm]"):null;
+  if(!b){if(document.getElementById("lvm-pop")&&!(ev.target.closest&&ev.target.closest("#lvm-pop")))lvmPopClose();return;}
+  const a=b.dataset.lvm;
+  if(a==="cell"){const open=document.getElementById("lvm-pop");if(open&&open.dataset.sid===b.dataset.sid&&open.dataset.d===b.dataset.d)lvmPopClose();else lvmPopOpen(b);}
+  else if(a==="set")lvmPopSet(b.dataset.lv,true);
+  else if(a==="keep"){const pop=document.getElementById("lvm-pop"),s=pop&&students.find(x=>String(x.id)===pop.dataset.sid);if(s){lvmStage(s,pop.dataset.d,"keep");lvmRefresh();}}
+  else if(a==="sort"){if(LVM.sort===b.dataset.d){if(LVM.dir>0)LVM.dir=-1;else{LVM.sort="";LVM.dir=1;}}else{LVM.sort=b.dataset.d;LVM.dir=1;}lvmRefresh();}
+  else if(a==="pick"){const id=b.dataset.sid;if(b.checked)LVM.sel.add(id);else LVM.sel.delete(id);lvmRefresh();}
+  else if(a==="all"){lvmRows().forEach(s=>{if(b.checked)LVM.sel.add(String(s.id));else LVM.sel.delete(String(s.id));});lvmRefresh();}
+  else if(a==="unsel"){LVM.sel.clear();lvmRefresh();}
+  else if(a==="bulk"||a==="bulktest"){
+    const d=document.getElementById("lvm-bd")?.value,raw=document.getElementById("lvm-bv")?.value||"",v=a==="bulktest"?null:lvParse(raw);
+    if(!LV_COLS.includes(d))return;
+    if(a==="bulk"&&(!v||(d==="overall"&&v.length>1))){showToast(d==="overall"?tx("Overall is a letter from A to E."):tx("Type a level: a letter from A to E, or with a step — C.4."));document.getElementById("lvm-bv")?.focus();return;}
+    lvmList().filter(s=>LVM.sel.has(String(s.id))).forEach(s=>lvmStage(s,d,v));LVM.msg="";lvmRefresh();
+  }
+  else if(a==="discard"){LVM.edit={};LVM.msg="";lvmRefresh();}
+  else if(a==="save")lvmSave();
+});
+document.addEventListener("change",ev=>{if(ev.target&&ev.target.id==="lvm-step"){const pop=document.getElementById("lvm-pop"),on=pop&&pop.querySelector(".lvm-pb.on");if(on)lvmPopSet(on.dataset.lv,false);}});
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&document.getElementById("lvm-pop")){const k=LVM.from;lvmPopClose();[...document.querySelectorAll("#lvm-body [data-lvm=cell]")].find(x=>x.dataset.sid+"|"+x.dataset.d===k)?.focus();}});
+document.addEventListener("mouseover",ev=>{const b=ev.target.closest?ev.target.closest(".lvm-pb"):null,pop=b&&document.getElementById("lvm-pop"),g=document.getElementById("lvm-pg");if(b&&pop&&g)g.textContent=lvGuide(pop.dataset.d,b.dataset.lv);});
+window.addEventListener("scroll",()=>lvmPopClose(),true);
+// Save: every change of the table at once. If the device cannot store it, all of it is put back.
+function lvmSave(){
+  const all=lvmList(),keys=Object.keys(LVM.edit);if(!keys.length)return;
+  const touched=new Map(),now=Date.now(),has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+  keys.forEach(k=>{const i=k.lastIndexOf("|"),s=all.find(x=>String(x.id)===k.slice(0,i));if(s){if(!touched.has(s))touched.set(s,[]);touched.get(s).push([k.slice(i+1),LVM.edit[k]]);}});
+  if(!touched.size){LVM.edit={};lvmRefresh();return;}
+  const snap=[...touched.keys()].map(s=>[s,["lv","lvLog","group","_u"].map(k=>[k,has(s,k),s[k]])]);
+  touched.forEach((list,s)=>{
+    const lv=Object.assign({},s.lv&&typeof s.lv==="object"&&!Array.isArray(s.lv)?s.lv:{}),log=Array.isArray(s.lvLog)?s.lvLog.slice():[];
+    list.forEach(([d,p])=>{
+      const from=lvApplied(s,d),t=lvTest(s,d),tl=t?t.level:"";let to=from;
+      if(d==="overall"){to=p.to||tl;if(to)s.group=lvBase(to);else delete s.group;}
+      else if(p.keep){if(lv[d])lv[d]={l:lv[d].l,was:tl};}
+      else if(p.to){lv[d]={l:p.to,was:tl};to=p.to;}
+      else{delete lv[d];to=tl;}
+      log.push({d,from,to,at:now,k:p.keep?"keep":p.to?"manual":"test"});
+    });
+    if(Object.keys(lv).length)s.lv=lv;else delete s.lv;
+    s.lvLog=log.slice(-LV_LOG_MAX);
+  });
+  if(!saveKey("students")){snap.forEach(([s,ks])=>ks.forEach(([k,had,v])=>{if(had)s[k]=v;else delete s[k];}));showToast(ltSaveFailed());return;}
+  const n=keys.length,after=[...touched.keys()].map(s=>[s,JSON.stringify([s.lv||null,s.group||null,s.lvLog||null])]);
+  LVM.edit={};LVM.sel.clear();LVM.msg="";renderLevelTest();
+  showUndoToast(n===1?tx("1 level saved"):tx("{n} levels saved",{n}),()=>{
+    // back to what was there — a student changed again since is left alone
+    const back=snap.filter(([s],i)=>JSON.stringify([s.lv||null,s.group||null,s.lvLog||null])===after[i][1]);
+    const again=back.map(([s,ks])=>[s,ks.map(([k])=>[k,has(s,k),s[k]])]);
+    back.forEach(([s,ks])=>ks.forEach(([k,had,v])=>{if(k==="_u")return;if(had)s[k]=v;else delete s[k];}));
+    if(!saveKey("students")){again.forEach(([s,ks])=>ks.forEach(([k,had,v])=>{if(had)s[k]=v;else delete s[k];}));showToast(ltSaveFailed());}
+    else if(back.length<snap.length)showToast(tx("{n} left as they are — changed again since.",{n:snap.length-back.length}));
+    if(curPage==="leveltest")renderLevelTest();
+  });
+}
+// CSV: one row a student — the id, the names, the level that applies in each column, then the test
+// result of each. The same file, changed in a spreadsheet, can be brought back in: a row is matched
+// by its id (or, without one, by a name that is one student's), and each level that differs is put
+// in the table as a change to look at and save. An empty cell changes nothing.
+function lvmExport(){
+  const rows=[["Student ID","Student","Korean name",...LV_COLS.map(d=>LV_CSV[d]),...LV_COLS.map(d=>LV_CSV[d]+" (test)")]];
+  lvmRows().forEach(s=>rows.push([String(s.id),s.name||"",s.k||"",...LV_COLS.map(d=>lvApplied(s,d)),...LV_COLS.map(d=>{const t=lvTest(s,d);return t?t.level:"";})]));
+  const blob=new Blob(["﻿"+rows.map(r=>r.map(ltCsvCell).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="student-levels-"+td()+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+function lvmCsvRows(text){
+  const out=[];let row=[],cell="",q=false;text=String(text||"").replace(/^﻿/,"");
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else q=false;}else cell+=c;}
+    else if(c==='"')q=true;else if(c===","||c==="\t"){row.push(cell);cell="";}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cell);cell="";out.push(row);row=[];}
+    else cell+=c;}
+  if(cell!==""||row.length){row.push(cell);out.push(row);}
+  return out.filter(r=>r.some(x=>String(x).trim()!==""));
+}
+function lvmImport(text){
+  const rows=lvmCsvRows(text),norm=t=>String(t||"").toLowerCase().replace(/^'/,"").replace(/[\s\-_.·]/g,"");
+  if(rows.length<2)return {err:tx("No rows were found in the file.")};
+  const head=rows[0].map(norm),col={},names=d=>[norm(LV_CSV[d]),norm(lvName(d)),d];
+  LV_COLS.forEach(d=>{const i=head.findIndex(x=>names(d).includes(x));if(i>=0)col[d]=i;});
+  const iId=head.findIndex(x=>["studentid","id"].includes(x)),iName=head.findIndex(x=>["student","name","학생","이름"].includes(x));
+  if(!Object.keys(col).length||(iId<0&&iName<0))return {err:tx("The first line needs a Student (or Student ID) column and at least one skill.")};
+  const all=lvmList(),miss=[],bad=[];let n=0;
+  rows.slice(1).forEach(r=>{
+    const id=iId>=0?String(r[iId]||"").replace(/^'/,"").trim():"",nm=iName>=0?String(r[iName]||"").trim():"";
+    let hit=id?all.filter(s=>String(s.id)===id):[];if(!hit.length&&nm)hit=all.filter(s=>norm(s.name)===norm(nm)||norm(s.k)===norm(nm));
+    if(hit.length!==1){miss.push(nm||id||"?");return;}
+    LV_COLS.forEach(d=>{if(col[d]==null)return;const raw=String(r[col[d]]||"").replace(/^'/,"").trim();if(!raw||raw==="-"||raw==="–")return;
+      const v=lvParse(raw);if(!v||(d==="overall"&&v.length>1)){bad.push((nm||id)+" "+LV_CSV[d]+" “"+raw+"”");return;}
+      if(v!==lvShown(hit[0],d)){lvmStage(hit[0],d,v);if(lvmPend(hit[0],d))n++;}});
+  });
+  return {n,miss,bad};
+}
+function lvmImportFile(inp){
+  const f=inp.files&&inp.files[0];inp.value="";if(!f)return;
+  if(f.size>400000){LVM.msg=tx("That file is too large for a list of levels.");lvmRefresh();return;}
+  const rd=new FileReader();
+  rd.onload=()=>{const r=lvmImport(String(rd.result||""));
+    LVM.msg=r.err||[tx("{n} level(s) from the file are in the table — look them over, then press Save changes.",{n:r.n}),r.miss.length?tx("Not matched to one student: {list}.",{list:r.miss.slice(0,8).join(", ")+(r.miss.length>8?" …":"")}):"",r.bad.length?tx("Not a level: {list}.",{list:r.bad.slice(0,6).join(", ")+(r.bad.length>6?" …":"")}):""].filter(Boolean).join(" ");
+    lvmRefresh();};
+  rd.onerror=()=>{LVM.msg=tx("The file could not be read.");lvmRefresh();};
+  rd.readAsText(f);
+}
+// Level guide: what each level means, skill by skill
+function lvmGuideOpen(){
+  const e=escapeAttr,box=document.getElementById("lvm-guide");if(!box)return;
+  box.innerHTML=`<div class="ltg-wrap"><table class="ltg lvm-g"><thead><tr><th scope="col">${e(tx("Skill"))}</th>${PLAN_LEVELS.map(L=>`<th scope="col">${ltLv(L)}</th>`).join("")}</tr></thead><tbody>`+
+    LV_SKILLS.map(d=>`<tr><th scope="row">${e(lvName(d))}</th>${PLAN_LEVELS.map(L=>`<td>${e(lvGuide(d,L))}</td>`).join("")}</tr>`).join("")+`</tbody></table></div>`;
+  openModal("mo-lvm-guide");
+}
+window.addEventListener("beforeunload",ev=>{if(Object.keys(LVM.edit).length){ev.preventDefault();ev.returnValue=tx("You have level changes that are not saved.");}});
 // Sample tests, above the students: shown only when there are any.
 function ltTrialHtml(){
   const list=ltTrials();if(!list.length)return "";
@@ -19503,12 +19804,20 @@ document.addEventListener("DOMContentLoaded",()=>{
     <div class="mf"><span class="u-hint" id="nw-foot" style="margin:0"></span><button class="btn" onclick="closeModal('mo-news')" data-i18n>Close</button></div>
   </div>
 </div>
+<div class="mo" id="mo-lvm-guide">
+  <div class="mb ltg-mb">
+    <div class="mt"><span data-i18n>Level guide</span><button class="bic" onclick="closeModal('mo-lvm-guide')" title="Close" data-i18n-title><i class="ti ti-x"></i></button></div>
+    <p class="u-hint" style="margin-bottom:8px" data-i18n>What each level means in each skill. These are ClassDesk's own working levels for choosing lesson material — not an official test standard, and not a score.</p>
+    <div id="lvm-guide"></div>
+    <div class="mf"><span></span><button class="btn" onclick="closeModal('mo-lvm-guide')" data-i18n>Close</button></div>
+  </div>
+</div>
 <div class="mo" id="mo-lt-jpaste">
   <div class="mb" style="max-width:680px">
     <div class="mt"><span data-i18n>Paste report text</span><button class="bic" onclick="closeModal('mo-lt-jpaste')" title="Close" data-i18n-title><i class="ti ti-x"></i></button></div>
     <p class="u-hint" style="margin-bottom:8px" data-i18n>For wording of the parents' report that was written and checked elsewhere. Paste the whole file, or choose it: for each student it gives the name, the date of the test and the text. Check shows who was matched and what would change. Nothing is saved until you press Apply, and Undo puts back what was there. Levels, scores, answers, ratings and book checks are never changed.</p>
     <textarea id="ltjp-text" rows="6" placeholder="Paste the whole file here" data-i18n-ph style="font-family:var(--mono);font-size:12px" oninput="ltJPasteStale()"></textarea>
-    <div style="display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap"><button type="button" class="btn btn-sm" onclick="ltJPasteCheck()" data-i18n>Check</button><button type="button" class="btn btn-sm" onclick="document.getElementById('ltjp-file').click()" data-i18n>Choose a file</button><input type="file" id="ltjp-file" accept=".json,.md,.txt,application/json,text/plain,text/markdown" onchange="ltJPasteFile(this)" hidden/><span class="u-hint" id="ltjp-res" role="status" style="margin:0"></span></div>
+    <div style="display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap"><button type="button" class="btn btn-sm" onclick="ltJPasteCheck()" data-i18n>Check</button><button type="button" class="btn btn-sm" onclick="document.getElementById('ltjp-file').click()" data-i18n>Choose a file</button><input type="file" id="ltjp-file" accept=".json,.md,.txt,application/json,text/plain,text/markdown" onchange="ltJPasteFile(this)" hidden style="display:none" tabindex="-1" aria-hidden="true"/><span class="u-hint" id="ltjp-res" role="status" style="margin:0"></span></div>
     <div id="ltjp-list"></div>
     <div class="mf"><span></span><span style="display:flex;gap:8px"><button class="btn" onclick="closeModal('mo-lt-jpaste')" data-i18n>Close</button><button class="btn btn-p" id="ltjp-apply" onclick="ltJPasteApply()" disabled data-i18n>Apply</button></span></div>
   </div>
