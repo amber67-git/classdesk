@@ -1137,6 +1137,9 @@ textarea{height:auto;padding:8px 10px;resize:vertical}
 @media(max-width:600px){.gch-sr{grid-template-columns:1fr 1fr}.gch-sr .cell-muted2{grid-column:1/-1}}
 .rp-orph{background:var(--surf2)}
 /* v200: the Dashboard line of everything taught so far */
+.pm-carry{font-size:11px;font-weight:500;color:var(--red);margin-top:2px;white-space:normal;line-height:1.35}
+.pm-carry button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+.pm-rm-cf{font-size:11px;font-weight:500;color:var(--txt3);margin-top:2px}
 .dash-total{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:12px;padding:10px 14px;border:1px solid var(--bdr);border-radius:var(--rl);background:var(--surf);box-shadow:var(--sh);font-size:var(--fs-sm)}
 .dash-total>.ti{color:var(--amb-t);font-size:18px}.dash-total-k{color:var(--txt2);font-weight:600}
 .dash-total-v{display:inline-flex;flex-wrap:wrap;gap:4px 6px;align-items:baseline}.dash-total-v b{font-size:var(--fs-md);font-variant-numeric:tabular-nums}.dash-total-v span{color:var(--txt3)}
@@ -1295,6 +1298,7 @@ button.ph-chip{line-height:1.5}
   .pr>:nth-child(2){grid-area:2/1}.pr>:nth-child(4){grid-area:2/2;justify-content:flex-end}
   .pr>:nth-child(3){grid-area:3/1}.pr>:nth-child(5){grid-area:3/2;justify-content:flex-end}
   .pr>:nth-child(6){grid-area:4/2;justify-content:flex-end}
+  .pr>:nth-child(6){flex-wrap:wrap}.pr .pm-carry{flex-basis:100%;text-align:right}   /* v201 carried line under the amount */
   .pr-status{display:contents}
   .pr-status>.badge{grid-area:1/2;justify-self:end;align-self:start}
   .pr-status>.pm-act{grid-area:5/1}.pr-status>.pm-req{grid-area:5/2}
@@ -1857,7 +1861,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
       <div class="stats cols-5">
         <div class="sc amb"><div class="sc-lbl" data-i18n>Expected</div><div class="sc-val sm" id="pm-ex">—</div></div>
         <div class="sc grn"><div class="sc-lbl" data-i18n>Collected</div><div class="sc-val sm" id="pm-pd">—</div></div>
-        <div class="sc red"><div class="sc-lbl" data-i18n>Remaining</div><div class="sc-val sm text-red" id="pm-rm">—</div></div>
+        <div class="sc red"><div class="sc-lbl" data-i18n>Remaining</div><div class="sc-val sm text-red" id="pm-rm">—</div><div class="pm-rm-cf" id="pm-rm-cf"></div></div>
         <div class="sc gry"><div class="sc-lbl" data-i18n>Cancelled</div><div class="sc-val" id="pm-cn">—</div></div>
         <div class="sc blu"><div class="sc-lbl" data-i18n>Hours taught</div><div class="sc-val" id="pm-hr">—</div></div>
       </div>
@@ -2567,6 +2571,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>I deleted something and it came back moments later</dt><dd>An old-version bug, fixed in the current version. If it still happens, check whether another device has an old version of the file open — every device should use the same up-to-date address (amber67-git.github.io/classdesk).</dd>
           <dt>I deleted something by mistake</dt><dd>Right after deleting, an <b>Undo</b> button appears at the bottom for 6 seconds. If you missed it, you can recover by Importing a backup file.</dd>
           <dt>How do I put ClassDesk on my phone/tablet home screen?</dt><dd>Open the ClassDesk address, then — <b>Android (Chrome):</b> menu ⋮ → <b>Add to home screen</b> (or <b>Install app</b>). <b>iPhone/iPad (Safari):</b> Share button → <b>Add to Home Screen</b>. It then opens full-screen like an app, and still opens without internet. On <b>iPhone/iPad</b> the home-screen app gets its own storage, separate from Safari (on Android it shares Chrome's). Signing in brings back only what is in the cloud; anything you entered in Safari without being signed in stays there, so Export it in Safari (Settings → Backup → Export) and Import it in the home-screen app. If the new app shows the sample students (e.g. a Friday class for a student who moved to Thursday) and no payment marks, it simply isn't signed in yet: <b>sign in once inside it</b> (Settings → Account) and your cloud data replaces the samples. <b>Android says "This app is already installed" but ClassDesk is not on the phone (or "Could not open app")?</b> Android Chrome currently installs only one web app per site address (a known Chrome bug), and ClassDesk shares amber67-git.github.io with the owner's other apps, so another app from that address is installed. Type <code>chrome://webapks</code> in Chrome to see which. First Export a backup (Settings → Backup → Export). Then remove that app (phone Settings → Apps → that app → Uninstall) — if Chrome offers to delete site data or storage, say no: that would erase ClassDesk's data too. Then install ClassDesk from Chrome. StudyDesk moved to its own address (amber-studydesk.netlify.app) on Nov 4, 2026, so a StudyDesk installed from there no longer gets in the way. iPhone/iPad and ClassDesk in a PC browser tab are not affected. An app installed on a PC before v116 keeps working but stops getting icon/name updates; to refresh it, Export a backup, remove it (Chrome: chrome://apps → right-click ClassDesk → Remove, leaving "Also clear data from Chrome" unticked) and install again.</dd>
+          <dt>A parent paid less last month — does the rest show this month?</dt><dd>Yes (v201). Payments → Summary adds what is still unpaid from earlier months to this month's <b>Remaining</b> and shows the months on a red line under it; tap a month to open it. <b>Request payment</b> bills those lessons together with this month, and <b>All paid</b> settles them together. If the money for the old month already came in, open that month and mark its lessons paid — the carried amount disappears. Months before the student's first saved lesson, and anything more than 12 months back, are not carried.</dd>
           <dt>Does anything remind me about fees that never arrived?</dt><dd>Yes. Last month's fees are expected by the <b>10th of this month</b>; from the <b>11th</b> on, if any of them are still outstanding, a popup lists who owes how much when you open the app, and it comes back <b>every 5 days</b> until you mark the money as received. Only the month immediately before the current one is checked, so it stops on its own when the month rolls over. On phones and tablets the names and amounts are left out of the popup — the same privacy rule the Dashboard and the Payments PIN follow — and "Open Payments" takes you straight to that month. The 5-day pause is remembered per device, so dismissing it on the PC doesn't silence the tablet.</dd>
           <dt>Why are the amounts on the Dashboard hidden (₩ •••••)?</dt><dd>Privacy — so students can't see tuition or who hasn't paid. Tap the small <b>eye icon</b> in the "Expected (month)" card to reveal amounts and Paid/Unpaid badges. On phones and tablets they are hidden again every time you leave and reopen the app. On a PC they're shown by default, and your Show/Hide choice is remembered — unless a <b>Payments PIN</b> is set and that PC is not marked as your own device: there they are hidden every time the app is opened, and showing them asks for the PIN.</dd>
           <dt>Can I lock the Payments and Reports pages?</dt><dd>Yes — Settings → Account → <b>Payments PIN</b>. Once set, <b>every device</b> — computers as well as tablets and phones — asks for the PIN before <b>Payments</b> or <b>Reports</b> opens or hidden amounts on the Dashboard are revealed; the pages lock again the moment you leave them or put the app away, and the Dashboard starts with its amounts hidden. The PIN is shared by every device signed in with your account, so it also protects the app when you open it on someone else's computer. On a device nobody else uses you can turn on <b>This is my own device — never ask here</b> (it needs the PIN). Until v192 computers never asked; a computer you had marked as yours before still does not — turn that switch off there if it should ask.</dd>
@@ -2587,7 +2592,8 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>What's new — recent changes</h3>
         <p>Newest first. Only changes that affect how you use the app are listed. The version you are running is shown at the bottom of the sidebar; if it is older than the top entry here, close the app fully and open it again.</p>
         <dl>
-          <dt>v201 · 2026-12-04</dt><dd>Curriculum → Weekly print. Import a private pack for a week, choose a common set or student, and preview before printing. Save assignments separately for reprints on this device.</dd>
+          <dt>v202 · 2026-12-05</dt><dd>Curriculum → Weekly print. Import a private pack for a week, choose a common set or student, and preview before printing. Save assignments separately for reprints on this device.</dd>
+          <dt>v201 · 2026-12-04</dt><dd><b>Payments: what is still unpaid from earlier months carries into the next month.</b> In <b>Payments → Summary</b>, a student who still owes for an earlier month now shows it on this month's card: <b>Remaining</b> is this month plus what is carried, and a red line underneath says how much is carried and from which months (tap a month to open it). The Summary's <b>Remaining</b> includes it too, with "incl. … carried over" underneath; <b>Expected</b> and <b>Collected</b> stay this month only. <b>Request payment</b> puts the carried lessons on the same message (e.g. "11~12월", every unpaid date, one total), and <b>All paid</b> marks them paid together with this month after showing the months and the amount. Nothing is stored — it is worked out from the lesson marks each time, so marking an old lesson paid clears it at once. Only months from the student's first saved lesson count, at most 12 months back; a lesson left half paid ("partial") carries its other half. An archived student stays in the list while something is still owed.</dd>
           <dt>v200 · 2026-12-04</dt><dd><b>Reports: every lesson you have taught — Calendar history, and lessons of deleted students.</b> <b>Calendar history</b> is a new tab of Reports. Press <b>Read the calendar</b> and the app reads your whole Google Calendar (with the same Google sign-in as the Classes comparison, read-only), year by year back to the first entry, and counts up to yesterday: how many <b>students</b> you have taught, how many <b>lessons</b>, how many <b>hours</b> (by the length of each entry), since when, and the same by year; the list of students shows each one's lessons, hours and first and last date. Lessons from before ClassDesk are in it too. Which entries are lessons: the lesson colours of Settings at first; every colour found in the calendar is listed with a few of its titles, so a colour you used in earlier years can be ticked. With the box on, an entry of any colour whose title is written like a lesson ("[정기]…", "name/6세/여", "Ella 1.5hr") counts as well. Talks, calls and level tests never count. An entry that names a student of your list goes to that student; any other goes to the name its title starts with, and all entries of one repeating event to the same name. <b>The totals stay at the top of the Dashboard</b> ("Taught so far: … students · … lessons · … hrs", with the day of the read) — only these numbers and your colour choices are kept; titles and names are not. <b>Students tab:</b> lessons of a student you deleted were left out until now; they are in the totals now, in a row of their own.</dd>
           <dt>v199 · 2026-12-02</dt><dd><b>Level test: Levels — every student's level in each skill, set once and kept.</b> The second view of the Level test page is now <b>Levels</b> (it was Final levels), and you can change it. One row a student, one column a skill: Overall, Phonics, Vocabulary, Listening, Reading, Grammar, Speaking, Writing and <b>Story comprehension</b> (understanding a story that is read aloud — kept apart from Reading, so a child who cannot yet read alone can still be given harder story work). <b>Automatic by default.</b> Every cell shows the newest test result of that skill; you confirm nothing. <b>Change only what you see differently.</b> Press a cell, pick A–E (and, if you like, a step such as C.4); the window shows what the level means and what the test said. Cells you set yourself are tinted, and <b>Back to the test level</b> undoes one. Changes wait in the table — a bar lists them — until you press <b>Save changes</b>; <b>Discard</b> drops them, and after saving Undo takes them back. <b>A new test never writes over your level.</b> Where a newer result says something else, the cell gets a red mark: keep yours, take the test's, or set another. A skill nobody tested stays "–"; it is never filled in from another skill or from Overall. <b>Also:</b> search by name, show tested students only / a tested skill not set / set by you / to look at again, filter by Overall, sort by any column, tick several students and set one skill for all of them, <b>Show test results</b> under each level, <b>Level guide</b> (what A–E mean in each skill), <b>Save as CSV</b> and <b>Bring in a CSV</b> (the same file, changed in a spreadsheet: levels that differ are put in the table for you to look over and save). Each saved change is kept with its date. Overall is the class level the rest of the app already uses. These are working levels for choosing material — not a score, and they do not appear in the parents' report.</dd>
           <dt>v198 · 2026-12-02</dt><dd><b>Level test: Final levels — everyone's levels in one table.</b> The Level test page now has two views, switched at the top: <b>Students</b> (the list as before) and <b>Final levels</b>. Final levels is one table of all your students: the <b>class level</b> (the level you confirmed), then Reading from the newest test and each other skill's newest rating, each with its score out of 100 for that level. Under each name it says whether the newest test is confirmed yet. Students are in order of class level, then name; a skill without a result shows –. Press a name to jump to that student's Details in the list. Nothing is stored or worked out anew — these are the same figures Details and Group summary show, so only you see them; the parents' report still carries no level or score.</dd>
@@ -2685,7 +2691,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <!-- Maintainers: every release that changes how the app is used adds a line under "What's new" above
              and sets the version below to APP_VERSION. validate.mjs fails when the two drift apart. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          Guide written against version: <b>v201</b> · FAQ current as of: <b>2026-12-04</b><br/>
+          Guide written against version: <b>v202</b> · FAQ current as of: <b>2026-12-05</b><br/>
           (Each release that changes how the app is used adds a "What's new" line and updates this version)
         </p>
 
@@ -2859,6 +2865,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>지운 것이 잠시 뒤에 다시 나타나요</dt><dd>옛 버전의 버그로, 지금 버전에서는 고쳐졌습니다. 그래도 생긴다면 다른 기기에서 옛 버전 파일이 열려 있는지 확인하세요 — 모든 기기가 같은 최신 주소(amber67-git.github.io/classdesk)를 써야 합니다.</dd>
           <dt>실수로 지웠어요</dt><dd>지운 직후 화면 아래에 <b>되돌리기</b> 버튼이 6초 동안 나타납니다. 놓쳤다면 백업 파일을 가져오기해서 되살릴 수 있습니다.</dd>
           <dt>휴대폰·태블릿 홈 화면에 ClassDesk를 두려면요?</dt><dd>ClassDesk 주소를 연 다음 — <b>안드로이드(Chrome):</b> 메뉴 ⋮ → <b>홈 화면에 추가</b>(또는 <b>앱 설치</b>). <b>아이폰/아이패드(Safari):</b> 공유 버튼 → <b>홈 화면에 추가</b>. 그러면 앱처럼 전체 화면으로 열리고, 인터넷 없이도 열립니다. <b>아이폰/아이패드</b>에서는 홈 화면 앱이 Safari와 따로 저장 공간을 씁니다(안드로이드는 Chrome과 같이 씁니다). 로그인하면 클라우드에 있는 내용만 돌아오므로, 로그인하지 않은 채 Safari에서 입력한 내용은 Safari에서 내보내기(설정 → 백업 → 내보내기)한 뒤 홈 화면 앱에서 가져오기하세요. 새 앱에 예시 학생(예: 목요일로 옮긴 학생의 금요일 수업)이 보이고 수업료 표시가 없다면 아직 로그인하지 않은 것뿐입니다: <b>그 앱 안에서 한 번 로그인</b>(설정 → 계정)하면 클라우드 데이터가 예시를 대신합니다. <b>안드로이드에서 "이미 설치된 앱입니다"라는데 휴대폰에 ClassDesk가 없거나 "앱을 열 수 없습니다"가 나온다면?</b> 안드로이드 Chrome은 지금 사이트 주소 하나에 웹 앱 하나만 설치하는데(알려진 Chrome 버그), ClassDesk는 amber67-git.github.io를 운영자의 다른 앱과 함께 쓰기 때문에 그 주소의 다른 앱이 설치되어 있는 것입니다. Chrome에 <code>chrome://webapks</code>를 입력하면 어떤 앱인지 볼 수 있습니다. 먼저 백업을 내보내세요(설정 → 백업 → 내보내기). 그다음 그 앱을 삭제합니다(휴대폰 설정 → 애플리케이션 → 그 앱 → 삭제). Chrome이 사이트 데이터나 저장공간도 지울지 물으면 아니요를 누르세요 — 그러면 ClassDesk 데이터도 지워집니다. 그런 다음 Chrome에서 ClassDesk를 설치하세요. StudyDesk는 2026년 11월 4일에 자기 주소(amber-studydesk.netlify.app)로 옮겼으므로, 그 주소에서 설치한 StudyDesk는 더 이상 방해하지 않습니다. 아이폰/아이패드와 PC 브라우저 탭의 ClassDesk는 영향이 없습니다. v116 전에 PC에 설치한 앱은 계속 동작하지만 아이콘·이름이 더 이상 갱신되지 않습니다. 새로 고치려면 백업을 내보내고, 앱을 제거한 뒤(Chrome: chrome://apps → ClassDesk 오른쪽 클릭 → 삭제, "Chrome에서 데이터도 삭제"는 체크하지 않음) 다시 설치하세요.</dd>
+          <dt>지난달에 덜 받은 수업료가 이번 달에 나오나요?</dt><dd>네(v201). 수업료 → 요약에서 이전 달에 남은 미수금이 이번 달 <b>미수금</b>에 더해지고, 아래 빨간 줄에 어느 달 것인지 나옵니다. 달을 누르면 그 달로 이동합니다. <b>수업료 안내</b>는 그 수업까지 이번 달과 함께 안내하고, <b>모두 납부</b>는 함께 납부로 표시합니다. 지난달 돈을 이미 받았다면 그 달로 가서 수업을 납부로 바꾸면 이월 금액이 사라집니다. 학생의 첫 수업 기록 이전 달과 12개월보다 오래된 달은 넘어오지 않습니다.</dd>
           <dt>들어오지 않은 수업료를 알려 주나요?</dt><dd>네. 지난달 수업료는 <b>이번 달 10일</b>까지 받는 것으로 봅니다. <b>11일</b>부터 아직 남은 수업료가 있으면 앱을 열 때 누가 얼마를 내야 하는지 팝업으로 알려 주고, 받은 것으로 표시할 때까지 <b>5일마다</b> 다시 나옵니다. 바로 지난달만 확인하므로 달이 바뀌면 저절로 멈춥니다. 휴대폰과 태블릿에서는 팝업에 이름과 금액을 빼고 보여 줍니다 — 대시보드와 수업료 PIN과 같은 개인정보 규칙입니다. "수업료 열기"를 누르면 그 달로 바로 갑니다. 5일 쉬기는 기기마다 따로 기억하므로 PC에서 닫아도 태블릿에서는 다시 나옵니다.</dd>
           <dt>대시보드의 금액이 왜 가려져 있나요 (₩ •••••)?</dt><dd>개인정보 보호 — 학생들이 수업료나 미납 여부를 보지 못하게 하려는 것입니다. "이달 예상 수업료" 카드의 작은 <b>눈 아이콘</b>을 누르면 금액과 납부/미납 표시가 보입니다. 휴대폰과 태블릿에서는 앱을 나갔다 다시 열 때마다 다시 가려집니다. PC에서는 기본으로 보이고, 보이기/가리기 선택을 기억합니다. 다만 <b>수업료 PIN</b>이 있고 내 기기로 표시하지 않은 PC에서는 앱을 열 때마다 가려져 있고, 보려면 PIN을 묻습니다.</dd>
           <dt>수업료와 보고서 화면을 잠글 수 있나요?</dt><dd>네 — 설정 → 계정 → <b>수업료 PIN</b>. 설정하면 태블릿·휴대폰뿐 아니라 컴퓨터까지 <b>모든 기기</b>에서 <b>수업료</b>나 <b>보고서</b> 화면을 열 때, 대시보드의 가려진 금액을 볼 때 PIN을 묻습니다. 화면을 떠나거나 앱을 내려 두면 바로 다시 잠기고, 대시보드는 금액을 가린 채로 시작합니다. PIN은 내 계정으로 로그인한 모든 기기가 함께 쓰므로, 남의 컴퓨터에서 앱을 열었을 때도 보호됩니다. 다른 사람이 쓰지 않는 기기에서는 <b>내 기기입니다 — 여기서는 묻지 않음</b>을 켤 수 있습니다(켤 때 PIN이 필요합니다). v192 전에는 컴퓨터에서 묻지 않았습니다. 전에 내 기기로 표시해 둔 컴퓨터는 지금도 묻지 않으니, 묻게 하려면 그 컴퓨터에서 이 스위치를 끄세요.</dd>
@@ -2877,7 +2884,8 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>새로운 기능 — 최근 변경 사항</h3>
         <p>최신순입니다. 앱을 쓰는 방법이 달라진 변경만 적었습니다. 지금 쓰는 버전은 사이드바 맨 아래에 나옵니다. 여기 맨 위 항목보다 낮다면 앱을 완전히 닫았다가 다시 여세요.</p>
         <dl>
-          <dt>v201 · 2026-12-04</dt><dd>커리큘럼 → 주간 자료 인쇄에서 주차별 자료를 불러오고 공통 세트 또는 학생을 선택해 인쇄하세요. 배부 기록을 별도로 저장하면 이 기기에서 다시 인쇄할 수 있습니다.</dd>
+          <dt>v202 · 2026-12-05</dt><dd>커리큘럼 → 주간 자료 인쇄에서 주차별 자료를 불러오고 공통 세트 또는 학생을 선택해 인쇄하세요. 배부 기록을 별도로 저장하면 이 기기에서 다시 인쇄할 수 있습니다.</dd>
+          <dt>v201 · 2026-12-04</dt><dd><b>수업료: 지난달까지 남은 미수금이 다음 달로 넘어옵니다.</b> <b>수업료 → 요약</b>에서 이전 달에 덜 낸 학생은 이번 달 카드에 그 금액이 함께 나옵니다. <b>미수금</b>은 이번 달 금액 + 이월 금액이고, 그 아래 빨간 줄에 이월 금액과 어느 달 것인지가 나옵니다(달을 누르면 그 달로 이동). 위쪽 요약의 <b>미수금</b>에도 포함되고 아래에 "이월 … 포함"이 나옵니다. <b>예상</b>과 <b>수납</b>은 그대로 이번 달 것만입니다. <b>수업료 안내</b>는 이월된 수업까지 한 메시지에 넣고("11~12월", 미납 날짜 전부, 합계 하나), <b>모두 납부</b>는 달과 금액을 보여 준 뒤 이월된 수업까지 함께 납부로 표시합니다. 따로 저장하는 것은 없습니다. 수업의 납부 표시로 매번 계산하므로, 지난 수업을 납부로 바꾸면 바로 사라집니다. 학생의 첫 수업 기록이 있는 달부터, 최대 12개월 전까지만 셉니다. 일부 납부한 수업은 나머지 절반이 넘어옵니다. 보관된 학생도 남은 돈이 있는 동안은 목록에 남습니다.</dd>
           <dt>v200 · 2026-12-04</dt><dd><b>보고서: 지금까지 한 모든 수업 — 캘린더 전체 기록, 그리고 삭제한 학생의 수업.</b> 보고서에 <b>캘린더 전체 기록</b> 탭이 생겼습니다. <b>캘린더 읽기</b>를 누르면 구글 캘린더 전체를(수업 화면의 캘린더 비교와 같은 구글 로그인으로, 읽기만) 첫 일정까지 해마다 거슬러 읽고, 어제까지를 셉니다: 가르친 <b>학생 수</b>, <b>수업 횟수</b>, <b>수업 시간</b>(일정 길이 기준), 언제부터인지, 그리고 연도별로. 학생 목록에서는 학생마다 수업 수·시간·처음과 마지막 날짜를 볼 수 있습니다. ClassDesk를 쓰기 전의 수업도 들어갑니다. 어떤 일정을 수업으로 셀지: 처음에는 설정의 수업 색입니다. 캘린더에 있는 색이 모두 일정 제목 몇 개와 함께 나오니, 예전에 다른 색을 쓰셨다면 체크하세요. 체크 상자를 켜 두면 색과 상관없이 제목이 수업 형식인 일정(“[정기]…”, “이름/6세/여”, “Ella 1.5hr”)도 셉니다. 상담·전화·레벨테스트는 세지 않습니다. 학생 목록의 이름이 들어 있는 일정은 그 학생으로, 그 밖의 일정은 제목 앞부분의 이름으로 묶고, 반복 일정은 모두 같은 이름으로 묶습니다. <b>합계는 대시보드 맨 위에 계속 보입니다</b>(“지금까지 학생 …명 · 수업 …회 · …시간”, 읽은 날짜와 함께) — 저장하는 것은 이 숫자와 고르신 색뿐이고, 일정 제목과 이름은 저장하지 않습니다. <b>학생 탭:</b> 삭제한 학생의 수업은 지금까지 합계에서 빠졌는데, 이제 따로 한 줄로 나오고 합계에 들어갑니다.</dd>
           <dt>v199 · 2026-12-02</dt><dd><b>레벨테스트: 레벨 관리 — 학생별·영역별 레벨을 한 번 정해 두고 계속 씁니다.</b> 레벨테스트 화면의 두 번째 보기가 <b>레벨 관리</b>가 되었고(전에는 최종 레벨), 이제 고칠 수 있습니다. 학생마다 한 줄, 영역마다 한 칸입니다: 전체, 파닉스, 어휘, 듣기, 읽기, 문법, 말하기, 쓰기, 그리고 <b>이야기 이해</b>(읽어 주는 이야기를 이해하는 능력 — 읽기와 따로 두어, 아직 혼자 읽지 못하는 학생에게도 더 높은 수준의 이야기 활동을 줄 수 있습니다). <b>기본은 자동입니다.</b> 칸마다 그 영역의 가장 최근 테스트 결과가 나오고, 선생님이 승인할 것은 없습니다. <b>다르게 보시는 칸만 고치세요.</b> 칸을 눌러 A~E(원하면 C.4 같은 세부 레벨)를 고르면 되고, 작은 창에 그 레벨의 뜻과 테스트 결과가 나옵니다. 직접 고친 칸은 연한 색으로 표시되고, <b>테스트 레벨로 복원</b>으로 되돌립니다. 고친 내용은 표에 모여 있다가(위쪽 띠에 목록이 나옵니다) <b>변경 저장</b>을 눌러야 저장됩니다. <b>취소</b>로 버릴 수 있고, 저장한 뒤에는 되돌리기가 됩니다. <b>새 테스트가 선생님이 정한 레벨을 덮어쓰지 않습니다.</b> 새 결과가 다르면 그 칸에 빨간 표시가 붙고, 지금 레벨 유지 / 테스트 레벨 적용 / 다른 레벨 선택 중에서 고릅니다. 테스트하지 않은 영역은 ‘–’로 남고, 다른 영역이나 전체 레벨로 채우지 않습니다. <b>그 밖에:</b> 이름 검색, 테스트 본 학생만 / 미설정 영역 있음(이야기 이해 제외) / 직접 설정한 학생 / 재확인 필요 보기, 전체 레벨로 거르기, 아무 열로나 정렬, 여러 학생을 체크해 한 영역을 한 번에 설정, 레벨 아래에 <b>테스트 결과 함께 보기</b>, <b>레벨 기준</b>(영역마다 A~E의 뜻), <b>CSV 저장</b>과 <b>CSV 불러오기</b>(같은 파일을 스프레드시트에서 고쳐 오면 달라진 레벨이 표에 들어오고, 확인한 뒤 저장합니다). 저장한 변경은 날짜와 함께 남습니다. 전체 레벨은 앱의 다른 화면이 이미 쓰는 수업 레벨입니다. 수업 자료를 고르기 위한 내부 레벨이며 점수가 아니고, 학부모용 리포트에는 나오지 않습니다.</dd>
           <dt>v198 · 2026-12-02</dt><dd><b>레벨테스트: 최종 레벨 — 모든 학생의 레벨을 표 하나로.</b> 레벨테스트 화면 위쪽에서 두 가지 보기를 바꿀 수 있습니다: <b>학생</b>(지금까지의 목록)과 <b>최종 레벨</b>. 최종 레벨은 모든 학생을 한 표에 보여 줍니다. <b>수업 레벨</b>(선생님이 확정한 레벨), 그다음 읽기(가장 최근 테스트 결과)와 나머지 영역(가장 최근 평가)이 나오고, 각각 그 레벨 기준 100점 만점 점수가 옆에 붙습니다. 이름 아래에는 가장 최근 테스트가 확정되었는지가 나옵니다. 수업 레벨 순서, 그다음 이름 순서이고, 결과가 없는 영역은 –로 나옵니다. 이름을 누르면 목록에서 그 학생의 자세히 보기로 갑니다. 새로 저장하거나 계산하는 것은 없고 자세히 보기·그룹 요약과 같은 수치입니다. 선생님만 보는 화면이며, 학부모용 리포트에는 여전히 레벨과 점수가 나오지 않습니다.</dd>
@@ -2974,7 +2982,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 
         <!-- Maintainers: keep this Korean copy in step with the English one above. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          설명서 기준 버전: <b>v201</b> · 자주 묻는 질문 기준일: <b>2026-12-04</b><br/>
+          설명서 기준 버전: <b>v202</b> · 자주 묻는 질문 기준일: <b>2026-12-05</b><br/>
           (앱 사용 방법이 바뀌는 릴리스마다 "새로운 기능"에 한 줄을 더하고 이 버전을 올립니다)
         </p>
 
@@ -3937,7 +3945,7 @@ const I18N={ko:{
   "What for":"내용","Platform bonus":"플랫폼 보너스",
   "{name} — mark {n} paid lesson(s) in {month} as unpaid again?":"{name} — {month}의 납부 수업 {n}회를 다시 미납으로 바꿀까요?",
   "No unpaid lessons to collect this month.":"이달에 받을 미납 수업이 없습니다.","{name} — mark all {n} unpaid lesson(s) in {month} ({amt}) as paid?":"{name} — {month}의 미납 수업 {n}회({amt})를 모두 납부로 표시할까요?",
-  "Payment message copied!":"수업료 안내 메시지를 복사했습니다!","Payment message (copy manually)":"수업료 안내 메시지 (직접 복사하세요)",
+  "Payment message copied!":"수업료 안내 메시지를 복사했습니다!","Carried over {amt}":"이월 {amt}","incl. {amt} carried over":"이월 {amt} 포함","Unpaid from earlier months — tap a month to open it":"이전 달 미수금 — 달을 누르면 그 달로 이동합니다","Payment message (copy manually)":"수업료 안내 메시지 (직접 복사하세요)",
   // curriculum
   "Add topic":"주제 추가","Add Topic":"주제 추가","Edit Topic":"주제 수정","Topic *":"주제 *","Save topic":"주제 저장","Topic required":"주제를 입력하세요","Delete this topic?":"이 주제를 삭제할까요?",
   "No curriculum items found":"커리큘럼 항목이 없습니다",
@@ -4922,7 +4930,7 @@ const gs=id=>students.find(s=>s.id===id);
 // the device's own timezone or system clock setting — this app is for a Korea-based class
 // schedule, so dates shouldn't shift depending on where/how the computer is configured.
 // Bumped on every release; rendered bottom-left so the running version is always visible.
-const APP_VERSION="v201";
+const APP_VERSION="v202";
 // Korean (and other IME) typing: the Enter that finishes a syllable arrives as a keydown with
 // isComposing (Safari: keyCode 229). Every Enter-to-save/search handler checks this first so the
 // half-typed word is not saved or searched early.
@@ -5529,6 +5537,29 @@ function calcM(sid,month){
 // per-student rows and the revenue share stay lesson fees only. The month totals add it on top.
 function incomeFor(month){return income.filter(r=>r.month===month);}
 function otherIncome(month){return incomeFor(month).reduce((a,r)=>a+(+r.amt||0),0);}
+
+// v201 — unpaid fees from earlier months carry into the month on screen. Nothing is stored: it is
+// worked out from the lesson statuses every time, so marking an old lesson paid clears it at once.
+// Only months from the student's first saved lesson onwards count (schedule-made classes before the
+// app was used are not debts), and at most CARRY_MAX_MONTHS back.
+const CARRY_MAX_MONTHS=12;
+function monthBefore(m){const[y,mo]=m.split("-").map(Number);const d=new Date(y,mo-2,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");}
+function firstLessonMonths(){
+  const f={};
+  lessons.forEach(l=>{if(!l||typeof l.date!=="string"||l.status==="deleted")return;const m=l.date.slice(0,7);if(!f[l.sid]||m<f[l.sid])f[l.sid]=m;});
+  return f;
+}
+function carryM(sid,month,firsts){
+  const first=(firsts||firstLessonMonths())[sid];
+  const out=[];
+  if(first&&first<month){
+    let m=monthBefore(month);
+    for(let i=0;i<CARRY_MAX_MONTHS&&m>=first;i++,m=monthBefore(m)){const c=calcM(sid,m);if(c.diff>0)out.unshift({m,amt:c.diff});}
+  }
+  return{amt:out.reduce((a,x)=>a+x.amt,0),months:out};
+}
+function carryMonthLbl(m){return new Date(m+"-01T00:00:00").toLocaleDateString(LOCALE,{month:"short"});}
+function pmGoMonth(m){const inp=document.getElementById("pm-mon");if(inp)inp.value=m;renderPayments();}
 
 // ═══════════════════════════════════════════════
 // NAV
@@ -7243,14 +7274,17 @@ function markAllUnpaid(sid,month){
 // real records first so the "paid" status actually persists.
 function markAllPaid(sid,month){
   const s=gs(sid);if(!s)return;
-  const occs=getOccurrencesForMonth(sid,month);
+  // v201: what was carried in from earlier months is settled with it — the card's Remaining includes it.
+  const cms=carryM(sid,month).months.map(x=>x.m);
+  const occs=[...cms,month].flatMap(m=>getOccurrencesForMonth(sid,m));
+  const lbl=[...cms,month].join(", ");
   // "All paid" means the parent settled the month: legacy "partial" lessons are collected too,
   // otherwise their remaining half kept the student showing as owing after the button was used.
   const OWED=o=>!["paid","prepaid","cancelpaid","cancelled","deleted"].includes(o.status);
   const targets=occs.filter(OWED);
   if(!targets.length){alert(tx("No unpaid lessons to collect this month."));return;}
   const total=targets.reduce((t,o)=>t+(o.status==="partial"?Math.ceil((o.amt||0)/2):(o.amt||0)),0);
-  if(!confirm(tx("{name} — mark all {n} unpaid lesson(s) in {month} ({amt}) as paid?",{name:s.name,n:targets.length,month,amt:won(total)})))return;
+  if(!confirm(tx("{name} — mark all {n} unpaid lesson(s) in {month} ({amt}) as paid?",{name:s.name,n:targets.length,month:lbl,amt:won(total)})))return;
   targets.forEach(o=>{
     const real=materializeOccurrence(o);   // no-op if already a real record
     real.status="paid";
@@ -7278,8 +7312,9 @@ function payTemplate(){
 }
 function copyPayMsg(sid,month){
   const s=gs(sid);if(!s)return;
-  const m=parseInt(month.split("-")[1]);
-  const occ=getOccurrencesForMonth(sid,month);
+  const cms=carryM(sid,month).months.map(x=>x.m);   // v201: earlier unpaid months go on the same bill
+  const m=(cms.length?parseInt(cms[0].split("-")[1])+"~":"")+parseInt(month.split("-")[1]);
+  const occ=[...cms,month].flatMap(x=>getOccurrencesForMonth(sid,x));
   const c=calcM(sid,month);
   // Only lessons that are genuinely unchecked/unpaid (no money received for them at all) —
   // excludes cancelled, fully-paid, and partially-paid lessons.
@@ -7288,7 +7323,11 @@ function copyPayMsg(sid,month){
   // (e.g. a payment-type string like "postpay", or an empty string) instead of "unpaid" —
   // those should still count as owed, not silently disappear from the bill.
   const KNOWN_NOT_OWED=new Set(["paid","prepaid","cancelpaid","cancelled","partial","deleted"]);
-  let unpaidOccs=occ.filter(o=>!KNOWN_NOT_OWED.has(o.status));
+  // (review, v201) A carried month's half-paid lesson still owes its other half — the card counts it
+  // (calcM's diff), so the bill must too. This month's own "partial" lessons keep the old rule.
+  const carriedHalf=o=>o.status==="partial"&&o.date.slice(0,7)!==month;
+  let unpaidOccs=occ.filter(o=>!KNOWN_NOT_OWED.has(o.status)||carriedHalf(o));
+  const owedAmt=o=>carriedHalf(o)?(o.amt||0)-Math.floor((o.amt||0)/2):(o.amt||0);
   // Post-pay students are billed for lessons already TAUGHT. Recurring slots materialise the
   // whole month up-front with status "unpaid", so without this cut-off a request sent mid-month
   // silently billed lessons that hadn't happened yet (e.g. sent on the 27th, it included the
@@ -7297,12 +7336,12 @@ function copyPayMsg(sid,month){
     const today=td();
     unpaidOccs=unpaidOccs.filter(o=>o.date<=today);
   }
-  const totalOwed=unpaidOccs.reduce((sum,o)=>sum+(o.amt||0),0);
+  const totalOwed=unpaidOccs.reduce((sum,o)=>sum+owedAmt(o),0);
   const totalHours=unpaidOccs.reduce((sum,o)=>sum+(o.dur||0),0);
   const datesSorted=[...unpaidOccs].sort((a,b)=>a.date.localeCompare(b.date));
   const datesStr=datesSorted
     // "10/12(1.5시간)" — the same unit as the total line below, not an English "hr" in a Korean message
-    .map(o=>{const [,mo,da]=o.date.split("-");return parseInt(mo)+"/"+parseInt(da)+"("+fmtHoursPlain(o.dur)+"시간)";})
+    .map(o=>{const [,mo,da]=o.date.split("-");return parseInt(mo)+"/"+parseInt(da)+"("+fmtHoursPlain(o.dur)+"시간"+(carriedHalf(o)?", 잔액 "+won(owedAmt(o)):"")+")";})
     .join(", ");
   // ONE template for every request (v112). Until v111 a student whose month was partly paid got
   // the separate "Partial" template, so the same button produced two different-looking messages.
@@ -8440,11 +8479,13 @@ function renderPayments(){
   // Archived students are listed only when they have lessons this month (e.g. a one-off class
   // before they left) — those lessons are real money and the Dashboard counts them, so the
   // Summary must too, or the two totals disagree.
-  const ss=students.filter(s=>!s.archived||getOccurrencesForMonth(s.id,mon).length>0).map(s=>{const c=calcM(s.id,mon);totE+=c.exp;totP+=c.paidT;totC+=c.cancelled;totH+=c.hours;totCH+=c.cancHours;totCA+=c.cancAmt;return{s,c};}).sort((a,b)=>{const o={unpaid:0,partial:1,paid:2,cancelled:3};return(o[a.c.ov]??4)-(o[b.c.ov]??4);});
+  const firsts=firstLessonMonths();let totCF=0;
+  // A student who still owes from an earlier month stays listed (archived or not) until it is paid.
+  const ss=students.map(s=>({s,cf:carryM(s.id,mon,firsts)})).filter(({s,cf})=>!s.archived||cf.amt>0||getOccurrencesForMonth(s.id,mon).length>0).map(({s,cf})=>{const c=calcM(s.id,mon);totE+=c.exp;totP+=c.paidT;totC+=c.cancelled;totH+=c.hours;totCH+=c.cancHours;totCA+=c.cancAmt;totCF+=cf.amt;return{s,c,cf};}).sort((a,b)=>{const o={unpaid:0,partial:1,paid:2,cancelled:3};const k=r=>r.cf.amt>0?0:(o[r.c.ov]??4);return k(a)-k(b);});
   const oi=otherIncome(mon);totE+=oi;totP+=oi;
   const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
   renderPinState();
-  set("pm-ex",won(totE));set("pm-pd",won(totP));set("pm-rm",won(Math.max(0,totE-totP)));set("pm-hr",tx("{h} hrs",{h:fmtHoursPlain(totH)}));
+  set("pm-ex",won(totE));set("pm-pd",won(totP));set("pm-rm",won(Math.max(0,totE-totP)+totCF));set("pm-rm-cf",totCF>0?tx("incl. {amt} carried over",{amt:won(totCF)}):"");set("pm-hr",tx("{h} hrs",{h:fmtHoursPlain(totH)}));
   const cnEl=document.getElementById("pm-cn");
   if(cnEl)cnEl.innerHTML=totC
     ?`${tx("{n} lessons",{n:totC})}<div style="font-size:11px;font-weight:500;color:var(--txt3);margin-top:2px">${fmtHours(totCH)} · ${won(totCA)}</div>`
@@ -8454,7 +8495,7 @@ function renderPayments(){
   const pl=document.getElementById("pm-lbl");if(pl)pl.textContent=tx("{paid} collected of {exp}",{paid:won(totP),exp:won(totE)})+` (${pct}%)`;
   applyCustomLabelsToHeader("payments");
   // Student rows
-  document.getElementById("pm-rows").innerHTML=ss.map(({s,c})=>`<div class="pr">
+  document.getElementById("pm-rows").innerHTML=ss.map(({s,c,cf})=>`<div class="pr">
     <div>
       <div style="font-weight:600;font-size:13px">${s.name}${s.archived?' <span class="std-arch-badge">'+tx("Archived")+'</span>':''}</div>
       <div class="cell-muted">${s.k} · ${schedLabel(s.sched)}</div>
@@ -8463,15 +8504,15 @@ function renderPayments(){
     <div class="tm" style="text-align:center;color:var(--txt3)" data-l="${tx("Cancelled")}">${c.cancelled||"—"}</div>
     <div class="tm" data-l="${tx("Expected")}">${won(c.exp)}</div>
     <div class="tm" data-l="${tx("Paid")}">${won(c.paidT)}</div>
-    <div class="tm" style="color:${c.diff>0?"var(--red)":"var(--txt3)"}" data-l="${tx("Remaining")}">${c.diff>0?won(c.diff):"—"}</div>
+    <div class="tm" style="color:${c.diff+cf.amt>0?"var(--red)":"var(--txt3)"}" data-l="${tx("Remaining")}">${c.diff+cf.amt>0?won(c.diff+cf.amt):"—"}${cf.amt>0?`<div class="pm-carry" title="${tx("Unpaid from earlier months — tap a month to open it")}">${tx("Carried over {amt}",{amt:won(cf.amt)})} · ${cf.months.map(x=>`<button type="button" onclick="pmGoMonth('${x.m}')">${carryMonthLbl(x.m)}</button>`).join(", ")}</div>`:""}</div>
     <div class="pr-status">
       ${c.count===0&&!c.cancelled?'<span class="badge bc">'+tx("No lessons")+'</span>':bdg(c.ov)}
-      ${c.diff>0
+      ${c.diff+cf.amt>0
         ?`<button class="btn btn-xs btn-p pm-act" onclick="markAllPaid('${s.id}','${mon}')" title="${tx("Mark every unpaid lesson this month as paid")}"><i class="ti ti-check"></i><span class="btn-lbl"> ${tx("All paid")}</span></button>`
         :c.paidT>0
           ?`<button class="btn btn-xs pm-act" onclick="markAllUnpaid('${s.id}','${mon}')" title="${tx("Undo — mark this month's paid lessons as unpaid again")}"><i class="ti ti-arrow-back-up"></i><span class="btn-lbl"> ${tx("Undo paid")}</span></button>`
           :`<span class="pm-act"></span>`}
-      ${c.exp>0?`<button class="btn btn-xs pm-req" onclick="copyPayMsg('${s.id}','${mon}')" title="${tx("Copy a payment-request message for this student")}"><i class="ti ti-copy"></i><span class="btn-lbl"> ${tx("Request payment")}</span></button>`:'<span class="pm-req"></span>'}
+      ${c.exp>0||cf.amt>0?`<button class="btn btn-xs pm-req" onclick="copyPayMsg('${s.id}','${mon}')" title="${tx("Copy a payment-request message for this student")}"><i class="ti ti-copy"></i><span class="btn-lbl"> ${tx("Request payment")}</span></button>`:'<span class="pm-req"></span>'}
     </div>
   </div>`).join("");
   renderIncomeCard(mon);
