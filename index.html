@@ -1138,7 +1138,7 @@ textarea{height:auto;padding:8px 10px;resize:vertical}
 .rp-orph{background:var(--surf2)}
 /* v200: the Dashboard line of everything taught so far */
 .pm-carry{font-size:11px;font-weight:500;color:var(--red);margin-top:2px;white-space:normal;line-height:1.35}
-.pm-carry a{color:inherit;text-decoration:underline;cursor:pointer}
+.pm-carry button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 .pm-rm-cf{font-size:11px;font-weight:500;color:var(--txt3);margin-top:2px}
 .dash-total{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:12px;padding:10px 14px;border:1px solid var(--bdr);border-radius:var(--rl);background:var(--surf);box-shadow:var(--sh);font-size:var(--fs-sm)}
 .dash-total>.ti{color:var(--amb-t);font-size:18px}.dash-total-k{color:var(--txt2);font-weight:600}
@@ -7320,7 +7320,11 @@ function copyPayMsg(sid,month){
   // (e.g. a payment-type string like "postpay", or an empty string) instead of "unpaid" —
   // those should still count as owed, not silently disappear from the bill.
   const KNOWN_NOT_OWED=new Set(["paid","prepaid","cancelpaid","cancelled","partial","deleted"]);
-  let unpaidOccs=occ.filter(o=>!KNOWN_NOT_OWED.has(o.status));
+  // (review, v201) A carried month's half-paid lesson still owes its other half — the card counts it
+  // (calcM's diff), so the bill must too. This month's own "partial" lessons keep the old rule.
+  const carriedHalf=o=>o.status==="partial"&&o.date.slice(0,7)!==month;
+  let unpaidOccs=occ.filter(o=>!KNOWN_NOT_OWED.has(o.status)||carriedHalf(o));
+  const owedAmt=o=>carriedHalf(o)?(o.amt||0)-Math.floor((o.amt||0)/2):(o.amt||0);
   // Post-pay students are billed for lessons already TAUGHT. Recurring slots materialise the
   // whole month up-front with status "unpaid", so without this cut-off a request sent mid-month
   // silently billed lessons that hadn't happened yet (e.g. sent on the 27th, it included the
@@ -7329,12 +7333,12 @@ function copyPayMsg(sid,month){
     const today=td();
     unpaidOccs=unpaidOccs.filter(o=>o.date<=today);
   }
-  const totalOwed=unpaidOccs.reduce((sum,o)=>sum+(o.amt||0),0);
+  const totalOwed=unpaidOccs.reduce((sum,o)=>sum+owedAmt(o),0);
   const totalHours=unpaidOccs.reduce((sum,o)=>sum+(o.dur||0),0);
   const datesSorted=[...unpaidOccs].sort((a,b)=>a.date.localeCompare(b.date));
   const datesStr=datesSorted
     // "10/12(1.5시간)" — the same unit as the total line below, not an English "hr" in a Korean message
-    .map(o=>{const [,mo,da]=o.date.split("-");return parseInt(mo)+"/"+parseInt(da)+"("+fmtHoursPlain(o.dur)+"시간)";})
+    .map(o=>{const [,mo,da]=o.date.split("-");return parseInt(mo)+"/"+parseInt(da)+"("+fmtHoursPlain(o.dur)+"시간"+(carriedHalf(o)?", 잔액 "+won(owedAmt(o)):"")+")";})
     .join(", ");
   // ONE template for every request (v112). Until v111 a student whose month was partly paid got
   // the separate "Partial" template, so the same button produced two different-looking messages.
@@ -8497,7 +8501,7 @@ function renderPayments(){
     <div class="tm" style="text-align:center;color:var(--txt3)" data-l="${tx("Cancelled")}">${c.cancelled||"—"}</div>
     <div class="tm" data-l="${tx("Expected")}">${won(c.exp)}</div>
     <div class="tm" data-l="${tx("Paid")}">${won(c.paidT)}</div>
-    <div class="tm" style="color:${c.diff+cf.amt>0?"var(--red)":"var(--txt3)"}" data-l="${tx("Remaining")}">${c.diff+cf.amt>0?won(c.diff+cf.amt):"—"}${cf.amt>0?`<div class="pm-carry" title="${tx("Unpaid from earlier months — tap a month to open it")}">${tx("Carried over {amt}",{amt:won(cf.amt)})} · ${cf.months.map(x=>`<a onclick="pmGoMonth('${x.m}')">${carryMonthLbl(x.m)}</a>`).join(", ")}</div>`:""}</div>
+    <div class="tm" style="color:${c.diff+cf.amt>0?"var(--red)":"var(--txt3)"}" data-l="${tx("Remaining")}">${c.diff+cf.amt>0?won(c.diff+cf.amt):"—"}${cf.amt>0?`<div class="pm-carry" title="${tx("Unpaid from earlier months — tap a month to open it")}">${tx("Carried over {amt}",{amt:won(cf.amt)})} · ${cf.months.map(x=>`<button type="button" onclick="pmGoMonth('${x.m}')">${carryMonthLbl(x.m)}</button>`).join(", ")}</div>`:""}</div>
     <div class="pr-status">
       ${c.count===0&&!c.cancelled?'<span class="badge bc">'+tx("No lessons")+'</span>':bdg(c.ov)}
       ${c.diff+cf.amt>0
