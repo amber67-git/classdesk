@@ -1,0 +1,116 @@
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+from functools import partial
+from threading import Thread
+from pathlib import Path
+import os
+from playwright.sync_api import sync_playwright
+from PIL import Image
+from base64 import b64encode
+from io import BytesIO
+import json,time,fitz
+buf=BytesIO();Image.new('RGB',(8,8),'white').save(buf,format='PNG')
+img='data:image/png;base64,'+b64encode(buf.getvalue()).decode()
+pack={'format':'ClassDesk weekly pack 1','version':'1','topic':'Practice','words':{'AB':[],'C':[],'DE':[]},'pages':[{'id':g+k,'title':g+' '+k,'level':g,'skill':'speaking','purpose':k,'image':img} for g in ['AB','C'] for k in ['classwork','homework']]}
+def lesson(id,sid,time):
+ return dict(id=id,sid=sid,date='2026-12-06',time=time,status='unpaid',amt=0,dur=1,workbooks=[],books=[],schoolHW=[],bract=[])
+units=[dict(id='begin',title='First',start=3,end=7),dict(id='check',title='Review',start=11,end=12)]
+profile=dict(workbooks=[dict(id='b',edition='v1',unit='begin')],homework=[dict(kind='Book Show & Tell',amount='5 sentences')],extraPrint=True)
+seed={k:[] for k in ['students','lessons','homework','assessments','curriculum','books','booklib','todos','materials','income']}
+seed.update(students=[dict(id=i,name=n,lv={'speaking':{'l':g}},learningProfile=profile) for i,n,g in [('a','Fixture A','A'),('b','Fixture B','C')]],lessons=[lesson('am','a','09:00'),lesson('pm','a','15:00'),lesson('b1','b','10:00')],
+ curriculum=[dict(id='w',year=2026,month='DEC',week='1',topic='Animals',books='**Test Book**',acts='Skipped game',sAB='Ask a question',sC='Explain an answer')],books=[dict(id='b',name='Practice workbook',flowToc={'edition':'v1','units':units})])
+server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(Path(__file__).resolve().parents[2])));Thread(target=server.serve_forever,daemon=True).start()
+root=f'http://127.0.0.1:{server.server_port}/'
+with sync_playwright() as pw:
+ browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'),args=['--no-sandbox','--disable-gpu'])
+ ctx=browser.new_context(viewport={'width':390,'height':844},locale='en-US',service_workers='block',permissions=['clipboard-read','clipboard-write'])
+ ctx.route('**/*',lambda r:r.continue_() if r.request.url.startswith(root) else r.abort())
+ ctx.add_init_script("if(!localStorage.flowQA){const data="+json.dumps(seed)+";for(const [k,v] of Object.entries(data))localStorage.setItem('mc_'+k,JSON.stringify(v));localStorage.mc_onboarded='1';localStorage.flowQA='1'}")
+ p=ctx.new_page();p.set_default_timeout(5500)
+ p.on("pageerror",lambda e:print('PAGE ERROR',e,flush=True))
+ p.goto(root)
+ p.locator('.mob-menu-btn').click();p.locator('.ni[data-page=sessions]').click()
+ p.locator('#page-sessions button[onclick="flowInbox()"]').click()
+ inbox=p.locator('dialog.flow-dialog').first;inbox.locator('input[type=date]').fill('2026-12-06')
+ def open_row(time):inbox.get_by_role('button',name=time,exact=False).click();return p.locator('dialog.flow-dialog').last
+ d=open_row('09:00')
+ assert d.get_by_text('Ask a question',exact=True).is_visible()
+ d.get_by_role('button',name='주간 인쇄 · 배부').click()
+ w=p.locator('#weekly-print-dialog')
+ w.locator('input[type=file]').set_input_files({'name':'test.json','mimeType':'application/json','buffer':json.dumps(pack).encode()})
+ w.locator('ol li').first.wait_for();w.locator('[data-purpose]').select_option('homework')
+ assert 'AB homework' in w.locator('ol').inner_text() and 'classwork' not in w.locator('ol').inner_text()
+ with p.expect_popup() as popup:w.get_by_role('button',name='Preview / save PDF').click()
+ preview=popup.value;preview.wait_for_function("document.images.length===1 && document.images[0].naturalWidth>0")
+ assert len(fitz.open(stream=preview.pdf(prefer_css_page_size=True),filetype='pdf'))==2
+ preview.close()
+ assert p.evaluate("lessons.every(l=>!l.workflow)")
+ assert p.evaluate("weeklyData('getAllKeys',IDBKeyRange.bound(['local','assignment'],['local','assignment',[]])).then(a=>a.length)")==0
+ w.get_by_role('button',name='Record assignment').click()
+ p.wait_for_function("Array.from(document.querySelectorAll('dialog.flow-dialog select')).some(x=>x.parentElement.textContent.includes('새 배부 기록'))")
+ w.get_by_role('button',name='Close',exact=True).click()
+ d.get_by_label('새 배부 기록').select_option('0')
+ start=time.monotonic()
+ d.get_by_label('Test Book',exact=True).check();d.get_by_label('AB homework',exact=True).check()
+ d.get_by_label('진행 상태',exact=True).select_option('completed')
+ d.get_by_role('button',name='수업 확정 · 노트 생성').click()
+ note=d.get_by_label('검토 및 편집');assert 'Test Book' in note.input_value() and 'AB homework' in note.input_value() and 'Skipped game' not in note.input_value()
+ d.get_by_role('button',name='AI 문체 선택',exact=False).click()
+ d.get_by_role('button',name='카카오톡용 복사').click()
+ assert p.evaluate("lessons.find(l=>l.id==='am').workflow.state")== 'draft'
+ d.get_by_role('button',name='검토 완료',exact=True).click();d.get_by_role('button',name='전달 완료 표시').click()
+ print('PASS phone preview, assignment, confirmed note, fallback and sent state; automated happy path',round(time.monotonic()-start,1),'seconds',flush=True)
+ d.get_by_role('button',name='Close',exact=True).click()
+ d=open_row('15:00');assert d.get_by_label('Practice workbook · v1').input_value()=='check'
+ assert d.get_by_text('지난 숙제 확인',exact=True).is_visible()
+ d.get_by_label('AB homework',exact=True).select_option('done')
+ d.get_by_role('button',name='수업 기록만 확정').click()
+ assert p.evaluate("flowHomework('a').find(h=>h.content==='AB homework').status")=='done'
+ assert p.evaluate("rpLearningTotals('a',['2026-12']).hw.done")==1
+ d.get_by_role('button',name='Close',exact=True).click()
+ d=open_row('10:00');assert d.get_by_text('Explain an answer',exact=True).is_visible() and not d.get_by_text('지난 숙제 확인').count()
+ d.get_by_role('button',name='주간 인쇄 · 배부').click();w.locator('ol li').first.wait_for()
+ assert 'C homework' in w.locator('ol').inner_text() and 'AB homework' not in w.locator('ol').inner_text()
+ w.get_by_role('button',name='Close',exact=True).click()
+ print('PASS same-day next unit, scoped homework, distinct applied levels',flush=True)
+ p.reload();record=p.evaluate("JSON.parse(cloudJson(lessons.find(l=>l.id==='am')))")
+ assert record['workflow']['assignment']['hash'] and 'data:image' not in json.dumps(record)
+ # A second isolated device consumes the app's actual remote-apply function with a synthetic document.
+ pc=browser.new_context(viewport={'width':1360,'height':900},service_workers='block');pc.route('**/*',lambda r:r.continue_() if r.request.url.startswith(root) else r.abort())
+ pc.add_init_script("for(const [k,v] of Object.entries("+json.dumps(seed)+"))localStorage.setItem('mc_'+k,JSON.stringify(v));localStorage.mc_onboarded='1'")
+ q=pc.new_page();q.goto(root)
+ q.evaluate("(r)=>applyRemoteRecord('lessons',r.id,{u:Math.max(r._u, ...lessons.map(x=>x._u||0))+1,j:JSON.stringify(r)})",record)
+ assert q.evaluate("lessons.find(l=>l.id==='am').workflow.state")== 'sent'
+ q.evaluate("(r)=>applyRemoteRecord('lessons',r.id,{u:1,j:JSON.stringify({...r,workflow:{state:'draft'}})})",record)
+ assert q.evaluate("lessons.find(l=>l.id==='am').workflow.state")== 'sent'
+ q.evaluate("openFlowLesson(lessons.find(l=>l.id==='am'))")
+ q.locator('dialog.flow-dialog').get_by_role('button',name='확정된 배부 자료 재인쇄').click()
+ q.locator('dialog.flow-dialog .flow-status').filter(has_text='원본 팩').wait_for()
+ q.locator('dialog.flow-dialog').get_by_role('button',name='Close',exact=True).click()
+ # Offline works with no server contact; snapshot and checkbox do not imply paper was physically printed.
+ assert not record['workflow']['printed']
+ assert q.evaluate("lessons.filter(l=>l.id==='am').length")==1
+ print('PASS reload and synthetic remote record application on desktop',flush=True)
+ # Export and restore in a synthetic offline account with no Firebase traffic.
+ p.evaluate("localStorage.setItem('gcse_api_key','QA_TOKEN');localStorage.setItem('cd_ai_key','QA_AI_TOKEN')")
+ with p.expect_download() as downloading:
+  p.evaluate("exportBackup()")
+ backup=Path(downloading.value.path()).read_bytes()
+ payload=json.loads(backup)
+ assert 'gcse_api_key' not in payload['data'] and 'cd_ai_key' not in payload['data']
+ assert json.loads(payload['data']['mc_lessons'])[0]['workflow']['state']=='sent'
+ p.on('dialog',lambda alert:alert.accept())
+ p.evaluate("""()=>{const input=document.createElement('input');input.type='file';input.id='qa-restore';input.onchange=()=>importBackupFile(input);document.body.append(input)}""")
+ with p.expect_navigation():
+  p.locator('#qa-restore').set_input_files({'name':'fixture.json','mimeType':'application/json','buffer':backup})
+ assert p.evaluate("lessons.find(l=>l.id==='am').workflow.state")=='sent'
+ assert p.evaluate("localStorage.getItem('gcse_api_key')")=='QA_TOKEN'
+ for kind,count in [('Raz-Kids Reading Log',1),('Book Report',2),('Book Show & Tell',1)]:
+  with p.expect_popup() as op:p.evaluate("kind=>flowPrintExtra(kind)",kind)
+  w=op.value;w.wait_for_load_state('domcontentloaded')
+  pdf=fitz.open(stream=w.pdf(prefer_css_page_size=True),filetype='pdf')
+  assert len(pdf)==count,(kind,len(pdf))
+  if kind=='Raz-Kids Reading Log':assert w.locator('tbody tr').count()==6
+  w.close()
+ print('PASS backup round trip, credential exclusion and 1/2/1-page homework formats',flush=True)
+ browser.close()
+server.shutdown()
