@@ -2611,6 +2611,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>What's new — recent changes</h3>
         <p>Newest first. Only changes that affect how you use the app are listed. The version you are running is shown at the bottom of the sidebar; if it is older than the top entry here, close the app fully and open it again.</p>
         <dl>
+          <dt>v208 · 2026-12-05</dt><dd><b>Payments: months before you kept fees in ClassDesk are not carried.</b> A month in which no payment at all is marked — for any student — is a month from before the app was used for fees, not a debt. The carry now skips those months: only months where you marked payments, and this student's lessons are still unpaid, are carried. (In v201–v207, saved lessons of those early months showed as a large carried amount.)</dd>
           <dt>v207 · 2026-12-05</dt><dd><b>Calendar history: short titles of early lessons, and each child in a shared entry.</b> With the title switch on, an entry also counts when its title is an area and a child's name (“송파 도담”, “마포 하늘 바다”, “헌릉 누리, 사진X”), or a name or a place alone that comes back three times or more (“도담” every week, “하남 위례”) — between 7:00 and 22:00, half an hour to four hours. An everyday word in the title (산책, 병원, 운동, 카페…) keeps it out; a station or a clinic is not a name. An entry naming two children (“하늘 바다”, “솔(Sol),별(Byul)”) counts one lesson and two students. Read the calendar again to see the new figures.</dd>
           <dt>v206 · 2026-12-05</dt><dd><b>Calendar history: one lesson for entries at the same time, one student per child's name.</b> An entry written over a lesson at the same date and start time (“도담 첫 수업” over “[도담/Dodam] boy/6 …”) is now counted once — its longest length, not twice. A child's name is read without the lesson words around it (첫 수업, 개인 수업, 보강, lesson, class), and “[도담/Dodam]” or “[정기]도담(Dodam)/6/…” tells it Dodam is the same child, so one child is no longer split into several students. Different names are still different students. Read the calendar again to see the new figures.</dd>
           <dt>v205 · 2026-12-05</dt><dd><b>Reports → Calendar history: a trend of hours and fees, by month or by year.</b> Two bar charts under <b>Trend</b>: <b>Hours taught</b> (every lesson in the calendar, from its last read) and <b>Lesson fees</b> (the expected fees of the lessons recorded in ClassDesk, as on Payments, plus other income — months before ClassDesk have no fees). Switch between <b>By month</b> and <b>By year</b>; the dashed line is the average (the month or year still running is left out of it). Tap or point at a bar to read its figures — month, hours and lessons, or expected and collected. On a phone the charts scroll sideways together and open on the latest month. The hours are kept as monthly numbers after a read, so the chart is there the next time without reading the calendar again.</dd>
@@ -2715,7 +2716,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <!-- Maintainers: every release that changes how the app is used adds a line under "What's new" above
              and sets the version below to APP_VERSION. validate.mjs fails when the two drift apart. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          Guide written against version: <b>v207</b> · FAQ current as of: <b>2026-12-05</b><br/>
+          Guide written against version: <b>v208</b> · FAQ current as of: <b>2026-12-05</b><br/>
           (Each release that changes how the app is used adds a "What's new" line and updates this version)
         </p>
 
@@ -2908,6 +2909,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>새로운 기능 — 최근 변경 사항</h3>
         <p>최신순입니다. 앱을 쓰는 방법이 달라진 변경만 적었습니다. 지금 쓰는 버전은 사이드바 맨 아래에 나옵니다. 여기 맨 위 항목보다 낮다면 앱을 완전히 닫았다가 다시 여세요.</p>
         <dl>
+          <dt>v208 · 2026-12-05</dt><dd><b>수업료: ClassDesk로 수업료를 관리하기 전 달은 이월하지 않습니다.</b> 어느 학생에게도 입금 표시가 하나도 없는 달은 앱으로 수업료를 관리하기 전의 달이지, 미수금이 아닙니다. 이제 이런 달은 이월에서 빠지고, 입금 표시를 하던 달 중에 이 학생의 수업이 아직 미납인 달만 이월됩니다. (v201~v207에서는 그 이전 달에 저장된 수업이 큰 이월 금액으로 보였습니다.)</dd>
           <dt>v207 · 2026-12-05</dt><dd><b>캘린더 전체 기록: 예전의 짧은 수업 제목, 함께 적은 아이들 한 명씩.</b> 제목 스위치를 켜 두면 이제 지역과 아이 이름만 적은 일정(“송파 도담”, “마포 하늘 바다”, “헌릉 누리, 사진X”)과, 이름이나 장소만 적고 세 번 이상 반복된 일정(매주 “도담”, “하남 위례”)도 수업으로 셉니다(7시~22시, 30분~4시간). 제목에 일상 단어(산책, 병원, 운동, 카페 등)가 있으면 세지 않고, 역·병원 이름은 아이 이름으로 보지 않습니다. 아이 둘을 함께 적은 일정(“하늘 바다”, “솔(Sol),별(Byul)”)은 수업 한 번, 학생 두 명입니다. 새 숫자는 캘린더를 다시 읽으면 나옵니다.</dd>
           <dt>v206 · 2026-12-05</dt><dd><b>캘린더 전체 기록: 같은 시간 일정은 수업 한 번, 아이 이름마다 학생 한 명.</b> 같은 날 같은 시작 시각에 겹쳐 적은 일정(예: “○○ 첫 수업”과 “[○○/영어 이름] 남/6세 …”)은 이제 두 번이 아니라 한 번(더 긴 시간)으로 셉니다. 아이 이름은 앞뒤의 수업 말(첫 수업, 개인 수업, 보강, lesson, class)을 빼고 읽고, “[도담/Dodam]”이나 “[정기]도담(Dodam)/6/…”처럼 적은 일정이 있으면 Dodam도 같은 아이로 봅니다. 그래서 한 아이가 여러 학생으로 나뉘지 않습니다. 이름이 다르면 다른 학생입니다. 새 숫자는 캘린더를 다시 읽으면 나옵니다.</dd>
           <dt>v205 · 2026-12-05</dt><dd><b>보고서 → 캘린더 전체 기록: 수업 시간과 수업료 추이(월별·연도별).</b> <b>추이</b> 아래 막대그래프 두 개가 생겼습니다. <b>수업 시간 합계</b>는 마지막으로 읽은 캘린더의 모든 수업이고, <b>수업료</b>는 ClassDesk에 기록된 수업의 예상 수업료(수업료 화면과 같은 기준)와 기타 수입입니다. ClassDesk를 쓰기 전 달은 금액이 없습니다. <b>월별</b>·<b>연도별</b>로 바꿔 볼 수 있고, 점선은 평균입니다(아직 진행 중인 이번 달·올해는 평균에서 뺍니다). 막대를 누르거나 마우스를 올리면 그 달의 시간·수업 수, 또는 예상·수납 금액이 나옵니다. 폰에서는 두 그래프가 함께 옆으로 넘어가고, 최근 달부터 보입니다. 캘린더를 한 번 읽으면 월별 숫자가 저장되어, 다음부터는 다시 읽지 않아도 그래프가 나옵니다.</dd>
@@ -3011,7 +3013,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 
         <!-- Maintainers: keep this Korean copy in step with the English one above. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          설명서 기준 버전: <b>v207</b> · 자주 묻는 질문 기준일: <b>2026-12-05</b><br/>
+          설명서 기준 버전: <b>v208</b> · 자주 묻는 질문 기준일: <b>2026-12-05</b><br/>
           (앱 사용 방법이 바뀌는 릴리스마다 "새로운 기능"에 한 줄을 더하고 이 버전을 올립니다)
         </p>
 
@@ -4959,7 +4961,7 @@ const gs=id=>students.find(s=>s.id===id);
 // the device's own timezone or system clock setting — this app is for a Korea-based class
 // schedule, so dates shouldn't shift depending on where/how the computer is configured.
 // Bumped on every release; rendered bottom-left so the running version is always visible.
-const APP_VERSION="v207";
+const APP_VERSION="v208";
 // Korean (and other IME) typing: the Enter that finishes a syllable arrives as a keydown with
 // isComposing (Safari: keyCode 229). Every Enter-to-save/search handler checks this first so the
 // half-typed word is not saved or searched early.
@@ -5575,18 +5577,23 @@ const CARRY_MAX_MONTHS=12;
 function monthBefore(m){const[y,mo]=m.split("-").map(Number);const d=new Date(y,mo-2,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");}
 function firstLessonMonths(){
   const f={};
-  lessons.forEach(l=>{if(!l||typeof l.date!=="string"||l.status==="deleted")return;const m=l.date.slice(0,7);if(!f[l.sid]||m<f[l.sid])f[l.sid]=m;});
+  const paid=new Set();
+  lessons.forEach(l=>{if(!l||typeof l.date!=="string"||l.status==="deleted")return;const m=l.date.slice(0,7);if(!f[l.sid]||m<f[l.sid])f[l.sid]=m;
+    if(["paid","prepaid","cancelpaid","partial"].includes(l.status))paid.add(m);});
+  // (v208) the months in which any payment was marked, for any student: a month where nothing at all is
+  // marked paid was not being kept in the app yet, so its lessons are not a debt.
+  Object.defineProperty(f,"_paid",{value:paid,enumerable:false});
   return f;
 }
 function carryM(sid,month,firsts){
-  const first=(firsts||firstLessonMonths())[sid];
+  const F=firsts||firstLessonMonths(),first=F[sid],kept=F._paid;
   const out=[];
   if(first&&first<month&&first<tm()){
     // (v203) Only months already over count: a month still to come is not a debt. Seen from a later
     // month, the carry stops before the current one — until v203 it took up to 12 months of future
     // schedule classes and billed them all at once.
     let m=monthBefore(month<=tm()?month:tm());
-    for(let i=0;i<CARRY_MAX_MONTHS&&m>=first;i++,m=monthBefore(m)){const c=calcM(sid,m);if(c.diff>0)out.unshift({m,amt:c.diff});}
+    for(let i=0;i<CARRY_MAX_MONTHS&&m>=first;i++,m=monthBefore(m)){if(kept&&kept.size&&!kept.has(m))continue;const c=calcM(sid,m);if(c.diff>0)out.unshift({m,amt:c.diff});}
   }
   return{amt:out.reduce((a,x)=>a+x.amt,0),months:out};
 }
