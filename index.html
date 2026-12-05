@@ -1743,7 +1743,10 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
   // subscribe even if it loads before Firebase modules resolve.
   window.dispatchEvent(new Event("firebase-ready"));
 </script>
-</head>
+<style>
+.flow-dialog{width:min(620px,94vw);max-height:90dvh;overflow:auto;box-sizing:border-box;padding:18px;border:1px solid var(--bdr);border-radius:var(--r);color:var(--txt);background:var(--surf)}
+.flow-dialog::backdrop{background:rgba(0,0,0,.32)}.flow-dialog header{display:flex;align-items:center;justify-content:space-between;gap:8px}.flow-dialog h2{font-size:1.15rem}.flow-dialog h3,.flow-dialog details{margin:14px 0 6px}.flow-dialog label{display:grid;gap:4px;margin:7px 0}.flow-dialog input,.flow-dialog textarea,.flow-dialog select{width:100%;box-sizing:border-box}.flow-dialog .flow-check{display:flex;align-items:center;gap:8px;min-height:32px}.flow-check input{width:auto}.flow-dialog .btn{margin:4px 4px 4px 0;white-space:normal;height:auto;min-height:36px}.flow-dialog [hidden]{display:none}.flow-status:empty{display:none}
+</style></head>
 <body>
 <div class="layout">
 
@@ -1839,6 +1842,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 
 <!-- SESSIONS & HOMEWORK -->
 <div id="page-sessions" class="page">
+  <button type="button" class="btn" onclick="flowInbox()" data-i18n>Lesson note inbox</button>
   <div class="fbar" style="position:relative">
     <select id="sf-sid" onchange="renderCalendar()" class="u-w-180"></select>
     <button class="btn" id="cal-gcal-btn" onclick="openGcalCompare()" title="Compare this month with Google Calendar" data-i18n-title><i class="ti ti-calendar-search"></i> Google<span id="cal-gcal-n" class="u-badge" style="display:none;margin-left:6px;background:var(--amb-l);color:var(--amb);border-color:transparent"></span></button>
@@ -2611,6 +2615,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>What's new — recent changes</h3>
         <p>Newest first. Only changes that affect how you use the app are listed. The version you are running is shown at the bottom of the sidebar; if it is older than the top entry here, close the app fully and open it again.</p>
         <dl>
+          <dt>v210 · 2026-12-06</dt><dd>Classes → Lesson note inbox. Confirm activities and homework, record workbook progress, then review, copy and mark a parent note sent.</dd>
           <dt>v209 · 2026-12-05</dt><dd><b>Calendar history: preparation time, apart from the hours taught.</b> Entries for the work around lessons — preparing, materials and printing, lesson notes, reports, level tests, homework and feedback, curriculum, buying books, observing a class, talks with parents, billing, paying and settling fees, working on the app — are counted as <b>Preparation</b>, whatever their colour, never as lessons ("+피드백" at the end of a lesson's title stays part of the lesson). A new card shows it with the total with lessons, a purple chart shows it by month or year, and the Dashboard line reads "… · N hrs preparing (N hrs in all)". The list "Counted as preparation" shows which entries were taken. Only what is in the calendar is counted. Read the calendar again to see it.</dd>
           <dt>v208 · 2026-12-05</dt><dd><b>Payments: months before you kept fees in ClassDesk are not carried.</b> A month in which no payment at all is marked — for any student — is a month from before the app was used for fees, not a debt. The carry now skips those months: only months where you marked payments, and this student's lessons are still unpaid, are carried. Until you mark the first payment of all, every past month is carried as before (up to 12 months), so a new workspace still sees last month's unpaid lessons. (In v201–v207, saved lessons of those early months showed as a large carried amount.)</dd>
           <dt>v207 · 2026-12-05</dt><dd><b>Calendar history: short titles of early lessons, and each child in a shared entry.</b> With the title switch on, an entry also counts when its title is an area and a child's name (“송파 도담”, “마포 하늘 바다”, “헌릉 누리, 사진X”), or a name or a place alone that comes back three times or more (“도담” every week, “하남 위례”) — between 7:00 and 22:00, half an hour to four hours. An everyday word in the title (산책, 병원, 운동, 카페…) keeps it out; a station or a clinic is not a name. An entry naming two children (“하늘 바다”, “솔(Sol),별(Byul)”) counts one lesson and two students. Read the calendar again to see the new figures.</dd>
@@ -2717,7 +2722,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <!-- Maintainers: every release that changes how the app is used adds a line under "What's new" above
              and sets the version below to APP_VERSION. validate.mjs fails when the two drift apart. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          Guide written against version: <b>v209</b> · FAQ current as of: <b>2026-12-05</b><br/>
+          Guide written against version: <b>v210</b> · FAQ current as of: <b>2026-12-05</b><br/>
           (Each release that changes how the app is used adds a "What's new" line and updates this version)
         </p>
 
@@ -2910,6 +2915,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>새로운 기능 — 최근 변경 사항</h3>
         <p>최신순입니다. 앱을 쓰는 방법이 달라진 변경만 적었습니다. 지금 쓰는 버전은 사이드바 맨 아래에 나옵니다. 여기 맨 위 항목보다 낮다면 앱을 완전히 닫았다가 다시 여세요.</p>
         <dl>
+          <dt>v210 · 2026-12-06</dt><dd>수업 → 수업노트 보관함에서 실제 활동과 숙제, 교재 진도를 확정한 뒤 학부모 노트를 검토하고 복사하세요. 전달 완료는 별도로 표시합니다.</dd>
           <dt>v209 · 2026-12-05</dt><dd><b>캘린더 전체 기록: 수업 시간과 따로 세는 준비 시간.</b> 수업 주변의 일 — 수업 준비, 자료·프린트, 수업노트, 리포트, 레벨테스트, 숙제·피드백, 커리큘럼, 교재 구매, 수업 참관, 학부모 상담, 수업료 청구·결제·정산, 앱 작업 — 일정은 색과 상관없이 수업이 아니라 <b>준비 시간</b>으로 셉니다(수업 제목 끝의 "+피드백"은 수업으로 둡니다). 새 카드에 준비 시간과 수업 포함 합계가, 보라색 그래프에 월별·연도별 준비 시간이 나오고, 대시보드 줄에는 "… · 준비 N시간 (합계 N시간)"이 붙습니다. "준비 시간으로 센 일정" 목록에서 어떤 일정이 들어갔는지 볼 수 있습니다. 캘린더에 있는 일정만 셉니다. 캘린더를 다시 읽으면 나옵니다.</dd>
           <dt>v208 · 2026-12-05</dt><dd><b>수업료: ClassDesk로 수업료를 관리하기 전 달은 이월하지 않습니다.</b> 어느 학생에게도 입금 표시가 하나도 없는 달은 앱으로 수업료를 관리하기 전의 달이지, 미수금이 아닙니다. 이제 이런 달은 이월에서 빠지고, 입금 표시를 하던 달 중에 이 학생의 수업이 아직 미납인 달만 이월됩니다. 처음으로 입금 표시를 하기 전까지는 전처럼 지난 달(최대 12개월)이 모두 이월되어, 새로 시작한 경우에도 지난달 미납이 보입니다. (v201~v207에서는 그 이전 달에 저장된 수업이 큰 이월 금액으로 보였습니다.)</dd>
           <dt>v207 · 2026-12-05</dt><dd><b>캘린더 전체 기록: 예전의 짧은 수업 제목, 함께 적은 아이들 한 명씩.</b> 제목 스위치를 켜 두면 이제 지역과 아이 이름만 적은 일정(“송파 도담”, “마포 하늘 바다”, “헌릉 누리, 사진X”)과, 이름이나 장소만 적고 세 번 이상 반복된 일정(매주 “도담”, “하남 위례”)도 수업으로 셉니다(7시~22시, 30분~4시간). 제목에 일상 단어(산책, 병원, 운동, 카페 등)가 있으면 세지 않고, 역·병원 이름은 아이 이름으로 보지 않습니다. 아이 둘을 함께 적은 일정(“하늘 바다”, “솔(Sol),별(Byul)”)은 수업 한 번, 학생 두 명입니다. 새 숫자는 캘린더를 다시 읽으면 나옵니다.</dd>
@@ -3015,7 +3021,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 
         <!-- Maintainers: keep this Korean copy in step with the English one above. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          설명서 기준 버전: <b>v209</b> · 자주 묻는 질문 기준일: <b>2026-12-05</b><br/>
+          설명서 기준 버전: <b>v210</b> · 자주 묻는 질문 기준일: <b>2026-12-05</b><br/>
           (앱 사용 방법이 바뀌는 릴리스마다 "새로운 기능"에 한 줄을 더하고 이 버전을 올립니다)
         </p>
 
@@ -3296,6 +3302,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           </div>
           <p id="blm-reading-status"></p>
         </div>
+        <button type="button" class="btn" onclick="flowCurrentBook()" data-i18n>Book summary and source</button>
         <div class="fg u-mb-0"><label data-col="comment" data-i18n>Notes</label><textarea id="blm-comment" rows="4"></textarea></div>
         <div id="blm-custom-fields"></div>
       </div>
@@ -3443,7 +3450,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
     <div class="mt"><span id="lm-title">Add Lesson</span><button class="bic" onclick="closeModal('mo-lesson')" title="Close" data-i18n-title><i class="ti ti-x"></i></button></div>
     <!-- Basic info -->
     <div class="lm-basic">
-      <div class="fg" style="margin:0"><label data-col="student" data-required="true" data-i18n>Student *</label><select id="lm-sid" onchange="renderHomeworkCheck();renderLessonPlan()" onchange="lessonAutoFill()"></select></div>
+      <div class="fg" style="margin:0"><label data-col="student" data-required="true" data-i18n>Student *</label><select id="lm-sid" onchange="lessonAutoFill();renderHomeworkCheck();renderLessonPlan()"></select></div>
       <div class="fg" style="margin:0"><label data-col="date" data-required="true" data-i18n>Date *</label><input id="lm-date" type="date" onchange="lessonDateChanged();updateCreditRow();renderHomeworkCheck()"/></div>
       <div class="fg" style="margin:0"><label data-col="time" data-i18n>Start time</label><input id="lm-time" type="time" onchange="lessonTimeChanged()"/></div>
       <div class="fg" style="margin:0"><label data-col="dur" data-i18n>Hours</label><input id="lm-dur" type="number" step="0.25" min="0.25" placeholder="1.5" oninput="lmDurTyped()"/></div>
@@ -3574,6 +3581,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
     <div class="fg" style="padding:14px 16px 0;margin:0"><label data-i18n>Cancel reason (if cancelled)</label><input id="lm-cancel" type="text"/></div>
     <div class="mf" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
       <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="lm-flow-btn" onclick="flowCurrentLesson()" data-i18n>Quick lesson record</button>
         <button class="btn" id="lm-parentnote-btn" onclick="genParentNoteFromModal()" style="display:none" data-i18n><i class="ti ti-copy"></i> Parent note</button>
         <button class="btn" id="lm-cancelclass-btn" onclick="toggleCancelLesson()" style="display:none;color:var(--amb-t);border-color:var(--amb)"><i class="ti ti-calendar-off"></i> Cancel class</button>
         <button class="btn btn-d" id="lm-delete-btn" onclick="deleteLessonFromModal()" style="display:none" data-i18n><i class="ti ti-trash"></i> Delete</button>
@@ -4321,6 +4329,9 @@ const I18N={ko:{
   "Another row has the same record number as this week, so they cannot be told apart: nothing can be picked for it here. Delete one of the two and add it again.":"다른 줄이 이 주와 같은 기록 번호를 쓰고 있어 둘을 구분할 수 없습니다. 여기서는 이 주에 기사를 넣을 수 없습니다. 둘 중 하나를 지우고 다시 추가하세요.",
   // v184 — one row a week
   "Week {w} of {m} already has \"{t}\". One row a week — put what differs in the columns to the right.":"{m} {w}주에는 이미 \"{t}\"이(가) 있습니다. 한 주에는 한 줄만 둡니다 — 나눌 내용은 그 줄의 오른쪽 칸에 넣으세요.","Another row of this month has the same week. One row a week — move one of them to a free week, or its contents to the columns to the right of the other.":"이 달에 같은 주차의 줄이 또 있습니다. 한 주에는 한 줄만 둡니다 — 하나를 빈 주차로 옮기거나, 내용을 다른 줄의 오른쪽 칸으로 옮기세요.","A week has more than one row in {n} places: {w}. One row a week — the red week numbers show where.":"주차가 겹친 곳이 {n}군데 있습니다: {w}. 한 주에는 한 줄만 둡니다 — 빨간 주차 숫자가 겹친 곳입니다.","{n} of them kept no week: another row already has that week.":"그중 {n}개는 그 주차에 이미 다른 줄이 있어 주차를 비워 두었습니다.","December 2026 now follows the new plan: {n} topics of the old sheet were taken out.":"2026년 12월을 새 계획으로 맞췄습니다: 원래 시트 주제 {n}개를 뺐습니다.",
+  "Lesson note inbox":"수업노트 보관함",
+  "Quick lesson record":"빠른 수업 기록",
+  "Book summary and source":"도서 줄거리 및 출처",
   "Put in the wording of the parents' reports from a file checked elsewhere — for many students at once":"다른 곳에서 검토한 학부모용 리포트 문구를 여러 학생에게 한 번에 넣기","For wording of the parents' report that was written and checked elsewhere. Paste the whole file, or choose it: for each student it gives the name, the date of the test and the text. Check shows who was matched and what would change. Nothing is saved until you press Apply, and Undo puts back what was there. Levels, scores, answers, ratings and book checks are never changed.":"다른 곳에서 쓰고 검토한 학부모용 리포트 문구를 넣는 창입니다. 파일 내용을 통째로 붙여 넣거나 파일을 고르세요. 학생마다 이름, 평가일, 문구가 들어 있어야 합니다. 확인을 누르면 누구와 맞았는지, 무엇이 바뀌는지 보여 줍니다. 적용을 누르기 전에는 아무것도 저장되지 않고, 되돌리기를 누르면 전에 있던 내용으로 돌아갑니다. 레벨, 점수, 답, 평가, 책 읽기 기록은 바뀌지 않습니다.","Choose a file":"파일 고르기","That file is too large for a list of report text.":"리포트 문구 파일로는 너무 큽니다.","The file could not be read.":"파일을 읽지 못했습니다.","No student name.":"학생 이름이 없습니다.","This student is in the list twice.":"이 학생이 목록에 두 번 있습니다.","No test date (2026-11-24) is given with this student.":"이 학생의 평가일(예: 2026-11-24)이 없습니다.","The test of {date} is not this student's newest (that is {last}). Tick to put the text on the test of {date} all the same.":"{date} 테스트는 이 학생의 가장 최근 테스트가 아닙니다(최근은 {last}). 그래도 {date} 테스트에 넣으려면 체크하세요.","No finished test on {date} — the newest is {last}. Tick only if that is the test this text was written for.":"{date}에 끝난 테스트가 없습니다. 가장 최근 테스트는 {last}입니다. 이 문구가 그 테스트를 보고 쓴 것이 맞을 때만 체크하세요.","The skills are not a list of name and text.":"영역이 ‘이름: 문구’ 형식이 아닙니다.","{x} is there twice.":"{x}이(가) 두 번 있습니다.","{x} has no text.":"{x}에 문구가 없습니다.","{x}: up to {n} characters — this has {m}.":"{x}: {n}자까지 — 지금 {m}자입니다.","Left out — the app has no rating of this skill for that test, so the report has no row for it: {list}.":"빠짐 — 앱에 이 테스트의 해당 영역 평가 기록이 없어 리포트에 줄이 없습니다: {list}.","Rated in the app but without text in the file — the report prints the app's own sentence: {list}.":"앱에는 평가가 있는데 파일에 문구가 없습니다 — 리포트에는 앱 문장이 실립니다: {list}.","{name}: {k} lines at most, each up to {n} characters.":"{name}: {k}줄까지, 한 줄에 {n}자까지입니다.","The kind of book: up to {n} characters.":"도서 유형: {n}자까지입니다.","The recommended direction takes five lines at most, {n} characters in all.":"권장 학습 방향은 5줄까지, 모두 합쳐 {n}자까지입니다.","The comment is not text.":"코멘트가 글이 아닙니다.","Replaces the comment that is there now: “{old}”":"지금 있는 코멘트를 바꿉니다: “{old}”","The further suggestion takes two lines at most, {n} characters in all.":"추가 학습 제안은 2줄까지, 모두 합쳐 {n}자까지입니다.","Nothing for the report is given with this student.":"이 학생에게 넣을 리포트 문구가 없습니다.","Replaces the recommended direction that is there now.":"지금 있는 권장 학습 방향을 바꿉니다.","Replaces the report wording you saved for this test before.":"이 테스트에 전에 저장한 리포트 문구를 바꿉니다.","The file was written from a report that said reading was only partly done; the app's record of this test does not. The report follows the app's record.":"파일은 ‘읽기 평가 일부만 진행’이라고 나온 리포트를 보고 쓴 것인데, 앱 기록에는 그렇게 되어 있지 않습니다. 리포트의 안내 줄은 앱 기록을 따릅니다.","The app's record says reading was only partly done; the file was written from a report that did not. The report follows the app's record.":"앱 기록에는 읽기 평가가 일부만 진행된 것으로 되어 있는데, 파일은 그렇지 않은 리포트를 보고 쓴 것입니다. 리포트의 안내 줄은 앱 기록을 따릅니다.","Already there — nothing to change.":"이미 들어 있습니다 — 바뀔 것이 없습니다.","No list of reports was found in this text. Paste the whole file, or choose it.":"이 글에서 리포트 목록을 찾지 못했습니다. 파일 내용을 통째로 붙여 넣거나 파일을 고르세요.","Read the text":"문구 보기","{n} not matched — they are left out.":"{n}명은 맞추지 못해 빠졌습니다.","{n} already there.":"{n}명은 이미 들어 있습니다.","{n} wait for your tick.":"{n}명은 체크를 기다립니다.","A test or its text has changed since Check — nothing was saved. Press Check again.":"확인한 뒤에 테스트나 문구가 바뀌었습니다 — 저장하지 않았습니다. 확인을 다시 누르세요.","{n} saved, then the device could not save any more. Press Check again to see what is left.":"{n}명 저장한 뒤 기기에 더 저장하지 못했습니다. 확인을 다시 눌러 남은 것을 보세요.","Report text saved for {n} student(s)":"{n}명의 리포트 문구를 저장했습니다","Further suggestion — for the parents' report (optional)":"추가 학습 제안 — 학부모용 리포트 (선택)","Printed as 추가 학습 제안 under the recommended direction, only when you write it. Two lines at most.":"쓰셨을 때만 권장 학습 방향 아래에 ‘추가 학습 제안’으로 실립니다. 두 줄까지입니다.","Wording of the parents' report (optional)":"학부모용 리포트 문구 (선택)","{n} part(s) in your words":"직접 쓴 부분 {n}곳","Write only what should stand in place of the app's sentence. An empty box keeps the app's wording, shown in grey. This changes the parents' copy of this test only — no level or score.":"앱 문장 대신 넣을 내용만 쓰세요. 비워 두면 회색으로 보이는 앱 문장이 그대로 실립니다. 이 테스트의 학부모용 리포트에만 적용되고 레벨·점수는 바뀌지 않습니다.","Strengths — one a line":"학습 강점 — 한 줄에 하나","To work on — one a line":"보완할 영역 — 한 줄에 하나","Kind of book":"권장 도서 유형","To check — no AR or Lexile yet, so none is printed: {list}. Look at the edition of your copy, then put its figure in on the Books page.":"확인 필요 — AR·Lexile이 아직 없어 숫자 없이 실립니다: {list}. 가지고 계신 책의 판본을 확인한 뒤 도서 화면에 수치를 넣어 주세요.",
   "{n} left as they are — their text was changed after it was put in.":"{n}명은 그대로 두었습니다 — 넣은 뒤에 문구가 바뀌었습니다.",
   "Printed as an estimate (추정) — the book's own figure is not confirmed: {list}. The book's AR, put in on the Books page, replaces it.":"추정값으로 실림 — 책 자체의 수치는 확인되지 않았습니다: {list}. 도서 화면에 그 책의 AR을 넣으면 그 값으로 바뀝니다.",
@@ -4963,7 +4974,7 @@ const gs=id=>students.find(s=>s.id===id);
 // the device's own timezone or system clock setting — this app is for a Korea-based class
 // schedule, so dates shouldn't shift depending on where/how the computer is configured.
 // Bumped on every release; rendered bottom-left so the running version is always visible.
-const APP_VERSION="v209";
+const APP_VERSION="v210";
 // Korean (and other IME) typing: the Enter that finishes a syllable arrives as a keydown with
 // isComposing (Safari: keyCode 229). Every Enter-to-save/search handler checks this first so the
 // half-typed word is not saved or searched early.
@@ -6079,6 +6090,7 @@ function openLessonModal(id){
   if(brs.length===0)addBrRow();
   else brs.forEach(b=>addBrRow(b.name));
 
+  document.getElementById("lm-flow-btn").hidden=!id||isVirtualLesson||!l||flowCancelled(l);
   const pnBtn=document.getElementById("lm-parentnote-btn");
   if(pnBtn)pnBtn.style.display=(id&&!isVirtualLesson)?"":"none";
 
@@ -6282,7 +6294,7 @@ function getAllSlots(s){
 // Finds the most recent saved lesson for a student, strictly before the given date.
 // Date comparison is lexicographic on "YYYY-MM-DD" strings, which sorts correctly.
 function findLastLesson(sid,beforeDate){
-  const candidates=lessons.filter(l=>l.sid===sid&&l.date<beforeDate&&l.status!=="cancelled");
+  const candidates=lessons.filter(l=>l.sid===sid&&l.date<beforeDate&&!flowCancelled(l));
   if(!candidates.length)return null;
   candidates.sort((a,b)=>b.date.localeCompare(a.date));
   return candidates[0];
@@ -6309,18 +6321,18 @@ function lessonAutoFill(){
   if(!editLid||isVirtualLesson){
     const dateField=document.getElementById("lm-date")?.value||td();
     const last=findLastLesson(s.id,dateField);
-    if(last){
+    {
       const wbCont=document.getElementById("lm-wb-rows");
       if(wbCont){
         wbCont.innerHTML="";
-        const wbs=last.workbooks||[];
+        const wbs=last?.workbooks||[];
         if(wbs.length===0)addWbRow();
         else wbs.forEach(w=>addWbRow({name:w.name,pd:"",hw:""})); // page-done & HW are per-lesson, not carried over
       }
       const shwCont=document.getElementById("lm-schoolhw-rows");
       if(shwCont){
         shwCont.innerHTML="";
-        const shws=last.schoolHW||[];
+        const shws=last?.schoolHW||[];
         if(shws.length===0)addShwRow();
         else shws.forEach(h=>addShwRow(h.name));
       }
@@ -6579,7 +6591,11 @@ function saveLesson(){
   let newLessonId=null;
   if(editLid){
     const i=lessons.findIndex(l=>l.id===editLid);
-    if(i>=0){lessons[i]={...lessons[i],...obj};}
+    if(i>=0){
+      const existing=lessons[i];
+      if((existing.workflow||existing.workflowPlan) && existing.sid!==sid){alert(flowLang("Create a separate lesson for a different student.","기록이 확정된 수업은 학생을 바꿀 수 없어요. 별도 수업을 등록해 주세요."));return;}
+      lessons[i]={...existing,...obj};
+    }
     else{newLessonId=uid();lessons.push({id:newLessonId,...obj});isNewRecord=true;}
   } else {
     materialiseUnclaimedSlots(sid,newDate);   // keep the day's recurring class from being taken over
@@ -7094,7 +7110,7 @@ function exportBackup(){
   const data={};
   for(let i=0;i<localStorage.length;i++){
     const key=localStorage.key(i);
-    if(key.startsWith("mc_")||key==="gcse_api_key"||key==="gcse_cx"){
+    if(key.startsWith("mc_")||key==="gcse_cx"){
       data[key]=localStorage.getItem(key);
     }
   }
@@ -7132,7 +7148,7 @@ function importBackupFile(inp){
     const snapshot={};
     for(let i=0;i<localStorage.length;i++){
       const k=localStorage.key(i);
-      if(k.startsWith("mc_")||k==="gcse_api_key"||k==="gcse_cx")snapshot[k]=localStorage.getItem(k);
+      if(k.startsWith("mc_")||k==="gcse_cx")snapshot[k]=localStorage.getItem(k);
     }
     const wipeMc=()=>{
       for(let i=localStorage.length-1;i>=0;i--){
@@ -7144,7 +7160,7 @@ function importBackupFile(inp){
       wipeMc(); // so records deleted after the export don't linger
       keys.forEach(k=>{
         // Only accept expected key families — keeps a tampered file from writing arbitrary keys
-        if(k.startsWith("mc_")||k==="gcse_api_key"||k==="gcse_cx"){
+        if(k.startsWith("mc_")||k==="gcse_cx"){
           localStorage.setItem(k,payload.data[k]);
         }
       });
@@ -7228,6 +7244,7 @@ function insertPhPay(ph){insertPh("tmpl-unpaid",ph);}
 // ═══════════════════════════════════════════════
 function genParentNote(lid){
   const l=lessons.find(x=>x.id===lid);if(!l)return;
+  if(l.workflow?.sid===l.sid && !flowCancelled(l)){openFlowLesson(l);return;}
   const s=gs(l.sid);if(!s)return;
   let tmpl=parentTemplate()||"[topic]\n[workbook]\n[books_read]\n[note_to_parent]";
   // Workbook summary
@@ -8274,7 +8291,7 @@ function printReports(){
 // so every one of them sat at "not started" and no completion figure could be trusted. This is
 // the moment it actually gets asked: the lesson modal, open in front of the student.
 function homeworkBefore(sid,date){
-  const prior=homework.filter(h=>h.sid===sid&&h.assigned&&(!date||h.assigned<date));
+  const prior=flowHomework(sid).filter(h=>h.assigned&&(!date||h.assigned<date));
   if(!prior.length)return[];
   const last=prior.map(h=>h.assigned).sort().pop();
   return prior.filter(h=>h.assigned===last);
@@ -8291,14 +8308,22 @@ function renderHomeworkCheck(){
         <span class="lm-hw-text" title="${escapeAttr(h.content||"")}">${escapeHTMLBasic(h.content||"")}</span>
         <span class="seg lm-hw-seg">
           ${[["done",tx("Done")],["in_progress",tx("Partly")],["not_started",tx("Not yet")],["skipped",tx("Skipped")]]
-            .map(([v,lbl])=>`<button type="button" class="seg-btn${h.status===v?" active":""}" onclick="setHomeworkStatus('${h.id}','${v}')">${lbl}</button>`).join("")}
+            .map(([v,lbl])=>`<button type="button" class="seg-btn${h.status===v?" active":""}" data-hw-id="${escapeAttr(h.id)}" onclick="setHomeworkStatus(this.dataset.hwId,'${v}')">${lbl}</button>`).join("")}
         </span>
       </div>`).join("");
 }
 function setHomeworkStatus(hid,status){
+  const item=flowHomework().find(h=>h.id===hid);
+  if(item?.workflow){
+    const l=lessons.find(l=>l.id===item.lid);
+    const prev=l.workflow;
+    l.workflow={...prev,homeStatus:{...prev.homeStatus,[item.content]:{status,at:Date.now()}}};
+    if(!saveKey("lessons")){l.workflow=prev;showToast(ltSaveFailed());return;}
+    renderHomeworkCheck();return;
+  }
   const h=homework.find(x=>x.id===hid);if(!h)return;
-  h.status=status;
-  if(!save())return;
+  const prior={...h};h.status=status;h.checkedAt=Date.now();
+  if(!saveKey("homework")){for(const key of Object.keys(h))delete h[key];Object.assign(h,prior);showToast(ltSaveFailed());return;}
   renderHomeworkCheck();
 }
 
@@ -8318,12 +8343,22 @@ function rpLessonsIn(sid,months){
   return lessons.filter(l=>(!sid||l.sid===sid)&&l.date>=from&&l.date<=to
     &&!["cancelled","cancelpaid","deleted"].includes(l.status));
 }
+function flowReportBooks(l){
+  if(!l.workflow)return l.books||[];
+  return l.workflow.actual.filter(a=>a.group==="Reading & Story Comprehension").map(a=>({name:a.text}));
+}
+function flowReportWorkbooks(l){
+  if(!l.workflow)return l.workbooks||[];
+  const structured=l.workflow.progress.filter(p=>!["notStarted","skip"].includes(p.status)).map(p=>({name:p.name,pd:p.title}));
+  const selected=l.workflow.actual.filter(a=>a.group==="Workbook").map(a=>a.text);
+  return [...structured,...(l.workbooks||[]).filter(w=>!structured.some(p=>p.name===w.name)&&selected.includes(w.name+" · "+w.pd))];
+}
 function rpLearningTotals(sid,months){
   const {from,to}=rpRange(months);
   const ls=rpLessonsIn(sid,months);
   const idx=bookLibIndex();
   const books=[];
-  ls.forEach(l=>(l.books||[]).forEach(e=>{
+  ls.forEach(l=>flowReportBooks(l).forEach(e=>{
     if(!e||!e.name)return;
     const b=findLibBook(e,idx);
     const ar=b?parseFloat(b.arLevel):NaN;
@@ -8331,13 +8366,13 @@ function rpLearningTotals(sid,months){
   }));
   books.sort((a,b)=>b.date.localeCompare(a.date));
   const wb={};
-  ls.forEach(l=>(l.workbooks||[]).forEach(w=>{
+  ls.forEach(l=>flowReportWorkbooks(l).forEach(w=>{
     if(!w||!w.name)return;
     const k=w.name.trim();
     (wb[k]=wb[k]||{name:k,n:0,last:"",pd:""}).n++;
     if(l.date>=wb[k].last){wb[k].last=l.date;if(w.pd)wb[k].pd=w.pd;}
   }));
-  const hwAll=homework.filter(h=>(!sid||h.sid===sid)&&h.assigned>=from&&h.assigned<=to);
+  const hwAll=flowHomework(sid).filter(h=>h.assigned>=from&&h.assigned<=to);
   const hw={assigned:hwAll.length,done:0,partly:0,pending:0,skipped:0,items:hwAll.slice().sort((a,b)=>b.assigned.localeCompare(a.assigned))};
   hwAll.forEach(h=>{
     if(h.status==="done")hw.done++;
@@ -19746,6 +19781,7 @@ async function reconcileKey(key){
 function localIsSample(){return startedWithSamples;}
 function startCloudSync(user){
   stopCloudSync();
+  if(syncUser?.uid!==user?.uid)document.querySelectorAll("dialog.flow-dialog").forEach(d=>d.close());
   syncUser=user;
   if(!window.__syncWatch){setSyncStatus("Loading Firebase…");return;}
   setSyncStatus("Connecting…");
@@ -19754,6 +19790,7 @@ function startCloudSync(user){
 function stopCloudSync(){
   syncUnwatchers.forEach(u=>{try{u();}catch(e){}});
   syncUnwatchers=[];
+  document.querySelectorAll("dialog.flow-dialog").forEach(d=>d.close());
   syncUser=null;
   SYNC_KEYS.forEach(k=>{delete cloudSeen[k];delete syncReconciled[k];delete syncSettled[k];delete syncListenErr[k];});
   setSyncStatus("");
@@ -20382,6 +20419,505 @@ document.addEventListener("DOMContentLoaded",()=>{
     </div>
   </div>
 </div>
+<script id="lesson-workflow-code">
+// Confirmed outcomes belong to a lesson. Plans, print previews and recommendations are read-only inputs.
+const flowCancelled = lesson => ["cancelled", "cancelpaid", "deleted"].includes(lesson.status);
+const flowKinds = ["Vocabulary Practice","Spelling Practice","Speaking Home Practice","Book Report","Raz-Kids Reading Log","Book Show & Tell","Workbook Homework","Custom Homework"];
+const flowLines = value => String(value || "").split(/\n/).map(s => s.trim()).filter(Boolean);
+const flowLang = (en, ko) => LANG === "ko" ? ko : en;
+const flowOwner = () => syncUser?.uid || "local";
+function flowTime(l) {
+  if (l.time) return l.time;
+  if (l.workflow?.slotTime) return l.workflow.slotTime;
+  if (l.slotSched) {
+    const mins = parseSchedKey(l.slotSched) % 1440;
+    return String(Math.floor(mins/60)).padStart(2,"0")+":"+String(mins%60).padStart(2,"0");
+  }
+  return occTimeLabel(l);
+}
+function flowHomework(sid) {
+  const rows=lessons.filter(l=>(!sid||l.sid===sid)&&!flowCancelled(l));
+  const legacy=homework.filter(h=>!sid||h.sid===sid);
+  const checked=new Map();
+  for(const l of rows.filter(l=>l.workflow).sort((a,b)=>a.date.localeCompare(b.date)||flowTime(a).localeCompare(flowTime(b)))) {
+    for(const c of l.workflow.checks||[])if(c.ref && (c.at||0)>=(checked.get(c.ref)?.at||0))checked.set(c.ref,c);
+  }
+  const status={done:"done",partial:"in_progress",notYet:"not_started",skipped:"skipped"};
+  const result=legacy.map(h=>checked.has(h.id)&&(checked.get(h.id).at||0)>=(h.checkedAt||0)?{...h,status:status[checked.get(h.id).result]||h.status}:h);
+  for(const l of rows){
+    for(const text of l.workflow?.homework||[]){
+      if(legacy.some(h=>h.lid===l.id&&String(h.content||"").replace(/ · /g," ")===text.replace(/ · /g," ")))continue;
+      const id="flow."+encodeURIComponent(l.id)+"."+encodeURIComponent(text);
+      result.push({id,lid:l.id,sid:l.sid,assigned:l.date,content:text,status:(checked.has(id)&&(checked.get(id).at||0)>=(l.workflow.homeStatus?.[text]?.at||0)?status[checked.get(id).result]:l.workflow.homeStatus?.[text]?.status)||"not_started",workflow:true});
+    }
+  }
+  return result;
+}
+function flowHistory(target) {
+  const time = flowTime(target);
+  return lessons.filter(l => l.sid === target.sid && l.id !== target.id && !flowCancelled(l) &&
+    (l.date < target.date || (time && l.date === target.date && flowTime(l) && flowTime(l) < time)))
+    .sort((a,b) => b.date.localeCompare(a.date) || flowTime(b).localeCompare(flowTime(a)));
+}
+function flowToc(text) {
+  let units;
+  if(text.trimStart().startsWith("["))units=JSON.parse(text);
+  else{
+    const [header,...rows]=lvmCsvRows(text);
+    const names=(header||[]).map(k=>k.trim().toLowerCase());
+    if(!["id","title","start","end"].every(k=>names.includes(k)))throw Error("CSV columns: id, title, start, end, skill, kind");
+    units=rows.map(row=>{
+      const u=Object.fromEntries(names.map((k,i)=>[k,row[i]||""]));
+      return {...u,start:Number(u.start),end:Number(u.end)};
+    });
+  }
+  if (!Array.isArray(units) || !units.length || units.length > 500) throw Error("1–500 units required");
+  const ids = new Set();
+  return units.map((u,i) => {
+    if (!u || typeof u.id !== "string" || !u.id.trim() || ids.has(u.id) || !u.title?.trim() ||
+        !Number.isSafeInteger(u.start) || !Number.isSafeInteger(u.end) || u.start < 1 || u.end < u.start)
+      throw Error("Invalid or duplicate unit at row " + (i+1));
+    ids.add(u.id);
+    return {id:u.id,title:u.title.trim(),start:u.start,end:u.end,skill:String(u.skill||""),kind:String(u.kind||"unit"),order:i+1};
+  });
+}
+function flowRecommend(units, initial, history, bookId, edition) {
+  for (const lesson of history) {
+    const event = lesson.workflow?.progress?.find(p => p.bookId===bookId && p.edition===edition);
+    if (!event || ["skip","notStarted"].includes(event.status)) continue;
+    const index = units.findIndex(u => u.id===event.unitId);
+    if (index<0) return null;
+    if (event.status==="completed") return units[index+1] ? {unit:units[index+1],page:units[index+1].start} : null;
+    const unit=units[index];
+    return {unit,page:event.status==="partial" ? Math.max(unit.start,Math.min(unit.end,event.resume)) : unit.start};
+  }
+  const unit=units.find(u=>u.id===initial);
+  return unit ? {unit,page:unit.start} : null;
+}
+function flowNote(record, length="standard") {
+  const sections = ["안녕하세요, Amber입니다~!","오늘 수업 내용 전달드립니다."];
+  const byGroup = new Map();
+  if(record.topic) sections.push("Topic · "+record.topic);
+  for(const item of record.actual) {
+    if(!byGroup.has(item.group)) byGroup.set(item.group,[]);
+    byGroup.get(item.group).push(item.text + (length!=="short" && item.summary ? " — "+item.summary : "") +
+      (length==="detailed" && item.goal ? " ("+item.goal+")" : ""));
+  }
+  for(const p of record.progress) {
+    const verb={completed:"마쳤습니다.",partial:"일부 진행했습니다.",review:"복습이 필요합니다."}[p.status];
+    if(verb) {
+      if(!byGroup.has("Workbook")) byGroup.set("Workbook",[]);
+      byGroup.get("Workbook").push(p.name+" · "+p.title+" "+verb);
+    }
+  }
+  for(const [name,items] of byGroup) sections.push((length==="short"?"":name+"\n")+items.join(length==="short"?" · ":"\n"));
+  if(record.observation) sections.push(record.observation);
+  if(record.homework.length) sections.push("Homework\n"+record.homework.map(x=>"• "+x).join("\n"));
+  sections.push("감사합니다~!");
+  return sections.join("\n\n");
+}
+function flowNode(parent,tag,text) {
+  const element=document.createElement(tag);
+  if(text!==undefined) element.textContent=text;
+  parent.append(element);
+  return element;
+}
+function flowButton(parent,label,action) {
+  const button=flowNode(parent,"button",label);
+  button.type="button";button.className="btn";
+  button.onclick=async()=>{
+    button.disabled=true;
+    try {await action();} catch(e) {const dialog=parent.closest("dialog");if(dialog)dialog.querySelector(".flow-status").textContent=e.message;}
+    finally {button.disabled=false;}
+  };
+  return button;
+}
+function flowDialog(title) {
+  const d=flowNode(document.body,"dialog");
+  d.className="flow-dialog";
+  const owner=flowOwner();
+  d.flowActive=()=>d.isConnected && owner===flowOwner();
+  d.addEventListener("close",()=>d.remove(),{once:true});
+  const head=flowNode(d,"header");
+  flowNode(head,"h2",title);
+  flowButton(head,flowLang("Close","닫기"),()=>d.close());
+  const status=flowNode(d,"p");status.className="flow-status";status.setAttribute("role","status");
+  d.showModal();
+  return d;
+}
+function flowField(parent,label,tag="input",value="") {
+  const box=flowNode(parent,"label",label), input=flowNode(box,tag);
+  input.setAttribute("aria-label",label);input.value=value;return input;
+}
+function flowSelect(parent,label,options,value) {
+  const select=flowField(parent,label,"select");
+  for(const [id,title] of options) select.add(new Option(title,id));
+  if(value!==undefined) select.value=value;
+  return select;
+}
+function flowCheck(parent,title,checked=false,bold=false) {
+  const lab=flowNode(parent,"label");lab.className="flow-check";
+  const input=flowNode(lab,"input");input.type="checkbox";input.checked=checked;
+  flowNode(lab,bold?"strong":"span",title);
+  return input;
+}
+function flowMessage(d,text){d.querySelector(".flow-status").textContent=text;}
+function flowWrite(collection,row,key,value,d,base) {
+  if(new Blob([JSON.stringify(value)]).size>180000)throw Error("기록이 너무 길어요. 텍스트 분량을 줄여 주세요.");
+  if(!d.flowActive() || !SYNC_VARS[collection]().includes(row) || JSON.stringify(row[key])!==base)
+    throw Error(flowLang("Record changed. Reopen before saving.","기록이 변경됐어요. 다시 열어 주세요."));
+  const old=row[key],stamp=row._u;
+  row[key]=value;
+  if(!saveKey(collection)) {
+    if(old===undefined) delete row[key];else row[key]=old;
+    if(stamp===undefined) delete row._u;else row._u=stamp;
+    throw Error(ltSaveFailed());
+  }
+}
+function flowEditProfile(s,onSaved) {
+  const d=flowDialog(s.name+" · "+flowLang("Learning profile","학습 프로필"));
+  const p=s.learningProfile||{},base=JSON.stringify(s.learningProfile),fields={};
+  for(const [key,title] of [["goals","학습 목표"],["needs","보완할 영역"],["parent","학부모 요청"],["speaking","Speaking 목표"],["writing","Writing 목표"]])
+    fields[key]=flowField(d,title,"input",p[key]||"");
+  flowNode(d,"h3","개별 숙제 기본값");
+  const tasks=flowKinds.map(kind=>({kind,check:flowCheck(d,kind,p.homework?.some(h=>h.kind===kind)),amount:flowField(d,"분량 · "+kind,"input",p.homework?.find(h=>h.kind===kind)?.amount||"")}));
+  const starters=flowCheck(d,"Show & Tell 문장 시작 표현",p.starters);
+  const nonfiction=flowCheck(d,"Book Report · Nonfiction",p.nonfiction);
+  const extra=flowCheck(d,"개별 숙제 출력 제안",p.extraPrint===true);
+  flowNode(d,"h3","교재와 시작 단원");
+  const configured=books.filter(b=>b.flowToc);
+  const choices=configured.map(b=>({b,select:flowSelect(d,b.name+" · "+b.flowToc.edition,[["","—"],...b.flowToc.units.map(u=>[u.id,u.title])],p.workbooks?.find(x=>x.id===b.id&&x.edition===b.flowToc.edition)?.unit||"")}));
+  flowButton(d,"교재 목차 등록",()=>flowEditToc(()=>flowMessage(d,"목차를 저장했어요. 기본값을 저장하고 프로필을 다시 열면 새 목차가 표시됩니다.")));
+  flowButton(d,"기본값 저장",()=>{
+    const value=Object.fromEntries(Object.entries(fields).map(([k,input])=>[k,input.value.trim()]));
+    value.homework=tasks.filter(t=>t.check.checked).map(t=>({kind:t.kind,amount:t.amount.value.trim()}));
+    value.extraPrint=extra.checked;value.starters=starters.checked;value.nonfiction=nonfiction.checked;
+    value.workbooks=choices.filter(c=>c.select.value).map(c=>({id:c.b.id,edition:c.b.flowToc.edition,unit:c.select.value}));
+    flowWrite("students",s,"learningProfile",value,d,base);d.close();onSaved();
+  });
+}
+function flowEditToc(onSaved) {
+  const d=flowDialog("교재 목차");
+  const menu=flowSelect(d,"교재",books.map(b=>[b.id,b.name]));
+  const edition=flowField(d,"Edition");
+  const content=flowField(d,"단원 순서대로 입력 · JSON 또는 CSV (id, title, start, end, skill, kind)","textarea");
+  content.placeholder='[{"id":"u1","title":"Unit 1","start":4,"end":9,"skill":"reading","kind":"unit"}]';
+  const file=flowField(d,"JSON / CSV 불러오기");file.type="file";file.accept=".json,.csv,.tsv";
+  file.onchange=async()=>{if(file.files[0])content.value=await file.files[0].text();};
+  let base;
+  function load(){const b=books.find(x=>x.id===menu.value);base=JSON.stringify(b?.flowToc);edition.value=b?.flowToc?.edition||"";content.value=b?.flowToc?JSON.stringify(b.flowToc.units,null,2):"";}
+  menu.onchange=load;load();
+  flowButton(d,"검토한 목차 저장",()=>{
+    const b=books.find(x=>x.id===menu.value);
+    if(!b||!edition.value.trim())throw Error("먼저 교재를 등록하고 판본을 입력해 주세요.");
+    const units=flowToc(content.value);
+    flowWrite("books",b,"flowToc",{edition:edition.value.trim(),units},d,base);
+    d.close();onSaved();
+  });
+}
+function flowInbox() {
+  const d=flowDialog(flowLang("Lesson note inbox","수업노트 보관함"));
+  const date=flowField(d,flowLang("Lesson date","수업일"));date.type="date";date.value=td();
+  const older=flowCheck(d,flowLang("Include earlier unsent records","이전 미전달 기록 포함"));
+  const list=flowNode(d,"section");
+  function render() {
+    list.replaceChildren();
+    const rows=getOccurrencesForDate(date.value,null).filter(l=>!flowCancelled(l));
+    if(older.checked)rows.push(...lessons.filter(l=>l.date<date.value && gs(l.sid) && !flowCancelled(l) && l.workflow?.state!=="sent").sort((a,b)=>b.date.localeCompare(a.date)));
+    if(!rows.length)flowNode(list,"p",flowLang("No lessons","수업이 없습니다."));
+    for(const l of rows) {
+      const status={pending:"노트 미작성",draft:"초안 작성",ready:"전달 준비",sent:"전달 완료"}[l.workflow?.state]||"예정 · 기록 확인 전";
+      flowButton(list,[l.date,flowTime(l),gs(l.sid)?.name,status].filter(Boolean).join(" · "),()=>openFlowLesson(l,render));
+    }
+  }
+  date.onchange=older.onchange=render;render();
+}
+function flowWeekFor(l) {
+  const [year,month,day]=l.date.split("-").map(Number);
+  const matches=curriculum.filter(c=>Number(c.year)===year && String(c.month).toUpperCase()===CURR_MONTHS[month-1] && Number(c.week)===Math.ceil(day/7));
+  return matches.length===1?matches[0].id:"";
+}
+function flowActivities(l,week,s) {
+  const rows=[];
+  function add(group,text,extra={}) {
+    for(const raw of flowLines(text)) {
+      const title=raw.replace(/\*\*/g,"").trim();
+      if(!title||rows.some(r=>r.group===group&&r.text===title))continue;
+      const b=group==="Reading & Story Comprehension"?bookLibIndex().get(normTitle(title)):null;
+      rows.push({group,text:title,core:raw.includes("**")||!!b?.flowBook?.core,summary:b?.flowBook?.source?b.flowBook.summary:"",goal:b?.flowBook?.goal||"",...extra});
+    }
+  }
+  for(const b of l.books||[])add("Reading & Story Comprehension",b.name);
+  add("Reading & Story Comprehension",week?.books);
+  for(const b of l.bract||[])add("Activities",b.name);
+  add("Activities",week?.acts);
+  for(const skill of ["writing","speaking","grammar"]){
+    const group=lvSet(lvApplied(s,skill)).toUpperCase();
+    if(week && group)add(skill[0].toUpperCase()+skill.slice(1),currLvText(week,skill,group));
+  }
+  for(const w of l.workbooks||[])if(w.pd)add("Workbook",w.name+" · "+w.pd);
+  return rows;
+}
+async function flowAssignments(owner,sid,weekId) {
+  if(!weekId)return [];
+  const prefix=[owner,"assignment","student:"+sid];
+  const keys=await weeklyData("getAllKeys",IDBKeyRange.bound(prefix,[...prefix,[]]));
+  const out=[];
+  for(const key of keys.reverse()) {
+    const snap=await weeklyData("get",key);
+    if(!snap || snap.week!==weekId)continue;
+    const pack=await weeklyData("get",[owner,"pack",snap.hash]);
+    if(!pack)continue;
+    const index=new Map(pack.pages.map(p=>[p.id,p]));
+    const pages=snap.ids.filter(Boolean).map(id=>index.get(id)).filter(Boolean).map(p=>({id:p.id,text:p.title,group:"Vocabulary & Worksheet",purpose:p.purpose,skill:p.skill,level:p.level,goal:p.goal||"",summary:""}));
+    out.push({key:key.slice(3),hash:snap.hash,week:weekId,ids:snap.ids.slice(),pages,words:snap.words||[]});
+  }
+  return out;
+}
+function openFlowLesson(occ,afterSave=()=>{}) {
+  const s=gs(occ.sid);
+  if(!s||flowCancelled(occ))return;
+  const d=flowDialog([s.name,occ.date,flowTime(occ)].filter(Boolean).join(" · "));
+  const owner=flowOwner(), studentId=s.id;
+  let target=lessons.find(l=>l.id===occ.id)||occ;
+  let base=JSON.stringify(target.workflow), originalDate=target.date, originalTime=target.time;
+  let saved=target.workflow, plan=target.workflowPlan, planBase=JSON.stringify(plan), request=0;
+  const history=flowHistory(target),last=history.find(l=>l.workflow);
+  const profile=s.learningProfile||{};
+  const tools=flowNode(d,"div");
+  flowButton(tools,"학생 학습 프로필",()=>flowEditProfile(s,()=>flowMessage(d,"기본값을 저장했어요. 다음에 수업을 열 때 적용합니다.")));
+  const context=flowNode(d,"details");
+  flowNode(context,"summary","학생 목표 · 이전 수업 참고");
+  for(const text of [profile.goals,profile.needs,profile.parent,profile.speaking,profile.writing,last?.workflow?.observation,last?.workflow?.next])if(text)flowNode(context,"p",text);
+  if(last?.workflow?.assignment?.words?.length)flowNode(context,"p","지난 배부 단어 · "+last.workflow.assignment.words.join(", "));
+  const week=flowSelect(d,"커리큘럼 주차",[["","직접 선택 / 개별 수업"],...currOrdered().map(c=>[c.id,[c.year,c.month,c.week,c.topic].filter(Boolean).join(" · ")])],saved?.week??plan?.week??flowWeekFor(target));
+  const topic=flowField(d,"오늘 다룬 주제");
+  const selWrap=flowNode(d,"div"), activities=flowNode(d,"section"), hwBox=flowNode(d,"section");
+  const printed=flowCheck(d,"실제 인쇄된 것을 확인함",saved?.printed===true);
+  const manual=flowField(d,"추가로 진행한 활동 · 한 줄에 하나","textarea");
+  const extraHw=flowField(d,"추가로 배부한 숙제 · 한 줄에 하나","textarea");
+  let activityInputs=[],homeInputs=[],assignment=null;
+  flowButton(selWrap.parentNode,"주간 인쇄 · 배부",()=>{
+    if(!week.value)throw Error("커리큘럼 주차를 선택하세요.");
+    openWeeklyPrint({week:week.value,sid:studentId,onAssigned:async()=>{
+      if(!d.flowActive())return;
+      const snaps=await flowAssignments(owner,studentId,week.value);
+      if(!d.flowActive()||!snaps.length)return;
+      flowMessage(d,"배부 자료를 저장했어요. 이 수업에 연결할 자료를 선택하세요.");
+      const pick=flowSelect(selWrap,"새 배부 기록",[["","선택"],[String(0),snaps[0].pages.map(p=>p.text).join(" · ")]],"");
+      pick.onchange=()=>{if(pick.value!==""){changeAssignment(snaps[0]);}};
+    }});
+  });
+  if(profile.extraPrint){
+    const available=(profile.homework||[]).filter(h=>["Raz-Kids Reading Log","Book Report","Book Show & Tell"].includes(h.kind));
+    for(const h of available)flowButton(d,h.kind+" · 인쇄",()=>flowPrintExtra(h.kind,{starters:profile.starters,nonfiction:profile.nonfiction}));
+  }
+  const previous=homeworkBefore(studentId,target.date);
+  const availableHomework=flowHomework(studentId);
+  const latestHomeworkDate=[last?.date||"",previous[0]?.assigned||""].sort().pop();
+  const lastHomework=last && last.date===latestHomeworkDate ? last.workflow.homework : [];
+  const homeworkSources=new Map(previous.filter(h=>h.assigned===latestHomeworkDate).map(h=>[h.content,h]));
+  for(const text of lastHomework){const item=availableHomework.find(h=>h.lid===last.id&&h.content===text);if(item)homeworkSources.set(text,item);}
+  const previousItems=[...new Set([...lastHomework,...homeworkSources.keys()].filter(Boolean))];
+  const checks=flowNode(d,"section");
+  if(previousItems.length)flowNode(checks,"h3","지난 숙제 확인");
+  for(const old of saved?.checks||[])if(!previousItems.includes(old.text))previousItems.push(old.text);
+  const checkInputs=previousItems.map(text=>({text,select:flowSelect(checks,text,[["","미확인"],["done","완료"],["partial","일부 완료"],["notYet","미완료"]],saved?.checks?.find(x=>x.text===text)?.result||"")}));
+  function renderPlan(reset) {
+    if(reset){manual.value="";extraHw.value="";}
+    const c=curriculum.find(x=>x.id===week.value), prior=reset?null:saved;
+    topic.value=prior?.topic??(!reset?plan?.topic:undefined)??target.topic??"";if(!topic.value)topic.value=c?.topic||"";
+    activities.replaceChildren();hwBox.replaceChildren();
+    flowNode(activities,"h3","예정 활동 · 실제 진행한 항목 선택");
+    const rows=prior?.planned||(!reset&&plan?.activities)||flowActivities(target,c,s);
+    const options=[...rows];
+    for(const page of assignment?.pages||[])if(page.purpose!=="homework" && !options.some(r=>r.id===page.id))options.push(page);
+    activityInputs=options.map(item=>({item,input:flowCheck(activities,item.text,!!prior?.actual?.some(r=>r.group===item.group&&r.text===item.text),item.core)}));
+    flowButton(activities,"예정 활동 모두 진행",()=>activityInputs.forEach(a=>a.input.checked=true));
+    flowNode(hwBox,"h3","이번 숙제 · 실제 배부한 항목 선택");
+    const names=[...new Set([...(prior?.plannedHomework||(!reset&&plan?.homework)||profile.homework?.map(h=>[h.kind,h.amount].filter(Boolean).join(" · "))||[]),
+      ...(target.workbooks||[]).filter(w=>w.hw).map(w=>w.name+" · "+w.hw),
+      ...(target.schoolHW||[]).map(h=>h.name),...(assignment?.pages||[]).filter(p=>p.purpose==="homework").map(p=>p.text)])];
+    homeInputs=names.map(text=>({text,input:flowCheck(hwBox,text,prior?.homework?.includes(text)||false)}));
+    if(prior){manual.value=prior.actual.filter(r=>r.manual).map(r=>r.text).join("\n");extraHw.value=prior.homework.filter(t=>!names.includes(t)).join("\n");}
+  }
+  function changeAssignment(value) {
+    const oldTopic=topic.value, oldManual=manual.value, oldExtra=extraHw.value;
+    const checkedActivity=new Set(activityInputs.filter(x=>x.input.checked).map(x=>JSON.stringify([x.item.group,x.item.text])));
+    const checkedHomework=new Set(homeInputs.filter(x=>x.input.checked).map(x=>x.text));
+    assignment=value;renderPlan(true);
+    topic.value=oldTopic;manual.value=oldManual;extraHw.value=oldExtra;
+    for(const a of activityInputs)a.input.checked=checkedActivity.has(JSON.stringify([a.item.group,a.item.text]));
+    for(const h of homeInputs)h.input.checked=checkedHomework.has(h.text);
+  }
+  async function loadWeek(reset=false) {
+    const seq=++request;
+    assignment=reset?null:saved?.assignment||null;
+    selWrap.replaceChildren();renderPlan(reset);
+    try {
+      const snapshots=await flowAssignments(owner,studentId,week.value);
+      if(seq!==request||!d.flowActive())return;
+      if(assignment&&!snapshots.some(a=>JSON.stringify(a.key)===JSON.stringify(assignment.key)))snapshots.unshift(assignment);
+      if(!snapshots.length)return;
+      const matched=snapshots.findIndex(a=>JSON.stringify(a.key)===JSON.stringify(assignment?.key));
+      const menu=flowSelect(selWrap,"배부한 자료 · 이 수업에 연결",[["","연결 안 함"],...snapshots.map((a,i)=>[String(i),new Date(a.key[0]).toLocaleString()+" · "+a.pages.length+"쪽"])],matched<0?"":String(matched));
+      menu.onchange=()=>{changeAssignment(menu.value===""?null:snapshots[Number(menu.value)]);};
+    }catch(e){if(seq===request&&d.flowActive())flowMessage(d,"이 기기의 배부 자료를 읽지 못했어요. 수업 기록은 작성할 수 있어요.");}
+  }
+  week.onchange=()=>loadWeek(true);
+  const progressBox=flowNode(d,"section"), editors=[];
+  flowNode(progressBox,"h3","교재 진도");
+  if(!profile.workbooks?.length&&!saved?.progress?.length)flowNode(progressBox,"p","학생 학습 프로필에서 교재와 시작 단원을 선택하세요.");
+  const bindings=[...(profile.workbooks||[])];
+  for(const old of saved?.progress||[])if(!bindings.some(x=>x.id===old.bookId&&x.edition===old.edition))bindings.push({id:old.bookId,edition:old.edition});
+  for(const binding of bindings) {
+    const b=books.find(x=>x.id===binding.id);
+    const old=saved?.progress?.find(p=>p.bookId===binding.id&&p.edition===binding.edition);
+    if(!b?.flowToc || b.flowToc.edition!==binding.edition){if(old)editors.push(()=>old);continue;}
+    const units=b.flowToc.units,rec=flowRecommend(units,binding.unit,history,b.id,binding.edition);
+    if(old&&!units.some(u=>u.id===old.unitId)){editors.push(()=>old);continue;}
+    const unit=flowSelect(progressBox,b.name+" · "+binding.edition,[["","단원 선택"],...units.map(u=>[u.id,u.title+" · pp. "+u.start+"–"+u.end])],old?.unitId||rec?.unit.id||"");
+    const status=flowSelect(progressBox,"진행 상태",[["notStarted","미진행"],["completed","완료"],["partial","일부 진행"],["review","동일 단원 복습"],["skip","건너뜀"]],old?.status||"notStarted");
+    const resume=flowField(progressBox,"다음 시작 페이지");resume.type="number";
+    const show=()=>{resume.parentElement.hidden=status.value!=="partial";};
+    function pageStart(){resume.value=unit.value===rec?.unit.id?rec.page:units.find(u=>u.id===unit.value)?.start??"";}
+    unit.onchange=pageStart;status.onchange=show;pageStart();if(old?.resume)resume.value=old.resume;show();
+    editors.push(()=>{
+      const u=units.find(x=>x.id===unit.value);if(!u){if(status.value==="notStarted")return null;throw Error("실제 단원을 선택하세요.");}
+      const page=Number(resume.value);
+      if(status.value==="partial"&&(!Number.isInteger(page)||page<u.start||page>u.end))throw Error("단원 안의 다음 시작 페이지를 입력하세요.");
+      return {bookId:b.id,edition:binding.edition,name:b.name,unitId:u.id,title:u.title,status:status.value,resume:status.value==="partial"?page:u.start};
+    });
+  }
+  const observation=flowField(d,"오늘 관찰한 내용 (선택)","textarea",saved?.observation||"");
+  const next=flowField(d,"다음 시간 확인할 내용 (선택)","input",saved?.next||"");
+  const noteBox=flowNode(d,"section");
+  function persist(value,key="workflow") {
+    if(!d.flowActive() || !gs(studentId))throw Error("계정 또는 학생이 변경됐어요.");
+    let row,created=false;
+    if(target.isVirtual){
+      const current=getOccurrencesForDate(originalDate,studentId).find(x=>x.isVirtual&&x.id===target.id&&x.slotSched===target.slotSched);
+      if(!current)throw Error("일정이 변경됐어요. 보관함에서 다시 열어 주세요.");
+      const before=lessons.length;row=materializeOccurrence(current);created=lessons.length>before;
+      if(created){
+        const occurrenceId="flow-"+encodeURIComponent(JSON.stringify([studentId,originalDate,current.slotSched,current.dur]));
+        if(lessons.some(other=>other!==row&&other.id===occurrenceId)){lessons.splice(lessons.indexOf(row),1);throw Error("같은 시간의 기존 기록을 다시 열어 주세요.");}
+        row.id=occurrenceId;
+      }
+    }else row=lessons.find(l=>l.id===target.id);
+    if(!row || row.sid!==studentId || row.date!==originalDate || (row.time||"")!==(originalTime||"") || flowCancelled(row))throw Error("일정이 변경됐어요. 다시 열어 주세요.");
+    try{flowWrite("lessons",row,key,value,d,key==="workflow"?base:planBase);}
+    catch(e){if(created)lessons.splice(lessons.indexOf(row),1);throw e;}
+    target=row;
+    if(key==="workflow"){saved=value;base=JSON.stringify(value);}else{plan=value;planBase=JSON.stringify(value);}
+    afterSave();
+  }
+  function capture() {
+    const actual=activityInputs.filter(a=>a.input.checked).map(a=>a.item);
+    for(const text of flowLines(manual.value))actual.push({text,group:"Activities",manual:true});
+    const homework=[...new Set([...homeInputs.filter(a=>a.input.checked).map(a=>a.text),...flowLines(extraHw.value)])];
+    return {schema:1,sid:studentId,printed:printed.checked,slotTime:flowTime(occ),week:week.value,topic:topic.value.trim(),planned:activityInputs.map(a=>a.item),plannedHomework:homeInputs.map(a=>a.text),actual,homework,assignment,checks:checkInputs.filter(x=>x.select.value).map(x=>({text:x.text,result:x.select.value,at:saved?.checks?.find(c=>c.text===x.text&&c.result===x.select.value)?.at||Date.now(),ref:homeworkSources.get(x.text)?.id||saved?.checks?.find(c=>c.text===x.text)?.ref||""})),progress:editors.map(fn=>fn()).filter(Boolean),observation:observation.value.trim(),next:next.value.trim()};
+  }
+  const confirmRow=flowNode(d,"div");d.insertBefore(confirmRow,noteBox);
+  if(!saved)flowButton(confirmRow,"수업 계획 저장",()=>{
+    const c=capture();
+    persist({week:c.week,topic:c.topic,activities:[...c.planned,...c.actual.filter(a=>a.manual)],homework:[...new Set([...c.plannedHomework,...flowLines(extraHw.value)])]},"workflowPlan");
+    flowMessage(d,"계획을 저장했어요. 실제 진행 및 숙제 배부는 수업 후 확인하세요.");
+  });
+  flowButton(confirmRow,"수업 확정 · 노트 생성",()=>{
+    const record=capture();
+    if(!record.topic&&!record.actual.length&&!record.homework.length&&!record.observation&&!record.progress.some(p=>!["notStarted","skip"].includes(p.status)))throw Error("실제 수업 내용을 한 가지 이상 확인해 주세요.");
+    const draft=flowNote(record,saved?.length||"standard");
+    if(saved?.draft && !confirm("수업 내용을 다시 확정하고 저장된 노트를 새로 작성할까요?"))return;
+    persist({...record,homeStatus:saved?.homeStatus||{},draft,length:saved?.length||"standard",state:"draft"});
+    renderNote();
+  });
+  flowButton(confirmRow,"수업 기록만 확정",()=>{
+    const record=capture();
+    if(!record.topic&&!record.actual.length&&!record.homework.length&&!record.observation&&!record.progress.some(p=>!["notStarted","skip"].includes(p.status)))throw Error("실제 수업 내용을 한 가지 이상 확인해 주세요.");
+    if(saved?.draft&&!confirm("기존 노트 초안을 지우고 미작성 상태로 돌아갈까요?"))return;
+    persist({...record,homeStatus:saved?.homeStatus||{},draft:"",state:"pending"});renderNote();
+  });
+  function renderNote() {
+    noteBox.replaceChildren();if(!saved)return;
+    if(saved.assignment?.ids)flowButton(noteBox,"확정된 배부 자료 재인쇄",async()=>{
+      const snap=saved.assignment;
+      const source=await weeklyData("get",[owner,"pack",snap.hash]);
+      if(!d.flowActive())return;
+      if(!source)throw Error("주간 인쇄에서 배부 당시 원본 팩을 이 기기로 먼저 불러오세요.");
+      const index=new Map(source.pages.map(p=>[p.id,p]));
+      if(snap.ids.some(id=>id!==null&&!index.has(id)))throw Error("원본 페이지를 찾을 수 없습니다.");
+      weeklyPrintPages(snap.ids.map(id=>id===null?null:index.get(id)),source.topic);
+    });
+    flowNode(noteBox,"h3","학부모 전달 메시지");
+    const length=flowSelect(noteBox,"길이",[["short","짧게"],["standard","기본"],["detailed","자세히"]],saved.length||"standard");
+    const note=flowField(noteBox,"검토 및 편집","textarea",saved.draft||"");note.rows=9;
+    flowButton(noteBox,"다시 생성",()=>{note.value=flowNote(saved,length.value);});
+    flowButton(noteBox,"AI 문체 선택 · 기기 내 처리",async()=>{
+      const current=base, prior=note.value;
+      const result=await flowAiNote(saved,length.value);
+      if(!d.flowActive()||current!==base||note.value!==prior||!note.isConnected)return;
+      note.value=result.text;flowMessage(d,result.ai?"확정된 내용으로 문체를 선택했어요.":"이 기기에서는 기본 템플릿으로 작성했어요.");
+    });
+    const saveNote=state=>{
+      if(!note.value.trim())throw Error("노트를 먼저 작성해 주세요.");
+      persist({...saved,draft:note.value.trim(),length:length.value,state});
+      flowMessage(d,{draft:"초안 저장",ready:"전달 준비 완료",sent:"전달 완료로 기록"}[state]);
+    };
+    flowButton(noteBox,"초안 저장",()=>saveNote("draft"));
+    flowButton(noteBox,"검토 완료",()=>saveNote("ready"));
+    flowButton(noteBox,"카카오톡용 복사",async()=>{await navigator.clipboard.writeText(note.value);flowMessage(d,"복사했어요.");});
+    flowButton(noteBox,"전달 완료 표시",()=>{if(saved.state!=="ready"||note.value.trim()!==saved.draft)throw Error("현재 문구로 검토 완료를 먼저 눌러 주세요.");saveNote("sent");});
+  }
+  loadWeek();renderNote();
+}
+function flowCurrentLesson(){const l=lessons.find(x=>x.id===editLid);if(l)openFlowLesson(l);}
+function flowCurrentBook(){flowEditBook(bookLib.find(b=>b.id===editBlid));}
+function flowEditBook(b) {
+  if(!b)return;
+  const d=flowDialog(b.title),base=JSON.stringify(b.flowBook),m=b.flowBook||{};
+  const source=flowField(d,"출처 또는 교사가 확인한 판본","input",m.source||"");
+  const summary=flowField(d,"확인한 줄거리 (1–2문장)","textarea",m.summary||"");
+  const goal=flowField(d,"학습 목표","input",m.goal||"");
+  const themes=flowField(d,"주제","input",m.themes||"");
+  const vocab=flowField(d,"핵심 어휘","input",m.vocab||"");
+  const core=flowCheck(d,"Core Book",m.core);
+  flowButton(d,"도서 정보 저장",()=>{
+    if(summary.value.trim()&&!source.value.trim())throw Error("줄거리의 출처를 입력해 주세요.");
+    flowWrite("booklib",b,"flowBook",{source:source.value.trim(),summary:summary.value.trim(),goal:goal.value.trim(),themes:themes.value.trim(),vocab:vocab.value.trim(),core:core.checked},d,base);d.close();
+  });
+}
+async function flowAiNote(record,length) {
+  const fallback=flowNote(record,length);
+  const api=globalThis.LanguageModel;
+  let model;
+  try {
+    if(!api || await api.availability()!=="available")return {text:fallback,ai:false};
+    model=await api.create();
+    // Only counts and the selected length leave this function. The model cannot change the facts.
+    const response=await model.prompt("Choose exactly one introduction style for a Korean tutor's parent note: activities, homework, or general. Number of confirmed activities: "+record.actual.length+". Homework items: "+record.homework.length+". Requested length: "+length+". Return the single English style token.");
+    const style=response.trim().toLowerCase();
+    const intro=style==="activities"&&record.actual.length?"오늘 함께한 수업 내용을 전해 드려요.":style==="homework"&&record.homework.length?"오늘 수업 내용과 가정에서 해 볼 숙제를 함께 안내드립니다.":"오늘 수업 내용 전달드립니다.";
+    return {text:fallback.replace("오늘 수업 내용 전달드립니다.",intro),ai:true};
+  }catch{return {text:fallback,ai:false};}finally{model?.destroy();}
+}
+function flowPrintExtra(kind,options={}) {
+  const esc=escapeHTMLBasic, lines=n=>Array.from({length:n},()=>'<p class="fw-line"></p>').join("");
+  const heading=title=>'<header>Name ______________　Date ______________</header><h3>HOMEWORK</h3><h1>'+esc(title.toUpperCase())+'</h1>';
+  let content;
+  if(kind==="Raz-Kids Reading Log"){
+    const cells=["Date","Book 1","Book 2"].map(x=>"<th>"+x+"</th>").join("");
+    content=[heading(kind)+"<table><thead><tr>"+cells+"</tr></thead><tbody>"+("<tr><td></td><td></td><td></td></tr>").repeat(6)+"</tbody></table>"];
+  }else if(kind==="Book Show & Tell"){
+    content=[heading(kind)+"<p>Title ____________________　Author ____________________</p><p>What did you think about your book? Write five sentences. Practise sharing them aloud.</p>"+(options.starters?"<p>I chose …　 I noticed …　 I think …　 My favourite …　 I recommend …</p>":"")+lines(5)];
+  }else if(kind==="Book Report"){
+    const questions=options.nonfiction?["What is the main idea?","Which two facts helped you understand it?"]:["Who is the story about?","What changed from the beginning to the end?"];
+    content=Array.from({length:2},()=>heading(kind)+"<p>Title ____________________　Author ____________________</p>"+questions.map(q=>"<p>"+q+"</p>"+lines(2)).join(""));
+  }else return;
+  ltPrintDoc(kind,"A4",content.map(p=>'<section class="sh-page">'+p+'</section>'),
+    "@page{size:A4 portrait}header{text-align:right}h3{text-align:center;color:#a71919;font-weight:bold}h1{text-align:center;color:black}.fw-line{height:16mm;border-bottom:1px solid black}table{width:100%;border-collapse:collapse}th,td{border:1px solid black}td{height:24mm}td:first-child{width:20%}");
+}
+</script>
 <script id="weekly-print-code">
 /* ClassDesk weekly printing. Only explicit assignment/default actions persist student choices. */
 function weeklyDuplex(pages) {
@@ -20467,7 +21003,12 @@ async function weeklyData(method,key,value) {
     transaction.onabort=()=>reject(transaction.error||Error("Storage unavailable"));
   });
 }
-function openWeeklyPrint() {
+function weeklyPrintPages(pages,title){
+    const blocks=pages.map(p=>'<section class="sh-page">'+(p?'<img alt="'+escapeAttr(p.title)+'" src="'+p.image+'">':'')+'</section>');
+    ltPrintDoc(escapeAttr(title),"A4 · 100% · "+flowLang("long-edge duplex","양면 긴쪽 넘김"),blocks,
+      "@page{size:A4;margin:0}.paper{padding:0}.sh-page{width:210mm;height:297mm;margin:0;padding:0;overflow:hidden}.sh-page img{display:block;width:100%;height:100%}");
+  }
+function openWeeklyPrint(context=null) {
   document.getElementById("weekly-print-dialog")?.remove();
   const dialog=document.createElement("dialog"), korean=LANG==="ko";
   const t=(en,ko)=>korean?ko:en;
@@ -20490,11 +21031,12 @@ function openWeeklyPrint() {
   button(heading,t("Close","닫기"),()=>dialog.close());
   dialog.addEventListener("close",()=>dialog.remove(),{once:true});
   const week=select(dialog,t("Curriculum week","커리큘럼 주차"));
-  for(const row of currOrdered().filter(currBaseFilter())) week.add(new Option([row.year,row.month,row.week,row.topic].filter(Boolean).join(" · "),row.id));
+  for(const row of currOrdered().filter(context ? r=>r.id===context.week : currBaseFilter())) week.add(new Option([row.year,row.month,row.week,row.topic].filter(Boolean).join(" · "),row.id));
   const who=select(dialog,t("Student / common pack","학생 / 공통 자료"));
   for(const g of ["AB","C","DE"])who.add(new Option(g+" · "+t("common","공통"),"base:"+g));
   for(const s of students.filter(onPlan))who.add(new Option(s.name||s.k||s.id,"student:"+s.id));
   if(currViewStudent())who.value="student:"+currViewStudent().id;
+  if(context){week.value=context.week;who.value="student:"+context.sid;week.disabled=who.disabled=true;}
   const fileLabel=el("label",dialog,t("Link a weekly .classdesk.json file","이 주차에 사용할 .classdesk.json 파일"));
   const input=el("input",fileLabel);input.type="file";input.accept=".json";
   const fields=el("div",dialog),summary=el("div",dialog),message=el("p",dialog);
@@ -20511,7 +21053,8 @@ function openWeeklyPrint() {
     if(!s&&!who.value.startsWith("base:"))throw Error(t("Select a student.","학생을 선택하세요."));
     const enabled=purposes.filter(x=>x.input.checked).map(x=>x.key);
     const levels=Object.fromEntries(choices.map(({skill,input})=>[skill,input.value==="auto"?(s?lvSet(lvApplied(s,skill)).toUpperCase():who.value.slice(5)):input.value]));
-    const pages=weeklyPlan(pack,levels,enabled);
+    const vocabularyOnly=fields.querySelector("[data-purpose]")?.value==="vocabulary";
+    const pages=weeklyPlan(vocabularyOnly?{...pack,pages:pack.pages.filter(p=>p.skill==="vocabulary")}:pack,levels,enabled);
     if(!pages.length)throw Error(t("Select at least one page.","한 쪽 이상 선택하세요."));
     return {pages,enabled,levels};
   }
@@ -20521,11 +21064,6 @@ function openWeeklyPrint() {
       const {pages}=chosen();el("strong",summary,pack.topic+" · "+pack.version+" · "+pages.length+t(" pages / ","쪽 / ")+pages.length/2+t(" sheets","장"));
       const list=el("ol",summary);for(const p of pages)el("li",list,p?p.level+" · "+p.title:t("Blank reverse","빈 뒷면"));
     }catch(e){message.textContent=e.message;}
-  }
-  function print(pages,title){
-    const blocks=pages.map(p=>'<section class="sh-page">'+(p?'<img alt="'+escapeAttr(p.title)+'" src="'+p.image+'">':'')+'</section>');
-    ltPrintDoc(escapeAttr(title),"A4 · 100% · "+t("long-edge duplex","양면 긴쪽 넘김"),blocks,
-      "@page{size:A4;margin:0}.paper{padding:0}.sh-page{width:210mm;height:297mm;margin:0;padding:0;overflow:hidden}.sh-page img{display:block;width:100%;height:100%}");
   }
   async function refresh(){
     const seq=++generation;pack=null;choices=[];purposes=[];snapshots=[];fields.replaceChildren();history.replaceChildren();summary.replaceChildren();message.textContent="";
@@ -20549,10 +21087,14 @@ function openWeeklyPrint() {
       menu.value=defaults?.levels?.[skill]||"auto";if(menu.selectedIndex<0)menu.value="auto";
       choices.push({skill,input:menu});
     }
+    const modes={all:["study","classwork","homework","cards","assessment"],classwork:["classwork"],homework:["homework"],vocabulary:["study"],assessment:["assessment"],cards:["cards"]};
+    const preset=select(fields,t("Print purpose","출력 목적"));preset.dataset.purpose="1";
+    for(const [k,label] of [["custom",t("Custom selection","직접 선택")],["all",t("All","전체")],["classwork",t("Classwork only","수업용")],["homework",t("Homework only","숙제만")],["vocabulary",t("Vocabulary study","어휘 학습")],["assessment",t("Assessment / dictation","평가 / 받아쓰기")],["cards",t("Activity cards","활동 카드")]])preset.add(new Option(label,k));
+    preset.onchange=()=>{if(modes[preset.value])for(const p of purposes)p.input.checked=modes[preset.value].includes(p.key);preview();};
     for(const key of new Set(scope.map(p=>p.purpose))){
       const label=el("label",fields),box=el("input",label);box.type="checkbox";box.style.width="auto";
       box.checked=!defaults?.excluded?.includes(key);label.append(" "+(korean?{classwork:"수업",study:"학습",homework:"숙제",cards:"오리기",assessment:"평가"}[key]:key)+" ");
-      purposes.push({key,input:box});
+      box.onchange=()=>{preset.value="custom";};purposes.push({key,input:box});
     }
     preview();
   }
@@ -20572,7 +21114,7 @@ function openWeeklyPrint() {
       if (linked && current()) reload();
     }catch(e){if(current())message.textContent=e.message;}
   };
-  button(controls,t("Preview / save PDF","미리보기 / PDF 저장"),()=>print(chosen().pages,pack.topic));
+  button(controls,t("Preview / save PDF","미리보기 / PDF 저장"),()=>weeklyPrintPages(chosen().pages,pack.topic));
   button(controls,t("Save student defaults","학생 기본값 저장"),()=>{
     const {enabled}=chosen(),s=currentStudent();if(!s)throw Error(t("Select a student.","학생을 선택하세요."));
     const old=s.weeklyPrintDefaults;
@@ -20584,12 +21126,13 @@ function openWeeklyPrint() {
     batch.set(JSON.stringify([week.value,who.value]),{name:who.selectedOptions[0].textContent,pages:chosen().pages});
     let next=1;batchInfo.textContent=[...batch.values()].map(x=>{const first=next;next+=x.pages.length;return x.name+" · "+first+"–"+(next-1);}).join(" / ");
   });
-  button(controls,t("Print batch","목록 함께 인쇄"),()=>{if(batch.size)print([...batch.values()].flatMap(x=>x.pages),"Weekly packs");});
+  button(controls,t("Print batch","목록 함께 인쇄"),()=>{if(batch.size)weeklyPrintPages([...batch.values()].flatMap(x=>x.pages),"Weekly packs");});
   button(controls,t("Record assignment","배부 기록 저장"),async()=>{
     const {pages,levels}=chosen();if(!currentStudent())throw Error(t("Select a student.","학생을 선택하세요."));
     const words=pages.some(p=>p?.skill==="vocabulary")?(pack.words[levels.vocabulary]||[]):[];
     const assigned=words.length&&confirm(t("Assign these words for future dictation?","다음 받아쓰기 범위로 이 단어를 배부할까요?")+"\n"+words.join(" · "))?words:[];
     await weeklyData("put",[owner,"assignment",who.value,Date.now(),crypto.randomUUID()],{week:week.value,hash,ids:pages.map(p=>p?.id??null),words:assigned});
+    if(active()&&context?.onAssigned)await context.onAssigned();
     reload();
   });
   async function saved(){
@@ -20597,7 +21140,7 @@ function openWeeklyPrint() {
     const snap=await weeklyData("get",key),source=await weeklyData("get",[owner,"pack",snap.hash]);if(!active()||generation!==seq)throw Error("Selection changed");
     return {snap,source};
   }
-  button(dialog,t("Reprint","다시 인쇄"),async()=>{const {snap,source}=await saved();const lookup=new Map(source.pages.map(p=>[p.id,p]));print(snap.ids.map(id=>id===null?null:lookup.get(id)),source.topic);});
+  button(dialog,t("Reprint","다시 인쇄"),async()=>{const {snap,source}=await saved();const lookup=new Map(source.pages.map(p=>[p.id,p]));weeklyPrintPages(snap.ids.map(id=>id===null?null:lookup.get(id)),source.topic);});
   button(dialog,t("Assigned-word dictation","배부 단어 받아쓰기"),async()=>{
     const {snap}=await saved();if(!snap.words.length)throw Error(t("No assigned words.","배부한 단어가 없습니다."));
     const pages=[];for(let i=0;i<snap.words.length;i+=12) pages.push('<section class="sh-page"><header>Name __________________　 Date ____________</header><h3>ASSESSMENT</h3><h1>WORD DICTATION</h1>'+snap.words.slice(i,i+12).map((_,n)=>"<p>"+(i+n+1)+". __________________________________</p>").join("")+"</section>");

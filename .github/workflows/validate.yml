@@ -23,4 +23,4 @@ jobs:
         with:
           node-version: "20"
       - run: node .github/scripts/validate.mjs
-      - run: node --test .github/scripts/weekly-print.test.mjs
+      - run: node --test .github/scripts/*.test.mjs
