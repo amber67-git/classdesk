@@ -140,7 +140,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--txt);font-size:13p
 .sc:has(.sc-eye) .sc-lbl{padding-right:24px}
 .sc{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rl);padding:14px 16px;position:relative;overflow:hidden;box-shadow:var(--sh)}
 .sc::before{content:"";position:absolute;top:0;left:0;right:0;height:3px}
-.sc.grn::before{background:var(--grn)}.sc.blu::before{background:var(--blu)}.sc.amb::before{background:var(--amb)}.sc.red::before{background:var(--red)}.sc.gry::before{background:var(--txt3)}
+.sc.grn::before{background:var(--grn)}.sc.blu::before{background:var(--blu)}.sc.amb::before{background:var(--amb)}.sc.red::before{background:var(--red)}.sc.pur::before{background:var(--pur)}.sc.gry::before{background:var(--txt3)}
 .sc-lbl{font-size:10px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px}
 .sc-val{font-size:22px;font-weight:700;color:var(--txt);font-family:var(--mono);line-height:1;white-space:nowrap}
 .sc-val.sm{font-size:17px}
@@ -1145,7 +1145,26 @@ textarea{height:auto;padding:8px 10px;resize:vertical}
 .dash-total-v{display:inline-flex;flex-wrap:wrap;gap:4px 6px;align-items:baseline}.dash-total-v b{font-size:var(--fs-md);font-variant-numeric:tabular-nums}.dash-total-v span{color:var(--txt3)}
 .dash-total-s{color:var(--txt3);font-size:var(--fs-xs);margin-left:auto}
 .dash-total:has(.dash-total-go){padding:0;border:0;background:none;box-shadow:none}
-.dash-total-go{border:1px dashed var(--bdr2);background:none;border-radius:var(--rl);padding:8px 12px;color:var(--txt2);font:inherit;font-size:var(--fs-sm);cursor:pointer;width:100%;text-align:left}.dash-total-go:hover{color:var(--grn-t);border-color:var(--grn)}.sw.gch-sw{white-space:normal;align-items:flex-start;max-width:100%}.gch-sw .sw-track{margin-top:1px}
+.dash-total-go{border:1px dashed var(--bdr2);background:none;border-radius:var(--rl);padding:8px 12px;color:var(--txt2);font:inherit;font-size:var(--fs-sm);cursor:pointer;width:100%;text-align:left}.dash-total-go:hover{color:var(--grn-t);border-color:var(--grn)}/* v205 trend charts (Reports → Calendar history) */
+.tr-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.tr-chart{margin-top:12px}
+.tr-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px}
+.tr-read{font-size:12px;color:var(--txt2);font-variant-numeric:tabular-nums}
+.tr-scroll{overflow-x:auto;margin-top:6px}
+.tr-in{min-width:calc(var(--n) * 12px)}
+.tr-plot{position:relative;display:flex;align-items:stretch;gap:2px;height:160px;border-bottom:1px solid var(--bdr2);padding-top:16px}
+.tr-axis{display:flex;gap:2px;height:16px;padding-top:3px}
+.tr-axis span{flex:1 1 0;min-width:10px;font-size:10px;line-height:1;color:var(--txt3);white-space:nowrap;overflow:visible}
+.tr-few .tr-plot,.tr-few .tr-axis{gap:10px}.tr-few .tr-axis span{text-align:center}
+.tr-avg{position:absolute;left:0;right:0;border-top:1px dashed var(--txt3);opacity:.7;pointer-events:none}
+.tr-col{flex:1 1 0;min-width:10px;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch}
+.tr-bar{display:block;width:100%;border:0;padding:0;margin:0;border-radius:4px 4px 0 0;cursor:pointer;min-height:0}
+.tr-bar:hover,.tr-bar:focus-visible{filter:brightness(1.15);outline:2px solid var(--txt3);outline-offset:1px}
+.tr-v{font-size:11px;color:var(--txt2);text-align:center;white-space:nowrap;margin-bottom:2px;font-variant-numeric:tabular-nums}
+.gch-skip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px;font-size:12px;color:var(--txt2)}
+.gch-skip input{flex:1 1 200px;min-width:0;max-width:420px}
+.gch-bt{margin-top:10px;font-size:12px}.gch-bt summary{cursor:pointer;color:var(--txt2)}
+.sw.gch-sw{white-space:normal;align-items:flex-start;max-width:100%}.gch-sw .sw-track{margin-top:1px}
 @media(min-width:641px) and (max-width:1100px){#rp-count{display:none}}
 .fbar input[type=text],.fbar input[type=search]{width:280px!important;flex:none!important;min-width:0!important;max-width:none!important}
 .fbar .btn{height:34px;min-height:0;padding:0 12px;font-size:12px;line-height:1.2}
@@ -2571,7 +2590,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>I deleted something and it came back moments later</dt><dd>An old-version bug, fixed in the current version. If it still happens, check whether another device has an old version of the file open — every device should use the same up-to-date address (amber67-git.github.io/classdesk).</dd>
           <dt>I deleted something by mistake</dt><dd>Right after deleting, an <b>Undo</b> button appears at the bottom for 6 seconds. If you missed it, you can recover by Importing a backup file.</dd>
           <dt>How do I put ClassDesk on my phone/tablet home screen?</dt><dd>Open the ClassDesk address, then — <b>Android (Chrome):</b> menu ⋮ → <b>Add to home screen</b> (or <b>Install app</b>). <b>iPhone/iPad (Safari):</b> Share button → <b>Add to Home Screen</b>. It then opens full-screen like an app, and still opens without internet. On <b>iPhone/iPad</b> the home-screen app gets its own storage, separate from Safari (on Android it shares Chrome's). Signing in brings back only what is in the cloud; anything you entered in Safari without being signed in stays there, so Export it in Safari (Settings → Backup → Export) and Import it in the home-screen app. If the new app shows the sample students (e.g. a Friday class for a student who moved to Thursday) and no payment marks, it simply isn't signed in yet: <b>sign in once inside it</b> (Settings → Account) and your cloud data replaces the samples. <b>Android says "This app is already installed" but ClassDesk is not on the phone (or "Could not open app")?</b> Android Chrome currently installs only one web app per site address (a known Chrome bug), and ClassDesk shares amber67-git.github.io with the owner's other apps, so another app from that address is installed. Type <code>chrome://webapks</code> in Chrome to see which. First Export a backup (Settings → Backup → Export). Then remove that app (phone Settings → Apps → that app → Uninstall) — if Chrome offers to delete site data or storage, say no: that would erase ClassDesk's data too. Then install ClassDesk from Chrome. StudyDesk moved to its own address (amber-studydesk.netlify.app) on Nov 4, 2026, so a StudyDesk installed from there no longer gets in the way. iPhone/iPad and ClassDesk in a PC browser tab are not affected. An app installed on a PC before v116 keeps working but stops getting icon/name updates; to refresh it, Export a backup, remove it (Chrome: chrome://apps → right-click ClassDesk → Remove, leaving "Also clear data from Chrome" unticked) and install again.</dd>
-          <dt>A parent paid less last month — does the rest show this month?</dt><dd>Yes (v201). Payments → Summary adds what is still unpaid from earlier months to this month's <b>Remaining</b> and shows the months on a red line under it; tap a month to open it. <b>Request payment</b> bills those lessons together with this month, and <b>All paid</b> settles them together. If the money for the old month already came in, open that month and mark its lessons paid — the carried amount disappears. Months before the student's first saved lesson, and anything more than 12 months back, are not carried.</dd>
+          <dt>A parent paid less last month — does the rest show this month?</dt><dd>Yes (v201). Payments → Summary adds what is still unpaid from earlier months to this month's <b>Remaining</b> and shows the months on a red line under it; tap a month to open it. <b>Request payment</b> bills those lessons together with this month, and <b>All paid</b> settles them together. If the money for the old month already came in, open that month and mark its lessons paid — the carried amount disappears. Months before the student's first saved lesson, months not over yet, and anything more than 12 months back, are not carried.</dd>
           <dt>Does anything remind me about fees that never arrived?</dt><dd>Yes. Last month's fees are expected by the <b>10th of this month</b>; from the <b>11th</b> on, if any of them are still outstanding, a popup lists who owes how much when you open the app, and it comes back <b>every 5 days</b> until you mark the money as received. Only the month immediately before the current one is checked, so it stops on its own when the month rolls over. On phones and tablets the names and amounts are left out of the popup — the same privacy rule the Dashboard and the Payments PIN follow — and "Open Payments" takes you straight to that month. The 5-day pause is remembered per device, so dismissing it on the PC doesn't silence the tablet.</dd>
           <dt>Why are the amounts on the Dashboard hidden (₩ •••••)?</dt><dd>Privacy — so students can't see tuition or who hasn't paid. Tap the small <b>eye icon</b> in the "Expected (month)" card to reveal amounts and Paid/Unpaid badges. On phones and tablets they are hidden again every time you leave and reopen the app. On a PC they're shown by default, and your Show/Hide choice is remembered — unless a <b>Payments PIN</b> is set and that PC is not marked as your own device: there they are hidden every time the app is opened, and showing them asks for the PIN.</dd>
           <dt>Can I lock the Payments and Reports pages?</dt><dd>Yes — Settings → Account → <b>Payments PIN</b>. Once set, <b>every device</b> — computers as well as tablets and phones — asks for the PIN before <b>Payments</b> or <b>Reports</b> opens or hidden amounts on the Dashboard are revealed; the pages lock again the moment you leave them or put the app away, and the Dashboard starts with its amounts hidden. The PIN is shared by every device signed in with your account, so it also protects the app when you open it on someone else's computer. On a device nobody else uses you can turn on <b>This is my own device — never ask here</b> (it needs the PIN). Until v192 computers never asked; a computer you had marked as yours before still does not — turn that switch off there if it should ask.</dd>
@@ -2592,6 +2611,13 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>What's new — recent changes</h3>
         <p>Newest first. Only changes that affect how you use the app are listed. The version you are running is shown at the bottom of the sidebar; if it is older than the top entry here, close the app fully and open it again.</p>
         <dl>
+          <dt>v209 · 2026-12-05</dt><dd><b>Calendar history: preparation time, apart from the hours taught.</b> Entries for the work around lessons — preparing, materials and printing, lesson notes, reports, level tests, homework and feedback, curriculum, buying books, observing a class, talks with parents, billing, paying and settling fees, working on the app — are counted as <b>Preparation</b>, whatever their colour, never as lessons ("+피드백" at the end of a lesson's title stays part of the lesson). A new card shows it with the total with lessons, a purple chart shows it by month or year, and the Dashboard line reads "… · N hrs preparing (N hrs in all)". The list "Counted as preparation" shows which entries were taken. Only what is in the calendar is counted. Read the calendar again to see it.</dd>
+          <dt>v208 · 2026-12-05</dt><dd><b>Payments: months before you kept fees in ClassDesk are not carried.</b> A month in which no payment at all is marked — for any student — is a month from before the app was used for fees, not a debt. The carry now skips those months: only months where you marked payments, and this student's lessons are still unpaid, are carried. Until you mark the first payment of all, every past month is carried as before (up to 12 months), so a new workspace still sees last month's unpaid lessons. (In v201–v207, saved lessons of those early months showed as a large carried amount.)</dd>
+          <dt>v207 · 2026-12-05</dt><dd><b>Calendar history: short titles of early lessons, and each child in a shared entry.</b> With the title switch on, an entry also counts when its title is an area and a child's name (“송파 도담”, “마포 하늘 바다”, “헌릉 누리, 사진X”), or a name or a place alone that comes back three times or more (“도담” every week, “하남 위례”) — between 7:00 and 22:00, half an hour to four hours. An everyday word in the title (산책, 병원, 운동, 카페…) keeps it out; a station or a clinic is not a name. An entry naming two children (“하늘 바다”, “솔(Sol),별(Byul)”) counts one lesson and two students. Read the calendar again to see the new figures.</dd>
+          <dt>v206 · 2026-12-05</dt><dd><b>Calendar history: one lesson for entries at the same time, one student per child's name.</b> An entry written over a lesson at the same date and start time (“도담 첫 수업” over “[도담/Dodam] boy/6 …”) is now counted once — its longest length, not twice. A child's name is read without the lesson words around it (첫 수업, 개인 수업, 보강, lesson, class), and “[도담/Dodam]” or “[정기]도담(Dodam)/6/…” tells it Dodam is the same child, so one child is no longer split into several students. Different names are still different students. Read the calendar again to see the new figures.</dd>
+          <dt>v205 · 2026-12-05</dt><dd><b>Reports → Calendar history: a trend of hours and fees, by month or by year.</b> Two bar charts under <b>Trend</b>: <b>Hours taught</b> (every lesson in the calendar, from its last read) and <b>Lesson fees</b> (the expected fees of the lessons recorded in ClassDesk, as on Payments, plus other income — months before ClassDesk have no fees). Switch between <b>By month</b> and <b>By year</b>; the dashed line is the average (the month or year still running is left out of it). Tap or point at a bar to read its figures — month, hours and lessons, or expected and collected. On a phone the charts scroll sideways together and open on the latest month. The hours are kept as monthly numbers after a read, so the chart is there the next time without reading the calendar again.</dd>
+          <dt>v204 · 2026-12-05</dt><dd><b>Calendar history: lessons found by their title, and classes you take left out.</b> With the switch "count entries … whose title is written like a lesson" on, an entry of any colour now counts when its title has a student's name (between 7:00 and 22:00), 째깍/자란다/맘시터, 개인 수업, 과외, 레슨 or 수업, an age (6세, 7살, 6yo), 남/여 or boy/girl between slashes, months of English (14개월, 3 months), or a school (영유, 유치원, 국제학교, 초2, kindergarten). Entries about a lesson rather than the lesson — 준비, 자료, 프린트, 노트, 교재, 커리큘럼, 청구, 입금, 결제 — are never counted, whatever their colour. A new field <b>Never count titles containing</b> holds words to leave out; it starts with "랭디" (classes you take). Under it, <b>Counted by their title, not their colour</b> lists those entries so you can check them. The total at the top of the Dashboard follows the next time Calendar history is opened.</dd>
+          <dt>v203 · 2026-12-05</dt><dd><b>Payments: classes still to come are never carried over.</b> In v201, opening a later month in Payments carried every saved class of the months in between — classes not yet taught — so <b>Request payment</b> could list half a year of lessons at once. Now only months that are already over are carried: seen from a later month, the carry stops before the current month. In the Korean payment message a class that is not a whole or half hour reads in minutes ("45분" instead of "0.8시간").</dd>
           <dt>v202 · 2026-12-05</dt><dd>Curriculum → Weekly print. Import a private pack for a week, choose a common set or student, and preview before printing. Save assignments separately for reprints on this device.</dd>
           <dt>v201 · 2026-12-04</dt><dd><b>Payments: what is still unpaid from earlier months carries into the next month.</b> In <b>Payments → Summary</b>, a student who still owes for an earlier month now shows it on this month's card: <b>Remaining</b> is this month plus what is carried, and a red line underneath says how much is carried and from which months (tap a month to open it). The Summary's <b>Remaining</b> includes it too, with "incl. … carried over" underneath; <b>Expected</b> and <b>Collected</b> stay this month only. <b>Request payment</b> puts the carried lessons on the same message (e.g. "11~12월", every unpaid date, one total), and <b>All paid</b> marks them paid together with this month after showing the months and the amount. Nothing is stored — it is worked out from the lesson marks each time, so marking an old lesson paid clears it at once. Only months from the student's first saved lesson count, at most 12 months back; a lesson left half paid ("partial") carries its other half. An archived student stays in the list while something is still owed.</dd>
           <dt>v200 · 2026-12-04</dt><dd><b>Reports: every lesson you have taught — Calendar history, and lessons of deleted students.</b> <b>Calendar history</b> is a new tab of Reports. Press <b>Read the calendar</b> and the app reads your whole Google Calendar (with the same Google sign-in as the Classes comparison, read-only), year by year back to the first entry, and counts up to yesterday: how many <b>students</b> you have taught, how many <b>lessons</b>, how many <b>hours</b> (by the length of each entry), since when, and the same by year; the list of students shows each one's lessons, hours and first and last date. Lessons from before ClassDesk are in it too. Which entries are lessons: the lesson colours of Settings at first; every colour found in the calendar is listed with a few of its titles, so a colour you used in earlier years can be ticked. With the box on, an entry of any colour whose title is written like a lesson ("[정기]…", "name/6세/여", "Ella 1.5hr") counts as well. Talks, calls and level tests never count. An entry that names a student of your list goes to that student; any other goes to the name its title starts with, and all entries of one repeating event to the same name. <b>The totals stay at the top of the Dashboard</b> ("Taught so far: … students · … lessons · … hrs", with the day of the read) — only these numbers and your colour choices are kept; titles and names are not. <b>Students tab:</b> lessons of a student you deleted were left out until now; they are in the totals now, in a row of their own.</dd>
@@ -2691,7 +2717,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <!-- Maintainers: every release that changes how the app is used adds a line under "What's new" above
              and sets the version below to APP_VERSION. validate.mjs fails when the two drift apart. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          Guide written against version: <b>v202</b> · FAQ current as of: <b>2026-12-05</b><br/>
+          Guide written against version: <b>v209</b> · FAQ current as of: <b>2026-12-05</b><br/>
           (Each release that changes how the app is used adds a "What's new" line and updates this version)
         </p>
 
@@ -2865,7 +2891,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>지운 것이 잠시 뒤에 다시 나타나요</dt><dd>옛 버전의 버그로, 지금 버전에서는 고쳐졌습니다. 그래도 생긴다면 다른 기기에서 옛 버전 파일이 열려 있는지 확인하세요 — 모든 기기가 같은 최신 주소(amber67-git.github.io/classdesk)를 써야 합니다.</dd>
           <dt>실수로 지웠어요</dt><dd>지운 직후 화면 아래에 <b>되돌리기</b> 버튼이 6초 동안 나타납니다. 놓쳤다면 백업 파일을 가져오기해서 되살릴 수 있습니다.</dd>
           <dt>휴대폰·태블릿 홈 화면에 ClassDesk를 두려면요?</dt><dd>ClassDesk 주소를 연 다음 — <b>안드로이드(Chrome):</b> 메뉴 ⋮ → <b>홈 화면에 추가</b>(또는 <b>앱 설치</b>). <b>아이폰/아이패드(Safari):</b> 공유 버튼 → <b>홈 화면에 추가</b>. 그러면 앱처럼 전체 화면으로 열리고, 인터넷 없이도 열립니다. <b>아이폰/아이패드</b>에서는 홈 화면 앱이 Safari와 따로 저장 공간을 씁니다(안드로이드는 Chrome과 같이 씁니다). 로그인하면 클라우드에 있는 내용만 돌아오므로, 로그인하지 않은 채 Safari에서 입력한 내용은 Safari에서 내보내기(설정 → 백업 → 내보내기)한 뒤 홈 화면 앱에서 가져오기하세요. 새 앱에 예시 학생(예: 목요일로 옮긴 학생의 금요일 수업)이 보이고 수업료 표시가 없다면 아직 로그인하지 않은 것뿐입니다: <b>그 앱 안에서 한 번 로그인</b>(설정 → 계정)하면 클라우드 데이터가 예시를 대신합니다. <b>안드로이드에서 "이미 설치된 앱입니다"라는데 휴대폰에 ClassDesk가 없거나 "앱을 열 수 없습니다"가 나온다면?</b> 안드로이드 Chrome은 지금 사이트 주소 하나에 웹 앱 하나만 설치하는데(알려진 Chrome 버그), ClassDesk는 amber67-git.github.io를 운영자의 다른 앱과 함께 쓰기 때문에 그 주소의 다른 앱이 설치되어 있는 것입니다. Chrome에 <code>chrome://webapks</code>를 입력하면 어떤 앱인지 볼 수 있습니다. 먼저 백업을 내보내세요(설정 → 백업 → 내보내기). 그다음 그 앱을 삭제합니다(휴대폰 설정 → 애플리케이션 → 그 앱 → 삭제). Chrome이 사이트 데이터나 저장공간도 지울지 물으면 아니요를 누르세요 — 그러면 ClassDesk 데이터도 지워집니다. 그런 다음 Chrome에서 ClassDesk를 설치하세요. StudyDesk는 2026년 11월 4일에 자기 주소(amber-studydesk.netlify.app)로 옮겼으므로, 그 주소에서 설치한 StudyDesk는 더 이상 방해하지 않습니다. 아이폰/아이패드와 PC 브라우저 탭의 ClassDesk는 영향이 없습니다. v116 전에 PC에 설치한 앱은 계속 동작하지만 아이콘·이름이 더 이상 갱신되지 않습니다. 새로 고치려면 백업을 내보내고, 앱을 제거한 뒤(Chrome: chrome://apps → ClassDesk 오른쪽 클릭 → 삭제, "Chrome에서 데이터도 삭제"는 체크하지 않음) 다시 설치하세요.</dd>
-          <dt>지난달에 덜 받은 수업료가 이번 달에 나오나요?</dt><dd>네(v201). 수업료 → 요약에서 이전 달에 남은 미수금이 이번 달 <b>미수금</b>에 더해지고, 아래 빨간 줄에 어느 달 것인지 나옵니다. 달을 누르면 그 달로 이동합니다. <b>수업료 안내</b>는 그 수업까지 이번 달과 함께 안내하고, <b>모두 납부</b>는 함께 납부로 표시합니다. 지난달 돈을 이미 받았다면 그 달로 가서 수업을 납부로 바꾸면 이월 금액이 사라집니다. 학생의 첫 수업 기록 이전 달과 12개월보다 오래된 달은 넘어오지 않습니다.</dd>
+          <dt>지난달에 덜 받은 수업료가 이번 달에 나오나요?</dt><dd>네(v201). 수업료 → 요약에서 이전 달에 남은 미수금이 이번 달 <b>미수금</b>에 더해지고, 아래 빨간 줄에 어느 달 것인지 나옵니다. 달을 누르면 그 달로 이동합니다. <b>수업료 안내</b>는 그 수업까지 이번 달과 함께 안내하고, <b>모두 납부</b>는 함께 납부로 표시합니다. 지난달 돈을 이미 받았다면 그 달로 가서 수업을 납부로 바꾸면 이월 금액이 사라집니다. 학생의 첫 수업 기록 이전 달, 아직 끝나지 않은 달, 12개월보다 오래된 달은 넘어오지 않습니다.</dd>
           <dt>들어오지 않은 수업료를 알려 주나요?</dt><dd>네. 지난달 수업료는 <b>이번 달 10일</b>까지 받는 것으로 봅니다. <b>11일</b>부터 아직 남은 수업료가 있으면 앱을 열 때 누가 얼마를 내야 하는지 팝업으로 알려 주고, 받은 것으로 표시할 때까지 <b>5일마다</b> 다시 나옵니다. 바로 지난달만 확인하므로 달이 바뀌면 저절로 멈춥니다. 휴대폰과 태블릿에서는 팝업에 이름과 금액을 빼고 보여 줍니다 — 대시보드와 수업료 PIN과 같은 개인정보 규칙입니다. "수업료 열기"를 누르면 그 달로 바로 갑니다. 5일 쉬기는 기기마다 따로 기억하므로 PC에서 닫아도 태블릿에서는 다시 나옵니다.</dd>
           <dt>대시보드의 금액이 왜 가려져 있나요 (₩ •••••)?</dt><dd>개인정보 보호 — 학생들이 수업료나 미납 여부를 보지 못하게 하려는 것입니다. "이달 예상 수업료" 카드의 작은 <b>눈 아이콘</b>을 누르면 금액과 납부/미납 표시가 보입니다. 휴대폰과 태블릿에서는 앱을 나갔다 다시 열 때마다 다시 가려집니다. PC에서는 기본으로 보이고, 보이기/가리기 선택을 기억합니다. 다만 <b>수업료 PIN</b>이 있고 내 기기로 표시하지 않은 PC에서는 앱을 열 때마다 가려져 있고, 보려면 PIN을 묻습니다.</dd>
           <dt>수업료와 보고서 화면을 잠글 수 있나요?</dt><dd>네 — 설정 → 계정 → <b>수업료 PIN</b>. 설정하면 태블릿·휴대폰뿐 아니라 컴퓨터까지 <b>모든 기기</b>에서 <b>수업료</b>나 <b>보고서</b> 화면을 열 때, 대시보드의 가려진 금액을 볼 때 PIN을 묻습니다. 화면을 떠나거나 앱을 내려 두면 바로 다시 잠기고, 대시보드는 금액을 가린 채로 시작합니다. PIN은 내 계정으로 로그인한 모든 기기가 함께 쓰므로, 남의 컴퓨터에서 앱을 열었을 때도 보호됩니다. 다른 사람이 쓰지 않는 기기에서는 <b>내 기기입니다 — 여기서는 묻지 않음</b>을 켤 수 있습니다(켤 때 PIN이 필요합니다). v192 전에는 컴퓨터에서 묻지 않았습니다. 전에 내 기기로 표시해 둔 컴퓨터는 지금도 묻지 않으니, 묻게 하려면 그 컴퓨터에서 이 스위치를 끄세요.</dd>
@@ -2884,6 +2910,13 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>새로운 기능 — 최근 변경 사항</h3>
         <p>최신순입니다. 앱을 쓰는 방법이 달라진 변경만 적었습니다. 지금 쓰는 버전은 사이드바 맨 아래에 나옵니다. 여기 맨 위 항목보다 낮다면 앱을 완전히 닫았다가 다시 여세요.</p>
         <dl>
+          <dt>v209 · 2026-12-05</dt><dd><b>캘린더 전체 기록: 수업 시간과 따로 세는 준비 시간.</b> 수업 주변의 일 — 수업 준비, 자료·프린트, 수업노트, 리포트, 레벨테스트, 숙제·피드백, 커리큘럼, 교재 구매, 수업 참관, 학부모 상담, 수업료 청구·결제·정산, 앱 작업 — 일정은 색과 상관없이 수업이 아니라 <b>준비 시간</b>으로 셉니다(수업 제목 끝의 "+피드백"은 수업으로 둡니다). 새 카드에 준비 시간과 수업 포함 합계가, 보라색 그래프에 월별·연도별 준비 시간이 나오고, 대시보드 줄에는 "… · 준비 N시간 (합계 N시간)"이 붙습니다. "준비 시간으로 센 일정" 목록에서 어떤 일정이 들어갔는지 볼 수 있습니다. 캘린더에 있는 일정만 셉니다. 캘린더를 다시 읽으면 나옵니다.</dd>
+          <dt>v208 · 2026-12-05</dt><dd><b>수업료: ClassDesk로 수업료를 관리하기 전 달은 이월하지 않습니다.</b> 어느 학생에게도 입금 표시가 하나도 없는 달은 앱으로 수업료를 관리하기 전의 달이지, 미수금이 아닙니다. 이제 이런 달은 이월에서 빠지고, 입금 표시를 하던 달 중에 이 학생의 수업이 아직 미납인 달만 이월됩니다. 처음으로 입금 표시를 하기 전까지는 전처럼 지난 달(최대 12개월)이 모두 이월되어, 새로 시작한 경우에도 지난달 미납이 보입니다. (v201~v207에서는 그 이전 달에 저장된 수업이 큰 이월 금액으로 보였습니다.)</dd>
+          <dt>v207 · 2026-12-05</dt><dd><b>캘린더 전체 기록: 예전의 짧은 수업 제목, 함께 적은 아이들 한 명씩.</b> 제목 스위치를 켜 두면 이제 지역과 아이 이름만 적은 일정(“송파 도담”, “마포 하늘 바다”, “헌릉 누리, 사진X”)과, 이름이나 장소만 적고 세 번 이상 반복된 일정(매주 “도담”, “하남 위례”)도 수업으로 셉니다(7시~22시, 30분~4시간). 제목에 일상 단어(산책, 병원, 운동, 카페 등)가 있으면 세지 않고, 역·병원 이름은 아이 이름으로 보지 않습니다. 아이 둘을 함께 적은 일정(“하늘 바다”, “솔(Sol),별(Byul)”)은 수업 한 번, 학생 두 명입니다. 새 숫자는 캘린더를 다시 읽으면 나옵니다.</dd>
+          <dt>v206 · 2026-12-05</dt><dd><b>캘린더 전체 기록: 같은 시간 일정은 수업 한 번, 아이 이름마다 학생 한 명.</b> 같은 날 같은 시작 시각에 겹쳐 적은 일정(예: “○○ 첫 수업”과 “[○○/영어 이름] 남/6세 …”)은 이제 두 번이 아니라 한 번(더 긴 시간)으로 셉니다. 아이 이름은 앞뒤의 수업 말(첫 수업, 개인 수업, 보강, lesson, class)을 빼고 읽고, “[도담/Dodam]”이나 “[정기]도담(Dodam)/6/…”처럼 적은 일정이 있으면 Dodam도 같은 아이로 봅니다. 그래서 한 아이가 여러 학생으로 나뉘지 않습니다. 이름이 다르면 다른 학생입니다. 새 숫자는 캘린더를 다시 읽으면 나옵니다.</dd>
+          <dt>v205 · 2026-12-05</dt><dd><b>보고서 → 캘린더 전체 기록: 수업 시간과 수업료 추이(월별·연도별).</b> <b>추이</b> 아래 막대그래프 두 개가 생겼습니다. <b>수업 시간 합계</b>는 마지막으로 읽은 캘린더의 모든 수업이고, <b>수업료</b>는 ClassDesk에 기록된 수업의 예상 수업료(수업료 화면과 같은 기준)와 기타 수입입니다. ClassDesk를 쓰기 전 달은 금액이 없습니다. <b>월별</b>·<b>연도별</b>로 바꿔 볼 수 있고, 점선은 평균입니다(아직 진행 중인 이번 달·올해는 평균에서 뺍니다). 막대를 누르거나 마우스를 올리면 그 달의 시간·수업 수, 또는 예상·수납 금액이 나옵니다. 폰에서는 두 그래프가 함께 옆으로 넘어가고, 최근 달부터 보입니다. 캘린더를 한 번 읽으면 월별 숫자가 저장되어, 다음부터는 다시 읽지 않아도 그래프가 나옵니다.</dd>
+          <dt>v204 · 2026-12-05</dt><dd><b>캘린더 전체 기록: 제목으로 수업 찾기, 직접 들은 수업 빼기.</b> "제목이 수업 형식인 일정도 세기"를 켜 두면, 색과 상관없이 제목에 다음이 있는 일정을 수업으로 셉니다: 학생 이름(7시~22시 일정), 째깍/자란다/맘시터, 개인 수업, 과외, 레슨, 수업, 나이(6세, 7살, 6yo), 슬래시 사이의 남/여·boy/girl, 영어 개월 수(14개월, 3 months), 유치원 이름(영유, 유치원, 국제학교, 초2, kindergarten). 수업 자체가 아니라 수업에 관한 일정(준비, 자료, 프린트, 노트, 교재, 커리큘럼, 청구, 입금, 결제)은 색과 상관없이 세지 않습니다. <b>이 말이 들어간 제목은 세지 않기</b> 칸이 생겼고, 처음에는 "랭디"(직접 들으신 수업)가 들어 있습니다. 그 아래 <b>색이 아니라 제목으로 센 일정</b> 목록에서 어떤 일정이 들어갔는지 확인할 수 있습니다. 대시보드 맨 위 합계는 캘린더 전체 기록을 다시 열면 바뀝니다.</dd>
+          <dt>v203 · 2026-12-05</dt><dd><b>수업료: 아직 하지 않은 수업은 이월되지 않습니다.</b> v201에서는 수업료 화면에서 앞으로의 달을 열면 그 사이 달에 저장된 수업(아직 하지 않은 수업)까지 이월되어, <b>수업료 안내</b>에 몇 달치 수업이 한꺼번에 들어갈 수 있었습니다. 이제는 이미 지난 달만 이월됩니다. 앞으로의 달을 열어도 이번 달 이전까지만 넘어옵니다. 수업료 안내 메시지에서 정시·30분 단위가 아닌 수업은 분으로 나옵니다("0.8시간" 대신 "45분").</dd>
           <dt>v202 · 2026-12-05</dt><dd>커리큘럼 → 주간 자료 인쇄에서 주차별 자료를 불러오고 공통 세트 또는 학생을 선택해 인쇄하세요. 배부 기록을 별도로 저장하면 이 기기에서 다시 인쇄할 수 있습니다.</dd>
           <dt>v201 · 2026-12-04</dt><dd><b>수업료: 지난달까지 남은 미수금이 다음 달로 넘어옵니다.</b> <b>수업료 → 요약</b>에서 이전 달에 덜 낸 학생은 이번 달 카드에 그 금액이 함께 나옵니다. <b>미수금</b>은 이번 달 금액 + 이월 금액이고, 그 아래 빨간 줄에 이월 금액과 어느 달 것인지가 나옵니다(달을 누르면 그 달로 이동). 위쪽 요약의 <b>미수금</b>에도 포함되고 아래에 "이월 … 포함"이 나옵니다. <b>예상</b>과 <b>수납</b>은 그대로 이번 달 것만입니다. <b>수업료 안내</b>는 이월된 수업까지 한 메시지에 넣고("11~12월", 미납 날짜 전부, 합계 하나), <b>모두 납부</b>는 달과 금액을 보여 준 뒤 이월된 수업까지 함께 납부로 표시합니다. 따로 저장하는 것은 없습니다. 수업의 납부 표시로 매번 계산하므로, 지난 수업을 납부로 바꾸면 바로 사라집니다. 학생의 첫 수업 기록이 있는 달부터, 최대 12개월 전까지만 셉니다. 일부 납부한 수업은 나머지 절반이 넘어옵니다. 보관된 학생도 남은 돈이 있는 동안은 목록에 남습니다.</dd>
           <dt>v200 · 2026-12-04</dt><dd><b>보고서: 지금까지 한 모든 수업 — 캘린더 전체 기록, 그리고 삭제한 학생의 수업.</b> 보고서에 <b>캘린더 전체 기록</b> 탭이 생겼습니다. <b>캘린더 읽기</b>를 누르면 구글 캘린더 전체를(수업 화면의 캘린더 비교와 같은 구글 로그인으로, 읽기만) 첫 일정까지 해마다 거슬러 읽고, 어제까지를 셉니다: 가르친 <b>학생 수</b>, <b>수업 횟수</b>, <b>수업 시간</b>(일정 길이 기준), 언제부터인지, 그리고 연도별로. 학생 목록에서는 학생마다 수업 수·시간·처음과 마지막 날짜를 볼 수 있습니다. ClassDesk를 쓰기 전의 수업도 들어갑니다. 어떤 일정을 수업으로 셀지: 처음에는 설정의 수업 색입니다. 캘린더에 있는 색이 모두 일정 제목 몇 개와 함께 나오니, 예전에 다른 색을 쓰셨다면 체크하세요. 체크 상자를 켜 두면 색과 상관없이 제목이 수업 형식인 일정(“[정기]…”, “이름/6세/여”, “Ella 1.5hr”)도 셉니다. 상담·전화·레벨테스트는 세지 않습니다. 학생 목록의 이름이 들어 있는 일정은 그 학생으로, 그 밖의 일정은 제목 앞부분의 이름으로 묶고, 반복 일정은 모두 같은 이름으로 묶습니다. <b>합계는 대시보드 맨 위에 계속 보입니다</b>(“지금까지 학생 …명 · 수업 …회 · …시간”, 읽은 날짜와 함께) — 저장하는 것은 이 숫자와 고르신 색뿐이고, 일정 제목과 이름은 저장하지 않습니다. <b>학생 탭:</b> 삭제한 학생의 수업은 지금까지 합계에서 빠졌는데, 이제 따로 한 줄로 나오고 합계에 들어갑니다.</dd>
@@ -2982,7 +3015,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 
         <!-- Maintainers: keep this Korean copy in step with the English one above. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          설명서 기준 버전: <b>v202</b> · 자주 묻는 질문 기준일: <b>2026-12-05</b><br/>
+          설명서 기준 버전: <b>v209</b> · 자주 묻는 질문 기준일: <b>2026-12-05</b><br/>
           (앱 사용 방법이 바뀌는 릴리스마다 "새로운 기능"에 한 줄을 더하고 이 버전을 올립니다)
         </p>
 
@@ -3935,7 +3968,7 @@ const I18N={ko:{
   "Parent note copied!":"학부모 알림을 복사했습니다!","Parent note (copy manually)":"학부모 알림 (직접 복사하세요)",
   "Copied to clipboard":"클립보드에 복사됨","Already copied — paste it wherever you send messages. Shown here so you can double-check it.":"이미 복사되었습니다 — 메시지를 보내는 곳에 붙여 넣으세요. 확인할 수 있도록 여기에 보여 드립니다.",
   // payments
-  "Hours taught":"수업 시간 합계","Other income":"기타 수입","Add an amount that is not a lesson fee":"수업료가 아닌 금액 추가","Payment calendar":"납부 달력","Summary by student":"학생별 요약",
+  "Hours taught":"수업 시간 합계","Preparation":"준비 시간","No full month yet":"아직 끝난 달이 없습니다","No full year yet":"아직 끝난 해가 없습니다","{h} hrs preparing":"준비 {h}시간","{h} hrs in all":"합계 {h}시간","{h} hrs with lessons":"수업 포함 {h}시간","Counted as preparation ({n})":"준비 시간으로 센 일정 ({n})","Other income":"기타 수입","Add an amount that is not a lesson fee":"수업료가 아닌 금액 추가","Payment calendar":"납부 달력","Summary by student":"학생별 요약",
   "No lessons":"수업 없음","lessons · hours":"수업 수 · 시간","Mark every unpaid lesson this month as paid":"이달의 미납 수업을 모두 납부로 표시","All paid":"모두 납부",
   "Undo — mark this month's paid lessons as unpaid again":"되돌리기 — 이달의 납부 수업을 다시 미납으로","Undo paid":"납부 취소","Copy a payment-request message for this student":"이 학생의 수업료 안내 메시지 복사",
   "Request payment":"수업료 안내","{paid} collected of {exp}":"{exp} 중 {paid} 수납","Mark this lesson paid":"이 수업을 납부로 표시",
@@ -4293,7 +4326,7 @@ const I18N={ko:{
   "Printed as an estimate (추정) — the book's own figure is not confirmed: {list}. The book's AR, put in on the Books page, replaces it.":"추정값으로 실림 — 책 자체의 수치는 확인되지 않았습니다: {list}. 도서 화면에 그 책의 AR을 넣으면 그 값으로 바뀝니다.",
   "Open this student's details":"이 학생의 자세히 보기 열기",
   "Levels":"레벨 관리","Overall":"전체","Story comprehension":"이야기 이해","Test result: {lv}":"테스트 결과: {lv}","No test for this skill — set by you.":"이 영역은 테스트가 없습니다 — 직접 설정합니다.","Not assessed yet.":"아직 평가 전입니다.","Set by you.":"직접 설정한 레벨입니다.","The newest test result says something else — look at it again.":"가장 최근 테스트 결과가 다릅니다 — 다시 확인해 주세요.","kept as it is":"그대로 유지","back to the test level":"테스트 레벨로 복원","1 change not saved":"저장 안 된 변경 1건","{n} changes not saved":"저장 안 된 변경 {n}건","Discard":"취소","Save changes":"변경 저장","{n} selected":"{n}명 선택","Set for the selected":"선택한 학생에게 적용","Back to the test level":"테스트 레벨로 복원","Clear the selection":"선택 해제","No student fits.":"조건에 맞는 학생이 없습니다.","Sort by this skill":"이 영역으로 정렬","Select {name}":"{name} 선택","test {lv}":"테스트 {lv}","Search name":"이름 검색","Which students":"학생 범위","Tested students only":"테스트 본 학생만","A tested skill not set":"미설정 영역 있음 (이야기 이해 제외)","Overall (the class level)":"전체(수업 레벨)","Set by you":"직접 설정한 학생","To look at again":"재확인 필요","Show test results":"테스트 결과 함께 보기","Level guide":"레벨 기준","Bring in a CSV":"CSV 불러오기","Each skill shows the newest test result. Press a level to set your own — only what you change is kept, and it is tinted. Nothing is saved until you press Save changes.":"영역마다 가장 최근 테스트 결과가 자동으로 나옵니다. 레벨을 눌러 직접 바꿀 수 있고, 바꾼 칸만 저장되며 연한 색으로 표시됩니다. ‘변경 저장’을 누르기 전에는 저장되지 않습니다.","Step within the level":"세부 레벨","no step":"세부 없음","Press a level to see what it means.":"레벨을 누르면 그 뜻이 나옵니다.","Keep my level":"지금 레벨 유지","Back to the test level ({lv})":"테스트 레벨({lv})로 복원","Take my level away":"설정한 레벨 지우기","Overall is a letter from A to E.":"전체 레벨은 A~E 글자 하나입니다.","Type a level: a letter from A to E, or with a step — C.4.":"레벨을 입력하세요: A~E 글자, 또는 세부 레벨(C.4).","1 level saved":"레벨 1건을 저장했습니다","{n} levels saved":"레벨 {n}건을 저장했습니다","{n} left as they are — changed again since.":"{n}명은 그대로 두었습니다 — 그 뒤에 다시 바뀌었습니다.","No rows were found in the file.":"파일에서 줄을 찾지 못했습니다.","The first line needs a Student (or Student ID) column and at least one skill.":"첫 줄에 Student(또는 Student ID) 열과 영역 열이 하나 이상 있어야 합니다.","That file is too large for a list of levels.":"레벨 목록 파일로는 너무 큽니다.","{n} level(s) from the file are in the table — look them over, then press Save changes.":"파일의 레벨 {n}건을 표에 넣었습니다 — 확인한 뒤 ‘변경 저장’을 누르세요.","Not matched to one student: {list}.":"학생 한 명으로 맞추지 못함: {list}.","Not a level: {list}.":"레벨이 아님: {list}.","What each level means in each skill. These are ClassDesk's own working levels for choosing lesson material — not an official test standard, and not a score.":"영역마다 각 레벨이 뜻하는 내용입니다. 수업 자료를 고르기 위한 ClassDesk 내부 기준이며, 공인 평가 기준이나 점수가 아닙니다.","You have level changes that are not saved.":"저장하지 않은 레벨 변경이 있습니다.",
-  "Calendar history":"캘린더 전체 기록","Calendar history report":"캘린더 전체 기록","Connect Google Calendar first: Settings → Google Calendar → OAuth client ID.":"먼저 구글 캘린더를 연결하세요: 설정 → 구글 캘린더 → OAuth 클라이언트 ID.","Every lesson in your Google Calendar":"구글 캘린더의 모든 수업","Reads the whole calendar, before ClassDesk too, and counts the lessons and the students they were with — up to yesterday. Read-only: nothing in the calendar changes. Only the totals are kept, and shown at the top of the Dashboard; titles and names are not kept, and the list goes when the app is closed. The period above does not apply here.":"캘린더 전체를 읽어(ClassDesk 이전 기록 포함) 어제까지의 수업과 학생 수를 셉니다. 캘린더는 읽기만 하고 바꾸지 않습니다. 합계 숫자만 저장되어 대시보드 맨 위에 계속 보이고, 일정 제목과 이름은 저장하지 않으며 목록은 앱을 닫으면 사라집니다. 위의 기간 선택은 여기에 적용되지 않습니다.","Read again":"다시 읽기","Read the calendar":"캘린더 읽기","{n} of them once":"그중 {n}명은 1회","by name in the calendar":"캘린더의 이름 기준","calendar entries":"캘린더 일정 수","by the length of each entry":"일정 길이 기준","Since":"시작","to {date}":"~ {date}","Which entries are lessons":"어떤 일정을 수업으로 셀지","Tick the colours you used for lessons — older years may have another colour. A few titles of each colour are shown. Talks, calls and level tests are never counted.":"수업에 쓰신 색을 체크하세요 — 예전에는 다른 색을 쓰셨을 수 있습니다. 색마다 일정 제목 몇 개를 보여 드립니다. 상담·전화·레벨테스트는 세지 않습니다.","Also count entries of any colour whose title is written like a lesson (“[정기]…”, “name/6세/여”, “Ella 1.5hr”)":"색과 상관없이 제목이 수업 형식인 일정도 세기 (“[정기]…”, “이름/6세/여”, “Ella 1.5hr”)","Students ({n})":"학생 ({n})","A name not in your student list is the start of the entry's title — two spellings of one child show as two.":"학생 목록에 없는 이름은 일정 제목 앞부분입니다 — 한 아이를 두 가지로 적었다면 두 명으로 나옵니다.","Not linked to a student in the list":"학생 목록과 연결되지 않은 수업","{n} lessons · {h} hrs of students no longer in the list (deleted) are in the totals above.":"목록에 없는 학생(삭제한 학생 등)의 수업 {n}회 · {h}시간이 위 합계에 들어 있습니다.","+{n} not in the list":"목록에 없는 학생 +{n}",
+  "Calendar history":"캘린더 전체 기록","Calendar history report":"캘린더 전체 기록","Connect Google Calendar first: Settings → Google Calendar → OAuth client ID.":"먼저 구글 캘린더를 연결하세요: 설정 → 구글 캘린더 → OAuth 클라이언트 ID.","Every lesson in your Google Calendar":"구글 캘린더의 모든 수업","Reads the whole calendar, before ClassDesk too, and counts the lessons and the students they were with — up to yesterday. Read-only: nothing in the calendar changes. Only the totals are kept, and shown at the top of the Dashboard; titles and names are not kept, and the list goes when the app is closed. The period above does not apply here.":"캘린더 전체를 읽어(ClassDesk 이전 기록 포함) 어제까지의 수업과 학생 수를 셉니다. 캘린더는 읽기만 하고 바꾸지 않습니다. 합계 숫자만 저장되어 대시보드 맨 위에 계속 보이고, 일정 제목과 이름은 저장하지 않으며 목록은 앱을 닫으면 사라집니다. 위의 기간 선택은 여기에 적용되지 않습니다.","Read again":"다시 읽기","Read the calendar":"캘린더 읽기","{n} of them once":"그중 {n}명은 1회","by name in the calendar":"캘린더의 이름 기준","calendar entries":"캘린더 일정 수","by the length of each entry":"일정 길이 기준","Since":"시작","to {date}":"~ {date}","Which entries are lessons":"어떤 일정을 수업으로 셀지","Tick the colours you used for lessons — older years may have another colour. A few titles of each colour are shown. Preparation, reports, level tests, feedback and talks with parents are counted as preparation time, not as lessons; calls are never counted.":"수업에 쓰신 색을 체크하세요 — 예전에는 다른 색을 쓰셨을 수 있습니다. 색마다 일정 제목 몇 개를 보여 드립니다. 준비·리포트·레벨테스트·피드백·상담은 수업이 아니라 준비 시간으로 셉니다. 전화는 세지 않습니다.","Also count entries of any colour whose title is written like a lesson — a student's name, 째깍/자란다, 개인 수업·과외, an age (6세, 6yo), 남/여, months of English (14개월), a school (영유, 유치원), “1.5hr”, an area and a name (송파 도담), or a name or place every week (도담, 하남 위례)":"색과 상관없이 제목이 수업 형식인 일정도 세기 — 학생 이름, 째깍/자란다, 개인 수업·과외, 나이(6세, 6yo), 남/여, 영어 개월 수(14개월), 유치원 이름(영유, 유치원), “1.5hr”, 지역+이름(송파 도담), 매주 반복되는 이름·장소(도담, 하남 위례)","Never count titles containing":"이 말이 들어간 제목은 세지 않기","Trend":"추이","By month":"월별","By year":"연도별","per month":"월평균","per year":"연평균","Lesson fees":"수업료","Average {h} hrs {unit}":"{unit} {h}시간","Average {amt} {unit}":"{unit} {amt}","Read the calendar once to see the hours by month.":"캘린더를 한 번 읽으면 월별 수업 시간이 나옵니다.","Hours: every lesson in the calendar, up to yesterday. Preparation: entries for work around lessons — preparing, materials, reports, level tests, feedback, books, the app. Fees: lessons recorded in ClassDesk (expected, as on Payments) and other income — the months before ClassDesk have none. Tap a bar for its figures.":"시간: 캘린더의 모든 수업(어제까지). 준비: 수업 외 관련 일정(준비, 자료, 리포트, 레벨테스트, 피드백, 교재, 앱 작업). 금액: ClassDesk에 기록된 수업의 예상 수업료(수업료 화면과 같은 기준)와 기타 수입 — ClassDesk를 쓰기 전 달은 금액이 없습니다. 막대를 누르면 숫자가 나옵니다.","e.g. 랭디, 필라테스":"예: 랭디, 필라테스","Counted by their title, not their colour ({n})":"색이 아니라 제목으로 센 일정 ({n})","Students ({n})":"학생 ({n})","A name not in your student list is the child's name the title starts with — “[도담/Dodam] 6세 …”, “도담 첫 수업” and “Dodam 수업” are one child, 도담. Different names are different students. Entries at the same time are one lesson.":"학생 목록에 없는 이름은 일정 제목 앞의 아이 이름입니다 — “[도담/Dodam] 6세 …”, “도담 첫 수업”, “Dodam 수업”은 한 아이(도담)로 셉니다. 이름이 다르면 다른 학생입니다. 같은 시간의 일정은 수업 한 번으로 셉니다.","Not linked to a student in the list":"학생 목록과 연결되지 않은 수업","{n} lessons · {h} hrs of students no longer in the list (deleted) are in the totals above.":"목록에 없는 학생(삭제한 학생 등)의 수업 {n}회 · {h}시간이 위 합계에 들어 있습니다.","+{n} not in the list":"목록에 없는 학생 +{n}",
   "See everything you have taught — read your Google Calendar":"지금까지 가르친 학생 수와 수업 시간 보기 — 구글 캘린더 읽기","Taught so far":"지금까지","Google Calendar, since {since} · read {at}":"구글 캘린더 기준 · {since}부터 · {at} 읽음",
   "Paste report text":"리포트 문구 붙여 넣기","Paste the whole file here":"파일 내용을 통째로 여기에 붙여 넣으세요",
   "Paste ratings":"평가 붙여 넣기","Put in ratings from a list — for example one made from photos of the writing":"목록으로 평가 넣기 — 예: 쓰기 사진을 보고 만든 목록","Check":"확인",
@@ -4930,7 +4963,7 @@ const gs=id=>students.find(s=>s.id===id);
 // the device's own timezone or system clock setting — this app is for a Korea-based class
 // schedule, so dates shouldn't shift depending on where/how the computer is configured.
 // Bumped on every release; rendered bottom-left so the running version is always visible.
-const APP_VERSION="v202";
+const APP_VERSION="v209";
 // Korean (and other IME) typing: the Enter that finishes a syllable arrives as a keydown with
 // isComposing (Safari: keyCode 229). Every Enter-to-save/search handler checks this first so the
 // half-typed word is not saved or searched early.
@@ -5546,15 +5579,24 @@ const CARRY_MAX_MONTHS=12;
 function monthBefore(m){const[y,mo]=m.split("-").map(Number);const d=new Date(y,mo-2,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");}
 function firstLessonMonths(){
   const f={};
-  lessons.forEach(l=>{if(!l||typeof l.date!=="string"||l.status==="deleted")return;const m=l.date.slice(0,7);if(!f[l.sid]||m<f[l.sid])f[l.sid]=m;});
+  const paid=new Set();
+  lessons.forEach(l=>{if(!l||typeof l.date!=="string"||l.status==="deleted")return;const m=l.date.slice(0,7);if(!f[l.sid]||m<f[l.sid])f[l.sid]=m;
+    if(["paid","prepaid","cancelpaid","partial"].includes(l.status))paid.add(m);});
+  // (v208) the months in which any payment was marked, for any student: a month where nothing at all is
+  // marked paid was not being kept in the app yet, so its lessons are not a debt. Before the very first
+  // mark (a new workspace) there is nothing to tell those months apart, so every past month counts as before.
+  Object.defineProperty(f,"_paid",{value:paid,enumerable:false});
   return f;
 }
 function carryM(sid,month,firsts){
-  const first=(firsts||firstLessonMonths())[sid];
+  const F=firsts||firstLessonMonths(),first=F[sid],kept=F._paid;
   const out=[];
-  if(first&&first<month){
-    let m=monthBefore(month);
-    for(let i=0;i<CARRY_MAX_MONTHS&&m>=first;i++,m=monthBefore(m)){const c=calcM(sid,m);if(c.diff>0)out.unshift({m,amt:c.diff});}
+  if(first&&first<month&&first<tm()){
+    // (v203) Only months already over count: a month still to come is not a debt. Seen from a later
+    // month, the carry stops before the current one — until v203 it took up to 12 months of future
+    // schedule classes and billed them all at once.
+    let m=monthBefore(month<=tm()?month:tm());
+    for(let i=0;i<CARRY_MAX_MONTHS&&m>=first;i++,m=monthBefore(m)){if(kept&&kept.size&&!kept.has(m))continue;const c=calcM(sid,m);if(c.diff>0)out.unshift({m,amt:c.diff});}
   }
   return{amt:out.reduce((a,x)=>a+x.amt,0),months:out};
 }
@@ -7341,7 +7383,7 @@ function copyPayMsg(sid,month){
   const datesSorted=[...unpaidOccs].sort((a,b)=>a.date.localeCompare(b.date));
   const datesStr=datesSorted
     // "10/12(1.5시간)" — the same unit as the total line below, not an English "hr" in a Korean message
-    .map(o=>{const [,mo,da]=o.date.split("-");return parseInt(mo)+"/"+parseInt(da)+"("+fmtHoursPlain(o.dur)+"시간"+(carriedHalf(o)?", 잔액 "+won(owedAmt(o)):"")+")";})
+    .map(o=>{const [,mo,da]=o.date.split("-");return parseInt(mo)+"/"+parseInt(da)+"("+krDur(o.dur)+(carriedHalf(o)?", 잔액 "+won(owedAmt(o)):"")+")";})
     .join(", ");
   // ONE template for every request (v112). Until v111 a student whose month was partly paid got
   // the separate "Partial" template, so the same button produced two different-looking messages.
@@ -7355,7 +7397,7 @@ function copyPayMsg(sid,month){
     // "[total_hours]", which printed "총 4회 6," — so a "시간" already written after it is absorbed.
     // Only a standalone "시간" on the same line: never across a line break, never the start of a
     // longer word like "시간표" (no partial replacement inside Korean words).
-    .replace(/\[total_hours\](?:[ \t]*시간(?![가-힣]))?/g,fmtHoursPlain(totalHours)+"시간")
+    .replace(/\[total_hours\](?:[ \t]*시간(?![가-힣]))?/g,krDur(totalHours))
     .replace(/\[expected_amount\]/g,won(totalOwed))
     .replace(/\[paid_amount\]/g,won(c.paidT))
     .replace(/\[remaining_amount\]/g,won(totalOwed));
@@ -7367,6 +7409,14 @@ function fmtHours(h){
   return tx("{n}hr",{n:n%1===0?n.toFixed(0):n.toFixed(1)});
 }
 // Same rounding as fmtHours, but without the "hr" suffix — copyPayMsg() adds "시간" itself.
+// (v203) Length of a class in the Korean payment message: "1.5시간" as before, but a length that is
+// not a whole or half hour reads in minutes — 45 minutes used to print as "0.8시간".
+function krDur(h){
+  const min=Math.round((h||0)*60);
+  if(min%30===0)return fmtHoursPlain(min/60)+"시간";
+  const H=Math.floor(min/60),M=min%60;
+  return(H?H+"시간 ":"")+M+"분";
+}
 function fmtHoursPlain(h){
   const n=Math.round(h*10)/10;
   return n%1===0?n.toFixed(0):n.toFixed(1);
@@ -7391,7 +7441,8 @@ function dashTotalHtml(){
   const e=escapeAttr,T=settings.gchTotals,go=`showPage('reports');rpSwitchTab('history')`;
   if(!T||typeof T!=="object"||!(T.lessons>0))return `<button type="button" class="dash-total-go" onclick="${go}"><i class="ti ti-calendar-stats"></i> ${e(tx("See everything you have taught — read your Google Calendar"))} <i class="ti ti-chevron-right"></i></button>`;
   return `<i class="ti ti-trophy" aria-hidden="true"></i><span class="dash-total-k">${e(tx("Taught so far"))}</span>`+
-    `<span class="dash-total-v"><b>${e(tx("{n} students",{n:T.students}))}</b><span>·</span><b>${e(tx("{n} lessons",{n:T.lessons}))}</b><span>·</span><b>${e(tx("{h} hrs",{h:fmtHoursPlain(T.hours)}))}</b></span>`+
+    `<span class="dash-total-v"><b>${e(tx("{n} students",{n:T.students}))}</b><span>·</span><b>${e(tx("{n} lessons",{n:T.lessons}))}</b><span>·</span><b>${e(tx("{h} hrs",{h:fmtHoursPlain(T.hours)}))}</b>`+
+    (T.work&&T.work.hours>0?`<span>·</span><b>${e(tx("{h} hrs preparing",{h:fmtHoursPlain(T.work.hours)}))}</b><span>(${e(tx("{h} hrs in all",{h:fmtHoursPlain(Math.round((T.hours+T.work.hours)*10)/10)}))})</span>`:"")+`</span>`+
     `<span class="dash-total-s">${e(tx("Google Calendar, since {since} · read {at}",{since:T.since||"–",at:T.at||"–"}))}</span>`+
     `<button type="button" class="btn btn-xs" onclick="${go}">${e(tx("Details"))}</button>`;
 }
@@ -7866,7 +7917,7 @@ function renderReports(){
 
   const body=document.getElementById("rp-body");
   if(!body)return;
-  if(rpTab==="history"){if(cnt)cnt.textContent="";body.innerHTML=rpHistoryView();return;}   // the count above is the period's, not the calendar's
+  if(rpTab==="history"){if(cnt)cnt.textContent="";body.innerHTML=rpHistoryView();trToEnd();return;}   // the count above is the period's, not the calendar's
   if(!rows.length&&!extra.n&&rpTab!=="learning"){
     body.innerHTML='<div class="empty"><i class="ti ti-report"></i><p>'+tx("No lessons in this period")+'</p></div>';
     return;
@@ -7923,23 +7974,85 @@ function gchPrefs(){if(GCH.colors)return;GCH.colors=new Set(Array.isArray(settin
 // keep the totals (and the way they were counted) when they differ from what is kept
 function gchKeep(r){
   const S=r.students.size,L=r.lessons.length,H=Math.round(r.lessons.reduce((a,x)=>a+(x.dur||0),0)*100)/100,since=r.lessons.map(x=>x.date).sort()[0]||"";
-  const t={students:S,lessons:L,hours:H,since,at:td()},cols=[...GCH.colors].sort(),was=settings.gchTotals||{};
-  if(was.students===S&&was.lessons===L&&was.hours===H&&was.since===since&&was.at===t.at&&JSON.stringify(settings.gchColors||[])===JSON.stringify(cols)&&(settings.gchTitles!==false)===GCH.titles)return;
+  // (v205) per month too — {"2024-03":[lessons,hours]} — so the trend chart shows without reading the calendar again
+  const months={};r.lessons.forEach(x=>{const k=x.date.slice(0,7),v=months[k]||(months[k]=[0,0]);v[0]++;v[1]=Math.round((v[1]+(x.dur||0))*100)/100;});
+  // (v209) preparation time: {hours, months:{"2024-03":hours}}
+  const wm={};let WH=0;(r.work||[]).forEach(x=>{const k=x.date.slice(0,7);wm[k]=Math.round(((wm[k]||0)+x.dur)*100)/100;WH+=x.dur;});
+  const work={hours:Math.round(WH*100)/100,months:wm};
+  const t={students:S,lessons:L,hours:H,since,at:td(),months,work},cols=[...GCH.colors].sort(),was=settings.gchTotals||{};
+  if(was.students===S&&was.lessons===L&&was.hours===H&&was.since===since&&was.at===t.at&&JSON.stringify(was.months||{})===JSON.stringify(months)&&JSON.stringify(was.work||null)===JSON.stringify(work)&&JSON.stringify(settings.gchColors||[])===JSON.stringify(cols)&&(settings.gchTitles!==false)===GCH.titles)return;
   const old=[settings.gchTotals,settings.gchColors,settings.gchTitles];
   settings.gchTotals=t;settings.gchColors=cols;settings.gchTitles=GCH.titles;
   if(!saveKey("settings")){[settings.gchTotals,settings.gchColors,settings.gchTitles]=old;}
 }
 const GCH_TYPE=/^(정기|하루|시범|1회|정규|단기|체험|보강|추가|수업)$/;
-const GCH_LIKE=/^\s*\[(정기|하루|시범|1회|정규|단기|보강)\]|\/\s*\d{1,2}\s*(세|살)?\s*\/\s*[남여]|\d{1,2}\s*세|\d+(\.\d+)?\s*hrs?\b|개월/i;
+// (v204, the owner's keywords) a lesson title carries one of: a booking type ("[정기]"), a platform
+// (째깍악어, 자란다, 맘시터), "개인 수업"/과외/레슨/수업, an age ("6세", "7살", "6yo"), 남·여 / boy·girl
+// between slashes, months of English ("영유 14개월차", "3 months"), a school (영유, 유치원, 국제학교,
+// 초2, kindergarten), or a length ("1.5hr") — in Korean or English.
+const GCH_LIKE=/^\s*\[(정기|하루|시범|1회|정규|단기|보강)|\/\s*\d{1,2}\s*(세|살)?\s*\/\s*[남여]|\d{1,2}\s*(세|살)|\d+(\.\d+)?\s*hrs?\b|개월|째깍|자란다|맘시터|과외|레슨|수업|영유|유치원|어린이집|국제학교|어학원|초\s*[1-6](?![0-9])|초등|(^|[\s\/\]])(남|여)아?\s*(\/|$)|\b\d{1,2}\s*(yo|y\/o|yrs?\s*old|years?\s*old)\b|\b\d+\s*months?\b|\bkinder(garten)?\b|\bpre-?school\b|\binternational\s+school\b|\/\s*(boy|girl)\b|\blessons?\b|\btutor(ing)?\b/i;
+// Work around a lesson, never the lesson itself: preparing, printing, notes, materials, billing.
+const GCH_PREP=/준비|자료|프린트|노트|교재|커리큘럼|지참|챙기|청구|입금|결제|스케[쥴줄]|알아보기|선물|\bprint\b|\bprep\b|invoice/i;
+// (v209) Time around lessons, not the lesson itself — preparing, printing, materials, buying books,
+// curriculum, marking, homework, feedback, reports, level tests, observing a class, talks with parents,
+// billing, working on the app — counted as preparation time, apart from the hours taught, whatever the
+// colour. "+피드백" at the end of a lesson's title stays part of the lesson. Only what is in the calendar.
+const GCH_WORK=/준비|자료|프린트|노트|교재|커리큘럼|지참|챙기|청구|입금\s*(체크|확인)|(과외|수업|수업료|레슨|교재)\s*(비\s*)?(결제|입금)|과외비|스케[쥴줄]|구매|주문|서점|교보|알라딘|예스\s*24|yes24|앱\s*(개발|작업|수정|기획)|클래스\s*데스크|classdesk|개발|코딩|기획|채점|숙제\s*검사|(?<!\+\s*)피드백|숙제|채점|리포트|레포트|레테|참관|비용\s*확인|정산|수업료|상담|면담|설명회|레벨\s*테스트|level\s*test|\bprint\b|\bprep\b|invoice|worksheet|curriculum/i;
+// Titles the owner never wants counted (her own classes as a learner, …), comma-separated in
+// settings.gchSkipWords. "랭디" is the default: lessons she takes, not lessons she teaches.
+function gchSkipWords(){const v=settings.gchSkipWords;return(v==null?"랭디":String(v)).split(/[,，\n]/).map(w=>w.trim().toLowerCase()).filter(Boolean);}
+function gchSetSkip(v){const old=settings.gchSkipWords;settings.gchSkipWords=String(v||"").trim();if(!saveKey("settings"))settings.gchSkipWords=old;renderReports();}
+// A student of the list named in the title, at a time a lesson could be (7:00–22:00) — so a late-night
+// "…이 스피킹" of preparation is not taken for the lesson.
+const gchNamed=ev=>ev.mins>=420&&ev.mins<=1320&&gcalMatchAll(ev.title).length>0;
 const GCH_SKIP=/상담|미팅|면담|문의|설명회|오리엔|연락|통화|전화|레벨\s*테스트|레벨테스트|level\s*test|consult|meeting|phone|\bcall\b/i;
 function gchName(t){
   let s=String(t||"").trim();
   const b=s.match(/^\[([^\]]+)\]\s*/);
-  if(b){s=s.slice(b[0].length);if(!GCH_TYPE.test(b[1].trim()))return b[1].trim().slice(0,30);}
-  s=s.split(/[\/:(（|,]/)[0].replace(/\d+(\.\d+)?\s*(hrs?|시간)\b.*$/i,"").replace(/\d{1,2}\s*(세|살)/g," ").replace(/[!+].*$/,"").replace(/\s+/g," ").trim();
+  if(b){s=s.slice(b[0].length);if(!GCH_TYPE.test(b[1].trim())){const n=gchBare(b[1].split(/[\/,|]/)[0]);if(n)return n;}}
+  s=gchBare(s.split(/[\/:(（|,]/)[0].replace(/\d+(\.\d+)?\s*(hrs?|시간)\b.*$/i,"").replace(/\d{1,2}\s*(세|살)/g," ").replace(/[!+].*$/,""));
   return (s||String(t||"").trim()).slice(0,30);
 }
+// (v206) the child's name alone: "도담 첫 수업" → 도담, "Dodam lesson" → Dodam
+const GCH_LESSON_TAIL=/\s*((첫|개인|시범|체험|보강|추가|정규|정기|마지막|온라인|영어)\s*)*(수업|레슨|과외|클래스|(first\s+|trial\s+|make-?up\s+)?(lessons?|class(es)?|tutoring))\s*$/i;
+function gchBare(s){let n=String(s||"").replace(/\s+/g," ").trim(),p;do{p=n;n=n.replace(GCH_LESSON_TAIL,"").trim();}while(n&&n!==p);return n.slice(0,30);}
+// "[도담/Dodam]" says Dodam is 도담: other titles written "Dodam …" go to 도담 too.
+function gchAliases(evs){
+  const a=new Map();
+  const add=p=>{p=p.map(gchBare).filter(Boolean);if(p.length<2)return;const k0=gchKey(p[0]);p.slice(1).forEach(x=>{const k=gchKey(x);if(k&&k!==k0&&!a.has(k))a.set(k,{k:k0,n:p[0]});});};
+  evs.forEach(ev=>{const t=String(ev.title||"").trim(),b=t.match(/^\[([^\]]+)\]/);
+    if(b&&!GCH_TYPE.test(b[1].trim()))add(b[1].split("/"));
+    // "[정기]도담(Dodam)/6/여/…": the name in brackets after it is the same child
+    // — every pair: "[정기]하늘(Haneul),바다(Bada)/…" links both
+    t.replace(/^\[[^\]]*\]\s*/,"").split("/")[0].split(/[,，&+]/).forEach(x=>{const r=x.trim().match(/^([^(（\[\]]+)[(（]([^)）]+)[)）]/);if(r)add([r[1],r[2]]);});});
+  return a;
+}
 const gchKey=n=>String(n||"").toLowerCase().replace(/[\s\-_.·]/g,"");
+// (v207) Early calendars name a lesson only by the area and the child — "송파 도담", "마포 하늘 바다",
+// "도담, 바다" — or by the name alone, week after week ("도담"). A word of a lesson's note (사진X, 파닉스,
+// 휴일) may follow; an everyday word (산책, 병원, 운동…) means it is not a lesson.
+const GCH_AREA=/^(강남|강동|강북|강서|관악|광진|구로|금천|노원|도봉|동대문|동작|마포|서대문|서초|성동|성북|송파|양천|영등포|용산|은평|종로|중랑|잠실|잠실나루|신천|석촌|방이|오금|가락|문정|장지|거여|마천|풍납|올림픽|헌릉|세곡|수서|일원|개포|대치|도곡|역삼|삼성|청담|압구정|신사|논현|반포|방배|잠원|서래|암사|고덕|명일|천호|둔촌|길동|상일|강일|하남|미사|위례|감일|목동|상암|상암로|합정|망원|연남|성수|옥수|금호|한남|이촌|여의도|분당|판교|수지|광교|동탄|일산|과천|평촌|구리|다산|별내)(동|역)?$/;
+const GCH_NOTE=/^(휴일|보강|개인|그룹|방문|화상|온라인|보충|추가|마지막|정규|특강|단기|1회|사진[xXoO]?|아이사진[xXoO]?|파닉스|리딩|스피킹|라이팅|문법|회화|영어|첫|첫날|수업|레슨|과외|정기|하루|시범|체험|연장|변경|남|여|남아|여아)$/i;
+const GCH_EVERYDAY=/^(산책|마라톤|운동|요가|헬스|수영|필라|필라테스|출근|퇴근|회의|점심|저녁|아침|약속|모임|회식|교회|예배|미사|병원|치과|의원|약국|미용실|네일|카페|데이트|여행|휴가|생일|청소|빨래|장보기|은행|택배|이사|공부|스터디|면접|친구|가족|엄마|아빠|언니|오빠|동생|시댁|친정|결혼식|돌잔치|장례식|강의|세미나|학원|휴무|쉬는날|오프|대청소|쇼핑|마트|배달|정리|독서|숙제|일기|gym|yoga|off|leave)$/i;
+const gchNameTok=t=>(/^[가-힣]{2,3}이?$/.test(t)||/^[A-Z][a-z]{1,11}$/.test(t))&&!GCH_NOTE.test(t)&&!GCH_EVERYDAY.test(t)&&!GCH_AREA.test(t);
+// {names, area} when the whole title is [area] + one to three names (+ notes), {names:[], place} for a place alone; otherwise null
+function gchPlain(t){
+  const tok=String(t||"").trim().split(/[\s,，]+/).filter(Boolean);if(!tok.length||tok.length>5||/^\[/.test(tok[0]))return null;
+  if(tok.some(x=>GCH_EVERYDAY.test(x)))return null;
+  // the place alone, "하남 위례": a lesson when it comes back week after week
+  if(tok.every(x=>GCH_AREA.test(x)||GCH_NOTE.test(x))&&tok.some(x=>GCH_AREA.test(x)))return{names:[],area:false,place:true};
+  let area=false;if(tok.length>1&&GCH_AREA.test(tok[0])){area=true;tok.shift();}
+  const names=tok.filter(x=>!GCH_NOTE.test(x));
+  return names.length&&names.length<=3&&names.every(gchNameTok)?{names,area}:null;
+}
+// Every child a title names: "[정기]도담(Dodam),바다(Bada)/2/…" → 도담, 바다; "마포 하늘 바다" → 하늘, 바다
+function gchNames(t){
+  const pl=gchPlain(t);if(pl)return pl.names.length?pl.names:[gchName(t)];
+  let s=String(t||"").trim();const b=s.match(/^\[([^\]]+)\]\s*/);
+  if(b){s=s.slice(b[0].length);if(!GCH_TYPE.test(b[1].trim()))return[gchName(t)];}
+  const out=s.split(/[\/:|]/)[0].split(/[,，&+]/).map(x=>gchBare(x.replace(/[(（][^)）]*[)）]?/g," ").replace(/\d+(\.\d+)?\s*(hrs?|시간)\b.*$/i,"").replace(/\d{1,2}\s*(세|살)/g," ").replace(/!.*$/,""))).filter(x=>x&&!GCH_NOTE.test(x));
+  return out.length>1&&out.length<=4?out:[gchName(t)];
+}
 async function gchScan(){
   if(GCH.busy)return;
   if(!(settings.gcalClientId||"").trim()){GCH.msg=tx("Connect Google Calendar first: Settings → Google Calendar → OAuth client ID.");renderReports();return;}
@@ -7959,50 +8072,131 @@ function gchSetColor(c,on){gchPrefs();if(on)GCH.colors.add(c);else GCH.colors.de
 function gchSetTitles(on){GCH.titles=!!on;renderReports();}
 // What the entries say, once the choices are applied: {lessons:[…], students:Map, years:Map, colors:Map}
 function gchCount(){
-  const today=td(),colors=new Map(),seen=new Set(),pick=[];
+  const today=td(),colors=new Map(),seen=new Set(),pick=[],skipW=gchSkipWords(),byTitle=new Map(),work=[],byWork=new Map();
+  // how often each title comes back: a name alone counts only when it is a weekly lesson (3 times or more)
+  const reps=new Map();(GCH.evs||[]).forEach(ev=>{if(ev&&ev.title)reps.set(ev.title,(reps.get(ev.title)||0)+1);});
+  const plainLesson=ev=>{if(ev.mins<420||ev.mins>1320||!(ev.dur>=0.5&&ev.dur<=4))return false;const p=gchPlain(ev.title);return!!p&&(p.area||reps.get(ev.title)>=3);};
   for(const ev of GCH.evs||[]){
     if(!ev||!ev.date||ev.date>=today||seen.has(ev.id))continue;seen.add(ev.id);
     const c=ev.colorId||"0",cc=colors.get(c)||{n:0,ex:[]};cc.n++;if(cc.ex.length<4&&!cc.ex.includes(ev.title))cc.ex.push(ev.title);colors.set(c,cc);
-    if(GCH_SKIP.test(ev.title))continue;
-    if(GCH.colors.has(c)||(GCH.titles&&GCH_LIKE.test(ev.title)))pick.push(ev);
+    const low=ev.title.toLowerCase();if(skipW.some(w=>low.includes(w)))continue;
+    if(GCH_SKIP.test(ev.title)||GCH_PREP.test(ev.title)||GCH_WORK.test(ev.title)&&!GCH_LIKE.test(ev.title.replace(/^\s*\[[^\]]*\]|과외비?|수업료?|레슨|lessons?|tutor(ing)?/gi," "))){
+      if(GCH_WORK.test(ev.title)&&ev.dur>0&&ev.dur<=12){work.push(ev);const t=byWork.get(ev.title)||{n:0,h:0};t.n++;t.h+=ev.dur;byWork.set(ev.title,t);}
+      continue;
+    }
+    if(GCH.colors.has(c))pick.push(ev);
+    else if(GCH.titles&&(GCH_LIKE.test(ev.title)||gchNamed(ev)||plainLesson(ev))){pick.push(ev);const t=byTitle.get(ev.title)||{n:0,h:0};t.n++;t.h+=ev.dur||0;byTitle.set(ev.title,t);}
   }
   // who: a student of the list, or the name the title starts with; a repeating event goes to its most common name
-  const who=ev=>{const m=gcalMatchAll(ev.title);return m.length?m.map(s=>({k:"s:"+s.id,n:s.name})):[{k:"n:"+gchKey(gchName(ev.title)),n:gchName(ev.title)}];};
+  const al=gchAliases(pick);
+  const nk=n=>{const k=gchKey(n),x=al.get(k);return x?{k:"n:"+x.k,n:x.n}:{k:"n:"+k,n};};
+  const who=ev=>{const m=gcalMatchAll(ev.title);if(!m.length)return gchNames(ev.title).map(nk);
+    const out=m.map(s=>({k:"s:"+s.id,n:s.name}));if(gcalTitleOwner(ev.title))return out;
+    // a child of the list and a child not in it in one title ("[정기]하늘(Haneul),바다(Bada)/…"): both count
+    const ns=gchNames(ev.title);if(ns.length>1)ns.forEach(n=>{if(gcalMatchAll(n).some(s=>m.includes(s)))return;const w=nk(n);if(!out.some(y=>y.k===w.k))out.push(w);});
+    return out;};
   const bySeries=new Map();   // series → key → {c, w}
   pick.forEach(ev=>{ev._w=who(ev);if(ev.series){const m=bySeries.get(ev.series)||new Map();ev._w.forEach(w=>{const x=m.get(w.k)||{c:0,w};x.c++;m.set(w.k,x);});bySeries.set(ev.series,m);}});
   pick.forEach(ev=>{if(!ev.series||ev._w.length!==1||ev._w[0].k.startsWith("s:"))return;
     const best=[...bySeries.get(ev.series).values()].sort((p,q)=>q.c-p.c)[0];if(best&&best.w.k!==ev._w[0].k)ev._w=[best.w];});
+  // (v206) entries at the same date and start time are one lesson ("도담 첫 수업" written over "[도담/Dodam] …"):
+  // the longest length, every child named in any of them.
+  const slots=new Map(),one=[];
+  pick.forEach(ev=>{const k=ev.date+"|"+ev.mins,x=slots.get(k);
+    if(!x){const l={...ev,_w:[...ev._w]};slots.set(k,l);one.push(l);return;}
+    if((ev.dur||0)>(x.dur||0))x.dur=ev.dur;ev._w.forEach(w=>{if(!x._w.some(y=>y.k===w.k))x._w.push(w);});});
   const studentsM=new Map(),years=new Map();
-  pick.forEach(ev=>{
+  one.forEach(ev=>{
     const y=ev.date.slice(0,4),Y=years.get(y)||{n:0,h:0,s:new Set()};Y.n++;Y.h+=ev.dur||0;
     ev._w.forEach(w=>{Y.s.add(w.k);const S=studentsM.get(w.k)||{n:w.n,c:0,h:0,first:ev.date,last:ev.date};S.c++;S.h+=ev.dur||0;if(ev.date<S.first)S.first=ev.date;if(ev.date>S.last)S.last=ev.date;if(w.k.startsWith("s:"))S.n=w.n;studentsM.set(w.k,S);});
     years.set(y,Y);
   });
-  return {lessons:pick,students:studentsM,years,colors};
+  return {lessons:one,students:studentsM,years,colors,byTitle,work,byWork};
+}
+// v205 — Reports → Calendar history: hours taught and lesson fees, month by month or year by year.
+// Hours come from the calendar (the last read, kept as numbers in settings.gchTotals.months); fees from
+// ClassDesk's own lessons (expected = every lesson not cancelled, as on Payments) plus other income,
+// from the first month with a saved lesson. Two charts, one measure each — never two scales on one.
+function gchFeeMonths(){
+  let first="";lessons.forEach(l=>{if(l&&typeof l.date==="string"&&l.status!=="deleted"&&gs(l.sid)){const m=l.date.slice(0,7);if(!first||m<first)first=m;}});
+  const out={},end=tm();if(!first)return out;
+  const lo=(+end.slice(0,4)-20)+end.slice(4);if(first<lo)first=lo;   // a stray old date cannot hide the recent months
+  for(let m=first;m<=end;){
+    let exp=0,paid=0;
+    getOccurrencesForMonthAll(m).forEach(o=>{if(["cancelled","deleted"].includes(o.status))return;exp+=o.amt||0;
+      if(["paid","prepaid","cancelpaid"].includes(o.status))paid+=o.amt||0;else if(o.status==="partial")paid+=Math.floor((o.amt||0)/2);});
+    const oi=otherIncome(m);out[m]={exp:exp+oi,paid:paid+oi};
+    const[y,mo]=m.split("-").map(Number);m=mo===12?(y+1)+"-01":y+"-"+String(mo+1).padStart(2,"0");
+  }
+  return out;
+}
+function gchSetTrend(v){GCH.trend=v;try{localStorage.setItem("mc_gchTrend",v);}catch(e){}renderReports();}
+// the two charts share their months: scrolling one scrolls the other; both open on the latest month
+function trSync(el){if(trSync.busy)return;trSync.busy=true;document.querySelectorAll(".tr-scroll").forEach(x=>{if(x!==el)x.scrollLeft=el.scrollLeft;});trSync.busy=false;}
+function trToEnd(){document.querySelectorAll(".tr-scroll").forEach(x=>{x.scrollLeft=x.scrollWidth;});}
+function trRead(el){const c=el.closest(".tr-chart"),o=c&&c.querySelector(".tr-read");if(o)o.textContent=el.dataset.tip||"";}
+const _moneyShort=(()=>{const o={style:"currency",currency:WS_CUR,notation:"compact",maximumFractionDigits:1};try{return new Intl.NumberFormat(LOCALE,{...o,currencyDisplay:"narrowSymbol"});}catch{return new Intl.NumberFormat(LOCALE,o);}})();
+function wonShort(v){return LANG==="ko"&&WS_CUR==="KRW"?(Math.round(v/10000)).toLocaleString(LOCALE)+"만":_moneyShort.format(v);}
+// one bar chart: rows [{k,lbl,v,tip}] — bars from the baseline, a dashed average line, the value of
+// each bar on hover/tap/focus in the read-out line (and on the bar itself when there are few bars)
+function trChart(title,rows,color,fmt,avgLbl){
+  const e=escapeAttr,cur=rows.length&&rows[rows.length-1].k===(rows[0].k.length===4?tm().slice(0,4):tm())?rows[rows.length-1]:null,
+    vals=rows.filter(r=>r!==cur).map(r=>r.v).filter(v=>v!=null),yr=rows.length&&rows[0].k.length===4,max=Math.max(1,...rows.map(r=>r.v||0)),avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0,few=rows.length<=8;
+  return `<div class="tr-chart"><div class="tr-h"><b>${e(title)}</b><span class="tr-read" role="status">${e(vals.length?avgLbl(avg):(yr?tx("No full year yet"):tx("No full month yet")))}</span></div>`+
+    `<div class="tr-scroll" onscroll="trSync(this)"><div class="tr-in${few?" tr-few":""}" style="--n:${rows.length}"><div class="tr-plot">${vals.length?`<div class="tr-avg" style="bottom:${(avg/max*100).toFixed(2)}%"></div>`:""}`+
+    rows.map(r=>`<div class="tr-col">${r.v==null?"":`${few?`<span class="tr-v">${e(fmt(r.v))}</span>`:""}<button type="button" class="tr-bar" style="height:${Math.max(r.v>0?1.5:0,r.v/max*100).toFixed(2)}%;background:${color}" data-tip="${e(r.tip)}" aria-label="${e(r.tip)}" onmouseenter="trRead(this)" onfocus="trRead(this)" onclick="trRead(this)"></button>`}</div>`).join("")+
+    `</div><div class="tr-axis">${rows.map(r=>`<span>${e(r.lbl)}</span>`).join("")}</div></div></div></div>`;
+}
+function gchTrendHtml(){
+  const e=escapeAttr;if(!GCH.trend){try{GCH.trend=localStorage.getItem("mc_gchTrend")==="y"?"y":"m";}catch(x){GCH.trend="m";}}
+  const hm=(settings.gchTotals&&settings.gchTotals.months)||{},fm=gchFeeMonths(),wkm=(settings.gchTotals&&settings.gchTotals.work&&settings.gchTotals.work.months)||{};
+  const keys=[...new Set([...Object.keys(hm),...Object.keys(fm),...Object.keys(wkm)])].sort();if(!keys.length)return"";
+  const yr=GCH.trend==="y",span=[],hK=Object.keys(hm).sort();
+  for(let m=keys[0];m<=keys[keys.length-1];){span.push(m);const[y,mo]=m.split("-").map(Number);m=mo===12?(y+1)+"-01":y+"-"+String(mo+1).padStart(2,"0");}
+  const per=new Map();   // period → {n,h,w,exp,paid,hasH,hasF}
+  span.forEach(m=>{const k=yr?m.slice(0,4):m,o=per.get(k)||{n:0,h:0,w:0,exp:0,paid:0,hasH:false,hasF:false};
+    if(hm[m]){o.n+=hm[m][0];o.h+=hm[m][1];}if(wkm[m])o.w+=wkm[m];if(m>=hK[0]&&m<=hK[hK.length-1])o.hasH=true;
+    if(fm[m]){o.exp+=fm[m].exp;o.paid+=fm[m].paid;o.hasF=true;}per.set(k,o);});
+  const P=[...per.entries()],lbl=k=>yr?k:(k.endsWith("-01")||k===P[0][0])?k.slice(0,4):/-(04|07|10)$/.test(k)?String(+k.slice(5)):"";
+  const hrs=P.map(([k,o])=>({k,lbl:lbl(k),v:o.hasH?Math.round(o.h*10)/10:null,tip:`${k} · ${tx("{h} hrs",{h:fmtHoursPlain(o.h)})} · ${tx("{n} lessons",{n:o.n})}`}));
+  const prep=P.map(([k,o])=>({k,lbl:lbl(k),v:o.hasH||o.w>0?Math.round(o.w*10)/10:null,tip:`${k} · ${tx("{h} hrs preparing",{h:fmtHoursPlain(Math.round(o.w*10)/10)})}`}));
+  const fees=P.map(([k,o])=>({k,lbl:lbl(k),v:o.hasF?o.exp:null,tip:`${k} · ${tx("Expected")} ${pwon(o.exp)} · ${tx("Collected")} ${pwon(o.paid)}`}));
+  const unit=yr?tx("per year"):tx("per month");
+  let h=`<div class="card gch tr"><div class="tr-top"><b>${e(tx("Trend"))}</b><div class="seg" role="group"><button type="button" class="seg-btn${yr?"":" active"}" onclick="gchSetTrend('m')">${e(tx("By month"))}</button><button type="button" class="seg-btn${yr?" active":""}" onclick="gchSetTrend('y')">${e(tx("By year"))}</button></div></div>`;
+  if(Object.keys(hm).length)h+=trChart(tx("Hours taught"),hrs,"var(--blu)",v=>fmtHoursPlain(v),a=>tx("Average {h} hrs {unit}",{h:fmtHoursPlain(a),unit}));
+  else h+=`<p class="u-hint">${e(tx("Read the calendar once to see the hours by month."))}</p>`;
+  if(Object.keys(wkm).length)h+=trChart(tx("Preparation"),prep,"var(--pur)",v=>fmtHoursPlain(v),a=>tx("Average {h} hrs {unit}",{h:fmtHoursPlain(a),unit}));
+  if(Object.keys(fm).length)h+=trChart(tx("Lesson fees"),fees,"var(--grn)",v=>privacyHidden?"•••":wonShort(v),a=>privacyHidden?tx("Lesson fees"):tx("Average {amt} {unit}",{amt:won(Math.round(a)),unit}));
+  h+=`<p class="u-hint" style="margin:6px 0 0">${e(tx("Hours: every lesson in the calendar, up to yesterday. Preparation: entries for work around lessons — preparing, materials, reports, level tests, feedback, books, the app. Fees: lessons recorded in ClassDesk (expected, as on Payments) and other income — the months before ClassDesk have none. Tap a bar for its figures."))}</p></div>`;
+  return h;
 }
 function rpHistoryView(){
   const e=escapeAttr,cx=GCAL_COLORS;
   let h=`<div class="card gch"><div class="gch-top"><div><b>${e(tx("Every lesson in your Google Calendar"))}</b><p class="u-hint" style="margin:4px 0 0">${e(tx("Reads the whole calendar, before ClassDesk too, and counts the lessons and the students they were with — up to yesterday. Read-only: nothing in the calendar changes. Only the totals are kept, and shown at the top of the Dashboard; titles and names are not kept, and the list goes when the app is closed. The period above does not apply here."))}</p></div>`+
     `<button type="button" class="btn btn-p" onclick="gchScan()"${GCH.busy?" disabled":""}><i class="ti ti-calendar-search"></i> ${e(GCH.evs?tx("Read again"):tx("Read the calendar"))}</button></div>`+
     `<p class="u-hint" id="gch-st" role="status" style="margin:8px 0 0">${e(GCH.msg)}</p></div>`;
-  if(!GCH.evs)return h;
+  if(!GCH.evs)return h+gchTrendHtml();
   gchPrefs();const r=gchCount();gchKeep(r);const S=[...r.students.values()].sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n)),hrs=r.lessons.reduce((a,x)=>a+(x.dur||0),0);
-  const dates=r.lessons.map(x=>x.date).sort(),once=S.filter(x=>x.c===1).length;
-  h+=`<div class="stats cols-4">
+  const dates=r.lessons.map(x=>x.date).sort(),once=S.filter(x=>x.c===1).length,wh=r.work.reduce((a,x)=>a+x.dur,0);
+  h+=`<div class="stats cols-5">
     <div class="sc grn"><div class="sc-lbl">${e(tx("Students taught"))}</div><div class="sc-val">${S.length}</div><div class="sc-sub">${e(once?tx("{n} of them once",{n:once}):tx("by name in the calendar"))}</div></div>
     <div class="sc blu"><div class="sc-lbl">${e(tx("Lessons"))}</div><div class="sc-val">${r.lessons.length}</div><div class="sc-sub">${e(tx("calendar entries"))}</div></div>
     <div class="sc amb"><div class="sc-lbl">${e(tx("Hours taught"))}</div><div class="sc-val">${e(fmtHoursPlain(hrs))}</div><div class="sc-sub">${e(tx("by the length of each entry"))}</div></div>
-    <div class="sc gry"><div class="sc-lbl">${e(tx("Since"))}</div><div class="sc-val sm">${e(dates[0]||"–")}</div><div class="sc-sub">${e(dates.length?tx("to {date}",{date:dates[dates.length-1]}):"")}</div></div></div>`;
+    <div class="sc pur"><div class="sc-lbl">${e(tx("Preparation"))}</div><div class="sc-val">${e(fmtHoursPlain(wh))}</div><div class="sc-sub">${e(tx("{h} hrs with lessons",{h:fmtHoursPlain(Math.round((hrs+wh)*10)/10)}))}</div></div>
+    <div class="sc gry"><div class="sc-lbl">${e(tx("Since"))}</div><div class="sc-val sm">${e(dates[0]||"–")}</div><div class="sc-sub">${e(dates.length?tx("to {date}",{date:dates[dates.length-1]}):"")}</div></div></div>`+gchTrendHtml();
   // which entries are lessons
-  h+=`<div class="card gch"><b>${e(tx("Which entries are lessons"))}</b><p class="u-hint" style="margin:4px 0 8px">${e(tx("Tick the colours you used for lessons — older years may have another colour. A few titles of each colour are shown. Talks, calls and level tests are never counted."))}</p><div class="gch-cols">`+
+  h+=`<div class="card gch"><b>${e(tx("Which entries are lessons"))}</b><p class="u-hint" style="margin:4px 0 8px">${e(tx("Tick the colours you used for lessons — older years may have another colour. A few titles of each colour are shown. Preparation, reports, level tests, feedback and talks with parents are counted as preparation time, not as lessons; calls are never counted."))}</p><div class="gch-cols">`+
     [...r.colors.entries()].sort((a,b)=>b[1].n-a[1].n).map(([c,v])=>`<label class="gch-col"><input type="checkbox"${GCH.colors.has(c)?" checked":""} onchange="gchSetColor('${e(c)}',this.checked)"/><span class="gch-dot" style="background:${e((cx[c]||cx["0"]).hex)}"></span><span><b>${e(tx((cx[c]||cx["0"]).name))}</b> · ${e(tx("{n} entries",{n:v.n}))}<small>${v.ex.map(t=>e(t)).join(" · ")}</small></span></label>`).join("")+`</div>`+
-    `<label class="sw gch-sw" style="margin-top:8px"><input type="checkbox"${GCH.titles?" checked":""} onchange="gchSetTitles(this.checked)"/><span class="sw-track"></span> ${e(tx("Also count entries of any colour whose title is written like a lesson (“[정기]…”, “name/6세/여”, “Ella 1.5hr”)"))}</label></div>`;
+    `<label class="sw gch-sw" style="margin-top:8px"><input type="checkbox"${GCH.titles?" checked":""} onchange="gchSetTitles(this.checked)"/><span class="sw-track"></span> ${e(tx("Also count entries of any colour whose title is written like a lesson — a student's name, 째깍/자란다, 개인 수업·과외, an age (6세, 6yo), 남/여, months of English (14개월), a school (영유, 유치원), “1.5hr”, an area and a name (송파 도담), or a name or place every week (도담, 하남 위례)"))}</label>`+
+    `<label class="gch-skip"><span>${e(tx("Never count titles containing"))}</span><input type="text" value="${e(gchSkipWords().join(", "))}" placeholder="${e(tx("e.g. 랭디, 필라테스"))}" onchange="gchSetSkip(this.value)"/></label>`+
+    (r.byWork.size?`<details class="gch-bt"><summary>${e(tx("Counted as preparation ({n})",{n:r.work.length}))}</summary><div class="gch-st">${[...r.byWork.entries()].sort((a,b)=>b[1].h-a[1].h).slice(0,300).map(([t,x])=>`<div class="gch-sr"><span class="cell-main">${e(t)}</span><span class="tm">${e(tx("{n} entries",{n:x.n}))}</span><span class="tm">${e(tx("{h} hrs",{h:fmtHoursPlain(x.h)}))}</span></div>`).join("")}</div></details>`:"")+
+    (r.byTitle.size?`<details class="gch-bt"><summary>${e(tx("Counted by their title, not their colour ({n})",{n:[...r.byTitle.values()].reduce((a,x)=>a+x.n,0)}))}</summary><div class="gch-st">${[...r.byTitle.entries()].sort((a,b)=>b[1].n-a[1].n).slice(0,300).map(([t,x])=>`<div class="gch-sr"><span class="cell-main">${e(t)}</span><span class="tm">${e(tx("{n} entries",{n:x.n}))}</span><span class="tm">${e(tx("{h} hrs",{h:fmtHoursPlain(x.h)}))}</span></div>`).join("")}</div></details>`:"")+`</div>`;
   // by year
   const Y=[...r.years.entries()].sort((a,b)=>a[0]<b[0]?-1:1);
   h+=`<div class="card" style="padding:0"><div class="grid-head gch-yr"><div>${e(tx("Year"))}</div><div>${e(tx("Lessons"))}</div><div>${e(tx("Hours"))}</div><div>${e(tx("Students"))}</div></div>`+
     Y.map(([y,v])=>`<div class="grid-row gch-yr"><div class="cell-main">${e(y)}</div><div class="tm">${v.n}</div><div class="tm">${e(fmtHoursPlain(v.h))}</div><div class="tm">${v.s.size}</div></div>`).join("")+`</div>`;
   // by student
-  h+=`<details class="card gch"><summary><b>${e(tx("Students ({n})",{n:S.length}))}</b> <span class="u-hint">${e(tx("A name not in your student list is the start of the entry's title — two spellings of one child show as two."))}</span></summary>`+
+  h+=`<details class="card gch"><summary><b>${e(tx("Students ({n})",{n:S.length}))}</b> <span class="u-hint">${e(tx("A name not in your student list is the child's name the title starts with — “[도담/Dodam] 6세 …”, “도담 첫 수업” and “Dodam 수업” are one child, 도담. Different names are different students. Entries at the same time are one lesson."))}</span></summary>`+
     `<div class="gch-st">${S.map(x=>`<div class="gch-sr"><span class="cell-main">${e(x.n)}</span><span class="tm">${e(tx("{n} lessons",{n:x.c}))}</span><span class="tm">${e(tx("{h} hrs",{h:fmtHoursPlain(x.h)}))}</span><span class="cell-muted2">${e(x.first===x.last?x.first:x.first+" – "+x.last)}</span></div>`).join("")}</div></details>`;
   return h;
 }
