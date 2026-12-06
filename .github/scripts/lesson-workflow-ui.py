@@ -17,7 +17,7 @@ units=[dict(id='begin',title='First',start=3,end=7),dict(id='check',title='Revie
 profile=dict(workbooks=[dict(id='b',edition='v1',unit='begin')],homework=[dict(kind='Book Show & Tell',amount='5 sentences')],extraPrint=True)
 seed={k:[] for k in ['students','lessons','homework','assessments','curriculum','books','booklib','todos','materials','income']}
 seed.update(students=[dict(id=i,name=n,lv={'speaking':{'l':g}},learningProfile=profile) for i,n,g in [('a','Fixture A','A'),('b','Fixture B','C')]],lessons=[lesson('am','a','09:00'),lesson('pm','a','15:00'),lesson('b1','b','10:00')],
- curriculum=[dict(id='w',year=2026,month='DEC',week='1',topic='Animals',books='**Test Book**',acts='Skipped game',sAB='Ask a question',sC='Explain an answer')],books=[dict(id='b',name='Practice workbook',flowToc={'edition':'v1','units':units})])
+ curriculum=[dict(id='w',year=2026,month='DEC',week='1',topic='Animals',books='**Test Book**',acts='Skipped game',sAB='Ask a question',sC='Explain an answer'),dict(id='xmas',year=2026,month='DEC',week='2',topic='Gifts',acts='Wrap a present'),dict(id='rest',year=2026,month='DEC',week='3',topic='At the Restaurant',acts='Order a meal')],books=[dict(id='b',name='Practice workbook',flowToc={'edition':'v1','units':units})])
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(Path(__file__).resolve().parents[2])));Thread(target=server.serve_forever,daemon=True).start()
 root=f'http://127.0.0.1:{server.server_port}/'
 with sync_playwright() as pw:
@@ -34,7 +34,12 @@ with sync_playwright() as pw:
  def open_row(time):inbox.get_by_role('button',name=time,exact=False).click();return p.locator('dialog.flow-dialog').last
  d=open_row('09:00')
  assert d.get_by_text('Ask a question',exact=True).is_visible()
- d.get_by_role('button',name='주간 인쇄 · 배부').click()
+ # v213: an English app shows no Korean in the record; the week is one line, not a list of every week.
+ import re
+ assert not re.search('[\uac00-\ud7a3]',d.inner_text()),'Korean text in the English lesson record'
+ assert d.locator('.flow-week-pick').is_hidden() and 'DEC 2026 · Week 1 — Animals' in d.locator('.flow-week-now').inner_text()
+ assert 'Suggested for 2026-12-06' in d.locator('.flow-week-now').inner_text()
+ d.get_by_role('button',name='Weekly print · record what was given').click()
  w=p.locator('#weekly-print-dialog')
  w.locator('input[type=file]').set_input_files({'name':'test.json','mimeType':'application/json','buffer':json.dumps(pack).encode()})
  w.locator('ol li').first.wait_for();w.locator('[data-purpose]').select_option('homework')
@@ -46,32 +51,103 @@ with sync_playwright() as pw:
  assert p.evaluate("lessons.every(l=>!l.workflow)")
  assert p.evaluate("weeklyData('getAllKeys',IDBKeyRange.bound(['local','assignment'],['local','assignment',[]])).then(a=>a.length)")==0
  w.get_by_role('button',name='Record assignment').click()
- p.wait_for_function("Array.from(document.querySelectorAll('dialog.flow-dialog select')).some(x=>x.parentElement.textContent.includes('새 배부 기록'))")
+ p.wait_for_function("Array.from(document.querySelectorAll('dialog.flow-dialog select')).some(x=>x.parentElement.textContent.includes('New pages given'))")
  w.get_by_role('button',name='Close',exact=True).click()
- d.get_by_label('새 배부 기록').select_option('0')
+ d.get_by_label('New pages given').select_option('0')
  start=time.monotonic()
  d.get_by_label('Test Book',exact=True).check();d.get_by_label('AB homework',exact=True).check()
- d.get_by_label('진행 상태',exact=True).select_option('completed')
- d.get_by_role('button',name='Confirm lesson and draft note').click()
- note=d.get_by_label('검토 및 편집');assert 'Test Book' in note.input_value() and 'AB homework' in note.input_value() and 'Skipped game' not in note.input_value()
- d.get_by_role('button',name='AI 문체 선택',exact=False).click()
+ d.get_by_label('Progress',exact=True).select_option('completed')
+ d.get_by_role('button',name='Complete lesson & draft parent note').click()
+ note=d.get_by_label('Check and edit');assert '감사합니다' in note.input_value() and 'Test Book' in note.input_value() and 'AB homework' in note.input_value() and 'Skipped game' not in note.input_value()
+ d.get_by_role('button',name='AI wording',exact=False).click()
  d.get_by_role('button',name='Copy for KakaoTalk').click()
  assert p.evaluate("lessons.find(l=>l.id==='am').workflow.state")== 'draft'
  d.get_by_role('button',name='Mark ready',exact=True).click();d.get_by_role('button',name='Mark sent').click()
  print('PASS phone preview, assignment, confirmed note, fallback and sent state; automated happy path',round(time.monotonic()-start,1),'seconds',flush=True)
  d.get_by_role('button',name='Close',exact=True).click()
  d=open_row('15:00');assert d.get_by_label('Practice workbook · v1').input_value()=='check'
- assert d.get_by_text('지난 숙제 확인',exact=True).is_visible()
+ assert d.get_by_text('1. Previous homework',exact=True).is_visible()
  d.get_by_label('AB homework',exact=True).select_option('done')
- d.get_by_role('button',name='Confirm lesson only').click()
+ d.get_by_role('button',name='Complete without parent note').click()
  assert p.evaluate("flowHomework('a').find(h=>h.content==='AB homework').status")=='done'
  assert p.evaluate("rpLearningTotals('a',['2026-12']).hw.done")==1
  d.get_by_role('button',name='Close',exact=True).click()
- d=open_row('10:00');assert d.get_by_text('Explain an answer',exact=True).is_visible() and not d.get_by_text('지난 숙제 확인').count()
- d.get_by_role('button',name='주간 인쇄 · 배부').click();w.locator('ol li').first.wait_for()
+ d=open_row('10:00');assert d.get_by_text('Explain an answer',exact=True).is_visible() and d.get_by_text('No homework was given last time.').is_visible()
+ d.get_by_role('button',name='Weekly print · record what was given').click();w.locator('ol li').first.wait_for()
  assert 'C homework' in w.locator('ol').inner_text() and 'AB homework' not in w.locator('ol').inner_text()
  w.get_by_role('button',name='Close',exact=True).click()
  print('PASS same-day next unit, scoped homework, distinct applied levels',flush=True)
+ # v213: another week replaces the suggestion only after a yes; a second correction is the one kept.
+ d.get_by_label('Explain an answer',exact=True).check()
+ d.get_by_role('button',name='Next week ›').click()          # the confirm is dismissed: nothing changes
+ assert '— Animals' in d.locator('.flow-week-now').inner_text() and d.get_by_label('Explain an answer',exact=True).is_checked()
+ p.once('dialog',lambda x:x.accept())
+ d.get_by_role('button',name='Next week ›').click()
+ assert '— Gifts' in d.locator('.flow-week-now').inner_text() and 'Chosen by you' in d.locator('.flow-week-now').inner_text()
+ assert d.get_by_label('Wrap a present',exact=True).is_visible() and not d.get_by_label('Explain an answer',exact=True).count()
+ d.get_by_role('button',name='Next week ›').click()          # nothing ticked: no question
+ assert '— At the Restaurant' in d.locator('.flow-week-now').inner_text() and d.get_by_label('Topic of this lesson').input_value()=='At the Restaurant'
+ d.get_by_label('Order a meal',exact=True).check()
+ d.get_by_role('button',name='Complete without parent note').click()
+ rec=p.evaluate("lessons.find(l=>l.id==='b1').workflow")
+ assert rec['week']=='rest' and rec['weekAuto']=='w' and [(x['from'],x['to']) for x in rec['weekLog']]==[('w','rest')]
+ assert p.evaluate("lessons.find(l=>l.id==='am').workflow.week")=='w' and p.evaluate("curriculum.map(c=>c.topic).join()")=='Animals,Gifts,At the Restaurant'
+ d.get_by_role('button',name='Close',exact=True).click()
+ d=open_row('10:00')
+ assert '— At the Restaurant' in d.locator('.flow-week-now').inner_text() and d.get_by_label('Order a meal',exact=True).is_checked()
+ d.get_by_role('button',name='Change').click();p.once('dialog',lambda x:x.accept());d.get_by_label('Week',exact=True).select_option('xmas')
+ assert '— Gifts' in d.locator('.flow-week-now').inner_text()
+ d.get_by_label('Wrap a present',exact=True).check()
+ d.get_by_role('button',name='Complete without parent note').click()
+ rec=p.evaluate("lessons.find(l=>l.id==='b1').workflow")
+ assert rec['week']=='xmas' and [(x['from'],x['to']) for x in rec['weekLog']]==[('w','rest'),('rest','xmas')]
+ assert p.evaluate("flowReportBooks(lessons.find(l=>l.id==='b1')).length")==0 and [a['text'] for a in rec['actual']]==['Wrap a present']
+ d.get_by_role('button',name='Close',exact=True).click()
+ print('PASS curriculum suggested, declined, changed twice, kept after reopening; others untouched',flush=True)
+ # v213: only lessons with a record count as held; the timetable and cancellations are apart.
+ t=p.evaluate("flowTimeStats('a','2026-12-01','2026-12-06')")
+ assert (t['held'],t['heldH'],t['open'],t['cancelled'])==(2,2,0,0),t
+ p.evaluate("""()=>lessons.push({id:'c1',sid:'a',date:'2026-12-02',time:'10:00',status:'cancelled',cancelWhy:'teacher',amt:0,dur:1.5,workbooks:[],books:[],schoolHW:[],bract:[]},
+  {id:'u1',sid:'a',date:'2026-12-03',time:'10:00',status:'unpaid',amt:0,dur:1.5,workbooks:[],books:[],schoolHW:[],bract:[]})""")
+ t=p.evaluate("flowTimeStats('a','2026-12-01','2026-12-06')")
+ assert (t['scheduled'],t['held'],t['open'],t['openH'],t['cancelled'],t['why'])==(4,2,1,1.5,1,{'teacher':1}),t
+ assert t['gap'] is None and t['perWeek']==2,t   # one day held: no gap; a period under a week counts as one week
+ p.evaluate("()=>{for(const id of ['c1','u1'])lessons.splice(lessons.findIndex(l=>l.id===id),1)}")
+ print('PASS lesson time: held, not recorded and cancelled by reason',flush=True)
+ # PR #86 review: what counts as a lesson held, what a draft keeps, and which week opens.
+ p.evaluate("""()=>lessons.push({id:'s1',sid:'a',date:'2026-12-03',time:'10:00',status:'unpaid',amt:0,dur:1,workbooks:[],books:[],schoolHW:[{name:'School spelling'}],bract:[]},
+  {id:'t1',sid:'b',date:'2026-12-04',time:'10:00',status:'unpaid',amt:0,dur:1,workbooks:[],books:[],schoolHW:[],bract:[]},
+  {id:'t2',sid:'b',date:'2026-12-05',time:'10:00',status:'unpaid',amt:0,dur:1,workbooks:[],books:[],schoolHW:[],bract:[]})""")
+ t=p.evaluate("flowTimeStats('a','2026-12-03','2026-12-03')")
+ assert (t['held'],t['open'])==(1,0),t                          # school homework help alone is a lesson held
+ p.evaluate("openFlowLesson(lessons.find(l=>l.id==='t1'))");d=p.locator('dialog.flow-dialog').last
+ assert d.get_by_label('Topic of this lesson').input_value()=='Animals'
+ d.get_by_role('button',name='Complete without parent note').click()
+ assert 'Tick at least one thing' in d.locator('.flow-status').inner_text() and not p.evaluate("!!lessons.find(l=>l.id==='t1').workflow")   # a topic the curriculum filled in is not a lesson
+ d.get_by_label('Topic of this lesson').fill('Zoo words')
+ d.get_by_role('button',name='Complete lesson & draft parent note').click()
+ note=d.get_by_label('Check and edit');first=note.input_value();assert 'Zoo words' in first
+ note.fill('Edited by the teacher, not saved yet')
+ d.get_by_role('button',name='Complete lesson & draft parent note').click()   # "make a new note?" is dismissed
+ assert d.get_by_label('Check and edit').input_value()=='Edited by the teacher, not saved yet'
+ assert p.evaluate("lessons.find(l=>l.id==='t1').workflow.draft")=='Edited by the teacher, not saved yet'
+ d.get_by_role('button',name='Close',exact=True).click()
+ for again in (False,True):
+  p.evaluate("openFlowLesson(lessons.find(l=>l.id==='t2'))");d=p.locator('dialog.flow-dialog').last
+  if not again:d.get_by_label('Other activities done · one a line').fill('Snowman craft')
+  d.get_by_role('button',name='Save as draft').click();d.get_by_role('button',name='Close',exact=True).click()
+ assert p.evaluate("lessons.find(l=>l.id==='t2').workflowPlan.activities.filter(a=>a.text==='Snowman craft').length")==1
+ now=p.evaluate("""()=>{const k=flowWeekKey(td());let id=flowWeekFor({date:td()});
+   if(!id){id='now';curriculum.push({id,year:k.year,month:k.month,week:String(k.week),topic:'Now'});}
+   curriculum.push({id:'old',year:2024,month:'JAN',week:'1',topic:'Old'});
+   showPage('curriculum');const y=document.getElementById('curr-yf');y.value='2024';renderCurriculum();
+   openWeeklyPrint();return [id,y.value,document.querySelector('#weekly-print-dialog select').value];}""")
+ assert now[1]=='2024' and now[2]==now[0],now                   # this week opens even when Curriculum shows another year
+ p.locator('#weekly-print-dialog').get_by_role('button',name='Close',exact=True).click()
+ p.evaluate("""()=>{for(const id of ['s1','t1','t2'])lessons.splice(lessons.findIndex(l=>l.id===id),1);
+   for(const id of ['old','now']){const i=curriculum.findIndex(c=>c.id===id);if(i>=0)curriculum.splice(i,1);}
+   document.getElementById('curr-yf').value='';renderCurriculum();showPage('sessions');saveKey('lessons');saveKey('curriculum');}""")
+ print('PASS review: school homework held, auto topic not a lesson, edited note kept, one copy in a draft, this week in Weekly print',flush=True)
  p.reload();record=p.evaluate("JSON.parse(cloudJson(lessons.find(l=>l.id==='am')))")
  assert record['workflow']['assignment']['hash'] and 'data:image' not in json.dumps(record)
  # A second isolated device consumes the app's actual remote-apply function with a synthetic document.
@@ -83,8 +159,8 @@ with sync_playwright() as pw:
  q.evaluate("(r)=>applyRemoteRecord('lessons',r.id,{u:1,j:JSON.stringify({...r,workflow:{state:'draft'}})})",record)
  assert q.evaluate("lessons.find(l=>l.id==='am').workflow.state")== 'sent'
  q.evaluate("openFlowLesson(lessons.find(l=>l.id==='am'))")
- q.locator('dialog.flow-dialog').get_by_role('button',name='확정된 배부 자료 재인쇄').click()
- q.locator('dialog.flow-dialog .flow-status').filter(has_text='원본 팩').wait_for()
+ q.locator('dialog.flow-dialog').get_by_role('button',name='Reprint the pages given').click()
+ q.locator('dialog.flow-dialog .flow-status').filter(has_text='original weekly pack').wait_for()
  q.locator('dialog.flow-dialog').get_by_role('button',name='Close',exact=True).click()
  # Offline works with no server contact; snapshot and checkbox do not imply paper was physically printed.
  assert not record['workflow']['printed']
@@ -118,14 +194,16 @@ with sync_playwright() as pw:
  # Save the second of two identical-duration virtual slots first.
  p.evaluate("""()=>{students.push({id:'v',name:'Virtual',sched:'Sun 9:00am',dur:1,rate:30000,extraSlots:[{sched:'Sun 3:00pm',dur:1,rate:50000}]});openFlowLesson(getOccurrencesForDate('2026-12-06','v')[1]);}""")
  v=p.locator('dialog.flow-dialog').last
- v.get_by_label('오늘 다룬 주제').fill('Afternoon plan')
- v.get_by_role('button',name='수업 계획 저장').click()
+ v.get_by_label('Topic of this lesson').fill('Afternoon plan')
+ v.get_by_role('button',name='Save as draft').click()
  assert p.evaluate("lessons.filter(l=>l.sid==='v' && l.workflowPlan && !l.workflow).length")==1
  assert p.evaluate("getOccurrencesForDate('2026-12-06','v').filter(l=>l.isVirtual).map(l=>l.slotSched)")==['Sun 9:00am']
  assert p.evaluate("getOccurrencesForDate('2026-12-06','v').reduce((sum,l)=>sum+l.amt,0)")==80000
  assert not p.evaluate("rpLessonsIn('v',['2026-12']).length")
- v.get_by_role('button',name='Confirm lesson and draft note').click()
+ v.get_by_label('Parent note language').select_option('en')
+ v.get_by_role('button',name='Complete lesson & draft parent note').click()
  assert p.evaluate("lessons.filter(l=>l.sid==='v' && l.workflow).length")==1
+ assert 'Thank you!' in v.get_by_label('Check and edit').input_value() and p.evaluate("lessons.find(l=>l.sid==='v').workflow.noteLang")=='en'
  canonical=p.evaluate("lessons.find(l=>l.sid==='v').id")
  virtual=p.evaluate("slotIdentity('v','2026-12-06',{sched:'Sun 3:00pm',dur:1})")
  q.evaluate("""()=>students.push({id:'v',name:'Virtual',sched:'Sun 9:00am',dur:1,rate:30000,extraSlots:[{sched:'Sun 3:00pm',dur:1,rate:50000}]})""")
@@ -154,8 +232,8 @@ with sync_playwright() as pw:
  quick=p.locator('dialog.flow-dialog[open]').last
  assert quick.is_visible() and 'Entry fixture' in quick.locator('h2').inner_text()
  assert not p.evaluate("lessons.some(l=>l.sid==='entry')")
- quick.get_by_label('오늘 다룬 주제').fill('Review')
- quick.get_by_role('button',name='Confirm lesson only').click()
+ quick.get_by_label('Topic of this lesson').fill('Review')
+ quick.get_by_role('button',name='Complete without parent note').click()
  quick.get_by_role('button',name='Close',exact=True).click()
  p.locator('#mo-lesson button[onclick="saveLesson()"]').click()
  assert p.evaluate("lessons.filter(l=>l.sid==='entry').length")==1
@@ -171,5 +249,23 @@ with sync_playwright() as pw:
  assert quick.is_visible() and '2026-12-08' in quick.locator('h2').inner_text()
  assert p.evaluate("lessons.filter(l=>l.sid==='entry' && l.date==='2026-12-08').length")==1
  print('PASS lesson editor button for recurring, saved, and new lessons',flush=True)
+ p.evaluate("()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
+ lv=p.evaluate("""async()=>{
+   const keep=settings.ltBooks;settings.ltBooks={A:[],B:['Smell My Foot!'],C:[],D:[],E:[]};
+   const checks=[{id:'a',date:'2026-11-20',book:'Smell My Foot!',words:100,errors:3},{id:'b',date:'2026-11-21',book:'Smell My Foot',words:100,errors:4}];
+   for(let i=0;i<25;i++)checks.push({id:'x'+i,date:'2026-11-22',book:'Made-up Book '+i,words:100,errors:2});
+   students.push({id:'books',name:'Book fixture',bookChecks:checks});
+   showPage('leveltest');ltSetView('levels');
+   lvmPopOpen(document.querySelector('[data-lvm=cell][data-sid=books][data-d=story]'));
+   const pop=document.getElementById('lvm-pop'),ul=pop.querySelector('.lvm-bk ul');
+   const rows=[...pop.querySelectorAll('.lvm-bk li')].filter(li=>/smell my foot/i.test(li.textContent)).length;
+   const scrollable=ul.scrollHeight>ul.clientHeight;
+   ul.scrollTop=40;ul.dispatchEvent(new Event('scroll'));await new Promise(r=>setTimeout(r,50));
+   const inner=!!document.getElementById('lvm-pop');
+   document.dispatchEvent(new Event('scroll'));await new Promise(r=>setTimeout(r,50));
+   const page=!!document.getElementById('lvm-pop');
+   settings.ltBooks=keep;return {rows,scrollable,inner,page};}""")
+ assert lv=={'rows':1,'scrollable':True,'inner':True,'page':False},lv
+ print('PASS level window: its book list scrolls without closing it; a title differing only by punctuation counts once',flush=True)
  browser.close()
 server.shutdown()
