@@ -215,5 +215,23 @@ with sync_playwright() as pw:
  assert quick.is_visible() and '2026-12-08' in quick.locator('h2').inner_text()
  assert p.evaluate("lessons.filter(l=>l.sid==='entry' && l.date==='2026-12-08').length")==1
  print('PASS lesson editor button for recurring, saved, and new lessons',flush=True)
+ p.evaluate("()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
+ lv=p.evaluate("""async()=>{
+   const keep=settings.ltBooks;settings.ltBooks={A:[],B:['Smell My Foot!'],C:[],D:[],E:[]};
+   const checks=[{id:'a',date:'2026-11-20',book:'Smell My Foot!',words:100,errors:3},{id:'b',date:'2026-11-21',book:'Smell My Foot',words:100,errors:4}];
+   for(let i=0;i<25;i++)checks.push({id:'x'+i,date:'2026-11-22',book:'Made-up Book '+i,words:100,errors:2});
+   students.push({id:'books',name:'Book fixture',bookChecks:checks});
+   showPage('leveltest');ltSetView('levels');
+   lvmPopOpen(document.querySelector('[data-lvm=cell][data-sid=books][data-d=story]'));
+   const pop=document.getElementById('lvm-pop'),ul=pop.querySelector('.lvm-bk ul');
+   const rows=[...pop.querySelectorAll('.lvm-bk li')].filter(li=>/smell my foot/i.test(li.textContent)).length;
+   const scrollable=ul.scrollHeight>ul.clientHeight;
+   ul.scrollTop=40;ul.dispatchEvent(new Event('scroll'));await new Promise(r=>setTimeout(r,50));
+   const inner=!!document.getElementById('lvm-pop');
+   document.dispatchEvent(new Event('scroll'));await new Promise(r=>setTimeout(r,50));
+   const page=!!document.getElementById('lvm-pop');
+   settings.ltBooks=keep;return {rows,scrollable,inner,page};}""")
+ assert lv=={'rows':1,'scrollable':True,'inner':True,'page':False},lv
+ print('PASS level window: its book list scrolls without closing it; a title differing only by punctuation counts once',flush=True)
  browser.close()
 server.shutdown()

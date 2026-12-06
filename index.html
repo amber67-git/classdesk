@@ -9837,7 +9837,7 @@ document.addEventListener("click",ev=>{
 document.addEventListener("change",ev=>{if(ev.target&&ev.target.id==="lvm-step"){const pop=document.getElementById("lvm-pop"),on=pop&&pop.querySelector(".lvm-pb.on");if(on)lvmPopSet(on.dataset.lv,false);}});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&document.getElementById("lvm-pop")){const k=LVM.from;lvmPopClose();[...document.querySelectorAll("#lvm-body [data-lvm=cell]")].find(x=>x.dataset.sid+"|"+x.dataset.d===k)?.focus();}});
 document.addEventListener("mouseover",ev=>{const b=ev.target.closest?ev.target.closest(".lvm-pb"):null,pop=b&&document.getElementById("lvm-pop"),g=document.getElementById("lvm-pg");if(b&&pop&&g)g.textContent=lvGuide(pop.dataset.d,b.dataset.lv);});
-window.addEventListener("scroll",()=>lvmPopClose(),true);
+window.addEventListener("scroll",ev=>{if(!(ev.target&&ev.target.closest&&ev.target.closest("#lvm-pop")))lvmPopClose();},true);
 // Save: every change of the table at once. If the device cannot store it, all of it is put back.
 function lvmSave(){
   const all=lvmList(),keys=Object.keys(LVM.edit);if(!keys.length)return;
@@ -11112,7 +11112,7 @@ function ltBkLevelOf(title){
 // `by` counts them by level ("" = not sure). Never turned into a level by itself — the teacher sets it.
 function ltBkStory(s){
   const seen=new Set(),books=[];
-  ltBookChecks(s).forEach(c=>{const k=c.book.trim().toLowerCase();if(seen.has(k))return;seen.add(k);books.push({c,lv:ltBkLevelOf(c.book)});});
+  ltBookChecks(s).forEach(c=>{const k=normTitle(c.book)||c.book.trim().toLowerCase();if(seen.has(k))return;seen.add(k);books.push({c,lv:ltBkLevelOf(c.book)});});
   const by={};books.forEach(x=>{by[x.lv]=(by[x.lv]||0)+1;});
   const sum=AEA.LEVELS.filter(L=>by[L]).map(L=>tx("{lv} {n} books",{lv:L,n:by[L]})).join(" · ");
   return {books,by,sum,unsure:by[""]||0};
