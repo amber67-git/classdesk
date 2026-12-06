@@ -24,3 +24,11 @@ jobs:
           node-version: "20"
       - run: node .github/scripts/validate.mjs
       - run: node --test .github/scripts/*.test.mjs
+      - name: Test lesson recording in mobile and desktop browser sessions
+        timeout-minutes: 8
+        run: |
+          python3 -m venv "$RUNNER_TEMP/classdesk-qa"
+          source "$RUNNER_TEMP/classdesk-qa/bin/activate"
+          python -m pip install --disable-pip-version-check playwright==1.55.0 Pillow==11.3.0 PyMuPDF==1.26.6
+          python -m playwright install --with-deps chromium --only-shell
+          python .github/scripts/lesson-workflow-ui.py
