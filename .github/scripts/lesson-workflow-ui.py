@@ -146,5 +146,30 @@ with sync_playwright() as pw:
   return day().length===1&&day()[0].id===first.id&&day()[0].amt===30000&&materializeById(second.id)===null;
  }""")
  print('PASS overlapping slots, moved and resized lesson, stale payment target',flush=True)
+ v.get_by_role('button',name='Close',exact=True).click()
+ # The lesson editor footer is a separate entry point from the note inbox.
+ p.evaluate("""()=>{students.push({id:'entry',name:'Entry fixture',sched:'Sun 9:00am',dur:1,rate:30000});popSelects();openLessonModal(getOccurrencesForDate('2026-12-06','entry')[0].id);}""")
+ footer=p.locator('#lm-flow-btn')
+ footer.click()
+ quick=p.locator('dialog.flow-dialog[open]').last
+ assert quick.is_visible() and 'Entry fixture' in quick.locator('h2').inner_text()
+ assert not p.evaluate("lessons.some(l=>l.sid==='entry')")
+ quick.get_by_label('오늘 다룬 주제').fill('Review')
+ quick.get_by_role('button',name='Confirm lesson only').click()
+ quick.get_by_role('button',name='Close',exact=True).click()
+ p.locator('#mo-lesson button[onclick="saveLesson()"]').click()
+ assert p.evaluate("lessons.filter(l=>l.sid==='entry').length")==1
+ p.evaluate("openLessonModal(lessons.find(l=>l.sid==='entry').id)")
+ footer.click()
+ assert quick.is_visible()
+ quick.get_by_role('button',name='Close',exact=True).click()
+ p.evaluate("closeModal('mo-lesson');openLessonModal()")
+ assert 'Save lesson' in footer.inner_text()
+ p.locator('#lm-sid').select_option('entry')
+ p.locator('#lm-date').fill('2026-12-08')
+ footer.click()
+ assert quick.is_visible() and '2026-12-08' in quick.locator('h2').inner_text()
+ assert p.evaluate("lessons.filter(l=>l.sid==='entry' && l.date==='2026-12-08').length")==1
+ print('PASS lesson editor button for recurring, saved, and new lessons',flush=True)
  browser.close()
 server.shutdown()

@@ -3581,7 +3581,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
     <div class="fg" style="padding:14px 16px 0;margin:0"><label data-i18n>Cancel reason (if cancelled)</label><input id="lm-cancel" type="text"/></div>
     <div class="mf" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn" id="lm-flow-btn" onclick="flowCurrentLesson()" data-i18n>Quick lesson record</button>
+        <button class="btn" type="button" id="lm-flow-btn" onclick="flowCurrentLesson()">Quick lesson record</button>
         <button class="btn" id="lm-parentnote-btn" onclick="genParentNoteFromModal()" style="display:none" data-i18n><i class="ti ti-copy"></i> Parent note</button>
         <button class="btn" id="lm-cancelclass-btn" onclick="toggleCancelLesson()" style="display:none;color:var(--amb-t);border-color:var(--amb)"><i class="ti ti-calendar-off"></i> Cancel class</button>
         <button class="btn btn-d" id="lm-delete-btn" onclick="deleteLessonFromModal()" style="display:none" data-i18n><i class="ti ti-trash"></i> Delete</button>
@@ -6115,7 +6115,9 @@ function openLessonModal(id){
   if(brs.length===0)addBrRow();
   else brs.forEach(b=>addBrRow(b.name));
 
-  document.getElementById("lm-flow-btn").hidden=!id||isVirtualLesson||!l||flowCancelled(l);
+  const quickButton=document.getElementById("lm-flow-btn");
+  quickButton.style.display=l&&flowCancelled(l)?"none":"";
+  quickButton.textContent=id?tx("Quick lesson record"):flowLang("Save lesson and open quick record","수업 저장 후 빠른 기록 열기");
   const pnBtn=document.getElementById("lm-parentnote-btn");
   if(pnBtn)pnBtn.style.display=(id&&!isVirtualLesson)?"":"none";
 
@@ -6661,8 +6663,9 @@ function saveLesson(){
       creditMsg=tx("No upcoming class — kept as Cancelled (paid)");
     }
   }
-  save();closeModal("mo-lesson");rerender();
+  const stored=save();closeModal("mo-lesson");rerender();
   if(creditMsg)showToast(creditMsg);
+  return stored?(newLessonId||editLid):null;
 }
 
 // Delete a lesson the right way: records occupying a fixed-schedule slot become tombstones
@@ -20923,7 +20926,27 @@ function openFlowLesson(occ,afterSave=()=>{}) {
   }
   loadWeek();renderNote();
 }
-function flowCurrentLesson(){const l=lessons.find(x=>x.id===editLid);if(l)openFlowLesson(l);}
+function flowCurrentLesson(){
+  const sid=document.getElementById("lm-sid").value;
+  if(!sid){alert(tx("Select a student"));return;}
+  if(flowCancelled({status:document.getElementById("lm-status").value})){
+    alert(flowLang("Restore the cancelled lesson first.","취소한 수업을 먼저 복구해 주세요."));return;
+  }
+  const id=editLid||saveLesson();
+  if(!id)return;
+  const lesson=occurrenceById(id);
+  if(!lesson||!gs(lesson.sid)||flowCancelled(lesson)){alert(tx("This lesson has changed. Reopen it."));return;}
+  if(lesson.sid!==sid||lesson.date!==document.getElementById("lm-date").value){
+    alert(flowLang("Save the changed student or date before opening the record.","변경한 학생 또는 날짜를 먼저 저장해 주세요."));return;
+  }
+  openFlowLesson(lesson,()=>{
+    if(isVirtualLesson&&editLid===id){
+      const saved=occurrenceById(id);
+      if(saved&&!saved.isVirtual){editLid=saved.id;isVirtualLesson=false;}
+    }
+    rerender();
+  });
+}
 function flowCurrentBook(){flowEditBook(bookLib.find(b=>b.id===editBlid));}
 function flowEditBook(b) {
   if(!b)return;
