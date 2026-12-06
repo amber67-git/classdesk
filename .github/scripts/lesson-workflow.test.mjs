@@ -68,3 +68,20 @@ test("homework counts actual assignments once and ignores cancelled checks",()=>
   lessons[1].status="cancelled";assert.equal(f.flowHomework("s")[0].status,"not_started");
   lessons[0].status="deleted";assert.equal(f.flowHomework("s").length,0);
 });
+test("curriculum weeks cross the month boundary on a Monday",()=>{
+  const curriculum=[{id:"wolf",year:2026,month:"DEC",week:1},{id:"next",year:2026,month:"DEC",week:2}];
+  const f=fixture({curriculum,CURR_MONTHS:["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"]});
+  assert.equal(f.flowWeekFor({date:"2026-11-30"}),"wolf");
+  assert.equal(f.flowWeekFor({date:"2026-12-06"}),"wolf");
+  assert.equal(f.flowWeekFor({date:"2026-12-07"}),"next");
+  curriculum.push({...curriculum[0],id:"duplicate"});
+  assert.equal(f.flowWeekFor({date:"2026-12-01"}),"");
+});
+test("a manual homework edit advances past a check from a faster device",()=>{
+  const homework=[{id:"h",sid:"s",assigned:"2026-12-01",status:"not_started",checkedAt:5}];
+  const lessons=[{id:"l",sid:"s",date:"2026-12-04",workflow:{checks:[{ref:"h",result:"done",at:300000}]}}];
+  const f=fixture({homework,lessons,syncStamp:()=>100});
+  homework[0].checkedAt=f.flowCheckStamp("h","s");
+  assert.equal(homework[0].checkedAt,300001);
+  assert.equal(f.flowHomework("s")[0].status,"not_started");
+});

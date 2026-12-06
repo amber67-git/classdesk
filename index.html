@@ -5365,6 +5365,13 @@ function defaultStatusForPtype(ptype){
 }
 // Build the list of class occurrences (real or virtual) for one date.
 // If sidFilter is given, only that student's occurrences are returned.
+function recordForSlot(sid,date,slot,slots,used){
+  const free=l=>l.sid===sid && l.date===date && !used[l.id];
+  const bound=l=>l.workflowSlot?.date===date && slots.some(s=>s.sched===l.workflowSlot.sched&&slotMatchesDate(s,date));
+  const available=l=>free(l)&&!bound(l);
+  return lessons.find(l=>free(l)&&l.workflowSlot?.date===date&&l.workflowSlot.sched===slot.sched) ||
+    lessons.find(l=>available(l)&&Math.abs((l.dur||0)-slot.dur)<0.01) || lessons.find(available);
+}
 function getOccurrencesForDate(dateStr,sidFilter){
   const out=[];
   const usedRealIds={};
@@ -5390,8 +5397,7 @@ function getOccurrencesForDate(dateStr,sidFilter){
       // Prefer a real lesson matching (sid, date, duration); if duration doesn't line up
       // (schedule was edited after the lesson was recorded), fall back to any un-used real
       // lesson on this date for this student. This keeps historical records visible.
-      let real=lessons.find(l=>l.sid===s.id&&l.date===dateStr&&!usedRealIds[l.id]&&Math.abs((l.dur||0)-slot.dur)<0.01);
-      if(!real)real=lessons.find(l=>l.sid===s.id&&l.date===dateStr&&!usedRealIds[l.id]);
+      const real=recordForSlot(s.id,dateStr,slot,slots,usedRealIds);
       if(real){
         usedRealIds[real.id]=true;
         // Tombstone: the record exists purely to suppress the virtual — show nothing.
@@ -5405,7 +5411,7 @@ function getOccurrencesForDate(dateStr,sidFilter){
         const movedAway=lessons.some(l=>l.sid===s.id&&l.movedFrom===dateStr&&Math.abs(((l.movedDur??l.dur)||0)-slot.dur)<0.01);
         if(movedAway)return;
         out.push({
-          id:"v_"+s.id+"_"+dateStr+"_"+Math.round(slot.dur*10),
+          id:slotIdentity(s.id,dateStr,slot),
           sid:s.id,date:dateStr,dur:slot.dur,amt:slot.rate,
           status:defaultStatusForPtype(s.ptype),
           topic:"",workbooks:[],wbTime:20,books:[],bTime:20,schoolHW:[],shwTime:20,
@@ -5429,6 +5435,7 @@ function getOccurrencesForDate(dateStr,sidFilter){
   return out;
 }
 function getLessonTimeKeyForOcc(occ){
+  if(occ.isVirtual&&occ.slotSched)return parseSchedKey(occ.slotSched)%1440;
   if(occ.time){
     const [hh,mm]=occ.time.split(":").map(Number);
     return (hh||0)*60+(mm||0);
@@ -5459,6 +5466,7 @@ function occTimeLabel(occ){
   return String(Math.floor(mins/60)).padStart(2,"0")+":"+String(mins%60).padStart(2,"0");
 }
 function schedLabelForOcc(occ){
+  if(occ.isVirtual&&occ.slotSched)return occ.slotSched;
   if(occ.time)return occ.time;
   const s=gs(occ.sid);
   if(!s)return"";
@@ -5492,15 +5500,18 @@ function materialiseUnclaimedSlots(sid,dateStr){
 // Which saved lesson each recurring slot of that day holds, handed out in the same order as
 // getOccurrencesForDate: a lesson of the slot's own length first, then any left over.
 function slotHolders(s,dateStr){
-  const used={},out=[];
-  for(const slot of getSlotsForStudent(s,dateStr)){
+  const used={},out=[],slots=getSlotsForStudent(s,dateStr);
+  for(const slot of slots){
     if(!slotMatchesDate(slot,dateStr))continue;
-    const free=x=>x.sid===s.id&&x.date===dateStr&&!used[x.id];
-    const real=lessons.find(x=>free(x)&&Math.abs((x.dur||0)-slot.dur)<0.01)||lessons.find(free)||null;
+    const real=recordForSlot(s.id,dateStr,slot,slots,used)||null;
     if(real)used[real.id]=true;
     out.push({slot,real});
   }
   return out;
+}
+function slotIdentity(sid,date,slot){
+  const clock=schedToHHMM(slot.sched).replace(":","");
+  return "v_"+sid+"_"+date+"_"+Math.round(slot.dur*10)+"~"+clock;
 }
 function materializeOccurrence(occ){
   if(!occ.isVirtual){
@@ -5515,18 +5526,24 @@ function materializeOccurrence(occ){
     // this is. Without it (a virtual rebuilt from its id alone) the record is reused only when
     // every slot with this id is already held — while one is still free, this is that class.
     const s=gs(occ.sid);
-    const sameId=s?slotHolders(s,occ.date).filter(h=>"v_"+s.id+"_"+occ.date+"_"+Math.round(h.slot.dur*10)===occ.id):[];
+    const sameId=s?slotHolders(s,occ.date).filter(h=>Math.abs(h.slot.dur-occ.dur)<0.01):[];
     const mine=occ.slotSched?sameId.filter(h=>h.slot.sched===occ.slotSched):sameId;
     const last=mine[mine.length-1];
     if(last&&mine.every(h=>h.real)&&last.real.status!=="deleted")return last.real;
   }
   const real={
-    id:uid(),sid:occ.sid,date:occ.date,dur:occ.dur,amt:occ.amt,status:occ.status,
+    id:occ.isVirtual?"slot-"+slotIdentity(occ.sid,occ.date,{sched:occ.slotSched,dur:occ.dur}).slice(2):uid(),sid:occ.sid,date:occ.date,dur:occ.dur,amt:occ.amt,status:occ.status,
     topic:occ.topic,workbooks:occ.workbooks||[],wbTime:occ.wbTime||20,books:occ.books||[],
     bTime:occ.bTime||20,schoolHW:occ.schoolHW||[],shwTime:occ.shwTime||20,bract:occ.bract||[],
     brTime:occ.brTime||20,note:occ.note||"",cancel:occ.cancel||"",
     time:occ.time||"",movedFrom:occ.movedFrom||"",
   };
+  if(occ.isVirtual){
+    const prior=lessons.find(l=>l.id===real.id);
+    if(prior)return prior;
+    real.workflowSlot={date:occ.date,sched:occ.slotSched};
+    real.time=occ.time||schedToHHMM(occ.slotSched);
+  }
   lessons.push(real);
   return real;
 }
@@ -5537,20 +5554,20 @@ function reconstructVirtualLesson(id){
   const secondU=rest.lastIndexOf("_",lastU-1);
   const sid=rest.slice(0,secondU);
   const date=rest.slice(secondU+1,lastU);
-  const durTenth=parseInt(rest.slice(lastU+1))||10;
-  const s=gs(sid);if(!s)return null;
-  const slots=getSlotsForStudent(s);
-  const matchSlot=slots.find(sl=>Math.round(sl.dur*10)===durTenth)||slots[0];
-  return {sid:sid,date:date,dur:matchSlot.dur,amt:matchSlot.rate,status:defaultStatusForPtype(s.ptype),topic:"",workbooks:[],wbTime:20,books:[],bTime:20,schoolHW:[],shwTime:20,bract:[],brTime:20,note:"",cancel:""};
+  const matches=getOccurrencesForDate(date,sid).filter(o=>o.isVirtual);
+  const exact=matches.find(o=>o.id===id);
+  if(exact)return exact;
+  // Older transient IDs only encode duration. Resolve them only for a single matching slot.
+  const legacy=id.slice(lastU+1);
+  const candidates=/^\d+$/.test(legacy)?matches.filter(o=>Math.round(o.dur*10)===Number(legacy)):[];
+  return candidates.length===1?candidates[0]:null;
 }
 function materializeById(id){
   let l=lessons.find(x=>x.id===id);
   if(l)return l;
   const recon=reconstructVirtualLesson(id);
-  if(!recon)return null;
-  const real=Object.assign({id:uid()},recon);
-  lessons.push(real);
-  return real;
+  if(recon)return materializeOccurrence(recon);
+  return lessons.find(row=>row.id==="slot-"+id.slice(2))||null;
 }
 
 function calcM(sid,month){
@@ -6026,24 +6043,14 @@ function openLessonModal(id){
   let l=id?lessons.find(x=>x.id===id):null;
   isVirtualLesson=false;
   if(id&&!l&&id.indexOf("v_")===0){
+    l=reconstructVirtualLesson(id);
+    if(!l)return;
     isVirtualLesson=true;
-    const rest=id.slice(2);
-    const lastUnderscore=rest.lastIndexOf("_");
-    const secondLastUnderscore=rest.lastIndexOf("_",lastUnderscore-1);
-    const sidPart=rest.slice(0,secondLastUnderscore);
-    const datePart=rest.slice(secondLastUnderscore+1,lastUnderscore);
-    const durTenth=parseInt(rest.slice(lastUnderscore+1))||10;
-    const s=gs(sidPart);
-    if(s){
-      const slots=getSlotsForStudent(s);
-      const matchSlot=slots.find(sl=>Math.round(sl.dur*10)===durTenth)||slots[0];
-      l={sid:sidPart,date:datePart,dur:matchSlot.dur,amt:matchSlot.rate,status:defaultStatusForPtype(s.ptype),topic:"",workbooks:[],wbTime:20,books:[],bTime:20,schoolHW:[],shwTime:20,bract:[],brTime:20,note:"",cancel:""};
-    }
   }
   document.getElementById("lm-title").textContent=l?tx("Edit Lesson"):tx("Add Lesson");
   const set=(eid,v)=>{const e=document.getElementById(eid);if(e)e.value=v??"";};
   set("lm-sid",l?.sid);set("lm-date",l?.date||td());set("lm-amt",l?.amt??hourlyRate());
-  set("lm-time",l?.time||"");
+  set("lm-time",l?.time||(l?.slotSched?schedToHHMM(l.slotSched):""));
   set("lm-status",l?.status??"unpaid");set("lm-topic",l?.topic);
   lessonOpenStatus=l?.status??"unpaid";
   const cc=document.getElementById("lm-credit");if(cc)cc.checked=true;   // the modal is reused — never inherit the last answer
@@ -6594,9 +6601,13 @@ function saveLesson(){
     if(i>=0){
       const existing=lessons[i];
       if((existing.workflow||existing.workflowPlan) && existing.sid!==sid){alert(flowLang("Create a separate lesson for a different student.","기록이 확정된 수업은 학생을 바꿀 수 없어요. 별도 수업을 등록해 주세요."));return;}
-      lessons[i]={...existing,...obj};
+      lessons[i]={...existing,...obj,flowPlanOnly:false};
     }
-    else{newLessonId=uid();lessons.push({id:newLessonId,...obj});isNewRecord=true;}
+    else if(isVirtualLesson){
+      const row=materializeById(editLid);
+      if(!row || row.sid!==sid || flowCancelled(row)){alert(tx("Select a student"));return;}
+      newLessonId=row.id;Object.assign(row,obj);isNewRecord=true;
+    }else{return;}
   } else {
     materialiseUnclaimedSlots(sid,newDate);   // keep the day's recurring class from being taken over
     newLessonId=uid();lessons.push({id:newLessonId,...obj});isNewRecord=true;
@@ -6659,7 +6670,8 @@ function toggleCancelLesson(){
   if(!sid||!date)return;
   const s=gs(sid);if(!s)return;
 
-  let l=lessons.find(x=>x.id===editLid);
+  let l=isVirtualLesson?materializeById(editLid):lessons.find(x=>x.id===editLid);
+  if(isVirtualLesson&&!l)return;
   if(!l){
     const amt=parseMoney(document.getElementById("lm-amt")?.value);
     const dur=parseFloat(document.getElementById("lm-dur-hidden")?.value)||1;
@@ -8316,13 +8328,13 @@ function setHomeworkStatus(hid,status){
   const item=flowHomework().find(h=>h.id===hid);
   if(item?.workflow){
     const l=lessons.find(l=>l.id===item.lid);
-    const prev=l.workflow;
-    l.workflow={...prev,homeStatus:{...prev.homeStatus,[item.content]:{status,at:Date.now()}}};
-    if(!saveKey("lessons")){l.workflow=prev;showToast(ltSaveFailed());return;}
+    const prev=l.workflow,stamp=l._u;
+    l.workflow={...prev,homeStatus:{...prev.homeStatus,[item.content]:{status,at:flowCheckStamp(hid,item.sid)}}};
+    if(!saveKey("lessons")){l.workflow=prev;if(stamp===undefined)delete l._u;else l._u=stamp;showToast(ltSaveFailed());return;}
     renderHomeworkCheck();return;
   }
   const h=homework.find(x=>x.id===hid);if(!h)return;
-  const prior={...h};h.status=status;h.checkedAt=Date.now();
+  const prior={...h};h.status=status;h.checkedAt=flowCheckStamp(hid,h.sid);
   if(!saveKey("homework")){for(const key of Object.keys(h))delete h[key];Object.assign(h,prior);showToast(ltSaveFailed());return;}
   renderHomeworkCheck();
 }
@@ -8340,12 +8352,12 @@ function rpRange(months){
 }
 function rpLessonsIn(sid,months){
   const {from,to}=rpRange(months);
-  return lessons.filter(l=>(!sid||l.sid===sid)&&l.date>=from&&l.date<=to
+  return lessons.filter(l=>(!sid||l.sid===sid)&&l.date>=from&&l.date<=to && (!l.flowPlanOnly||l.workflow||l.completed)
     &&!["cancelled","cancelpaid","deleted"].includes(l.status));
 }
 function flowReportBooks(l){
   if(!l.workflow)return l.books||[];
-  return l.workflow.actual.filter(a=>a.group==="Reading & Story Comprehension").map(a=>({name:a.text}));
+  return l.workflow.actual.filter(a=>a.group==="Reading & Story Comprehension").map(a=>({name:a.text,bookId:a.bookId}));
 }
 function flowReportWorkbooks(l){
   if(!l.workflow)return l.workbooks||[];
@@ -8607,7 +8619,7 @@ function renderCalendar(){
     const isCompleted=!!occ.completed&&!isCancelled;
     const hasConflict=conflicted&&conflicted.has(occ.id);
     const chipCls="cal-event"+(isCancelled?" cancelled-chip":isCompleted?" completed":"")+(hasConflict?" conflict-chip":"");
-    const dragPayload=escAttr(JSON.stringify({sid:occ.sid,date:occ.date,dur:occ.dur,amt:occ.amt,isVirtual:!!occ.isVirtual,lessonId:occ.isVirtual?null:occ.id}));
+    const dragPayload=escAttr(JSON.stringify({sid:occ.sid,date:occ.date,dur:occ.dur,amt:occ.amt,isVirtual:!!occ.isVirtual,lessonId:occ.id}));
     return "<div class=\""+chipCls+"\" draggable=\"true\" data-payload=\""+dragPayload+"\" ondragstart=\"calDragStart(event,this)\" title=\""+safeLabel+"\" tabindex=\"0\" role=\"button\" aria-label=\""+safeLabel+"\" onclick=\"event.stopPropagation();openLessonModal('"+occ.id+"')\">"
       +(hasConflict?"<span class=\"cal-conflict-dot\" title=\""+tx("Times overlap")+"\">⚠</span>":"")
       +(gcalDiffKeys.has(occ.date+"|"+occ.sid)?"<span class=\"cal-gdot\" title=\""+tx("Differs from Google Calendar")+"\"></span>":"")
@@ -8660,13 +8672,9 @@ function calDayDrop(ev,targetDate){
   if(conflict){alert(tx("This student already has a class on that date. Move skipped."));return;}
   materialiseUnclaimedSlots(data.sid,targetDate);   // the day's own class keeps its slot
   if(data.isVirtual){
-    const s=gs(data.sid);
-    lessons.push({
-      id:uid(),sid:data.sid,date:targetDate,dur:data.dur,amt:data.amt,
-      status:defaultStatusForPtype(s?.ptype),topic:"",workbooks:[],wbTime:20,books:[],
-      bTime:20,schoolHW:[],shwTime:20,bract:[],brTime:20,note:"",cancel:"",
-      time:"",movedFrom:data.date,
-    });
+    const row=materializeById(data.lessonId);
+    if(!row)return;
+    row.date=targetDate;row.movedFrom=data.date;
   } else {
     const l=lessons.find(x=>x.id===data.lessonId);
     if(l){
@@ -19781,7 +19789,7 @@ async function reconcileKey(key){
 function localIsSample(){return startedWithSamples;}
 function startCloudSync(user){
   stopCloudSync();
-  if(syncUser?.uid!==user?.uid)document.querySelectorAll("dialog.flow-dialog").forEach(d=>d.close());
+  if(syncUser?.uid!==user?.uid)document.querySelectorAll("dialog.flow-dialog,#weekly-print-dialog").forEach(d=>d.close());
   syncUser=user;
   if(!window.__syncWatch){setSyncStatus("Loading Firebase…");return;}
   setSyncStatus("Connecting…");
@@ -19790,7 +19798,7 @@ function startCloudSync(user){
 function stopCloudSync(){
   syncUnwatchers.forEach(u=>{try{u();}catch(e){}});
   syncUnwatchers=[];
-  document.querySelectorAll("dialog.flow-dialog").forEach(d=>d.close());
+  document.querySelectorAll("dialog.flow-dialog,#weekly-print-dialog").forEach(d=>d.close());
   syncUser=null;
   SYNC_KEYS.forEach(k=>{delete cloudSeen[k];delete syncReconciled[k];delete syncSettled[k];delete syncListenErr[k];});
   setSyncStatus("");
@@ -20430,10 +20438,14 @@ function flowTime(l) {
   if (l.time) return l.time;
   if (l.workflow?.slotTime) return l.workflow.slotTime;
   if (l.slotSched) {
-    const mins = parseSchedKey(l.slotSched) % 1440;
-    return String(Math.floor(mins/60)).padStart(2,"0")+":"+String(mins%60).padStart(2,"0");
+    return schedToHHMM(l.slotSched);
   }
   return occTimeLabel(l);
+}
+function flowCheckStamp(ref,sid){
+  let latest=syncStamp();
+  for(const h of flowHomework(sid))if(h.id===ref)latest=Math.max(latest,(h.checkedAt||0)+1);
+  return latest;
 }
 function flowHomework(sid) {
   const rows=lessons.filter(l=>(!sid||l.sid===sid)&&!flowCancelled(l));
@@ -20443,12 +20455,12 @@ function flowHomework(sid) {
     for(const c of l.workflow.checks||[])if(c.ref && (c.at||0)>=(checked.get(c.ref)?.at||0))checked.set(c.ref,c);
   }
   const status={done:"done",partial:"in_progress",notYet:"not_started",skipped:"skipped"};
-  const result=legacy.map(h=>checked.has(h.id)&&(checked.get(h.id).at||0)>=(h.checkedAt||0)?{...h,status:status[checked.get(h.id).result]||h.status}:h);
+  const result=legacy.map(h=>checked.has(h.id)&&(checked.get(h.id).at||0)>=(h.checkedAt||0)?{...h,checkedAt:checked.get(h.id).at,status:status[checked.get(h.id).result]||h.status}:h);
   for(const l of rows){
     for(const text of l.workflow?.homework||[]){
       if(legacy.some(h=>h.lid===l.id&&String(h.content||"").replace(/ · /g," ")===text.replace(/ · /g," ")))continue;
       const id="flow."+encodeURIComponent(l.id)+"."+encodeURIComponent(text);
-      result.push({id,lid:l.id,sid:l.sid,assigned:l.date,content:text,status:(checked.has(id)&&(checked.get(id).at||0)>=(l.workflow.homeStatus?.[text]?.at||0)?status[checked.get(id).result]:l.workflow.homeStatus?.[text]?.status)||"not_started",workflow:true});
+      result.push({id,lid:l.id,sid:l.sid,assigned:l.date,content:text,checkedAt:Math.max(checked.get(id)?.at||0,l.workflow.homeStatus?.[text]?.at||0),status:(checked.has(id)&&(checked.get(id).at||0)>=(l.workflow.homeStatus?.[text]?.at||0)?status[checked.get(id).result]:l.workflow.homeStatus?.[text]?.status)||"not_started",workflow:true});
     }
   }
   return result;
@@ -20586,12 +20598,13 @@ function flowEditProfile(s,onSaved) {
   const extra=flowCheck(d,"개별 숙제 출력 제안",p.extraPrint===true);
   flowNode(d,"h3","교재와 시작 단원");
   const configured=books.filter(b=>b.flowToc);
-  const choices=configured.map(b=>({b,select:flowSelect(d,b.name+" · "+b.flowToc.edition,[["","—"],...b.flowToc.units.map(u=>[u.id,u.title])],p.workbooks?.find(x=>x.id===b.id&&x.edition===b.flowToc.edition)?.unit||"")}));
+  const choices=configured.map(b=>({b,toc:b.flowToc,select:flowSelect(d,b.name+" · "+b.flowToc.edition,[["","—"],...b.flowToc.units.map(u=>[u.id,u.title])],p.workbooks?.find(x=>x.id===b.id&&x.edition===b.flowToc.edition)?.unit||"")}));
   flowButton(d,"교재 목차 등록",()=>flowEditToc(()=>flowMessage(d,"목차를 저장했어요. 기본값을 저장하고 프로필을 다시 열면 새 목차가 표시됩니다.")));
   flowButton(d,"기본값 저장",()=>{
     const value=Object.fromEntries(Object.entries(fields).map(([k,input])=>[k,input.value.trim()]));
     value.homework=tasks.filter(t=>t.check.checked).map(t=>({kind:t.kind,amount:t.amount.value.trim()}));
     value.extraPrint=extra.checked;value.starters=starters.checked;value.nonfiction=nonfiction.checked;
+    if(choices.some(c=>c.select.value && books.find(b=>b.id===c.b.id)?.flowToc!==c.toc))throw Error(flowLang("The contents changed. Reopen the profile.","목차가 바뀌었습니다. 프로필을 다시 열어 주세요."));
     value.workbooks=choices.filter(c=>c.select.value).map(c=>({id:c.b.id,edition:c.b.flowToc.edition,unit:c.select.value}));
     flowWrite("students",s,"learningProfile",value,d,base);d.close();onSaved();
   });
@@ -20603,9 +20616,15 @@ function flowEditToc(onSaved) {
   const content=flowField(d,"단원 순서대로 입력 · JSON 또는 CSV (id, title, start, end, skill, kind)","textarea");
   content.placeholder='[{"id":"u1","title":"Unit 1","start":4,"end":9,"skill":"reading","kind":"unit"}]';
   const file=flowField(d,"JSON / CSV 불러오기");file.type="file";file.accept=".json,.csv,.tsv";
-  file.onchange=async()=>{if(file.files[0])content.value=await file.files[0].text();};
+  let seq=0;
+  file.onchange=async()=>{
+    const token=++seq, selected=file.files[0],id=menu.value;
+    if(!selected)return;
+    try{const text=await selected.text();if(d.flowActive()&&seq===token&&id===menu.value)content.value=text;}
+    catch{if(d.flowActive()&&seq===token)flowMessage(d,"파일을 읽지 못했어요.");}
+  };
   let base;
-  function load(){const b=books.find(x=>x.id===menu.value);base=JSON.stringify(b?.flowToc);edition.value=b?.flowToc?.edition||"";content.value=b?.flowToc?JSON.stringify(b.flowToc.units,null,2):"";}
+  function load(){++seq;file.value="";const b=books.find(x=>x.id===menu.value);base=JSON.stringify(b?.flowToc);edition.value=b?.flowToc?.edition||"";content.value=b?.flowToc?JSON.stringify(b.flowToc.units,null,2):"";}
   menu.onchange=load;load();
   flowButton(d,"검토한 목차 저장",()=>{
     const b=books.find(x=>x.id===menu.value);
@@ -20633,7 +20652,9 @@ function flowInbox() {
   date.onchange=older.onchange=render;render();
 }
 function flowWeekFor(l) {
-  const [year,month,day]=l.date.split("-").map(Number);
+  const thursday=new Date(l.date+"T12:00:00Z");
+  thursday.setUTCDate(thursday.getUTCDate()+3-(thursday.getUTCDay()+6)%7);
+  const [year,month,day]=thursday.toISOString().slice(0,10).split("-").map(Number);
   const matches=curriculum.filter(c=>Number(c.year)===year && String(c.month).toUpperCase()===CURR_MONTHS[month-1] && Number(c.week)===Math.ceil(day/7));
   return matches.length===1?matches[0].id:"";
 }
@@ -20642,12 +20663,12 @@ function flowActivities(l,week,s) {
   function add(group,text,extra={}) {
     for(const raw of flowLines(text)) {
       const title=raw.replace(/\*\*/g,"").trim();
-      if(!title||rows.some(r=>r.group===group&&r.text===title))continue;
-      const b=group==="Reading & Story Comprehension"?bookLibIndex().get(normTitle(title)):null;
+      if(!title||rows.some(r=>r.group===group&&r.text===title&&(!extra.bookId||r.bookId===extra.bookId)))continue;
+      const b=group==="Reading & Story Comprehension"?findLibBook({name:title,bookId:extra.bookId},bookLibIndex()):null;
       rows.push({group,text:title,core:raw.includes("**")||!!b?.flowBook?.core,summary:b?.flowBook?.source?b.flowBook.summary:"",goal:b?.flowBook?.goal||"",...extra});
     }
   }
-  for(const b of l.books||[])add("Reading & Story Comprehension",b.name);
+  for(const b of l.books||[])add("Reading & Story Comprehension",b.name,b.bookId?{bookId:b.bookId}:{});
   add("Reading & Story Comprehension",week?.books);
   for(const b of l.bract||[])add("Activities",b.name);
   add("Activities",week?.acts);
@@ -20669,7 +20690,7 @@ async function flowAssignments(owner,sid,weekId) {
     const pack=await weeklyData("get",[owner,"pack",snap.hash]);
     if(!pack)continue;
     const index=new Map(pack.pages.map(p=>[p.id,p]));
-    const pages=snap.ids.filter(Boolean).map(id=>index.get(id)).filter(Boolean).map(p=>({id:p.id,text:p.title,group:"Vocabulary & Worksheet",purpose:p.purpose,skill:p.skill,level:p.level,goal:p.goal||"",summary:""}));
+    const pages=snap.ids.filter(Boolean).map(id=>index.get(id)).filter(Boolean).map(p=>({hash:snap.hash,id:p.id,text:p.title,group:"Vocabulary & Worksheet",purpose:p.purpose,skill:p.skill,level:p.level,goal:p.goal||"",summary:""}));
     out.push({key:key.slice(3),hash:snap.hash,week:weekId,ids:snap.ids.slice(),pages,words:snap.words||[]});
   }
   return out;
@@ -20714,28 +20735,33 @@ function openFlowLesson(occ,afterSave=()=>{}) {
   }
   const previous=homeworkBefore(studentId,target.date);
   const availableHomework=flowHomework(studentId);
-  const latestHomeworkDate=[last?.date||"",previous[0]?.assigned||""].sort().pop();
-  const lastHomework=last && last.date===latestHomeworkDate ? last.workflow.homework : [];
-  const homeworkSources=new Map(previous.filter(h=>h.assigned===latestHomeworkDate).map(h=>[h.content,h]));
-  for(const text of lastHomework){const item=availableHomework.find(h=>h.lid===last.id&&h.content===text);if(item)homeworkSources.set(text,item);}
-  const previousItems=[...new Set([...lastHomework,...homeworkSources.keys()].filter(Boolean))];
+  const latestWithHomework=history.find(l=>availableHomework.some(h=>h.lid===l.id));
+  const day=latestWithHomework?.date||"";
+  const latestDate=[day,previous[0]?.assigned||""].sort().pop();
+  const sources=new Map();
+  for(const h of previous)if(h.assigned===latestDate && (!h.lid || !latestWithHomework || day!==latestDate || h.lid===latestWithHomework.id))sources.set(h.id,h.content);
+  if(day===latestDate&&latestWithHomework)for(const h of availableHomework.filter(h=>h.lid===latestWithHomework.id))sources.set(h.id,h.content);
   const checks=flowNode(d,"section");
-  if(previousItems.length)flowNode(checks,"h3","지난 숙제 확인");
-  for(const old of saved?.checks||[])if(!previousItems.includes(old.text))previousItems.push(old.text);
-  const checkInputs=previousItems.map(text=>({text,select:flowSelect(checks,text,[["","미확인"],["done","완료"],["partial","일부 완료"],["notYet","미완료"]],saved?.checks?.find(x=>x.text===text)?.result||"")}));
-  function renderPlan(reset) {
+  for(const old of saved?.checks||[])if(!sources.has(old.ref))sources.set(old.ref,old.text);
+  if(sources.size)flowNode(checks,"h3","지난 숙제 확인");
+  const checkInputs=Array.from(sources,([ref,text])=>{
+    const old=saved?.checks?.find(c=>c.ref===ref);
+    return {ref,text,old,select:flowSelect(checks,text,[["","미확인"],["done","완료"],["partial","일부 완료"],["notYet","미완료"]],old?.result||"")};
+  });
+  const activityKey=item=>JSON.stringify(item.id?[item.hash,item.id]:[item.group,item.text,item.bookId||""]);
+  function renderPlan(reset,keep=null) {
     if(reset){manual.value="";extraHw.value="";}
     const c=curriculum.find(x=>x.id===week.value), prior=reset?null:saved;
     topic.value=prior?.topic??(!reset?plan?.topic:undefined)??target.topic??"";if(!topic.value)topic.value=c?.topic||"";
     activities.replaceChildren();hwBox.replaceChildren();
     flowNode(activities,"h3","예정 활동 · 실제 진행한 항목 선택");
     const rows=prior?.planned||(!reset&&plan?.activities)||flowActivities(target,c,s);
-    const options=[...rows];
+    const options=[...(keep?.rows||rows).filter(r=>!r.id)];
     for(const page of assignment?.pages||[])if(page.purpose!=="homework" && !options.some(r=>r.id===page.id))options.push(page);
-    activityInputs=options.map(item=>({item,input:flowCheck(activities,item.text,!!prior?.actual?.some(r=>r.group===item.group&&r.text===item.text),item.core)}));
+    activityInputs=options.map(item=>({item,input:flowCheck(activities,item.text,!!prior?.actual?.some(r=>activityKey(r)===activityKey(item)),item.core)}));
     flowButton(activities,"예정 활동 모두 진행",()=>activityInputs.forEach(a=>a.input.checked=true));
     flowNode(hwBox,"h3","이번 숙제 · 실제 배부한 항목 선택");
-    const names=[...new Set([...(prior?.plannedHomework||(!reset&&plan?.homework)||profile.homework?.map(h=>[h.kind,h.amount].filter(Boolean).join(" · "))||[]),
+    const names=[...new Set([...(keep?.hw||prior?.plannedHomework||(!reset&&plan?.homework)||profile.homework?.map(h=>[h.kind,h.amount].filter(Boolean).join(" · "))||[]),
       ...(target.workbooks||[]).filter(w=>w.hw).map(w=>w.name+" · "+w.hw),
       ...(target.schoolHW||[]).map(h=>h.name),...(assignment?.pages||[]).filter(p=>p.purpose==="homework").map(p=>p.text)])];
     homeInputs=names.map(text=>({text,input:flowCheck(hwBox,text,prior?.homework?.includes(text)||false)}));
@@ -20743,11 +20769,15 @@ function openFlowLesson(occ,afterSave=()=>{}) {
   }
   function changeAssignment(value) {
     const oldTopic=topic.value, oldManual=manual.value, oldExtra=extraHw.value;
-    const checkedActivity=new Set(activityInputs.filter(x=>x.input.checked).map(x=>JSON.stringify([x.item.group,x.item.text])));
+    const checkedActivity=new Set(activityInputs.filter(x=>x.input.checked).map(x=>activityKey(x.item)));
     const checkedHomework=new Set(homeInputs.filter(x=>x.input.checked).map(x=>x.text));
-    assignment=value;renderPlan(true);
+    const oldPackHw=new Set((assignment?.pages||[]).filter(p=>p.purpose==="homework").map(p=>p.text));
+    const shared=new Set((value?.pages||[]).filter(p=>assignment?.hash===value.hash&&assignment.pages.some(old=>old.id===p.id)).map(p=>p.text));
+    for(const text of oldPackHw)if(!shared.has(text))checkedHomework.delete(text);
+    const keep={rows:activityInputs.map(x=>x.item),hw:homeInputs.map(x=>x.text).filter(text=>!oldPackHw.has(text))};
+    assignment=value;renderPlan(true,keep);
     topic.value=oldTopic;manual.value=oldManual;extraHw.value=oldExtra;
-    for(const a of activityInputs)a.input.checked=checkedActivity.has(JSON.stringify([a.item.group,a.item.text]));
+    for(const a of activityInputs)a.input.checked=checkedActivity.has(activityKey(a.item));
     for(const h of homeInputs)h.input.checked=checkedHomework.has(h.text);
   }
   async function loadWeek(reset=false) {
@@ -20769,10 +20799,10 @@ function openFlowLesson(occ,afterSave=()=>{}) {
   flowNode(progressBox,"h3","교재 진도");
   if(!profile.workbooks?.length&&!saved?.progress?.length)flowNode(progressBox,"p","학생 학습 프로필에서 교재와 시작 단원을 선택하세요.");
   const bindings=[...(profile.workbooks||[])];
-  for(const old of saved?.progress||[])if(!bindings.some(x=>x.id===old.bookId&&x.edition===old.edition))bindings.push({id:old.bookId,edition:old.edition});
+  for(const old of saved?.progress||plan?.progress||[])if(!bindings.some(x=>x.id===old.bookId&&x.edition===old.edition))bindings.push({id:old.bookId,edition:old.edition});
   for(const binding of bindings) {
     const b=books.find(x=>x.id===binding.id);
-    const old=saved?.progress?.find(p=>p.bookId===binding.id&&p.edition===binding.edition);
+    const old=saved?.progress?.find(p=>p.bookId===binding.id&&p.edition===binding.edition) || plan?.progress?.find(p=>p.bookId===binding.id&&p.edition===binding.edition);
     if(!b?.flowToc || b.flowToc.edition!==binding.edition){if(old)editors.push(()=>old);continue;}
     const units=b.flowToc.units,rec=flowRecommend(units,binding.unit,history,b.id,binding.edition);
     if(old&&!units.some(u=>u.id===old.unitId)){editors.push(()=>old);continue;}
@@ -20793,6 +20823,7 @@ function openFlowLesson(occ,afterSave=()=>{}) {
   const next=flowField(d,"다음 시간 확인할 내용 (선택)","input",saved?.next||"");
   const noteBox=flowNode(d,"section");
   function persist(value,key="workflow") {
+    if(key==="workflow" && target.date>td())throw Error(flowLang("Save a plan for a future lesson.","미래 수업은 계획만 저장할 수 있습니다."));
     if(!d.flowActive() || !gs(studentId))throw Error("계정 또는 학생이 변경됐어요.");
     let row,created=false;
     if(target.isVirtual){
@@ -20800,14 +20831,13 @@ function openFlowLesson(occ,afterSave=()=>{}) {
       if(!current)throw Error("일정이 변경됐어요. 보관함에서 다시 열어 주세요.");
       const before=lessons.length;row=materializeOccurrence(current);created=lessons.length>before;
       if(created){
-        const occurrenceId="flow-"+encodeURIComponent(JSON.stringify([studentId,originalDate,current.slotSched,current.dur]));
-        if(lessons.some(other=>other!==row&&other.id===occurrenceId)){lessons.splice(lessons.indexOf(row),1);throw Error("같은 시간의 기존 기록을 다시 열어 주세요.");}
-        row.id=occurrenceId;
+        originalTime=row.time;
+        if(key==="workflowPlan")row.flowPlanOnly=true;
       }
     }else row=lessons.find(l=>l.id===target.id);
     if(!row || row.sid!==studentId || row.date!==originalDate || (row.time||"")!==(originalTime||"") || flowCancelled(row))throw Error("일정이 변경됐어요. 다시 열어 주세요.");
     try{flowWrite("lessons",row,key,value,d,key==="workflow"?base:planBase);}
-    catch(e){if(created)lessons.splice(lessons.indexOf(row),1);throw e;}
+    catch(e){if(created){lessons.splice(lessons.indexOf(row),1);originalTime=occ.time;}throw e;}
     target=row;
     if(key==="workflow"){saved=value;base=JSON.stringify(value);}else{plan=value;planBase=JSON.stringify(value);}
     afterSave();
@@ -20816,15 +20846,15 @@ function openFlowLesson(occ,afterSave=()=>{}) {
     const actual=activityInputs.filter(a=>a.input.checked).map(a=>a.item);
     for(const text of flowLines(manual.value))actual.push({text,group:"Activities",manual:true});
     const homework=[...new Set([...homeInputs.filter(a=>a.input.checked).map(a=>a.text),...flowLines(extraHw.value)])];
-    return {schema:1,sid:studentId,printed:printed.checked,slotTime:flowTime(occ),week:week.value,topic:topic.value.trim(),planned:activityInputs.map(a=>a.item),plannedHomework:homeInputs.map(a=>a.text),actual,homework,assignment,checks:checkInputs.filter(x=>x.select.value).map(x=>({text:x.text,result:x.select.value,at:saved?.checks?.find(c=>c.text===x.text&&c.result===x.select.value)?.at||Date.now(),ref:homeworkSources.get(x.text)?.id||saved?.checks?.find(c=>c.text===x.text)?.ref||""})),progress:editors.map(fn=>fn()).filter(Boolean),observation:observation.value.trim(),next:next.value.trim()};
+    return {schema:1,sid:studentId,printed:printed.checked,slotTime:flowTime(occ),week:week.value,topic:topic.value.trim(),planned:activityInputs.map(a=>a.item),plannedHomework:homeInputs.map(a=>a.text),actual,homework,assignment,checks:checkInputs.filter(x=>x.select.value).map(x=>({text:x.text,result:x.select.value,at:x.old?.result===x.select.value?x.old.at:flowCheckStamp(x.ref,studentId),ref:x.ref})),progress:editors.map(fn=>fn()).filter(Boolean),observation:observation.value.trim(),next:next.value.trim()};
   }
   const confirmRow=flowNode(d,"div");d.insertBefore(confirmRow,noteBox);
   if(!saved)flowButton(confirmRow,"수업 계획 저장",()=>{
     const c=capture();
-    persist({week:c.week,topic:c.topic,activities:[...c.planned,...c.actual.filter(a=>a.manual)],homework:[...new Set([...c.plannedHomework,...flowLines(extraHw.value)])]},"workflowPlan");
+    persist({week:c.week,topic:c.topic,progress:c.progress.map(p=>({...p,status:"notStarted"})),activities:[...c.planned,...c.actual.filter(a=>a.manual)],homework:[...new Set([...c.plannedHomework,...flowLines(extraHw.value)])]},"workflowPlan");
     flowMessage(d,"계획을 저장했어요. 실제 진행 및 숙제 배부는 수업 후 확인하세요.");
   });
-  flowButton(confirmRow,"수업 확정 · 노트 생성",()=>{
+  flowButton(confirmRow,flowLang("Confirm lesson and draft note","수업 확정 · 노트 생성"),()=>{
     const record=capture();
     if(!record.topic&&!record.actual.length&&!record.homework.length&&!record.observation&&!record.progress.some(p=>!["notStarted","skip"].includes(p.status)))throw Error("실제 수업 내용을 한 가지 이상 확인해 주세요.");
     const draft=flowNote(record,saved?.length||"standard");
@@ -20832,7 +20862,7 @@ function openFlowLesson(occ,afterSave=()=>{}) {
     persist({...record,homeStatus:saved?.homeStatus||{},draft,length:saved?.length||"standard",state:"draft"});
     renderNote();
   });
-  flowButton(confirmRow,"수업 기록만 확정",()=>{
+  flowButton(confirmRow,flowLang("Confirm lesson only","수업 기록만 확정"),()=>{
     const record=capture();
     if(!record.topic&&!record.actual.length&&!record.homework.length&&!record.observation&&!record.progress.some(p=>!["notStarted","skip"].includes(p.status)))throw Error("실제 수업 내용을 한 가지 이상 확인해 주세요.");
     if(saved?.draft&&!confirm("기존 노트 초안을 지우고 미작성 상태로 돌아갈까요?"))return;
@@ -20865,9 +20895,9 @@ function openFlowLesson(occ,afterSave=()=>{}) {
       flowMessage(d,{draft:"초안 저장",ready:"전달 준비 완료",sent:"전달 완료로 기록"}[state]);
     };
     flowButton(noteBox,"초안 저장",()=>saveNote("draft"));
-    flowButton(noteBox,"검토 완료",()=>saveNote("ready"));
-    flowButton(noteBox,"카카오톡용 복사",async()=>{await navigator.clipboard.writeText(note.value);flowMessage(d,"복사했어요.");});
-    flowButton(noteBox,"전달 완료 표시",()=>{if(saved.state!=="ready"||note.value.trim()!==saved.draft)throw Error("현재 문구로 검토 완료를 먼저 눌러 주세요.");saveNote("sent");});
+    flowButton(noteBox,flowLang("Mark ready","검토 완료"),()=>saveNote("ready"));
+    flowButton(noteBox,flowLang("Copy for KakaoTalk","카카오톡용 복사"),async()=>{await navigator.clipboard.writeText(note.value);flowMessage(d,"복사했어요.");});
+    flowButton(noteBox,flowLang("Mark sent","전달 완료 표시"),()=>{if(saved.state!=="ready"||note.value.trim()!==saved.draft)throw Error("현재 문구로 검토 완료를 먼저 눌러 주세요.");saveNote("sent");});
   }
   loadWeek();renderNote();
 }
@@ -21034,7 +21064,7 @@ function openWeeklyPrint(context=null) {
   for(const row of currOrdered().filter(context ? r=>r.id===context.week : currBaseFilter())) week.add(new Option([row.year,row.month,row.week,row.topic].filter(Boolean).join(" · "),row.id));
   const who=select(dialog,t("Student / common pack","학생 / 공통 자료"));
   for(const g of ["AB","C","DE"])who.add(new Option(g+" · "+t("common","공통"),"base:"+g));
-  for(const s of students.filter(onPlan))who.add(new Option(s.name||s.k||s.id,"student:"+s.id));
+  for(const s of students.filter(s=>onPlan(s)||s.id===context?.sid))who.add(new Option(s.name||s.k||s.id,"student:"+s.id));
   if(currViewStudent())who.value="student:"+currViewStudent().id;
   if(context){week.value=context.week;who.value="student:"+context.sid;week.disabled=who.disabled=true;}
   const fileLabel=el("label",dialog,t("Link a weekly .classdesk.json file","이 주차에 사용할 .classdesk.json 파일"));
@@ -21046,7 +21076,7 @@ function openWeeklyPrint(context=null) {
   const batch=new Map();
   let importSequence=0;
   let generation=0,pack,hash,choices=[],purposes=[],snapshots=[];
-  const currentStudent=()=>who.value.startsWith("student:")?students.find(s=>onPlan(s)&&String(s.id)===who.value.slice(8)):null;
+  const currentStudent=()=>who.value.startsWith("student:")?students.find(s=>(onPlan(s)||s.id===context?.sid)&&String(s.id)===who.value.slice(8)):null;
   function chosen(){
     if(!active()||!pack)throw Error(t("Select a weekly pack.","주간 자료를 선택하세요."));
     const s=currentStudent();

@@ -52,18 +52,18 @@ with sync_playwright() as pw:
  start=time.monotonic()
  d.get_by_label('Test Book',exact=True).check();d.get_by_label('AB homework',exact=True).check()
  d.get_by_label('진행 상태',exact=True).select_option('completed')
- d.get_by_role('button',name='수업 확정 · 노트 생성').click()
+ d.get_by_role('button',name='Confirm lesson and draft note').click()
  note=d.get_by_label('검토 및 편집');assert 'Test Book' in note.input_value() and 'AB homework' in note.input_value() and 'Skipped game' not in note.input_value()
  d.get_by_role('button',name='AI 문체 선택',exact=False).click()
- d.get_by_role('button',name='카카오톡용 복사').click()
+ d.get_by_role('button',name='Copy for KakaoTalk').click()
  assert p.evaluate("lessons.find(l=>l.id==='am').workflow.state")== 'draft'
- d.get_by_role('button',name='검토 완료',exact=True).click();d.get_by_role('button',name='전달 완료 표시').click()
+ d.get_by_role('button',name='Mark ready',exact=True).click();d.get_by_role('button',name='Mark sent').click()
  print('PASS phone preview, assignment, confirmed note, fallback and sent state; automated happy path',round(time.monotonic()-start,1),'seconds',flush=True)
  d.get_by_role('button',name='Close',exact=True).click()
  d=open_row('15:00');assert d.get_by_label('Practice workbook · v1').input_value()=='check'
  assert d.get_by_text('지난 숙제 확인',exact=True).is_visible()
  d.get_by_label('AB homework',exact=True).select_option('done')
- d.get_by_role('button',name='수업 기록만 확정').click()
+ d.get_by_role('button',name='Confirm lesson only').click()
  assert p.evaluate("flowHomework('a').find(h=>h.content==='AB homework').status")=='done'
  assert p.evaluate("rpLearningTotals('a',['2026-12']).hw.done")==1
  d.get_by_role('button',name='Close',exact=True).click()
@@ -98,11 +98,14 @@ with sync_playwright() as pw:
  payload=json.loads(backup)
  assert 'gcse_api_key' not in payload['data'] and 'cd_ai_key' not in payload['data']
  assert json.loads(payload['data']['mc_lessons'])[0]['workflow']['state']=='sent'
+ p.evaluate("()=>{lessons.find(l=>l.id==='am').workflow={state:'draft',draft:'changed after export'};saveKey('lessons')}")
+ assert p.evaluate("JSON.parse(localStorage.mc_lessons).find(l=>l.id==='am').workflow.draft")=='changed after export'
  p.on('dialog',lambda alert:alert.accept())
  p.evaluate("""()=>{const input=document.createElement('input');input.type='file';input.id='qa-restore';input.onchange=()=>importBackupFile(input);document.body.append(input)}""")
  with p.expect_navigation():
   p.locator('#qa-restore').set_input_files({'name':'fixture.json','mimeType':'application/json','buffer':backup})
  assert p.evaluate("lessons.find(l=>l.id==='am').workflow.state")=='sent'
+ assert p.evaluate("lessons.find(l=>l.id==='am').workflow.draft")==record['workflow']['draft']
  assert p.evaluate("localStorage.getItem('gcse_api_key')")=='QA_TOKEN'
  for kind,count in [('Raz-Kids Reading Log',1),('Book Report',2),('Book Show & Tell',1)]:
   with p.expect_popup() as op:p.evaluate("kind=>flowPrintExtra(kind)",kind)
@@ -112,5 +115,24 @@ with sync_playwright() as pw:
   if kind=='Raz-Kids Reading Log':assert w.locator('tbody tr').count()==6
   w.close()
  print('PASS backup round trip, credential exclusion and 1/2/1-page homework formats',flush=True)
+ # Save the second of two identical-duration virtual slots first.
+ p.evaluate("""()=>{students.push({id:'v',name:'Virtual',sched:'Sun 9:00am',dur:1,rate:30000,extraSlots:[{sched:'Sun 3:00pm',dur:1,rate:50000}]});openFlowLesson(getOccurrencesForDate('2026-12-06','v')[1]);}""")
+ v=p.locator('dialog.flow-dialog').last
+ v.get_by_label('오늘 다룬 주제').fill('Afternoon plan')
+ v.get_by_role('button',name='수업 계획 저장').click()
+ assert p.evaluate("lessons.filter(l=>l.sid==='v' && l.workflowPlan && !l.workflow).length")==1
+ assert p.evaluate("getOccurrencesForDate('2026-12-06','v').filter(l=>l.isVirtual).map(l=>l.slotSched)")==['Sun 9:00am']
+ assert p.evaluate("getOccurrencesForDate('2026-12-06','v').reduce((sum,l)=>sum+l.amt,0)")==80000
+ assert not p.evaluate("rpLessonsIn('v',['2026-12']).length")
+ v.get_by_role('button',name='Confirm lesson and draft note').click()
+ assert p.evaluate("lessons.filter(l=>l.sid==='v' && l.workflow).length")==1
+ canonical=p.evaluate("lessons.find(l=>l.sid==='v').id")
+ virtual=p.evaluate("slotIdentity('v','2026-12-06',{sched:'Sun 3:00pm',dur:1})")
+ q.evaluate("""()=>students.push({id:'v',name:'Virtual',sched:'Sun 9:00am',dur:1,rate:30000,extraSlots:[{sched:'Sun 3:00pm',dur:1,rate:50000}]})""")
+ q.evaluate("id=>{popSelects();openLessonModal(id)}",virtual)
+ q.evaluate("saveLesson()")
+ assert q.evaluate("lessons.find(l=>l.sid==='v').id")==canonical
+ assert q.evaluate("getOccurrencesForDate('2026-12-06','v').reduce((sum,l)=>sum+l.amt,0)")==80000
+ print('PASS same-duration virtual slots, plan-only save and repeated confirmation',flush=True)
  browser.close()
 server.shutdown()
