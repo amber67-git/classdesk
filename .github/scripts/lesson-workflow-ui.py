@@ -134,5 +134,17 @@ with sync_playwright() as pw:
  assert q.evaluate("lessons.find(l=>l.sid==='v').id")==canonical
  assert q.evaluate("getOccurrencesForDate('2026-12-06','v').reduce((sum,l)=>sum+l.amt,0)")==80000
  print('PASS same-duration virtual slots, plan-only save and repeated confirmation',flush=True)
+ # Two scheduled records can share a clock time. Original duration distinguishes their slots even after a move.
+ assert q.evaluate("""()=>{
+  const s={id:'overlap',name:'Overlap fixture',sched:'Sun 3:00pm',dur:1,rate:30000,extraSlots:[{sched:'Sun 3:00pm',dur:2,rate:50000}]};
+  students.push(s);
+  const date='2026-12-06', day=()=>getOccurrencesForDate(date,s.id);
+  const second=day().find(l=>l.dur===2),first=day().find(l=>l.dur===1);
+  const original=materializeOccurrence(second);
+  if(day().reduce((n,l)=>n+l.amt,0)!==80000||!day().find(l=>l.dur===1).isVirtual)return false;
+  original.movedFrom=date;original.movedDur=original.dur;original.date='2026-12-07';original.dur=1;
+  return day().length===1&&day()[0].id===first.id&&day()[0].amt===30000&&materializeById(second.id)===null;
+ }""")
+ print('PASS overlapping slots, moved and resized lesson, stale payment target',flush=True)
  browser.close()
 server.shutdown()
