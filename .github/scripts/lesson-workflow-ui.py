@@ -114,6 +114,40 @@ with sync_playwright() as pw:
  assert t['gap'] is None and t['perWeek']==2,t   # one day held: no gap; a period under a week counts as one week
  p.evaluate("()=>{for(const id of ['c1','u1'])lessons.splice(lessons.findIndex(l=>l.id===id),1)}")
  print('PASS lesson time: held, not recorded and cancelled by reason',flush=True)
+ # PR #86 review: what counts as a lesson held, what a draft keeps, and which week opens.
+ p.evaluate("""()=>lessons.push({id:'s1',sid:'a',date:'2026-12-03',time:'10:00',status:'unpaid',amt:0,dur:1,workbooks:[],books:[],schoolHW:[{name:'School spelling'}],bract:[]},
+  {id:'t1',sid:'b',date:'2026-12-04',time:'10:00',status:'unpaid',amt:0,dur:1,workbooks:[],books:[],schoolHW:[],bract:[]},
+  {id:'t2',sid:'b',date:'2026-12-05',time:'10:00',status:'unpaid',amt:0,dur:1,workbooks:[],books:[],schoolHW:[],bract:[]})""")
+ t=p.evaluate("flowTimeStats('a','2026-12-03','2026-12-03')")
+ assert (t['held'],t['open'])==(1,0),t                          # school homework help alone is a lesson held
+ p.evaluate("openFlowLesson(lessons.find(l=>l.id==='t1'))");d=p.locator('dialog.flow-dialog').last
+ assert d.get_by_label('Topic of this lesson').input_value()=='Animals'
+ d.get_by_role('button',name='Complete without parent note').click()
+ assert 'Tick at least one thing' in d.locator('.flow-status').inner_text() and not p.evaluate("!!lessons.find(l=>l.id==='t1').workflow")   # a topic the curriculum filled in is not a lesson
+ d.get_by_label('Topic of this lesson').fill('Zoo words')
+ d.get_by_role('button',name='Complete lesson & draft parent note').click()
+ note=d.get_by_label('Check and edit');first=note.input_value();assert 'Zoo words' in first
+ note.fill('Edited by the teacher, not saved yet')
+ d.get_by_role('button',name='Complete lesson & draft parent note').click()   # "make a new note?" is dismissed
+ assert d.get_by_label('Check and edit').input_value()=='Edited by the teacher, not saved yet'
+ assert p.evaluate("lessons.find(l=>l.id==='t1').workflow.draft")=='Edited by the teacher, not saved yet'
+ d.get_by_role('button',name='Close',exact=True).click()
+ for again in (False,True):
+  p.evaluate("openFlowLesson(lessons.find(l=>l.id==='t2'))");d=p.locator('dialog.flow-dialog').last
+  if not again:d.get_by_label('Other activities done · one a line').fill('Snowman craft')
+  d.get_by_role('button',name='Save as draft').click();d.get_by_role('button',name='Close',exact=True).click()
+ assert p.evaluate("lessons.find(l=>l.id==='t2').workflowPlan.activities.filter(a=>a.text==='Snowman craft').length")==1
+ now=p.evaluate("""()=>{const k=flowWeekKey(td());let id=flowWeekFor({date:td()});
+   if(!id){id='now';curriculum.push({id,year:k.year,month:k.month,week:String(k.week),topic:'Now'});}
+   curriculum.push({id:'old',year:2024,month:'JAN',week:'1',topic:'Old'});
+   showPage('curriculum');const y=document.getElementById('curr-yf');y.value='2024';renderCurriculum();
+   openWeeklyPrint();return [id,y.value,document.querySelector('#weekly-print-dialog select').value];}""")
+ assert now[1]=='2024' and now[2]==now[0],now                   # this week opens even when Curriculum shows another year
+ p.locator('#weekly-print-dialog').get_by_role('button',name='Close',exact=True).click()
+ p.evaluate("""()=>{for(const id of ['s1','t1','t2'])lessons.splice(lessons.findIndex(l=>l.id===id),1);
+   for(const id of ['old','now']){const i=curriculum.findIndex(c=>c.id===id);if(i>=0)curriculum.splice(i,1);}
+   document.getElementById('curr-yf').value='';renderCurriculum();showPage('sessions');saveKey('lessons');saveKey('curriculum');}""")
+ print('PASS review: school homework held, auto topic not a lesson, edited note kept, one copy in a draft, this week in Weekly print',flush=True)
  p.reload();record=p.evaluate("JSON.parse(cloudJson(lessons.find(l=>l.id==='am')))")
  assert record['workflow']['assignment']['hash'] and 'data:image' not in json.dumps(record)
  # A second isolated device consumes the app's actual remote-apply function with a synthetic document.
