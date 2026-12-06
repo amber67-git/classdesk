@@ -85,3 +85,43 @@ test("a manual homework edit advances past a check from a faster device",()=>{
   assert.equal(homework[0].checkedAt,300001);
   assert.equal(f.flowHomework("s")[0].status,"not_started");
 });
+// v213
+const statsSrc=readFileSync("index.html","utf8").match(/function flowHwStats\(list\)\{[\s\S]*?\n\}/)[0];
+const flowHwStats=vm.runInNewContext(statsSrc+";flowHwStats");
+test("homework: completion rate over checked work, review coverage over work given",()=>{
+  const list=[...Array(24).fill("done"),...Array(26).fill("in_progress"),...Array(40).fill("incomplete"),...Array(10).fill("not_started")].map(status=>({status}));
+  const hw=flowHwStats(list);
+  assert.equal(hw.reviewed,90);assert.equal(hw.rate,26.7);assert.equal(hw.coverage,90);assert.equal(hw.doneOfAll,24);
+  const more=flowHwStats([...list,{status:"excused"},{status:"cancelled"}]);
+  assert.equal(more.eligible,100);assert.equal(more.rate,26.7);assert.equal(more.excused+more.cancelled,2);
+  const none=flowHwStats([{status:"not_started"}]);
+  assert.equal(none.rate,null);assert.equal(none.coverage,0);
+  assert.equal(flowHwStats([]).coverage,null);
+});
+test("homework checks: incomplete, excused and cancelled are their own statuses; a correction replaces",()=>{
+  const lessons=[{id:"one",sid:"s",date:"2026-12-01",time:"10:00",workflow:{homework:["A","B","C"],checks:[]}},
+    {id:"two",sid:"s",date:"2026-12-03",time:"10:00",workflow:{homework:[],checks:[
+      {ref:"flow.one.A",result:"done",at:100},{ref:"flow.one.B",result:"excused",at:100},{ref:"flow.one.C",result:"notYet",at:100}]}},
+    {id:"three",sid:"s",date:"2026-12-05",time:"10:00",workflow:{homework:[],checks:[{ref:"flow.one.A",result:"notYet",at:200}]}}];
+  const f=fixture({lessons,homework:[]});
+  const by=Object.fromEntries(Array.from(f.flowHomework("s"),h=>[h.content,h.status]));
+  assert.deepEqual(by,{A:"incomplete",B:"excused",C:"incomplete"});
+  assert.equal(f.flowHomework("s").length,3);
+});
+test("parent note language is the note's own, not the app's",()=>{
+  const f=fixture();
+  const en=f.flowNote({...facts,noteLang:"en"});
+  assert.match(en,/^Hello, this is Amber!/);assert.match(en,/Thank you!$/);assert.doesNotMatch(en,/[가-힣]/);
+  assert.match(f.flowNote(facts),/감사합니다/);
+  assert.match(f.flowNote({...facts,noteLang:"ko"},"standard","en"),/Thank you!/);
+  const p={...facts,progress:[{status:"partial",name:"WB",title:"Unit 2"},{status:"notStarted",name:"WB",title:"Unit 3"}]};
+  assert.match(f.flowNote(p,"standard","en"),/WB · Unit 2 partly done\./);assert.doesNotMatch(f.flowNote(p,"standard","en"),/Unit 3/);
+});
+test("curriculum weeks in time order; the week key of a date",()=>{
+  const curriculum=[{id:"b",year:2026,month:"DEC",week:2},{id:"a",year:2026,month:"NOV",week:4},{id:"x",topic:"No date"},{id:"c",year:2027,month:"JAN",week:1}];
+  const f=fixture({curriculum,CURR_MONTHS:["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"]});
+  assert.deepEqual(Array.from(f.flowWeeks(),c=>c.id),["a","b","c"]);
+  assert.deepEqual({...f.flowWeekKey("2026-12-08")},{year:2026,month:"DEC",week:2});
+  assert.deepEqual({...f.flowWeekKey("2027-01-03")},{year:2026,month:"DEC",week:5});   // its Thursday is 31 December
+  assert.deepEqual({...f.flowWeekKey("2027-01-04")},{year:2027,month:"JAN",week:1});
+});

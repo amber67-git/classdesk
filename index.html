@@ -1749,6 +1749,26 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 <style>
 .flow-dialog{width:min(620px,94vw);max-height:90dvh;overflow:auto;box-sizing:border-box;padding:18px;border:1px solid var(--bdr);border-radius:var(--r);color:var(--txt);background:var(--surf)}
 .flow-dialog::backdrop{background:rgba(0,0,0,.32)}.flow-dialog header{display:flex;align-items:center;justify-content:space-between;gap:8px}.flow-dialog h2{font-size:1.15rem}.flow-dialog h3,.flow-dialog details{margin:14px 0 6px}.flow-dialog label{display:grid;gap:4px;margin:7px 0}.flow-dialog input,.flow-dialog textarea,.flow-dialog select{width:100%;box-sizing:border-box}.flow-dialog .flow-check{display:flex;align-items:center;gap:8px;min-height:32px}.flow-check input{width:auto}.flow-dialog .btn{margin:4px 4px 4px 0;white-space:normal;height:auto;min-height:36px}.flow-dialog [hidden]{display:none}.flow-status:empty{display:none}
+/* v213: the lesson record in sections — one card each, the same tokens as the rest of the app */
+.flow-dialog header .btn{flex:none}.flow-dialog .flow-sub{margin:2px 0 6px;color:var(--txt3);font-size:var(--fs-sm)}
+.flow-dialog .flow-status{margin:8px 0;padding:8px 10px;border-radius:var(--r);background:var(--surf2);color:var(--txt2);font-size:var(--fs-sm)}
+.flow-dialog .flow-sec{margin:12px 0 0;padding:12px;border:1px solid var(--bdr);border-radius:var(--r);background:var(--surf)}
+.flow-dialog .flow-sec>h3{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--txt)}
+.flow-dialog .flow-row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.flow-dialog .flow-row .btn{margin:0}
+.flow-dialog .flow-week-now{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 4px}
+.flow-dialog .flow-tag{font-size:var(--fs-xs);color:var(--txt3);margin:0}.flow-dialog .flow-tag-auto{color:var(--grn-t)}
+.flow-dialog .flow-week-pick:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.flow-dialog .flow-week-pick label:last-child{grid-column:1/-1}
+.flow-dialog .flow-context{margin:12px 0 0;padding:8px 12px;border:1px solid var(--bdr);border-radius:var(--r);background:var(--surf2)}
+.flow-dialog .flow-context summary{cursor:pointer;font-weight:600;font-size:13px}.flow-dialog .flow-context p{margin:6px 0;font-size:var(--fs-sm)}
+.flow-dialog .flow-done{position:sticky;bottom:-18px;margin:12px -18px -18px;padding:10px 18px 14px;border-top:1px solid var(--bdr);background:var(--surf)}
+.flow-dialog .flow-done label{max-width:240px}.flow-dialog .flow-pre{white-space:pre-wrap;font:inherit;font-size:var(--fs-sm);color:var(--txt2)}
+.flow-dialog .flow-list .btn{display:block;width:100%;text-align:left}
+.curr-now .ch{padding:10px 14px}.curr-now .cb.p{padding:12px 14px}.curr-now-nav{display:flex;gap:6px}
+.curr-now-title{font-size:15px;font-weight:700;margin-bottom:8px}
+.curr-now-row{display:grid;grid-template-columns:110px 1fr;gap:8px;padding:5px 0;border-top:1px solid var(--bdr);font-size:var(--fs-sm)}
+.curr-now-row>span{color:var(--txt3);font-weight:600}.curr-now-row i{font-style:normal;font-weight:600;color:var(--txt3);margin-right:4px}
+.curr-now-act{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+@media(max-width:640px){.curr-now-row{grid-template-columns:1fr;gap:2px}}
 </style></head>
 <body>
 <div class="layout">
@@ -1955,6 +1975,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
   </div>
   <div class="pc">
     <div id="curr-plan" class="curr-plan" hidden></div>
+    <div id="curr-now" class="card curr-now"></div>
     <div id="curr-who" class="curr-who" role="group"></div>
     <div id="curr-who-info" class="curr-who-info" hidden></div>
     <p id="curr-wkdup" class="curr-wkdup" role="status" hidden></p>
@@ -2615,9 +2636,17 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>The app looks broken or outdated on my phone</dt><dd>The browser is remembering (caching) an old file. Visit the address with <b>?v=number</b> appended, or in Chrome settings clear only "Cached images and files". <b>Never clear "Cookies and site data"</b> — that deletes the app's data (recoverable by signing back in if cloud sync is on).</dd>
         </dl>
 
+        <p style="font-weight:700;margin-bottom:4px">Lesson records</p>
+        <dl>
+          <dt>Which curriculum week does a lesson take?</dt><dd>The week of the lesson's own date — not today's. It is only a suggestion: press Previous week, Next week or Change to take another (a Christmas lesson, a review, a change of plan). Your choice is saved with that lesson only; it does not change the curriculum or another student's lesson, and reopening or syncing keeps it. Every change of week is kept in the lesson's history, but only the last one counts.</dd>
+          <dt>How is the homework rate worked out?</dt><dd>Completion = homework done ÷ homework you checked (done, partly done or incomplete). Homework you have not checked is left out of that rate and shows instead in "checked": checked ÷ homework given. Excused and cancelled homework is left out of both and counted apart. Each piece of homework counts once, by its latest status, however often it is corrected.</dd>
+          <dt>Why are some lessons "not recorded" in Lesson time?</dt><dd>A lesson on the timetable is not counted as taught until it has a record (a completed lesson record, or a lesson with what was done typed in). The hours of a lesson held are its own hours from the lesson editor. Cancelled lessons are counted by the reason picked under Cancel reason.</dd>
+          <dt>Can the parent note be in Korean while the app is in English?</dt><dd>Yes. Set the parent note language in the student's learning profile; you can change it for one lesson just above the Complete buttons. The app's own language is set in Settings.</dd>
+        </dl>
         <h3>What's new — recent changes</h3>
         <p>Newest first. Only changes that affect how you use the app are listed. The version you are running is shown at the bottom of the sidebar; if it is older than the top entry here, close the app fully and open it again.</p>
         <dl>
+          <dt>v213 · 2026-12-07</dt><dd><b>Lesson records in English, a week at a time.</b> In English the lesson record has no Korean left. Its curriculum is one line — the week of the lesson's date, with Previous week, Next week and Change — instead of a list of every week since 2024; another week asks first when activities are ticked, and each change is kept in the lesson's history. The record is in sections: previous homework (Not checked, Completed, Partially completed, Incomplete, Excused, Cancelled), today's activities (Check all, Uncheck all), workbook progress, homework given, notes. The parent note has its own language (student's profile, or per lesson), a new draft does not replace a note you wrote unless you say so, and the note sent is kept. Curriculum opens with <b>This week</b> (Korean time) above the sheet, and Weekly print opens on this week. Reports → Learning: <b>Lesson time</b> (held, not recorded, cancelled by reason) and homework completion apart from how much was checked. The lesson editor has a cancel reason to pick.</dd>
           <dt>v212 · 2026-12-07</dt><dd><b>Levels: the books read, beside Story comprehension.</b> Press a student's Story comprehension cell: the window now lists the books the student read for a book check, each with the level of the test-book list it is in (the lists you pick from in the book check window) — "Books read: A 2 · B 1" for a student who read two A books and one B book — with how it went and whether the student could tell the story. With <b>Show test results</b> on, the cell reads "books A2·B1". A book in no list, or in two, shows "?". You still set the level yourself.</dd>
           <dt>v211 · 2026-12-07</dt><dd><b>Newspapers: what is on your shelf first, direct and indirect links apart.</b> In <b>For this week</b>, articles from issues you have come first, then the others. Each article says how it fits: <b>Fits</b> for a direct link to the week (for Float or Sink: floating, sinking, buoyancy, density, boats, ships, submarines) and <b>Near the topic</b> for the wider field (the ocean, sea creatures, fish, aquariums, experiments), listed after every direct one. The week's books count too — a week with "Who Sank the Boat?" finds boats and floating even if the topic does not say so. The list was checked against the publishers: The Kids Times No. 838 (2026-01-22) is now on the shelf (the publisher does not show its articles, so it has none in the list), and four NE Times Junior articles have their page numbers.</dd>
           <dt>v210 · 2026-12-06</dt><dd>Classes → Lesson note inbox. Confirm activities and homework, record workbook progress, then review, copy and mark a parent note sent.</dd>
@@ -2727,7 +2756,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <!-- Maintainers: every release that changes how the app is used adds a line under "What's new" above
              and sets the version below to APP_VERSION. validate.mjs fails when the two drift apart. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          Guide written against version: <b>v212</b> · FAQ current as of: <b>2026-12-07</b><br/>
+          Guide written against version: <b>v213</b> · FAQ current as of: <b>2026-12-07</b><br/>
           (Each release that changes how the app is used adds a "What's new" line and updates this version)
         </p>
 
@@ -2917,9 +2946,17 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>휴대폰에서 앱이 깨져 보이거나 옛날 모습이에요</dt><dd>브라우저가 옛 파일을 기억(캐시)하고 있는 것입니다. 주소 뒤에 <b>?v=숫자</b>를 붙여 열거나, Chrome 설정에서 "캐시된 이미지 및 파일"만 지우세요. <b>"쿠키 및 사이트 데이터"는 절대 지우지 마세요</b> — 앱의 데이터가 지워집니다(클라우드 동기화를 켜 두었다면 다시 로그인해서 되살릴 수 있습니다).</dd>
         </dl>
 
+        <p style="font-weight:700;margin-bottom:4px">수업 기록</p>
+        <dl>
+          <dt>수업에 어떤 커리큘럼 주차가 붙나요?</dt><dd>오늘이 아니라 그 수업 날짜가 속한 주입니다. 자동 선택일 뿐이어서 이전 주·다음 주·변경으로 다른 주를 고를 수 있습니다(크리스마스 수업, 복습, 일정 변경). 고른 주는 그 수업에만 저장되고 커리큘럼 원본이나 다른 학생의 수업은 바뀌지 않으며, 다시 열거나 동기화해도 유지됩니다. 주차를 바꾼 이력은 남지만 집계에는 마지막 값만 들어갑니다.</dd>
+          <dt>숙제 완료율은 어떻게 계산하나요?</dt><dd>완료율 = 완료 ÷ 확인한 숙제(완료·일부 완료·미완료). 확인하지 않은 숙제는 완료율에서 빠지고, 대신 확인률(확인 ÷ 배부)에 나타납니다. 면제·취소 숙제는 둘 다에서 빠지고 따로 셉니다. 상태를 여러 번 고쳐도 숙제 하나는 마지막 상태로 한 번만 셉니다.</dd>
+          <dt>수업 시간에 '기록 없음'은 무엇인가요?</dt><dd>시간표에 있다는 것만으로는 진행한 수업으로 세지 않습니다. 수업 기록을 완료했거나 수업 내용을 적은 수업만 진행한 수업이고, 시간은 수업 편집에 적힌 그 수업의 시간입니다. 취소한 수업은 취소 사유에서 고른 이유별로 셉니다.</dd>
+          <dt>앱은 영어인데 학부모 안내는 한국어로 쓸 수 있나요?</dt><dd>네. 학생의 학습 프로필에서 학부모 안내 언어를 정하고, 수업 하나만 바꿀 때는 수업 완료 버튼 바로 위에서 바꿉니다. 앱 언어는 설정에서 정합니다.</dd>
+        </dl>
         <h3>새로운 기능 — 최근 변경 사항</h3>
         <p>최신순입니다. 앱을 쓰는 방법이 달라진 변경만 적었습니다. 지금 쓰는 버전은 사이드바 맨 아래에 나옵니다. 여기 맨 위 항목보다 낮다면 앱을 완전히 닫았다가 다시 여세요.</p>
         <dl>
+          <dt>v213 · 2026-12-07</dt><dd><b>수업 기록: 영어 화면, 한 주씩.</b> 영어 모드의 수업 기록에 한국어가 남지 않습니다. 커리큘럼은 2024년부터의 모든 주 목록 대신 한 줄입니다 — 수업 날짜의 주와 이전 주·다음 주·변경. 체크한 활동이 있으면 주를 바꾸기 전에 묻고, 바꾼 이력은 수업에 남습니다. 기록은 지난 숙제(미확인·완료·일부 완료·미완료·면제·취소), 오늘 활동(모두 선택·모두 해제), 교재 진도, 오늘 배부한 숙제, 교사 메모 순입니다. 학부모 안내는 언어를 따로 정하고(학습 프로필 또는 수업마다), 직접 고친 노트는 묻지 않고 바꾸지 않으며, 보낸 노트는 따로 남습니다. 커리큘럼 화면 위에 <b>이번 주</b>(한국 시간) 카드가 있고 주간 인쇄도 이번 주로 열립니다. 보고서 → 학습에 <b>수업 시간</b>(진행·기록 없음·사유별 취소)과 확인률과 나눈 숙제 완료율이 있습니다. 수업 편집에서 취소 사유를 고를 수 있습니다.</dd>
           <dt>v212 · 2026-12-07</dt><dd><b>레벨 관리: 이야기 이해 옆에 읽은 책.</b> 학생의 이야기 이해 칸을 누르면, 책 읽기 확인에서 읽은 책이 그 책이 들어 있는 레벨별 테스트 책 목록(책 읽기 창에서 고르는 목록)의 레벨과 함께 나옵니다 — A 책 두 권과 B 책 한 권을 읽은 학생은 "읽은 책: A 2권 · B 1권" — 정확도와 리텔링 결과도 함께. <b>테스트 결과 함께 보기</b>를 켜면 칸에 "책 A2·B1"이 나옵니다. 어느 목록에도 없거나 두 목록에 있는 책은 "?"입니다. 레벨은 전처럼 직접 정합니다.</dd>
           <dt>v211 · 2026-12-07</dt><dd><b>신문: 가지고 있는 호의 기사를 먼저, 직접·간접 연관을 나눠서.</b> <b>이 주에 맞는 기사</b>에서 보유한 호의 기사가 먼저 나오고, 그다음에 나머지가 나옵니다. 기사마다 어떻게 맞는지 보여 줍니다. <b>직접 연관</b>은 그 주와 바로 이어지는 기사(뜰까 가라앉을까라면 뜨기·가라앉기, 부력, 밀도, 배, 잠수함), <b>간접 연관</b>은 넓은 분야의 기사(바다, 해양 생물, 물고기, 수족관, 실험)이며 직접 연관 기사 뒤에 나옵니다. 그 주의 책도 봅니다 — 주제에 적혀 있지 않아도 "Who Sank the Boat?"가 있으면 배·뜨기 기사를 찾습니다. 기사 목록을 출판사 사이트와 대조했습니다: The Kids Times 838호(2026-01-22)가 보유한 신문에 추가되었고(출판사가 이 호의 기사 목록을 공개하지 않아 기사는 없습니다), NE Times Junior 기사 4개에 쪽 번호가 들어갔습니다.</dd>
           <dt>v210 · 2026-12-06</dt><dd>수업 → 수업노트 보관함에서 실제 활동과 숙제, 교재 진도를 확정한 뒤 학부모 노트를 검토하고 복사하세요. 전달 완료는 별도로 표시합니다.</dd>
@@ -3028,7 +3065,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 
         <!-- Maintainers: keep this Korean copy in step with the English one above. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          설명서 기준 버전: <b>v212</b> · 자주 묻는 질문 기준일: <b>2026-12-07</b><br/>
+          설명서 기준 버전: <b>v213</b> · 자주 묻는 질문 기준일: <b>2026-12-07</b><br/>
           (앱 사용 방법이 바뀌는 릴리스마다 "새로운 기능"에 한 줄을 더하고 이 버전을 올립니다)
         </p>
 
@@ -3585,7 +3622,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
       <textarea id="lm-note" rows="3"></textarea>
     </div>
     <div id="lm-custom-fields" style="padding:0 16px"></div>
-    <div class="fg" style="padding:14px 16px 0;margin:0"><label data-i18n>Cancel reason (if cancelled)</label><input id="lm-cancel" type="text"/></div>
+    <div class="fg" style="padding:14px 16px 0;margin:0"><label data-i18n>Cancel reason (if cancelled)</label><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="lm-cancelwhy" style="flex:0 1 200px" title="Why it was cancelled — counted in the reports" data-i18n-title data-i18n-opts><option value="">Unknown</option><option value="student">Student cancelled</option><option value="teacher">Teacher cancelled</option><option value="holiday">Holiday</option><option value="illness">Illness</option><option value="family">Family schedule</option><option value="school">School event</option><option value="moved">Rescheduled</option><option value="other">Other</option></select><input id="lm-cancel" type="text" style="flex:1 1 180px"/></div></div>
     <div class="mf" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn" type="button" id="lm-flow-btn" onclick="flowCurrentLesson()">Quick lesson record</button>
@@ -4017,10 +4054,10 @@ const I18N={ko:{
   "Revenue by student":"학생별 매출","lesson fees only":"수업료만","{amt} other income is not split between students":"기타 수입 {amt}은(는) 학생별로 나누지 않습니다",
   "Share of revenue":"매출 비중","Per hour":"시간당","Lost":"놓침","Share":"비중","Joined and left":"시작과 종료","Started in this period":"이 기간에 시작","Stopped in this period":"이 기간에 종료",
   "Taken from the First lesson and End date fields on each student card, so it is only as complete as those.":"학생 카드의 첫 수업·종료일 항목을 기준으로 하므로 그 항목이 채워진 만큼만 정확합니다.",
-  "{n} without AR data":"AR 정보 없는 책 {n}권","from the Books library":"도서 목록 기준","Homework done":"숙제 완료율","{n} set · {m} never checked":"{n}건 냄 · {m}건 미확인","none set":"낸 숙제 없음",
+  "{n} without AR data":"AR 정보 없는 책 {n}권","from the Books library":"도서 목록 기준","Homework done":"숙제 완료율","none set":"낸 숙제 없음",
   "{n} lessons in period":"기간 내 수업 {n}회","last 5 average AR {ar}":"최근 5권 평균 AR {ar}","not in library":"도서 목록에 없음","showing the 40 most recent of {n}":"{n}권 중 최근 40권 표시",
   "No books logged yet — add them in a lesson's Books read box":"아직 기록된 책이 없습니다 — 수업 기록의 \"읽은 책\"에 추가하세요","Last used":"마지막 사용","Latest page":"최근 페이지","No workbooks logged yet":"아직 기록된 교재가 없습니다",
-  "never checked off — open a lesson to mark them":"아직 확인하지 않음 — 수업을 열어 표시하세요","{a} done · {b} partly · {c} skipped · {d} not checked":"완료 {a} · 일부 {b} · 건너뜀 {c} · 미확인 {d}","Set on":"낸 날짜",
+  "never checked off — open a lesson to mark them":"아직 확인하지 않음 — 수업을 열어 표시하세요","Set on":"낸 날짜",
   "No homework set yet — type it in the HW box of a workbook row":"아직 낸 숙제가 없습니다 — 교재 줄의 숙제 칸에 적으세요","Where lesson time goes":"수업 시간 배분","average per lesson":"수업당 평균",
   "Topics and activities":"주제와 활동","Topics covered":"다룬 주제","none recorded":"기록 없음","Break activities":"쉬는 시간 활동","School / academy homework seen":"확인한 학교 / 학원 숙제",
   // ── v126: Workbooks, Books, Material, Settings, Google compare, dialogs
@@ -4490,6 +4527,12 @@ const I18N={ko:{
   "Confirmed. Class level: {lv}":"확정했습니다. 수업 레벨: {lv}","Confirmed. The class level follows the newest test, so it was not changed.":"확정했습니다. 수업 레벨은 가장 최근 테스트를 따르므로 바꾸지 않았습니다.",
   "Confirmed. The class level will change once this device has synced — a newer test may exist on another device.":"확정했습니다. 다른 기기에 더 최근 테스트가 있을 수 있어서, 수업 레벨은 이 기기의 동기화가 끝나면 바뀝니다.",
   "Could not save — the device's storage may be full. Nothing was changed; try again.":"저장하지 못했습니다. 기기의 저장 공간이 가득 찼을 수 있습니다. 바뀐 것은 없으니 다시 해 보세요.",
+  "The record is too long. Shorten the text.":"기록이 너무 깁니다. 글을 줄여 주세요.","The record changed. Reopen it before saving.":"기록이 바뀌었습니다. 다시 연 뒤 저장하세요.","Learning profile":"학습 프로필","Learning goals":"학습 목표","Areas to strengthen":"보완할 영역","Parent requests":"학부모 요청","Speaking goal":"Speaking 목표","Writing goal":"Writing 목표","Parent note language":"학부모 안내 언어","Homework this student usually gets":"개별 숙제 기본값","Amount · {kind}":"분량 · {kind}","Show & Tell sentence starters":"Show & Tell 문장 시작 표현","Book Report · Nonfiction":"Book Report · Nonfiction","Offer the student's own homework sheets to print":"개별 숙제 출력 제안","Workbooks and the unit to start from":"교재와 시작 단원","Add a workbook's contents":"교재 목차 등록","Contents saved. Save the profile and open it again to see the new contents.":"목차를 저장했습니다. 프로필을 저장하고 다시 열면 새 목차가 보입니다.","Save the profile":"프로필 저장","The contents changed. Open the profile again.":"목차가 바뀌었습니다. 프로필을 다시 열어 주세요.","Workbook contents":"교재 목차","Edition":"판본","Units in order · JSON or CSV (id, title, start, end, skill, kind)":"단원 순서대로 · JSON 또는 CSV (id, title, start, end, skill, kind)","Open a JSON or CSV file":"JSON / CSV 불러오기","Save the checked contents":"검토한 목차 저장","Add the workbook first, then type its edition.":"먼저 교재를 등록하고 판본을 입력하세요.","No note yet":"노트 미작성","Note drafted":"초안 작성","Note ready":"전달 준비","Note sent":"전달 완료","Draft saved":"임시 저장","Not recorded yet":"예정 · 기록 전","Lesson date":"수업일","Also show earlier lessons whose note is not sent":"이전 미전달 기록 포함","No lessons on this day.":"이 날은 수업이 없습니다.","No curriculum (individual lesson)":"커리큘럼 없음 (개별 수업)","{m} {y} · Week {w}":"{y}년 {m} · {w}주차","A topic without a name":"이름 없는 주제","Suggested for {d}":"{d} 기준 자동 선택","Chosen by you":"직접 선택","No curriculum is set for the week of {d}. Pick one with Change.":"{d}이 속한 주의 커리큘럼이 없습니다. 변경을 눌러 고르세요.","Without a date":"날짜 없음","— pick a week —":"— 주차 선택 —","Previous week":"이전 주","This lesson's week":"이 수업의 주","Next week":"다음 주","Change":"변경","Not checked":"미확인","Completed":"완료","Partially completed":"일부 완료","Incomplete":"미완료","Excused":"면제","Topic of this lesson":"이번 수업 주제","Student context — goals, last lesson, levels":"학생 정보 — 목표 · 이전 수업 · 레벨","Last lesson":"이전 수업","Observations":"관찰","Next lesson goals":"다음 수업 목표","Words given":"배부한 단어","Nothing recorded yet.":"아직 기록이 없습니다.","Edit learning profile":"학습 프로필 편집","Profile saved. It is used the next time a lesson is opened.":"프로필을 저장했습니다. 다음에 수업을 열 때 적용됩니다.","Previous homework":"지난 숙제","No homework was given last time.":"지난 수업에 배부한 숙제가 없습니다.","Today's activities":"오늘 활동","Other activities done · one a line":"그 밖에 진행한 활동 · 한 줄에 하나","Workbook progress":"교재 진도","Homework given today":"오늘 배부한 숙제","Other homework given · one a line":"그 밖에 배부한 숙제 · 한 줄에 하나","I checked the printed pages":"실제 인쇄물을 확인함","Teacher notes":"교사 메모","Observations (optional)":"관찰 (선택)","Next lesson goals (optional)":"다음 수업 목표 (선택)","Weekly print · record what was given":"주간 인쇄 · 배부 기록","Pick the curriculum week first.":"먼저 커리큘럼 주차를 고르세요.","The pages given are saved. Pick the ones for this lesson.":"배부 기록을 저장했습니다. 이 수업에 연결할 자료를 고르세요.","New pages given":"새 배부 기록","Pick":"선택","Print · {kind}":"인쇄 · {kind}","No activities are planned. Add what you did below.":"예정된 활동이 없습니다. 진행한 활동을 아래에 적으세요.","Check all":"모두 선택","Uncheck all":"모두 해제","No homework is planned. Add what you gave below.":"예정된 숙제가 없습니다. 배부한 숙제를 아래에 적으세요.","Pages given · link to this lesson":"배부한 자료 · 이 수업에 연결","Not linked":"연결 안 함","{n} pages":"{n}쪽","The pages given on this device could not be read. You can still record the lesson.":"이 기기의 배부 기록을 읽지 못했습니다. 수업 기록은 작성할 수 있습니다.","Change the curriculum of this lesson? The activities and homework ticked here are cleared. Previous homework, workbook progress and notes stay.":"이 수업의 커리큘럼을 바꿀까요? 여기서 체크한 활동과 숙제는 지워집니다. 지난 숙제 확인, 교재 진도, 메모는 그대로 남습니다.","No workbook is set for this student. Add one in the learning profile.":"이 학생에게 등록된 교재가 없습니다. 학습 프로필에서 추가하세요.","Pick a unit":"단원 선택","Progress":"진행 상태","Not done today":"오늘 안 함","Review":"복습","Next page to start from":"다음 시작 페이지","Pick the unit you worked on.":"진행한 단원을 고르세요.","Type the next page to start from, inside the unit.":"단원 안의 다음 시작 페이지를 입력하세요.","A lesson still to come can only be saved as a draft.":"아직 하지 않은 수업은 임시 저장만 할 수 있습니다.","The account or the student has changed.":"계정 또는 학생이 바뀌었습니다.","The schedule has changed. Open the lesson again from the Lesson note inbox.":"일정이 바뀌었습니다. 수업노트 보관함에서 다시 열어 주세요.","The schedule has changed. Open the lesson again.":"일정이 바뀌었습니다. 수업을 다시 열어 주세요.","The draft changed. Open the lesson again.":"임시 저장 내용이 바뀌었습니다. 수업을 다시 열어 주세요.","Complete lesson & draft parent note":"수업 완료 · 학부모 안내 초안","Tick at least one thing that happened in the lesson.":"수업에서 실제로 한 것을 하나 이상 체크하세요.","Make a new parent note from the updated lesson? Press Cancel to keep the note as it is.":"바뀐 수업 기록으로 학부모 안내를 새로 만들까요? 취소를 누르면 지금 노트를 그대로 둡니다.","Lesson completed. Check the parent note below.":"수업을 완료했습니다. 아래 학부모 안내를 확인하세요.","Complete without parent note":"안내 없이 수업 완료","Remove the parent note drafted for this lesson?":"이 수업의 학부모 안내 초안을 지울까요?","Lesson completed.":"수업을 완료했습니다.","Save as draft":"임시 저장","Draft saved. Nothing counts as done until you complete the lesson.":"임시 저장했습니다. 수업 완료를 누르기 전에는 통계에 들어가지 않습니다.","Reprint the pages given":"배부한 자료 다시 인쇄","Bring the original weekly pack onto this device in Weekly print first.":"먼저 주간 인쇄에서 배부 당시 원본 팩을 이 기기로 불러오세요.","A page of the original pack is missing.":"원본 팩의 페이지를 찾을 수 없습니다.","Length":"길이","Short":"짧게","Standard":"기본","Detailed":"자세히","Check and edit":"검토 및 편집","New draft from the lesson":"수업 기록으로 다시 만들기","Replace the text in the box with a new draft? What you changed in it is lost.":"상자의 글을 새 초안으로 바꿀까요? 직접 고친 내용은 사라집니다.","AI wording · on this device":"AI 문체 선택 · 기기 내 처리","The wording was chosen from the completed lesson.":"완료한 수업 내용으로 문체를 골랐습니다.","This device has no AI, so the standard wording was used.":"이 기기에는 AI가 없어 기본 문체로 작성했습니다.","Write the note first.":"노트를 먼저 작성하세요.","Note saved as a draft.":"초안으로 저장했습니다.","Note ready to send.":"전달 준비를 마쳤습니다.","Note marked as sent.":"전달 완료로 기록했습니다.","Save note":"노트 저장","Mark ready":"검토 완료","Copy for KakaoTalk":"카카오톡용 복사","Copied.":"복사했습니다.","Mark sent":"전달 완료 표시","Press Mark ready with this text first.":"지금 글로 검토 완료를 먼저 누르세요.","The note sent on {d}":"{d}에 보낸 노트","Restore the cancelled lesson first.":"취소한 수업을 먼저 복구하세요.","Save the changed student or date before opening the record.":"바꾼 학생 또는 날짜를 먼저 저장하세요.","Source, or the edition you checked":"출처 또는 확인한 판본","Summary you checked (1–2 sentences)":"확인한 줄거리 (1–2문장)","Learning goal":"학습 목표","Themes":"주제","Key words":"핵심 어휘","Save book details":"도서 정보 저장","Type where the summary comes from.":"줄거리의 출처를 입력하세요.",
+  "{r} of {e} checked ({p})":"{e}건 중 {r}건 확인 ({p})","{a} done · {b} partly · {c} incomplete · {d} not checked":"완료 {a} · 일부 완료 {b} · 미완료 {c} · 미확인 {d}","{n} excused or cancelled (left out)":"면제·취소 {n}건 (제외)","Completion: {a} done ÷ {b} checked = {r}. Checked: {b} ÷ {c} given = {v}.":"완료율: 완료 {a} ÷ 확인 {b} = {r}. 확인률: 확인 {b} ÷ 배부 {c} = {v}.",
+  "This week":"이번 주","Another week":"다른 주","No topic is set for this week ({w}). Add one, or pick another week.":"이번 주({w})에 등록된 주제가 없습니다. 주제를 추가하거나 다른 주를 고르세요.","Show in the sheet":"표에서 보기","This week is hidden by the filters above.":"위의 필터 때문에 이 주가 표에 보이지 않습니다.","{skill}: choose a pack or Skip":"{skill}: 팩을 고르거나 제외하세요","This worksheet image cannot be read: {t}":"학습지 그림을 읽을 수 없습니다: {t}",
+  "Korean|language":"한국어","English|language":"영어",
+  "Why it was cancelled — counted in the reports":"취소 사유 — 보고서에 집계됩니다","Unknown":"모름","Student cancelled":"학생 측 취소","Teacher cancelled":"교사 측 취소","Holiday":"휴일","Illness":"아픔","Family schedule":"가족 일정","School event":"학교 행사","Rescheduled":"일정 변경",
+  "Lesson time":"수업 시간","Pick a student to see the lessons held, not recorded and cancelled.":"학생을 고르면 진행한 수업, 기록 없는 수업, 취소한 수업이 나옵니다.","No data yet — this period has not started.":"아직 데이터가 없습니다 — 이 기간이 시작되지 않았습니다.","No lessons in this period.":"이 기간에 수업이 없습니다.","{a} to {b}":"{a} ~ {b}","{h} h · with a record":"{h}시간 · 기록 있음","Hours a week":"주당 시간","held hours ÷ weeks in the period":"진행 시간 ÷ 기간의 주 수","Not recorded":"기록 없음","{h} h on the timetable — not counted":"시간표상 {h}시간 — 집계 제외","{s} on the timetable. Longest gap between lessons held: {g}.":"시간표상 {s}회. 진행한 수업 사이 가장 긴 공백: {g}.","{n} days":"{n}일",
 }};
 /* i18n-dict-end */
 function pickLang(){
@@ -4982,7 +5025,7 @@ const gs=id=>students.find(s=>s.id===id);
 // the device's own timezone or system clock setting — this app is for a Korea-based class
 // schedule, so dates shouldn't shift depending on where/how the computer is configured.
 // Bumped on every release; rendered bottom-left so the running version is always visible.
-const APP_VERSION="v212";
+const APP_VERSION="v213";
 // Korean (and other IME) typing: the Enter that finishes a syllable arrives as a keydown with
 // isComposing (Safari: keyCode 229). Every Enter-to-save/search handler checks this first so the
 // half-typed word is not saved or searched early.
@@ -5286,7 +5329,7 @@ const SM_LEGACY={
   cancelpaid:{lbl:tx("Cancelled (Paid)"),cls:"bcp",col:"#0e7490"},
 };
 Object.assign(SM_LEGACY,SM);
-const HWM={not_started:{lbl:tx("Not started"),cls:"bns"},in_progress:{lbl:tx("In progress"),cls:"bip"},done:{lbl:tx("Done"),cls:"bd"},skipped:{lbl:tx("Skipped"),cls:"bsk"}};
+const HWM={not_started:{lbl:tx("Not started"),cls:"bns"},in_progress:{lbl:tx("In progress"),cls:"bip"},done:{lbl:tx("Done"),cls:"bd"},skipped:{lbl:tx("Skipped"),cls:"bsk"},incomplete:{lbl:tx("Incomplete"),cls:"bns"},excused:{lbl:tx("Excused"),cls:"bsk"},cancelled:{lbl:tx("Cancelled"),cls:"bsk"}};
 const PTYPE_META={prepay:{lbl:tx("Prepay"),cls:"bpr"},postpay:{lbl:tx("Post-pay"),cls:"bpo"},apppay:{lbl:tx("App Payment"),cls:"bap"}};
 const bdg=s=>{const m=SM_LEGACY[s]||{lbl:s,cls:"bc"};return `<span class="badge ${m.cls}">${m.lbl}</span>`;};
 const hwbdg=s=>{const m=HWM[s]||{lbl:s,cls:"bns"};return `<span class="badge ${m.cls}">${m.lbl}</span>`;};
@@ -6090,7 +6133,7 @@ function openLessonModal(id){
   renderHomeworkCheck();
   setupSlotPickerForEdit(gs(l?.sid),l);
   setTime("lm-wbtime",l?.wbTime??20);setTime("lm-btime",l?.bTime??20);setTime("lm-shwtime",l?.shwTime??20);setTime("lm-brtime",l?.brTime??20);
-  set("lm-note",l?.note);set("lm-cancel",l?.cancel);
+  set("lm-note",l?.note);set("lm-cancel",l?.cancel);set("lm-cancelwhy",l?.cancelWhy||"");
   reorderModalFields("classes");
   renderCustomFieldsIntoModal("lm-custom-fields","classes",l);
   // For lessons that aren't yet a saved real record (brand-new, or virtual/empty calendar slot),
@@ -6616,7 +6659,7 @@ function saveLesson(){
     shwTime:parseInt(document.getElementById("lm-shwtime")?.value)||0,
     bract:breakItems,
     brTime:parseInt(document.getElementById("lm-brtime")?.value)||0,
-    note:g("lm-note"),cancel:g("lm-cancel"),
+    note:g("lm-note"),cancel:g("lm-cancel"),cancelWhy:document.getElementById("lm-cancelwhy")?.value||"",
     customFields:collectCustomFieldsFromModal("lm-custom-fields"),
     time:newTime,
     movedFrom:(lessonNaturalDate&&newDate!==lessonNaturalDate)?lessonNaturalDate:"",
@@ -8398,6 +8441,57 @@ function flowReportWorkbooks(l){
   const selected=l.workflow.actual.filter(a=>a.group==="Workbook").map(a=>a.text);
   return [...structured,...(l.workbooks||[]).filter(w=>!structured.some(p=>p.name===w.name)&&selected.includes(w.name+" · "+w.pd))];
 }
+// v213 — homework in numbers. Each piece of homework counts once, by its latest status.
+//  eligible  = given, less excused and cancelled (those are shown apart)
+//  reviewed  = eligible and checked: done, partly done, incomplete (and the old "skipped")
+//  rate      = done ÷ reviewed           — the full completion rate; null when nothing is checked
+//  coverage  = reviewed ÷ eligible       — how much of the homework was checked at all
+//  doneOfAll = done ÷ eligible           — shown only with its own name, never as "the rate"
+// Unchecked homework is not a zero: it leaves the rate and lowers the coverage instead.
+function flowHwStats(list){
+  const hw={assigned:list.length,done:0,partly:0,incomplete:0,skipped:0,excused:0,cancelled:0,pending:0};
+  list.forEach(h=>{
+    if(h.status==="done")hw.done++;
+    else if(h.status==="in_progress")hw.partly++;
+    else if(h.status==="incomplete")hw.incomplete++;
+    else if(h.status==="skipped")hw.skipped++;
+    else if(h.status==="excused")hw.excused++;
+    else if(h.status==="cancelled")hw.cancelled++;
+    else hw.pending++;
+  });
+  hw.eligible=hw.assigned-hw.excused-hw.cancelled;
+  hw.reviewed=hw.done+hw.partly+hw.incomplete+hw.skipped;
+  hw.rate=hw.reviewed?Math.round(hw.done/hw.reviewed*1000)/10:null;
+  hw.partRate=hw.reviewed?Math.round(hw.partly/hw.reviewed*1000)/10:null;
+  hw.coverage=hw.eligible?Math.round(hw.reviewed/hw.eligible*1000)/10:null;
+  hw.doneOfAll=hw.eligible?Math.round(hw.done/hw.eligible*1000)/10:null;
+  return hw;
+}
+// v213 — lesson time. Being on the timetable is not a lesson taught: only a lesson with a record counts
+// as held (a completed lesson record, or an old-style lesson with what was done typed in). The rest
+// of the past timetable is "not recorded", and cancellations are counted by their reason. Hours are
+// the lesson's own hours (changed in the lesson editor), never the weekly plan times the months.
+function flowTimeStats(sid,from,to){
+  const end=to<td()?to:td(),out={scheduled:0,held:0,heldH:0,open:0,openH:0,cancelled:0,why:{},days:[]};
+  for(let t=new Date(from+"T12:00:00Z");t.toISOString().slice(0,10)<=end;t.setUTCDate(t.getUTCDate()+1)){
+    const day=t.toISOString().slice(0,10);
+    for(const l of getOccurrencesForDate(day,sid)){
+      if(l.status==="deleted")continue;
+      out.scheduled++;
+      if(l.status==="cancelled"||l.status==="cancelpaid"){out.cancelled++;const w=l.cancelWhy||"unknown";out.why[w]=(out.why[w]||0)+1;continue;}
+      const h=Number(l.dur)>0?Number(l.dur):0;
+      const done=!!l.workflow||(!l.isVirtual&&!l.flowPlanOnly&&!!((l.books||[]).length||(l.workbooks||[]).some(w=>w&&w.pd)||(l.bract||[]).length||String(l.topic||"").trim()||String(l.note||"").trim()));
+      if(done){out.held++;out.heldH+=h;out.days.push(day);}else{out.open++;out.openH+=h;}
+    }
+  }
+  const weeks=Math.max(1,Math.round((Date.parse(end)-Date.parse(from))/864e5+1)/7);
+  out.perWeek=out.held?Math.round(out.heldH/weeks*100)/100:null;
+  let gap=0;const ds=[...new Set(out.days)].sort();
+  for(let i=1;i<ds.length;i++)gap=Math.max(gap,Math.round((Date.parse(ds[i])-Date.parse(ds[i-1]))/864e5));
+  out.gap=ds.length>1?gap:null;
+  out.heldH=Math.round(out.heldH*100)/100;out.openH=Math.round(out.openH*100)/100;
+  return out;
+}
 function rpLearningTotals(sid,months){
   const {from,to}=rpRange(months);
   const ls=rpLessonsIn(sid,months);
@@ -8418,15 +8512,7 @@ function rpLearningTotals(sid,months){
     if(l.date>=wb[k].last){wb[k].last=l.date;if(w.pd)wb[k].pd=w.pd;}
   }));
   const hwAll=flowHomework(sid).filter(h=>h.assigned>=from&&h.assigned<=to);
-  const hw={assigned:hwAll.length,done:0,partly:0,pending:0,skipped:0,items:hwAll.slice().sort((a,b)=>b.assigned.localeCompare(a.assigned))};
-  hwAll.forEach(h=>{
-    if(h.status==="done")hw.done++;
-    else if(h.status==="in_progress")hw.partly++;
-    else if(h.status==="skipped")hw.skipped++;
-    else hw.pending++;
-  });
-  const answered=hw.done+hw.partly+hw.skipped;
-  hw.rate=answered?Math.round(hw.done/answered*100):null;   // null = never checked off yet
+  const hw=flowHwStats(hwAll);hw.items=hwAll.slice().sort((a,b)=>b.assigned.localeCompare(a.assigned));
   const topics=[...new Set(ls.map(l=>(l.topic||"").trim()).filter(Boolean))];
   const breaks=[];ls.forEach(l=>(l.bract||[]).forEach(x=>x&&x.name&&breaks.push(x.name.trim())));
   const school=[];ls.forEach(l=>(l.schoolHW||[]).forEach(x=>x&&x.name&&school.push(x.name.trim())));
@@ -8440,6 +8526,24 @@ function rpLearningTotals(sid,months){
     avgAr,curAr,noAr:books.length-withAr.length,
     wb:Object.values(wb).sort((a,b)=>b.n-a.n),hw,topics,
     breaks:rpTally(breaks),school:rpTally(school),mix};
+}
+// v213: lesson time for one student — held, not recorded and cancelled kept apart, each with its count.
+function rpTimeCard(sid,months){
+  const e=escapeHTMLBasic,head=`<div class="card"><div class="ch"><div class="ct"><i class="ti ti-clock-hour-4"></i>${e(tx("Lesson time"))}</div>`;
+  if(!sid)return head+`</div><div class="cb p"><p class="u-hint" style="margin:0">${e(tx("Pick a student to see the lessons held, not recorded and cancelled."))}</p></div></div>`;
+  const {from,to}=rpRange(months);
+  if(from>td())return head+`</div><div class="cb p"><p class="u-hint" style="margin:0">${e(tx("No data yet — this period has not started."))}</p></div></div>`;
+  const t=flowTimeStats(sid,from,to);
+  if(!t.scheduled)return head+`</div><div class="cb p"><p class="u-hint" style="margin:0">${e(tx("No lessons in this period."))}</p></div></div>`;
+  const WHY={student:tx("Student cancelled"),teacher:tx("Teacher cancelled"),holiday:tx("Holiday"),illness:tx("Illness"),family:tx("Family schedule"),school:tx("School event"),moved:tx("Rescheduled"),other:tx("Other"),unknown:tx("Unknown")};
+  const why=Object.entries(t.why).map(([k,n])=>(WHY[k]||k)+" "+n).join(" · ");
+  return head+`<span class="cell-muted2">${e(tx("{a} to {b}",{a:from,b:to<td()?to:td()}))}</span></div><div class="cb p">`+
+    `<div class="stats cols-4" style="margin:0">`+
+    `<div class="sc grn"><div class="sc-lbl">${e(tx("Lessons held"))}</div><div class="sc-val">${t.held}</div><div class="sc-sub">${e(tx("{h} h · with a record",{h:t.heldH}))}</div></div>`+
+    `<div class="sc blu"><div class="sc-lbl">${e(tx("Hours a week"))}</div><div class="sc-val">${t.perWeek!=null?t.perWeek:"—"}</div><div class="sc-sub">${e(tx("held hours ÷ weeks in the period"))}</div></div>`+
+    `<div class="sc amb"><div class="sc-lbl">${e(tx("Not recorded"))}</div><div class="sc-val">${t.open}</div><div class="sc-sub">${e(tx("{h} h on the timetable — not counted",{h:t.openH}))}</div></div>`+
+    `<div class="sc gry"><div class="sc-lbl">${e(tx("Cancelled"))}</div><div class="sc-val">${t.cancelled}</div><div class="sc-sub">${e(why||tx("none"))}</div></div></div>`+
+    `<p class="u-hint" style="margin:8px 0 0">${e(tx("{s} on the timetable. Longest gap between lessons held: {g}.",{s:t.scheduled,g:t.gap!=null?tx("{n} days",{n:t.gap}):"—"}))}</p></div></div>`;
 }
 function rpTally(arr){
   const m={};arr.forEach(x=>{m[x]=(m[x]||0)+1;});
@@ -8457,9 +8561,10 @@ function rpLearningView(months){
   h+=`<div class="stats cols-4">
     <div class="sc grn"><div class="sc-lbl">${tx("Books read")}</div><div class="sc-val">${t.books.length}</div><div class="sc-sub">${tx("{n} different titles",{n:t.titles})}</div></div>
     <div class="sc blu"><div class="sc-lbl">${tx("Average AR")}</div><div class="sc-val">${t.avgAr!=null?t.avgAr.toFixed(1):"—"}</div><div class="sc-sub">${t.noAr?tx("{n} without AR data",{n:t.noAr}):tx("from the Books library")}</div></div>
-    <div class="sc amb"><div class="sc-lbl">${tx("Homework done")}</div><div class="sc-val">${t.hw.rate!=null?t.hw.rate+"%":"—"}</div><div class="sc-sub">${t.hw.assigned?tx("{n} set · {m} never checked",{n:t.hw.assigned,m:t.hw.pending}):tx("none set")}</div></div>
+    <div class="sc amb"><div class="sc-lbl">${tx("Homework done")}</div><div class="sc-val">${t.hw.rate!=null?t.hw.rate+"%":"—"}</div><div class="sc-sub">${t.hw.assigned?tx("{r} of {e} checked ({p})",{r:t.hw.reviewed,e:t.hw.eligible,p:t.hw.coverage!=null?t.hw.coverage+"%":"—"}):tx("none set")}</div></div>
     <div class="sc gry"><div class="sc-lbl">${tx("Workbooks")}</div><div class="sc-val">${t.wb.length}</div><div class="sc-sub">${tx("{n} lessons in period",{n:t.lessons})}</div></div>
   </div>`;
+  h+=rpTimeCard(sid,months);
 
   h+=`<div class="card"><div class="ch"><div class="ct"><i class="ti ti-book"></i>${tx("Books read")}</div><span class="cell-muted2">${t.curAr!=null?tx("last 5 average AR {ar}",{ar:t.curAr.toFixed(1)}):""}</span></div>`;
   h+=t.books.length?`<div class="grid-head rp-bk"><div>${tx("Date")}</div><div>${tx("Title")}</div><div>AR</div><div>${tx("Level")}</div></div>`
@@ -8487,8 +8592,9 @@ function rpLearningView(months){
   h+=t.hw.assigned?`<div class="cb p"><div class="rp-hwbar">
       <span class="done" style="width:${t.hw.assigned?t.hw.done/t.hw.assigned*100:0}%"></span>
       <span class="part" style="width:${t.hw.assigned?t.hw.partly/t.hw.assigned*100:0}%"></span>
-      <span class="skip" style="width:${t.hw.assigned?t.hw.skipped/t.hw.assigned*100:0}%"></span>
-    </div><div class="cell-muted2" style="margin-top:6px">${tx("{a} done · {b} partly · {c} skipped · {d} not checked",{a:t.hw.done,b:t.hw.partly,c:t.hw.skipped,d:t.hw.pending})}</div></div>`
+      <span class="skip" style="width:${t.hw.assigned?(t.hw.skipped+t.hw.incomplete)/t.hw.assigned*100:0}%"></span>
+    </div><div class="cell-muted2" style="margin-top:6px">${tx("{a} done · {b} partly · {c} incomplete · {d} not checked",{a:t.hw.done,b:t.hw.partly,c:t.hw.incomplete+t.hw.skipped,d:t.hw.pending})}${t.hw.excused+t.hw.cancelled?" · "+tx("{n} excused or cancelled (left out)",{n:t.hw.excused+t.hw.cancelled}):""}</div>`
+    +`<div class="cell-muted2" style="margin-top:4px">${tx("Completion: {a} done ÷ {b} checked = {r}. Checked: {b} ÷ {c} given = {v}.",{a:t.hw.done,b:t.hw.reviewed,c:t.hw.eligible,r:t.hw.rate!=null?t.hw.rate+"%":"—",v:t.hw.coverage!=null?t.hw.coverage+"%":"—"})}</div></div>`
     +`<div class="grid-head rp-hw"><div>${tx("Set on")}</div><div>${tx("Homework")}</div><div>${tx("Status")}</div></div>`
     +t.hw.items.slice(0,25).map(x=>`<div class="grid-row rp-hw">
       <div class="cell-muted2">${x.assigned}</div>
@@ -14440,6 +14546,7 @@ function renderCurriculum(){
     yf.style.display=years.length?"":"none";
   }
   currWhoRender();
+  currNowRender();
   currWkNotice();
   // v138: the order is the sheet's own (see currOrdered) — moving a row moves it, nothing re-sorts.
   // v140: the sheet's column filters (tablet / PC) apply on top of the bar's filters.
@@ -14450,6 +14557,41 @@ function renderCurriculum(){
   csFitBox();
   currJumpPending();
 }
+// v213 — this week first. The week of today in Korea (td() is KST), with the weeks either side a press
+// away; the sheet below stays as it is. Nothing is picked or saved: the card only reads the plan.
+let _currNowId=null;
+function currNowRender(){
+  const el=document.getElementById("curr-now");if(!el)return;
+  const today=flowWeekFor({date:td()}),id=_currNowId&&curriculum.some(c=>c.id===_currNowId)?_currNowId:today;
+  const c=curriculum.find(x=>x.id===id),e=escapeHTMLBasic,a=escapeAttr;
+  const k=flowWeekKey(td());
+  const head=`<div class="ch"><div class="ct"><i class="ti ti-calendar-week"></i>${e(id===today?tx("This week"):tx("Another week"))}</div><div class="curr-now-nav">`+
+    `<button type="button" class="btn btn-sm" onclick="currNowStep(-1)" title="${a(tx("Previous week"))}">‹</button>`+
+    `<button type="button" class="btn btn-sm" onclick="currNowStep(0)"${id===today?" disabled":""}>${e(tx("This week"))}</button>`+
+    `<button type="button" class="btn btn-sm" onclick="currNowStep(1)" title="${a(tx("Next week"))}">›</button></div></div>`;
+  if(!c){
+    el.innerHTML=head+`<div class="cb p"><p class="u-hint" style="margin:0">${e(tx("No topic is set for this week ({w}). Add one, or pick another week.",{w:tx("{m} {y} · Week {w}",{m:LANG==="ko"?(CURR_MONTHS.indexOf(k.month)+1)+"월":k.month,y:k.year,w:k.week})}))}</p></div>`;
+    return;
+  }
+  const lines=v=>String(v||"").split(/\n/).map(x=>x.trim()).filter(Boolean);
+  const books=lines(c.books).map(b=>b.includes("**")?`<b>${e(b.replace(/\*\*/g,""))}</b>`:e(b.replace(/\*\*/g,"")));
+  const row=(label,html)=>html?`<div class="curr-now-row"><span>${e(label)}</span><div>${html}</div></div>`:"";
+  const lv=sk=>CURR_GROUPS.map(g=>{const t=currLvText(c,sk,g).trim();return t?`<div><i>${CURR_GROUP_NAME[g]}</i> ${e(t).replace(/\n/g,"<br>")}</div>`:"";}).join("");
+  el.innerHTML=head+`<div class="cb p"><div class="curr-now-title">${e(flowWeekName(c))}${c.cat?` <span class="badge" style="background:var(--surf2);color:var(--txt2)">${e(c.cat)}</span>`:""}</div>`+
+    row(tx("Books"),books.join("<br>"))+row(tx("Workbook"),lines(c.wb).map(e).join("<br>"))+row(tx("Activities"),lines(c.acts).map(e).join("<br>"))+
+    row(tx("Writing"),lv("writing"))+row(tx("Speaking"),lv("speaking"))+row(tx("Grammar"),lv("grammar"))+row(tx("Notes"),lines(c.note).map(e).join("<br>"))+
+    `<div class="curr-now-act"><button type="button" class="btn btn-sm" onclick="openWeeklyPrint({pick:'${a(c.id)}'})"><i class="ti ti-printer"></i> ${e(tx("Weekly print"))}</button>`+
+    `<button type="button" class="btn btn-sm" onclick="newsOpen()"><i class="ti ti-news"></i> ${e(tx("Newspapers"))}</button>`+
+    `<button type="button" class="btn btn-sm" onclick="currNowShow('${a(c.id)}')"><i class="ti ti-table"></i> ${e(tx("Show in the sheet"))}</button></div></div>`;
+}
+function currNowStep(dir){
+  if(!dir){_currNowId=null;currNowRender();return;}
+  const list=flowWeeks(),c=curriculum.find(x=>x.id===(_currNowId||flowWeekFor({date:td()})));
+  const k=c&&list.includes(c)?flowWeekNum(c):flowWeekNum(flowWeekKey(td()));
+  const next=dir>0?list.find(x=>flowWeekNum(x)>k):list.slice().reverse().find(x=>flowWeekNum(x)<k);
+  if(next){_currNowId=next.id;currNowRender();}
+}
+function currNowShow(id){if(!currJumpTo(id))showToast(tx("This week is hidden by the filters above."));}
 // v184: where a month has a week number on more than one row, a line over the sheet says which.
 function currWkNotice(){
   const el=document.getElementById("curr-wkdup");if(!el)return;
@@ -20524,7 +20666,9 @@ function flowHomework(sid) {
   for(const l of rows.filter(l=>l.workflow).sort((a,b)=>a.date.localeCompare(b.date)||flowTime(a).localeCompare(flowTime(b)))) {
     for(const c of l.workflow.checks||[])if(c.ref && (c.at||0)>=(checked.get(c.ref)?.at||0))checked.set(c.ref,c);
   }
-  const status={done:"done",partial:"in_progress",notYet:"not_started",skipped:"skipped"};
+  // v213: "Incomplete" is a check (seen, not done) — not the same as never checked. Excused and cancelled
+  // are kept apart so they leave the completion rate.
+  const status={done:"done",partial:"in_progress",notYet:"incomplete",skipped:"skipped",excused:"excused",cancelled:"cancelled"};
   const result=legacy.map(h=>checked.has(h.id)&&(checked.get(h.id).at||0)>=(h.checkedAt||0)?{...h,checkedAt:checked.get(h.id).at,status:status[checked.get(h.id).result]||h.status}:h);
   for(const l of rows){
     for(const text of l.workflow?.homework||[]){
@@ -20576,8 +20720,16 @@ function flowRecommend(units, initial, history, bookId, edition) {
   const unit=units.find(u=>u.id===initial);
   return unit ? {unit,page:unit.start} : null;
 }
-function flowNote(record, length="standard") {
-  const sections = ["안녕하세요, Amber입니다~!","오늘 수업 내용 전달드립니다."];
+// The parent note has its own language, apart from the app's (v213): a student taught in English can
+// still have a note in Korean. The facts come from the record; only these sentences change.
+const FLOW_NOTE={
+  ko:{hello:"안녕하세요, Amber입니다~!",intro:"오늘 수업 내용 전달드립니다.",introActs:"오늘 함께한 수업 내용을 전해 드려요.",introHw:"오늘 수업 내용과 가정에서 해 볼 숙제를 함께 안내드립니다.",bye:"감사합니다~!",completed:"마쳤습니다.",partial:"일부 진행했습니다.",review:"복습이 필요합니다."},
+  en:{hello:"Hello, this is Amber!",intro:"Here is what we did in today's lesson.",introActs:"Here is what we did together today.",introHw:"Here is today's lesson and the homework to try at home.",bye:"Thank you!",completed:"completed.",partial:"partly done.",review:"reviewed again."}
+};
+const flowNoteLang=v=>v==="en"?"en":"ko";
+function flowNote(record, length="standard", lang) {
+  const w=FLOW_NOTE[flowNoteLang(lang||record.noteLang)];
+  const sections = [w.hello,w.intro];
   const byGroup = new Map();
   if(record.topic) sections.push("Topic · "+record.topic);
   for(const item of record.actual) {
@@ -20586,7 +20738,7 @@ function flowNote(record, length="standard") {
       (length==="detailed" && item.goal ? " ("+item.goal+")" : ""));
   }
   for(const p of record.progress) {
-    const verb={completed:"마쳤습니다.",partial:"일부 진행했습니다.",review:"복습이 필요합니다."}[p.status];
+    const verb={completed:w.completed,partial:w.partial,review:w.review}[p.status];
     if(verb) {
       if(!byGroup.has("Workbook")) byGroup.set("Workbook",[]);
       byGroup.get("Workbook").push(p.name+" · "+p.title+" "+verb);
@@ -20595,7 +20747,7 @@ function flowNote(record, length="standard") {
   for(const [name,items] of byGroup) sections.push((length==="short"?"":name+"\n")+items.join(length==="short"?" · ":"\n"));
   if(record.observation) sections.push(record.observation);
   if(record.homework.length) sections.push("Homework\n"+record.homework.map(x=>"• "+x).join("\n"));
-  sections.push("감사합니다~!");
+  sections.push(w.bye);
   return sections.join("\n\n");
 }
 function flowNode(parent,tag,text) {
@@ -20622,7 +20774,7 @@ function flowDialog(title) {
   d.addEventListener("close",()=>d.remove(),{once:true});
   const head=flowNode(d,"header");
   flowNode(head,"h2",title);
-  flowButton(head,flowLang("Close","닫기"),()=>d.close());
+  flowButton(head,tx("Close"),()=>d.close());
   const status=flowNode(d,"p");status.className="flow-status";status.setAttribute("role","status");
   d.showModal();
   return d;
@@ -20643,11 +20795,17 @@ function flowCheck(parent,title,checked=false,bold=false) {
   flowNode(lab,bold?"strong":"span",title);
   return input;
 }
+function flowSection(parent,title) {
+  const sec=flowNode(parent,"section");sec.className="flow-sec";
+  flowNode(sec,"h3",title);
+  return sec;
+}
+function flowRow(parent){const row=flowNode(parent,"div");row.className="flow-row";return row;}
 function flowMessage(d,text){d.querySelector(".flow-status").textContent=text;}
 function flowWrite(collection,row,key,value,d,base) {
-  if(new Blob([JSON.stringify(value)]).size>180000)throw Error("기록이 너무 길어요. 텍스트 분량을 줄여 주세요.");
+  if(new Blob([JSON.stringify(value)]).size>180000)throw Error(tx("The record is too long. Shorten the text."));
   if(!d.flowActive() || !SYNC_VARS[collection]().includes(row) || JSON.stringify(row[key])!==base)
-    throw Error(flowLang("Record changed. Reopen before saving.","기록이 변경됐어요. 다시 열어 주세요."));
+    throw Error(tx("The record changed. Reopen it before saving."));
   const old=row[key],stamp=row._u;
   row[key]=value;
   if(!saveKey(collection)) {
@@ -20657,76 +20815,162 @@ function flowWrite(collection,row,key,value,d,base) {
   }
 }
 function flowEditProfile(s,onSaved) {
-  const d=flowDialog(s.name+" · "+flowLang("Learning profile","학습 프로필"));
+  const d=flowDialog(s.name+" · "+tx("Learning profile"));
   const p=s.learningProfile||{},base=JSON.stringify(s.learningProfile),fields={};
-  for(const [key,title] of [["goals","학습 목표"],["needs","보완할 영역"],["parent","학부모 요청"],["speaking","Speaking 목표"],["writing","Writing 목표"]])
+  for(const [key,title] of [["goals",tx("Learning goals")],["needs",tx("Areas to strengthen")],["parent",tx("Parent requests")],["speaking",tx("Speaking goal")],["writing",tx("Writing goal")]])
     fields[key]=flowField(d,title,"input",p[key]||"");
-  flowNode(d,"h3","개별 숙제 기본값");
-  const tasks=flowKinds.map(kind=>({kind,check:flowCheck(d,kind,p.homework?.some(h=>h.kind===kind)),amount:flowField(d,"분량 · "+kind,"input",p.homework?.find(h=>h.kind===kind)?.amount||"")}));
-  const starters=flowCheck(d,"Show & Tell 문장 시작 표현",p.starters);
-  const nonfiction=flowCheck(d,"Book Report · Nonfiction",p.nonfiction);
-  const extra=flowCheck(d,"개별 숙제 출력 제안",p.extraPrint===true);
-  flowNode(d,"h3","교재와 시작 단원");
+  const noteLang=flowSelect(d,tx("Parent note language"),[["ko",tx("Korean|language")],["en",tx("English|language")]],flowNoteLang(p.noteLang));
+  flowNode(d,"h3",tx("Homework this student usually gets"));
+  const tasks=flowKinds.map(kind=>({kind,check:flowCheck(d,kind,p.homework?.some(h=>h.kind===kind)),amount:flowField(d,tx("Amount · {kind}",{kind}),"input",p.homework?.find(h=>h.kind===kind)?.amount||"")}));
+  const starters=flowCheck(d,tx("Show & Tell sentence starters"),p.starters);
+  const nonfiction=flowCheck(d,tx("Book Report · Nonfiction"),p.nonfiction);
+  const extra=flowCheck(d,tx("Offer the student's own homework sheets to print"),p.extraPrint===true);
+  flowNode(d,"h3",tx("Workbooks and the unit to start from"));
   const configured=books.filter(b=>b.flowToc);
   const choices=configured.map(b=>({b,toc:b.flowToc,select:flowSelect(d,b.name+" · "+b.flowToc.edition,[["","—"],...b.flowToc.units.map(u=>[u.id,u.title])],p.workbooks?.find(x=>x.id===b.id&&x.edition===b.flowToc.edition)?.unit||"")}));
-  flowButton(d,"교재 목차 등록",()=>flowEditToc(()=>flowMessage(d,"목차를 저장했어요. 기본값을 저장하고 프로필을 다시 열면 새 목차가 표시됩니다.")));
-  flowButton(d,"기본값 저장",()=>{
+  flowButton(d,tx("Add a workbook's contents"),()=>flowEditToc(()=>flowMessage(d,tx("Contents saved. Save the profile and open it again to see the new contents."))));
+  const save=flowButton(d,tx("Save the profile"),()=>{
     const value=Object.fromEntries(Object.entries(fields).map(([k,input])=>[k,input.value.trim()]));
+    value.noteLang=noteLang.value;
     value.homework=tasks.filter(t=>t.check.checked).map(t=>({kind:t.kind,amount:t.amount.value.trim()}));
     value.extraPrint=extra.checked;value.starters=starters.checked;value.nonfiction=nonfiction.checked;
-    if(choices.some(c=>c.select.value && books.find(b=>b.id===c.b.id)?.flowToc!==c.toc))throw Error(flowLang("The contents changed. Reopen the profile.","목차가 바뀌었습니다. 프로필을 다시 열어 주세요."));
+    if(choices.some(c=>c.select.value && books.find(b=>b.id===c.b.id)?.flowToc!==c.toc))throw Error(tx("The contents changed. Open the profile again."));
     value.workbooks=choices.filter(c=>c.select.value).map(c=>({id:c.b.id,edition:c.b.flowToc.edition,unit:c.select.value}));
     flowWrite("students",s,"learningProfile",value,d,base);d.close();onSaved();
   });
+  save.classList.add("btn-p");
 }
 function flowEditToc(onSaved) {
-  const d=flowDialog("교재 목차");
-  const menu=flowSelect(d,"교재",books.map(b=>[b.id,b.name]));
-  const edition=flowField(d,"Edition");
-  const content=flowField(d,"단원 순서대로 입력 · JSON 또는 CSV (id, title, start, end, skill, kind)","textarea");
+  const d=flowDialog(tx("Workbook contents"));
+  const menu=flowSelect(d,tx("Workbook"),books.map(b=>[b.id,b.name]));
+  const edition=flowField(d,tx("Edition"));
+  const content=flowField(d,tx("Units in order · JSON or CSV (id, title, start, end, skill, kind)"),"textarea");
   content.placeholder='[{"id":"u1","title":"Unit 1","start":4,"end":9,"skill":"reading","kind":"unit"}]';
-  const file=flowField(d,"JSON / CSV 불러오기");file.type="file";file.accept=".json,.csv,.tsv";
+  const file=flowField(d,tx("Open a JSON or CSV file"));file.type="file";file.accept=".json,.csv,.tsv";
   let seq=0;
   file.onchange=async()=>{
     const token=++seq, selected=file.files[0],id=menu.value;
     if(!selected)return;
     try{const text=await selected.text();if(d.flowActive()&&seq===token&&id===menu.value)content.value=text;}
-    catch{if(d.flowActive()&&seq===token)flowMessage(d,"파일을 읽지 못했어요.");}
+    catch{if(d.flowActive()&&seq===token)flowMessage(d,tx("The file could not be read."));}
   };
   let base;
   function load(){++seq;file.value="";const b=books.find(x=>x.id===menu.value);base=JSON.stringify(b?.flowToc);edition.value=b?.flowToc?.edition||"";content.value=b?.flowToc?JSON.stringify(b.flowToc.units,null,2):"";}
   menu.onchange=load;load();
-  flowButton(d,"검토한 목차 저장",()=>{
+  const save=flowButton(d,tx("Save the checked contents"),()=>{
     const b=books.find(x=>x.id===menu.value);
-    if(!b||!edition.value.trim())throw Error("먼저 교재를 등록하고 판본을 입력해 주세요.");
+    if(!b||!edition.value.trim())throw Error(tx("Add the workbook first, then type its edition."));
     const units=flowToc(content.value);
     flowWrite("books",b,"flowToc",{edition:edition.value.trim(),units},d,base);
     d.close();onSaved();
   });
+  save.classList.add("btn-p");
+}
+function flowStateName(l){
+  const st=l.workflow?.state;
+  return st==="pending"?tx("No note yet"):st==="draft"?tx("Note drafted"):st==="ready"?tx("Note ready"):st==="sent"?tx("Note sent"):l.workflowPlan?tx("Draft saved"):tx("Not recorded yet");
 }
 function flowInbox() {
-  const d=flowDialog(flowLang("Lesson note inbox","수업노트 보관함"));
-  const date=flowField(d,flowLang("Lesson date","수업일"));date.type="date";date.value=td();
-  const older=flowCheck(d,flowLang("Include earlier unsent records","이전 미전달 기록 포함"));
-  const list=flowNode(d,"section");
+  const d=flowDialog(tx("Lesson note inbox"));
+  const date=flowField(d,tx("Lesson date"));date.type="date";date.value=td();
+  const older=flowCheck(d,tx("Also show earlier lessons whose note is not sent"));
+  const list=flowNode(d,"section");list.className="flow-list";
   function render() {
     list.replaceChildren();
     const rows=getOccurrencesForDate(date.value,null).filter(l=>!flowCancelled(l));
     if(older.checked)rows.push(...lessons.filter(l=>l.date<date.value && gs(l.sid) && !flowCancelled(l) && l.workflow?.state!=="sent").sort((a,b)=>b.date.localeCompare(a.date)));
-    if(!rows.length)flowNode(list,"p",flowLang("No lessons","수업이 없습니다."));
-    for(const l of rows) {
-      const status={pending:"노트 미작성",draft:"초안 작성",ready:"전달 준비",sent:"전달 완료"}[l.workflow?.state]||"예정 · 기록 확인 전";
-      flowButton(list,[l.date,flowTime(l),gs(l.sid)?.name,status].filter(Boolean).join(" · "),()=>openFlowLesson(l,render));
-    }
+    if(!rows.length)flowNode(list,"p",tx("No lessons on this day."));
+    for(const l of rows) flowButton(list,[l.date,flowTime(l),gs(l.sid)?.name,flowStateName(l)].filter(Boolean).join(" · "),()=>openFlowLesson(l,render));
   }
   date.onchange=older.onchange=render;render();
 }
-function flowWeekFor(l) {
-  const thursday=new Date(l.date+"T12:00:00Z");
+// The curriculum week of a date: the Monday–Sunday week, named by the month its Thursday is in and
+// which Thursday of that month it is.
+function flowWeekKey(date) {
+  const thursday=new Date(date+"T12:00:00Z");
   thursday.setUTCDate(thursday.getUTCDate()+3-(thursday.getUTCDay()+6)%7);
   const [year,month,day]=thursday.toISOString().slice(0,10).split("-").map(Number);
-  const matches=curriculum.filter(c=>Number(c.year)===year && String(c.month).toUpperCase()===CURR_MONTHS[month-1] && Number(c.week)===Math.ceil(day/7));
+  return {year,month:CURR_MONTHS[month-1],week:Math.ceil(day/7)};
+}
+function flowWeekFor(l) {
+  const k=flowWeekKey(l.date);
+  const matches=curriculum.filter(c=>Number(c.year)===k.year && String(c.month).toUpperCase()===k.month && Number(c.week)===k.week);
   return matches.length===1?matches[0].id:"";
+}
+function flowWeekNum(c){return Number(c.year)*1000+CURR_MONTHS.indexOf(String(c.month).toUpperCase())*10+Number(c.week);}
+function flowWeeks(){return curriculum.filter(c=>Number(c.year)&&CURR_MONTHS.includes(String(c.month).toUpperCase())&&Number(c.week)).sort((a,b)=>flowWeekNum(a)-flowWeekNum(b));}
+function flowWeekName(c) {
+  if(!c)return tx("No curriculum (individual lesson)");
+  const m=String(c.month||"").toUpperCase();
+  const when=Number(c.year)&&CURR_MONTHS.includes(m)&&Number(c.week)?tx("{m} {y} · Week {w}",{m:LANG==="ko"?(CURR_MONTHS.indexOf(m)+1)+"월":m,y:c.year,w:c.week}):"";
+  return [when,c.topic].filter(Boolean).join(" — ")||tx("A topic without a name");
+}
+// One line instead of a list of every week (v213): the week this lesson is on, the weeks next to it,
+// and — only when asked for — a year, a month and a week to pick from. api.confirm may say no.
+function flowWeekPicker(parent,{value,suggested,date}) {
+  const box=flowNode(parent,"div");box.className="flow-week";
+  const now=flowNode(box,"p");now.className="flow-week-now";
+  const nav=flowRow(box);
+  const pick=flowNode(box,"div");pick.className="flow-week-pick";pick.hidden=true;
+  let cur=value||"";
+  const api={get value(){return cur;},confirm:null,onchange:null};
+  const year=flowSelect(pick,tx("Year"),[]),month=flowSelect(pick,tx("Month"),[]),week=flowSelect(pick,tx("Week"),[]);
+  const NONE="\u0000";
+  function show() {
+    now.replaceChildren();
+    flowNode(now,"strong",flowWeekName(curriculum.find(x=>x.id===cur)));
+    const tag=flowNode(now,"span",cur&&cur===suggested?tx("Suggested for {d}",{d:date}):cur||suggested?tx("Chosen by you"):tx("No curriculum is set for the week of {d}. Pick one with Change.",{d:date}));
+    tag.className="flow-tag"+(cur&&cur===suggested?" flow-tag-auto":"");
+  }
+  function fillYears() {
+    const list=flowWeeks(),years=[...new Set(list.map(c=>String(c.year)))];
+    year.replaceChildren();years.forEach(y=>year.add(new Option(y,y)));
+    if(curriculum.some(c=>!list.includes(c)))year.add(new Option(tx("Without a date"),"none"));
+  }
+  function fillMonths() {
+    month.replaceChildren();
+    CURR_MONTHS.forEach((m,i)=>{if(flowWeeks().some(c=>String(c.year)===year.value&&String(c.month).toUpperCase()===m))month.add(new Option(LANG==="ko"?(i+1)+"월":m,m));});
+    month.parentElement.hidden=year.value==="none";
+  }
+  function fillWeeks() {
+    const list=flowWeeks();
+    const rows=year.value==="none"?curriculum.filter(c=>!list.includes(c)):list.filter(c=>String(c.year)===year.value&&String(c.month).toUpperCase()===month.value);
+    week.replaceChildren();week.add(new Option(tx("— pick a week —"),NONE));
+    rows.forEach(c=>week.add(new Option(flowWeekName(c),c.id)));
+    week.add(new Option(tx("No curriculum (individual lesson)"),""));
+    week.value=rows.some(c=>c.id===cur)||cur===""?cur:NONE;
+  }
+  function sync() {
+    const c=curriculum.find(x=>x.id===cur),k=flowWeekKey(date),list=flowWeeks();
+    fillYears();
+    year.value=c?(list.includes(c)?String(c.year):"none"):String(k.year);
+    if(year.selectedIndex<0)year.selectedIndex=year.options.length?year.options.length-1:-1;
+    fillMonths();
+    month.value=c&&list.includes(c)?String(c.month).toUpperCase():k.month;
+    if(month.selectedIndex<0&&month.options.length)month.selectedIndex=0;
+    fillWeeks();
+  }
+  function go(id) {
+    if(id===cur){sync();return;}
+    if(api.confirm&&api.confirm(id)===false){sync();return;}
+    cur=id;show();sync();api.onchange?.();
+  }
+  function step(dir) {
+    const list=flowWeeks(),c=curriculum.find(x=>x.id===cur);
+    const k=c&&list.includes(c)?flowWeekNum(c):flowWeekNum(flowWeekKey(date));
+    const next=dir>0?list.find(x=>flowWeekNum(x)>k):list.slice().reverse().find(x=>flowWeekNum(x)<k);
+    if(next)go(next.id);
+  }
+  flowButton(nav,"‹ "+tx("Previous week"),()=>step(-1));
+  flowButton(nav,tx("This lesson's week"),()=>{if(suggested)go(suggested);else{pick.hidden=false;sync();}});
+  flowButton(nav,tx("Next week")+" ›",()=>step(1));
+  flowButton(nav,tx("Change"),()=>{pick.hidden=!pick.hidden;sync();});
+  year.onchange=()=>{fillMonths();fillWeeks();};
+  month.onchange=fillWeeks;
+  week.onchange=()=>{if(week.value!==NONE)go(week.value);};
+  show();sync();
+  if(!cur&&!suggested)pick.hidden=false;
+  return api;
 }
 function flowActivities(l,week,s) {
   const rows=[];
@@ -20765,6 +21009,8 @@ async function flowAssignments(owner,sid,weekId) {
   }
   return out;
 }
+// Previous homework: what the teacher saw. Nothing is marked for the teacher; "Not checked" stays until one is picked.
+const FLOW_CHECK=()=>[["",tx("Not checked")],["done",tx("Completed")],["partial",tx("Partially completed")],["notYet",tx("Incomplete")],["excused",tx("Excused")],["cancelled",tx("Cancelled")]];
 function openFlowLesson(occ,afterSave=()=>{}) {
   const s=gs(occ.sid);
   if(!s||flowCancelled(occ))return;
@@ -20773,36 +21019,32 @@ function openFlowLesson(occ,afterSave=()=>{}) {
   let target=lessons.find(l=>l.id===occ.id)||occ;
   let base=JSON.stringify(target.workflow), originalDate=target.date, originalTime=target.time;
   let saved=target.workflow, plan=target.workflowPlan, planBase=JSON.stringify(plan), request=0;
+  const draft=saved||plan||null;   // where ticks, checks and notes are read back from
   const history=flowHistory(target),last=history.find(l=>l.workflow);
   const profile=s.learningProfile||{};
-  const tools=flowNode(d,"div");
-  flowButton(tools,"학생 학습 프로필",()=>flowEditProfile(s,()=>flowMessage(d,"기본값을 저장했어요. 다음에 수업을 열 때 적용합니다.")));
-  const context=flowNode(d,"details");
-  flowNode(context,"summary","학생 목표 · 이전 수업 참고");
-  for(const text of [profile.goals,profile.needs,profile.parent,profile.speaking,profile.writing,last?.workflow?.observation,last?.workflow?.next])if(text)flowNode(context,"p",text);
-  if(last?.workflow?.assignment?.words?.length)flowNode(context,"p","지난 배부 단어 · "+last.workflow.assignment.words.join(", "));
-  const week=flowSelect(d,"커리큘럼 주차",[["","직접 선택 / 개별 수업"],...currOrdered().map(c=>[c.id,[c.year,c.month,c.week,c.topic].filter(Boolean).join(" · ")])],saved?.week??plan?.week??flowWeekFor(target));
-  const topic=flowField(d,"오늘 다룬 주제");
-  const selWrap=flowNode(d,"div"), activities=flowNode(d,"section"), hwBox=flowNode(d,"section");
-  const printed=flowCheck(d,"실제 인쇄된 것을 확인함",saved?.printed===true);
-  const manual=flowField(d,"추가로 진행한 활동 · 한 줄에 하나","textarea");
-  const extraHw=flowField(d,"추가로 배부한 숙제 · 한 줄에 하나","textarea");
-  let activityInputs=[],homeInputs=[],assignment=null;
-  flowButton(selWrap.parentNode,"주간 인쇄 · 배부",()=>{
-    if(!week.value)throw Error("커리큘럼 주차를 선택하세요.");
-    openWeeklyPrint({week:week.value,sid:studentId,onAssigned:async()=>{
-      if(!d.flowActive())return;
-      const snaps=await flowAssignments(owner,studentId,week.value);
-      if(!d.flowActive()||!snaps.length)return;
-      flowMessage(d,"배부 자료를 저장했어요. 이 수업에 연결할 자료를 선택하세요.");
-      const pick=flowSelect(selWrap,"새 배부 기록",[["","선택"],[String(0),snaps[0].pages.map(p=>p.text).join(" · ")]],"");
-      pick.onchange=()=>{if(pick.value!==""){changeAssignment(snaps[0]);}};
-    }});
-  });
-  if(profile.extraPrint){
-    const available=(profile.homework||[]).filter(h=>["Raz-Kids Reading Log","Book Report","Book Show & Tell"].includes(h.kind));
-    for(const h of available)flowButton(d,h.kind+" · 인쇄",()=>flowPrintExtra(h.kind,{starters:profile.starters,nonfiction:profile.nonfiction}));
+  const mins=Number(target.dur)>0?Math.round(Number(target.dur)*60):0;
+  const sub=flowNode(d,"p",[new Date(target.date+"T12:00:00").toLocaleDateString(LOCALE,{weekday:"long"}),mins?tx("{n} min",{n:mins}):""].filter(Boolean).join(" · "));
+  sub.className="flow-sub";
+  // ── Curriculum ──
+  const cBox=flowSection(d,tx("Curriculum"));
+  const suggested=flowWeekFor(target);
+  const week=flowWeekPicker(cBox,{value:saved?.week??plan?.week??suggested,suggested,date:target.date});
+  const topic=flowField(cBox,tx("Topic of this lesson"));
+  // ── Student context ──
+  const context=flowNode(d,"details");context.className="flow-context";
+  flowNode(context,"summary",tx("Student context — goals, last lesson, levels"));
+  const line=(label,text)=>{if(!text)return;const p=flowNode(context,"p");flowNode(p,"strong",label+" ");p.append(text);};
+  line(tx("Learning goals"),profile.goals);line(tx("Areas to strengthen"),profile.needs);line(tx("Parent requests"),profile.parent);
+  line(tx("Speaking goal"),profile.speaking);line(tx("Writing goal"),profile.writing);
+  line(tx("Levels"),LV_SKILLS.map(k=>[lvName(k),lvApplied(s,k)]).filter(x=>x[1]).map(x=>x[0]+" "+x[1]).join(" · "));
+  if(last){
+    line(tx("Last lesson"),[last.date,last.workflow.topic].filter(Boolean).join(" · "));
+    line(tx("Observations"),last.workflow.observation);line(tx("Next lesson goals"),last.workflow.next);
+    if(last.workflow.assignment?.words?.length)line(tx("Words given"),last.workflow.assignment.words.join(", "));
   }
+  if(!context.querySelector("p"))flowNode(context,"p",tx("Nothing recorded yet."));
+  flowButton(context,tx("Edit learning profile"),()=>flowEditProfile(s,()=>flowMessage(d,tx("Profile saved. It is used the next time a lesson is opened."))));
+  // ── 1. Previous homework ──
   const previous=homeworkBefore(studentId,target.date);
   const availableHomework=flowHomework(studentId);
   const latestWithHomework=history.find(l=>availableHomework.some(h=>h.lid===l.id));
@@ -20811,31 +21053,67 @@ function openFlowLesson(occ,afterSave=()=>{}) {
   const sources=new Map();
   for(const h of previous)if(h.assigned===latestDate && (!h.lid || !latestWithHomework || day!==latestDate || h.lid===latestWithHomework.id))sources.set(h.id,h.content);
   if(day===latestDate&&latestWithHomework)for(const h of availableHomework.filter(h=>h.lid===latestWithHomework.id))sources.set(h.id,h.content);
-  const checks=flowNode(d,"section");
-  for(const old of saved?.checks||[])if(!sources.has(old.ref))sources.set(old.ref,old.text);
-  if(sources.size)flowNode(checks,"h3","지난 숙제 확인");
+  for(const old of draft?.checks||[])if(!sources.has(old.ref))sources.set(old.ref,old.text);
+  const checks=flowSection(d,"1. "+tx("Previous homework"));
+  if(!sources.size)flowNode(checks,"p",tx("No homework was given last time.")).className="u-hint";
   const checkInputs=Array.from(sources,([ref,text])=>{
-    const old=saved?.checks?.find(c=>c.ref===ref);
-    return {ref,text,old,select:flowSelect(checks,text,[["","미확인"],["done","완료"],["partial","일부 완료"],["notYet","미완료"]],old?.result||"")};
+    const old=draft?.checks?.find(c=>c.ref===ref);
+    return {ref,text,old:saved?.checks?.find(c=>c.ref===ref),select:flowSelect(checks,text,FLOW_CHECK(),old?.result||"")};
   });
+  // ── 2. Today's activities ──
+  const sec2=flowSection(d,"2. "+tx("Today's activities"));
+  const sheetRow=flowRow(sec2),selWrap=flowNode(sec2,"div"),activities=flowNode(sec2,"div");
+  const actTools=flowRow(sec2);
+  const manual=flowField(sec2,tx("Other activities done · one a line"),"textarea");manual.rows=2;
+  // ── 3. Workbook progress ──
+  const progressBox=flowSection(d,"3. "+tx("Workbook progress")), editors=[];
+  // ── 4. Homework ──
+  const sec4=flowSection(d,"4. "+tx("Homework given today"));
+  const hwBox=flowNode(sec4,"div");
+  const extraHw=flowField(sec4,tx("Other homework given · one a line"),"textarea");extraHw.rows=2;
+  const printed=flowCheck(sec4,tx("I checked the printed pages"),saved?.printed===true);
+  // ── 5. Teacher notes ──
+  const sec5=flowSection(d,"5. "+tx("Teacher notes"));
+  const observation=flowField(sec5,tx("Observations (optional)"),"textarea",saved?.observation??plan?.observation??"");observation.rows=2;
+  const next=flowField(sec5,tx("Next lesson goals (optional)"),"input",saved?.next??plan?.next??"");
+  let activityInputs=[],homeInputs=[],assignment=null;
+  flowButton(sheetRow,tx("Weekly print · record what was given"),()=>{
+    if(!week.value)throw Error(tx("Pick the curriculum week first."));
+    openWeeklyPrint({week:week.value,sid:studentId,onAssigned:async()=>{
+      if(!d.flowActive())return;
+      const snaps=await flowAssignments(owner,studentId,week.value);
+      if(!d.flowActive()||!snaps.length)return;
+      flowMessage(d,tx("The pages given are saved. Pick the ones for this lesson."));
+      const pick=flowSelect(selWrap,tx("New pages given"),[["",tx("Pick")],[String(0),snaps[0].pages.map(p=>p.text).join(" · ")]],"");
+      pick.onchange=()=>{if(pick.value!==""){changeAssignment(snaps[0]);}};
+    }});
+  });
+  if(profile.extraPrint){
+    const available=(profile.homework||[]).filter(h=>["Raz-Kids Reading Log","Book Report","Book Show & Tell"].includes(h.kind));
+    for(const h of available)flowButton(sec4,tx("Print · {kind}",{kind:h.kind}),()=>flowPrintExtra(h.kind,{starters:profile.starters,nonfiction:profile.nonfiction}));
+  }
   const activityKey=item=>JSON.stringify(item.id?[item.hash,item.id]:[item.group,item.text,item.bookId||""]);
   function renderPlan(reset,keep=null) {
     if(reset){manual.value="";extraHw.value="";}
-    const c=curriculum.find(x=>x.id===week.value), prior=reset?null:saved;
+    const c=curriculum.find(x=>x.id===week.value), prior=reset?null:saved, back=reset?null:draft;
     topic.value=prior?.topic??(!reset?plan?.topic:undefined)??target.topic??"";if(!topic.value)topic.value=c?.topic||"";
-    activities.replaceChildren();hwBox.replaceChildren();
-    flowNode(activities,"h3","예정 활동 · 실제 진행한 항목 선택");
+    activities.replaceChildren();hwBox.replaceChildren();actTools.replaceChildren();
     const rows=prior?.planned||(!reset&&plan?.activities)||flowActivities(target,c,s);
     const options=[...(keep?.rows||rows).filter(r=>!r.id)];
     for(const page of assignment?.pages||[])if(page.purpose!=="homework" && !options.some(r=>r.id===page.id))options.push(page);
-    activityInputs=options.map(item=>({item,input:flowCheck(activities,item.text,!!prior?.actual?.some(r=>activityKey(r)===activityKey(item)),item.core)}));
-    flowButton(activities,"예정 활동 모두 진행",()=>activityInputs.forEach(a=>a.input.checked=true));
-    flowNode(hwBox,"h3","이번 숙제 · 실제 배부한 항목 선택");
+    if(!options.length)flowNode(activities,"p",tx("No activities are planned. Add what you did below.")).className="u-hint";
+    activityInputs=options.map(item=>({item,input:flowCheck(activities,item.text,!!back?.actual?.some(r=>activityKey(r)===activityKey(item)),item.core)}));
+    if(options.length){
+      flowButton(actTools,tx("Check all"),()=>activityInputs.forEach(a=>a.input.checked=true));
+      flowButton(actTools,tx("Uncheck all"),()=>activityInputs.forEach(a=>a.input.checked=false));
+    }
     const baseHw=new Set([...(keep?.hw||prior?.baseHomework||prior?.plannedHomework||(!reset&&plan?.homework)||profile.homework?.map(h=>[h.kind,h.amount].filter(Boolean).join(" · "))||[]),
       ...(target.workbooks||[]).filter(w=>w.hw).map(w=>w.name+" · "+w.hw),
       ...(target.schoolHW||[]).map(h=>h.name)]);
     const names=[...new Set([...baseHw,...(assignment?.pages||[]).filter(p=>p.purpose==="homework").map(p=>p.text)])];
-    homeInputs=names.map(text=>({text,base:baseHw.has(text),input:flowCheck(hwBox,text,prior?.homework?.includes(text)||false)}));
+    const given=prior?.homework||(!reset&&plan?.given)||[];
+    if(!names.length)flowNode(hwBox,"p",tx("No homework is planned. Add what you gave below.")).className="u-hint";
+    homeInputs=names.map(text=>({text,base:baseHw.has(text),input:flowCheck(hwBox,text,given.includes(text))}));
     if(prior){manual.value=prior.actual.filter(r=>r.manual&&!options.some(o=>activityKey(o)===activityKey(r))).map(r=>r.text).join("\n");extraHw.value=prior.homework.filter(t=>!names.includes(t)).join("\n");}
   }
   function changeAssignment(value) {
@@ -20861,14 +21139,15 @@ function openFlowLesson(occ,afterSave=()=>{}) {
       if(assignment&&!snapshots.some(a=>JSON.stringify(a.key)===JSON.stringify(assignment.key)))snapshots.unshift(assignment);
       if(!snapshots.length)return;
       const matched=snapshots.findIndex(a=>JSON.stringify(a.key)===JSON.stringify(assignment?.key));
-      const menu=flowSelect(selWrap,"배부한 자료 · 이 수업에 연결",[["","연결 안 함"],...snapshots.map((a,i)=>[String(i),new Date(a.key[0]).toLocaleString()+" · "+a.pages.length+"쪽"])],matched<0?"":String(matched));
+      const menu=flowSelect(selWrap,tx("Pages given · link to this lesson"),[["",tx("Not linked")],...snapshots.map((a,i)=>[String(i),new Date(a.key[0]).toLocaleString(LOCALE)+" · "+tx("{n} pages",{n:a.pages.length})])],matched<0?"":String(matched));
       menu.onchange=()=>{changeAssignment(menu.value===""?null:snapshots[Number(menu.value)]);};
-    }catch(e){if(seq===request&&d.flowActive())flowMessage(d,"이 기기의 배부 자료를 읽지 못했어요. 수업 기록은 작성할 수 있어요.");}
+    }catch(e){if(seq===request&&d.flowActive())flowMessage(d,tx("The pages given on this device could not be read. You can still record the lesson."));}
   }
+  // Another week replaces the planned activities and homework; ticks already made are not dropped unasked.
+  week.confirm=()=>!(activityInputs.some(a=>a.input.checked)||homeInputs.some(h=>h.input.checked)||manual.value.trim()||extraHw.value.trim())||
+    confirm(tx("Change the curriculum of this lesson? The activities and homework ticked here are cleared. Previous homework, workbook progress and notes stay."));
   week.onchange=()=>loadWeek(true);
-  const progressBox=flowNode(d,"section"), editors=[];
-  flowNode(progressBox,"h3","교재 진도");
-  if(!profile.workbooks?.length&&!saved?.progress?.length)flowNode(progressBox,"p","학생 학습 프로필에서 교재와 시작 단원을 선택하세요.");
+  if(!profile.workbooks?.length&&!saved?.progress?.length)flowNode(progressBox,"p",tx("No workbook is set for this student. Add one in the learning profile.")).className="u-hint";
   const bindings=[...(profile.workbooks||[])];
   for(const old of saved?.progress||plan?.progress||[])if(!bindings.some(x=>x.id===old.bookId&&x.edition===old.edition))bindings.push({id:old.bookId,edition:old.edition});
   for(const binding of bindings) {
@@ -20877,38 +21156,40 @@ function openFlowLesson(occ,afterSave=()=>{}) {
     if(!b?.flowToc || b.flowToc.edition!==binding.edition){if(old)editors.push(()=>old);continue;}
     const units=b.flowToc.units,rec=flowRecommend(units,binding.unit,history,b.id,binding.edition);
     if(old&&!units.some(u=>u.id===old.unitId)){editors.push(()=>old);continue;}
-    const unit=flowSelect(progressBox,b.name+" · "+binding.edition,[["","단원 선택"],...units.map(u=>[u.id,u.title+" · pp. "+u.start+"–"+u.end])],old?.unitId||rec?.unit.id||"");
-    const status=flowSelect(progressBox,"진행 상태",[["notStarted","미진행"],["completed","완료"],["partial","일부 진행"],["review","동일 단원 복습"],["skip","건너뜀"]],old?.status||"notStarted");
-    const resume=flowField(progressBox,"다음 시작 페이지");resume.type="number";
+    const unit=flowSelect(progressBox,b.name+" · "+binding.edition,[["",tx("Pick a unit")],...units.map(u=>[u.id,u.title+" · pp. "+u.start+"–"+u.end])],old?.unitId||rec?.unit.id||"");
+    const status=flowSelect(progressBox,tx("Progress"),[["notStarted",tx("Not done today")],["completed",tx("Completed")],["partial",tx("Partially completed")],["review",tx("Review")],["skip",tx("Skipped")]],old?.status||"notStarted");
+    const resume=flowField(progressBox,tx("Next page to start from"));resume.type="number";
     const show=()=>{resume.parentElement.hidden=status.value!=="partial";};
     function pageStart(){resume.value=unit.value===rec?.unit.id?rec.page:units.find(u=>u.id===unit.value)?.start??"";}
     unit.onchange=pageStart;status.onchange=show;pageStart();if(old?.resume)resume.value=old.resume;show();
     editors.push(()=>{
-      const u=units.find(x=>x.id===unit.value);if(!u){if(status.value==="notStarted")return null;throw Error("실제 단원을 선택하세요.");}
+      const u=units.find(x=>x.id===unit.value);if(!u){if(status.value==="notStarted")return null;throw Error(tx("Pick the unit you worked on."));}
       const page=Number(resume.value);
-      if(status.value==="partial"&&(!Number.isInteger(page)||page<u.start||page>u.end))throw Error("단원 안의 다음 시작 페이지를 입력하세요.");
+      if(status.value==="partial"&&(!Number.isInteger(page)||page<u.start||page>u.end))throw Error(tx("Type the next page to start from, inside the unit."));
       return {bookId:b.id,edition:binding.edition,name:b.name,unitId:u.id,title:u.title,status:status.value,resume:status.value==="partial"?page:u.start};
     });
   }
-  const observation=flowField(d,"오늘 관찰한 내용 (선택)","textarea",saved?.observation||"");
-  const next=flowField(d,"다음 시간 확인할 내용 (선택)","input",saved?.next||"");
+  // ── Actions ──
+  const doneBox=flowNode(d,"div");doneBox.className="flow-done";
+  const noteLang=flowSelect(doneBox,tx("Parent note language"),[["ko",tx("Korean|language")],["en",tx("English|language")]],flowNoteLang(saved?.noteLang||plan?.noteLang||profile.noteLang));
+  const confirmRow=flowRow(doneBox);
   const noteBox=flowNode(d,"section");
   function persist(value,key="workflow") {
-    if(key==="workflow" && target.date>td())throw Error(flowLang("Save a plan for a future lesson.","미래 수업은 계획만 저장할 수 있습니다."));
-    if(!d.flowActive() || !gs(studentId))throw Error("계정 또는 학생이 변경됐어요.");
+    if(key==="workflow" && target.date>td())throw Error(tx("A lesson still to come can only be saved as a draft."));
+    if(!d.flowActive() || !gs(studentId))throw Error(tx("The account or the student has changed."));
     let row,created=false;
     if(target.isVirtual){
       const current=getOccurrencesForDate(originalDate,studentId).find(x=>x.isVirtual&&x.id===target.id&&x.slotSched===target.slotSched);
-      if(!current)throw Error("일정이 변경됐어요. 보관함에서 다시 열어 주세요.");
+      if(!current)throw Error(tx("The schedule has changed. Open the lesson again from the Lesson note inbox."));
       const before=lessons.length;row=materializeOccurrence(current);created=lessons.length>before;
       if(created){
         originalTime=row.time;
         if(key==="workflowPlan")row.flowPlanOnly=true;
       }
     }else row=lessons.find(l=>l.id===target.id);
-    if(!row || row.sid!==studentId || row.date!==originalDate || (row.time||"")!==(originalTime||"") || flowCancelled(row))throw Error("일정이 변경됐어요. 다시 열어 주세요.");
+    if(!row || row.sid!==studentId || row.date!==originalDate || (row.time||"")!==(originalTime||"") || flowCancelled(row))throw Error(tx("The schedule has changed. Open the lesson again."));
     try{
-      if(key==="workflow"&&JSON.stringify(row.workflowPlan)!==planBase)throw Error(flowLang("The plan changed. Reopen the lesson.","수업 계획이 변경됐어요. 다시 열어 주세요."));
+      if(key==="workflow"&&JSON.stringify(row.workflowPlan)!==planBase)throw Error(tx("The draft changed. Open the lesson again."));
       flowWrite("lessons",row,key,value,d,key==="workflow"?base:planBase);
     }
     catch(e){if(created){lessons.splice(lessons.indexOf(row),1);originalTime=occ.time;}throw e;}
@@ -20916,62 +21197,89 @@ function openFlowLesson(occ,afterSave=()=>{}) {
     if(key==="workflow"){saved=value;base=JSON.stringify(value);}else{plan=value;planBase=JSON.stringify(value);}
     afterSave();
   }
+  // Which week the lesson was on, and every change of it: the record keeps only the latest; the log
+  // says what it was before (never counted in totals).
+  function weekLog() {
+    const had=saved?saved.week:plan?plan.week:undefined, from=had===undefined?suggested:had;
+    const log=(saved?.weekLog||plan?.weekLog||[]).slice(-19);
+    return from===week.value?log:[...log,{from,to:week.value,at:Date.now()}];
+  }
   function capture() {
     const actual=activityInputs.filter(a=>a.input.checked).map(a=>a.item);
     for(const text of flowLines(manual.value))actual.push({text,group:"Activities",manual:true});
     const homework=[...new Set([...homeInputs.filter(a=>a.input.checked).map(a=>a.text),...flowLines(extraHw.value)])];
-    return {schema:1,sid:studentId,printed:printed.checked,slotTime:flowTime(occ),week:week.value,topic:topic.value.trim(),planned:activityInputs.map(a=>a.item),plannedHomework:homeInputs.map(a=>a.text),baseHomework:homeInputs.filter(a=>a.base).map(a=>a.text),actual,homework,assignment,checks:checkInputs.filter(x=>x.select.value).map(x=>({text:x.text,result:x.select.value,at:x.old?.result===x.select.value?x.old.at:flowCheckStamp(x.ref,studentId),ref:x.ref})),progress:editors.map(fn=>fn()).filter(Boolean),observation:observation.value.trim(),next:next.value.trim()};
+    return {schema:1,sid:studentId,printed:printed.checked,slotTime:flowTime(occ),week:week.value,weekAuto:suggested,weekLog:weekLog(),topic:topic.value.trim(),noteLang:noteLang.value,planned:activityInputs.map(a=>a.item),plannedHomework:homeInputs.map(a=>a.text),baseHomework:homeInputs.filter(a=>a.base).map(a=>a.text),actual,homework,assignment,checks:checkInputs.filter(x=>x.select.value).map(x=>({text:x.text,result:x.select.value,at:x.old?.result===x.select.value?x.old.at:flowCheckStamp(x.ref,studentId),ref:x.ref})),progress:editors.map(fn=>fn()).filter(Boolean),observation:observation.value.trim(),next:next.value.trim()};
   }
-  const confirmRow=flowNode(d,"div");d.insertBefore(confirmRow,noteBox);
-  if(!saved)flowButton(confirmRow,"수업 계획 저장",()=>{
-    const c=capture();
-    persist({week:c.week,topic:c.topic,assignment:c.assignment,progress:c.progress.map(p=>({...p,status:"notStarted"})),activities:[...c.planned,...c.actual.filter(a=>a.manual)],homework:[...new Set([...c.baseHomework,...flowLines(extraHw.value)])]},"workflowPlan");
-    flowMessage(d,"계획을 저장했어요. 실제 진행 및 숙제 배부는 수업 후 확인하세요.");
-  });
-  flowButton(confirmRow,flowLang("Confirm lesson and draft note","수업 확정 · 노트 생성"),()=>{
+  const empty=r=>!r.topic&&!r.actual.length&&!r.homework.length&&!r.observation&&!r.progress.some(p=>!["notStarted","skip"].includes(p.status));
+  const primary=flowButton(confirmRow,tx("Complete lesson & draft parent note"),()=>{
     const record=capture();
-    if(!record.topic&&!record.actual.length&&!record.homework.length&&!record.observation&&!record.progress.some(p=>!["notStarted","skip"].includes(p.status)))throw Error("실제 수업 내용을 한 가지 이상 확인해 주세요.");
-    const draft=flowNote(record,saved?.length||"standard");
-    if(saved?.draft && !confirm("수업 내용을 다시 확정하고 저장된 노트를 새로 작성할까요?"))return;
-    persist({...record,homeStatus:saved?.homeStatus||{},draft,length:saved?.length||"standard",state:"draft"});
+    if(empty(record))throw Error(tx("Tick at least one thing that happened in the lesson."));
+    // A note the teacher has already written is kept: a new draft only when the teacher says so.
+    const keep=!!saved?.draft&&!confirm(tx("Make a new parent note from the updated lesson? Press Cancel to keep the note as it is."));
+    const draftText=keep?saved.draft:flowNote(record,saved?.length||"standard",record.noteLang);
+    persist({...record,homeStatus:saved?.homeStatus||{},draft:draftText,length:saved?.length||"standard",state:keep?saved.state:"draft",sentText:saved?.sentText,sentAt:saved?.sentAt});
+    flowMessage(d,tx("Lesson completed. Check the parent note below."));
     renderNote();
   });
-  flowButton(confirmRow,flowLang("Confirm lesson only","수업 기록만 확정"),()=>{
+  primary.classList.add("btn-p");
+  flowButton(confirmRow,tx("Complete without parent note"),()=>{
     const record=capture();
-    if(!record.topic&&!record.actual.length&&!record.homework.length&&!record.observation&&!record.progress.some(p=>!["notStarted","skip"].includes(p.status)))throw Error("실제 수업 내용을 한 가지 이상 확인해 주세요.");
-    if(saved?.draft&&!confirm("기존 노트 초안을 지우고 미작성 상태로 돌아갈까요?"))return;
-    persist({...record,homeStatus:saved?.homeStatus||{},draft:"",state:"pending"});renderNote();
+    if(empty(record))throw Error(tx("Tick at least one thing that happened in the lesson."));
+    if(saved?.draft&&!confirm(tx("Remove the parent note drafted for this lesson?")))return;
+    persist({...record,homeStatus:saved?.homeStatus||{},draft:"",state:"pending",sentText:saved?.sentText,sentAt:saved?.sentAt});
+    flowMessage(d,tx("Lesson completed."));renderNote();
+  });
+  if(!saved)flowButton(confirmRow,tx("Save as draft"),()=>{
+    const c=capture();
+    persist({week:c.week,weekAuto:c.weekAuto,weekLog:c.weekLog,topic:c.topic,noteLang:c.noteLang,assignment:c.assignment,progress:c.progress.map(p=>({...p,status:"notStarted"})),activities:[...c.planned,...c.actual.filter(a=>a.manual)],homework:[...new Set([...c.baseHomework,...flowLines(extraHw.value)])],
+      actual:c.actual,given:c.homework,checks:c.checks,observation:c.observation,next:c.next},"workflowPlan");
+    flowMessage(d,tx("Draft saved. Nothing counts as done until you complete the lesson."));
   });
   function renderNote() {
     noteBox.replaceChildren();if(!saved)return;
-    if(saved.assignment?.ids)flowButton(noteBox,"확정된 배부 자료 재인쇄",async()=>{
+    noteBox.className="flow-sec";
+    if(saved.assignment?.ids)flowButton(noteBox,tx("Reprint the pages given"),async()=>{
       const snap=saved.assignment;
       const source=await weeklyData("get",[owner,"pack",snap.hash]);
       if(!d.flowActive())return;
-      if(!source)throw Error("주간 인쇄에서 배부 당시 원본 팩을 이 기기로 먼저 불러오세요.");
+      if(!source)throw Error(tx("Bring the original weekly pack onto this device in Weekly print first."));
       const index=new Map(source.pages.map(p=>[p.id,p]));
-      if(snap.ids.some(id=>id!==null&&!index.has(id)))throw Error("원본 페이지를 찾을 수 없습니다.");
+      if(snap.ids.some(id=>id!==null&&!index.has(id)))throw Error(tx("A page of the original pack is missing."));
       weeklyPrintPages(snap.ids.map(id=>id===null?null:index.get(id)),source.topic);
     });
-    flowNode(noteBox,"h3","학부모 전달 메시지");
-    const length=flowSelect(noteBox,"길이",[["short","짧게"],["standard","기본"],["detailed","자세히"]],saved.length||"standard");
-    const note=flowField(noteBox,"검토 및 편집","textarea",saved.draft||"");note.rows=9;
-    flowButton(noteBox,"다시 생성",()=>{note.value=flowNote(saved,length.value);});
-    flowButton(noteBox,"AI 문체 선택 · 기기 내 처리",async()=>{
+    flowNode(noteBox,"h3",tx("Parent note"));
+    const stateLine=flowNode(noteBox,"p",flowStateName({workflow:saved}));stateLine.className="flow-tag";
+    const length=flowSelect(noteBox,tx("Length"),[["short",tx("Short")],["standard",tx("Standard")],["detailed",tx("Detailed")]],saved.length||"standard");
+    const note=flowField(noteBox,tx("Check and edit"),"textarea",saved.draft||"");note.rows=9;
+    const tools=flowRow(noteBox);
+    flowButton(tools,tx("New draft from the lesson"),()=>{
+      const fresh=flowNote(saved,length.value,noteLang.value);
+      if(note.value.trim()&&note.value.trim()!==fresh.trim()&&!confirm(tx("Replace the text in the box with a new draft? What you changed in it is lost.")))return;
+      note.value=fresh;
+    });
+    flowButton(tools,tx("AI wording · on this device"),async()=>{
       const current=base, prior=note.value;
-      const result=await flowAiNote(saved,length.value);
+      const result=await flowAiNote(saved,length.value,noteLang.value);
       if(!d.flowActive()||current!==base||note.value!==prior||!note.isConnected)return;
-      note.value=result.text;flowMessage(d,result.ai?"확정된 내용으로 문체를 선택했어요.":"이 기기에서는 기본 템플릿으로 작성했어요.");
+      note.value=result.text;flowMessage(d,result.ai?tx("The wording was chosen from the completed lesson."):tx("This device has no AI, so the standard wording was used."));
     });
     const saveNote=state=>{
-      if(!note.value.trim())throw Error("노트를 먼저 작성해 주세요.");
-      persist({...saved,draft:note.value.trim(),length:length.value,state});
-      flowMessage(d,{draft:"초안 저장",ready:"전달 준비 완료",sent:"전달 완료로 기록"}[state]);
+      if(!note.value.trim())throw Error(tx("Write the note first."));
+      const extra=state==="sent"?{sentText:note.value.trim(),sentAt:Date.now()}:{};
+      persist({...saved,draft:note.value.trim(),length:length.value,noteLang:noteLang.value,state,...extra});
+      stateLine.textContent=flowStateName({workflow:saved});
+      flowMessage(d,state==="draft"?tx("Note saved as a draft."):state==="ready"?tx("Note ready to send."):tx("Note marked as sent."));
     };
-    flowButton(noteBox,"초안 저장",()=>saveNote("draft"));
-    flowButton(noteBox,flowLang("Mark ready","검토 완료"),()=>saveNote("ready"));
-    flowButton(noteBox,flowLang("Copy for KakaoTalk","카카오톡용 복사"),async()=>{await navigator.clipboard.writeText(note.value);flowMessage(d,"복사했어요.");});
-    flowButton(noteBox,flowLang("Mark sent","전달 완료 표시"),()=>{if(saved.state!=="ready"||note.value.trim()!==saved.draft)throw Error("현재 문구로 검토 완료를 먼저 눌러 주세요.");saveNote("sent");});
+    const send=flowRow(noteBox);
+    flowButton(send,tx("Save note"),()=>saveNote("draft"));
+    flowButton(send,tx("Mark ready"),()=>saveNote("ready"));
+    flowButton(send,tx("Copy for KakaoTalk"),async()=>{await navigator.clipboard.writeText(note.value);flowMessage(d,tx("Copied."));});
+    flowButton(send,tx("Mark sent"),()=>{if(saved.state!=="ready"||note.value.trim()!==saved.draft)throw Error(tx("Press Mark ready with this text first."));saveNote("sent");});
+    if(saved.sentText&&saved.sentText!==saved.draft){
+      const was=flowNode(noteBox,"details");
+      flowNode(was,"summary",tx("The note sent on {d}",{d:new Date(saved.sentAt).toLocaleDateString(LOCALE)}));
+      flowNode(was,"pre",saved.sentText).className="flow-pre";
+    }
   }
   loadWeek();renderNote();
 }
@@ -20979,14 +21287,14 @@ function flowCurrentLesson(){
   const sid=document.getElementById("lm-sid").value;
   if(!sid){alert(tx("Select a student"));return;}
   if(flowCancelled({status:document.getElementById("lm-status").value})){
-    alert(flowLang("Restore the cancelled lesson first.","취소한 수업을 먼저 복구해 주세요."));return;
+    alert(tx("Restore the cancelled lesson first."));return;
   }
   const id=editLid||saveLesson();
   if(!id)return;
   const lesson=occurrenceById(id);
   if(!lesson||!gs(lesson.sid)||flowCancelled(lesson)){alert(tx("This lesson has changed. Reopen it."));return;}
   if(lesson.sid!==sid||lesson.date!==document.getElementById("lm-date").value){
-    alert(flowLang("Save the changed student or date before opening the record.","변경한 학생 또는 날짜를 먼저 저장해 주세요."));return;
+    alert(tx("Save the changed student or date before opening the record."));return;
   }
   openFlowLesson(lesson,()=>{
     if(isVirtualLesson&&editLid===id){
@@ -21000,29 +21308,31 @@ function flowCurrentBook(){flowEditBook(bookLib.find(b=>b.id===editBlid));}
 function flowEditBook(b) {
   if(!b)return;
   const d=flowDialog(b.title),base=JSON.stringify(b.flowBook),m=b.flowBook||{};
-  const source=flowField(d,"출처 또는 교사가 확인한 판본","input",m.source||"");
-  const summary=flowField(d,"확인한 줄거리 (1–2문장)","textarea",m.summary||"");
-  const goal=flowField(d,"학습 목표","input",m.goal||"");
-  const themes=flowField(d,"주제","input",m.themes||"");
-  const vocab=flowField(d,"핵심 어휘","input",m.vocab||"");
+  const source=flowField(d,tx("Source, or the edition you checked"),"input",m.source||"");
+  const summary=flowField(d,tx("Summary you checked (1–2 sentences)"),"textarea",m.summary||"");
+  const goal=flowField(d,tx("Learning goal"),"input",m.goal||"");
+  const themes=flowField(d,tx("Themes"),"input",m.themes||"");
+  const vocab=flowField(d,tx("Key words"),"input",m.vocab||"");
   const core=flowCheck(d,"Core Book",m.core);
-  flowButton(d,"도서 정보 저장",()=>{
-    if(summary.value.trim()&&!source.value.trim())throw Error("줄거리의 출처를 입력해 주세요.");
+  const save=flowButton(d,tx("Save book details"),()=>{
+    if(summary.value.trim()&&!source.value.trim())throw Error(tx("Type where the summary comes from."));
     flowWrite("booklib",b,"flowBook",{source:source.value.trim(),summary:summary.value.trim(),goal:goal.value.trim(),themes:themes.value.trim(),vocab:vocab.value.trim(),core:core.checked},d,base);d.close();
   });
+  save.classList.add("btn-p");
 }
-async function flowAiNote(record,length) {
-  const fallback=flowNote(record,length);
+async function flowAiNote(record,length,lang) {
+  const w=FLOW_NOTE[flowNoteLang(lang||record.noteLang)];
+  const fallback=flowNote(record,length,lang);
   const api=globalThis.LanguageModel;
   let model;
   try {
     if(!api || await api.availability()!=="available")return {text:fallback,ai:false};
     model=await api.create();
     // Only counts and the selected length leave this function. The model cannot change the facts.
-    const response=await model.prompt("Choose exactly one introduction style for a Korean tutor's parent note: activities, homework, or general. Number of confirmed activities: "+record.actual.length+". Homework items: "+record.homework.length+". Requested length: "+length+". Return the single English style token.");
+    const response=await model.prompt("Choose exactly one introduction style for a tutor's parent note: activities, homework, or general. Number of confirmed activities: "+record.actual.length+". Homework items: "+record.homework.length+". Requested length: "+length+". Return the single English style token.");
     const style=response.trim().toLowerCase();
-    const intro=style==="activities"&&record.actual.length?"오늘 함께한 수업 내용을 전해 드려요.":style==="homework"&&record.homework.length?"오늘 수업 내용과 가정에서 해 볼 숙제를 함께 안내드립니다.":"오늘 수업 내용 전달드립니다.";
-    return {text:fallback.replace("오늘 수업 내용 전달드립니다.",intro),ai:true};
+    const intro=style==="activities"&&record.actual.length?w.introActs:style==="homework"&&record.homework.length?w.introHw:w.intro;
+    return {text:fallback.replace(w.intro,intro),ai:true};
   }catch{return {text:fallback,ai:false};}finally{model?.destroy();}
 }
 function flowPrintExtra(kind,options={}) {
@@ -21063,7 +21373,7 @@ function weeklyPlan(pack, levels, purposes) {
   const available = pack.pages.filter(p => purposes.includes(p.purpose));
   for (const [skill,level] of Object.entries(levels)) {
     if (level === "skip" || !available.some(p=>p.skill===skill)) continue;
-    if (!available.some(p=>p.skill===skill && p.level===level)) throw Error(skill+" · Choose a pack or Skip / 팩 또는 제외 선택");
+    if (!available.some(p=>p.skill===skill && p.level===level)) throw Error(typeof tx==="function"?tx("{skill}: choose a pack or Skip",{skill}):skill+": choose a pack or Skip");
   }
   const selected = available.filter(p=>levels[p.skill]===p.level);
   selected.sort((a,b)=>order.indexOf(a.purpose)-order.indexOf(b.purpose));
@@ -21091,7 +21401,7 @@ async function weeklyDecodePages(pages) {
     try {
       await image.decode();
     } catch {
-      throw Error("Unreadable worksheet image / 읽을 수 없는 그림: " + page.title);
+      throw Error((typeof tx==="function"?tx("This worksheet image cannot be read: {t}",{t:page.title}):"This worksheet image cannot be read: "+page.title));
     }
   }
 }
@@ -21155,12 +21465,15 @@ function openWeeklyPrint(context=null) {
   button(heading,t("Close","닫기"),()=>dialog.close());
   dialog.addEventListener("close",()=>dialog.remove(),{once:true});
   const week=select(dialog,t("Curriculum week","커리큘럼 주차"));
-  for(const row of currOrdered().filter(context ? r=>r.id===context.week : currBaseFilter())) week.add(new Option([row.year,row.month,row.week,row.topic].filter(Boolean).join(" · "),row.id));
+  for(const row of currOrdered().filter(context?.week ? r=>r.id===context.week : (f=>r=>f(r)||r.id===context?.pick)(currBaseFilter()))) week.add(new Option([row.year,row.month,row.week,row.topic].filter(Boolean).join(" · "),row.id));
+  // v213: open on the week asked for (the Curriculum card), else on this week — not on the first row of 2024.
+  const startWeek=context?.pick||(!context?.week&&flowWeekFor({date:td()}));
+  if(startWeek&&[...week.options].some(o=>o.value===startWeek))week.value=startWeek;
   const who=select(dialog,t("Student / common pack","학생 / 공통 자료"));
   for(const g of ["AB","C","DE"])who.add(new Option(g+" · "+t("common","공통"),"base:"+g));
   for(const s of students.filter(s=>onPlan(s)||s.id===context?.sid))who.add(new Option(s.name||s.k||s.id,"student:"+s.id));
   if(currViewStudent())who.value="student:"+currViewStudent().id;
-  if(context){week.value=context.week;who.value="student:"+context.sid;week.disabled=who.disabled=true;}
+  if(context?.week){week.value=context.week;who.value="student:"+context.sid;week.disabled=who.disabled=true;}
   const fileLabel=el("label",dialog,t("Link a weekly .classdesk.json file","이 주차에 사용할 .classdesk.json 파일"));
   const input=el("input",fileLabel);input.type="file";input.accept=".json";
   const fields=el("div",dialog),summary=el("div",dialog),message=el("p",dialog);

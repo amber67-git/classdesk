@@ -162,14 +162,18 @@ if (!dictM) {
 
     // Script: tx("…"), tx('…'), tx(`…`) — a template with ${} is not a key the dictionary can hold.
     // Comment lines are blanked first (the rules above quote tx("…") as an example).
-    const mainAt = html.indexOf(main);
-    const code = main.replace(/^[ \t]*\/\/[^\n]*/gm, (c) => " ".repeat(c.length));
+    // v213: every inline script, not only the main one — the lesson record and weekly print live in
+    // their own <script> blocks and call tx() as well.
+    for (const src of scripts) {
+    const mainAt = html.indexOf(src);
+    const code = src.replace(/^[ \t]*\/\/[^\n]*/gm, (c) => " ".repeat(c.length));
     // txSafe("…") is tx for messages that may fire before the language is set up — same keys.
     for (const m of code.matchAll(/\btx(?:Safe)?\(\s*(["'`])((?:\\.|(?!\1)[^\\])*)\1/g)) {
       const line = lineInHtml(mainAt + m.index);
       if (m[1] === "`" && m[2].includes("${")) { fail(`line ${line}: tx(\`…\`) / txSafe(\`…\`) with \${} — the key must be a fixed string; use {name} placeholders and a second argument`); continue; }
       const k = m[2].replace(/\\(n|t|'|"|\\|`)/g, (_, c) => ({ n: "\n", t: "\t" }[c] ?? c));
       use(k, `script line ${line}`);
+    }
     }
     if (/\b(?:const|let|var)\s+tx\b|\btx\s*=>|\(\s*tx\s*[,)]/.test(main)) fail("the script declares a local variable named tx — that is the translator; rename the variable");
     // Inline handlers in the markup (onclick="…tx('Saved')…") count too.
