@@ -849,7 +849,10 @@ button.lt-skill:hover{border-color:var(--bdr2)}
 .lvm-pop{position:fixed;z-index:2500;width:270px;max-width:calc(100vw - 16px);padding:12px;border:1px solid var(--bdr2);border-radius:12px;background:var(--surf);box-shadow:var(--shl);font-size:var(--fs-sm);color:var(--txt)}
 .lvm-pt{margin-bottom:8px}.lvm-pl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.lvm-pl select{width:auto;margin-left:auto}
 .lvm-pb{width:36px;height:36px;border:2px solid transparent;border-radius:8px;font:700 15px var(--font);cursor:pointer}.lvm-pb.on{border-color:var(--txt)}
-.lvm-pg{margin:8px 0 4px;min-height:2.8em;color:var(--txt2)}.lvm-pi{margin:0;color:var(--txt3)}.lvm-pr{margin:6px 0 0;color:var(--red-t)}
+.lvm-pg{margin:8px 0 4px;min-height:2.8em;color:var(--txt2)}.lvm-pi{margin:0;color:var(--txt3)}
+/* v212: the books read, in the Story comprehension window — which level's list each book is in */
+.lvm-bk{margin:6px 0 0;padding:6px 0 0;border-top:1px solid var(--bdr)}.lvm-bk>b{display:block;font-size:var(--fs-sm)}.lvm-bk ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:3px;max-height:160px;overflow:auto}
+.lvm-bk li{display:flex;gap:6px;align-items:baseline;font-size:var(--fs-xs);color:var(--txt2)}.lvm-bk li .lt-lv{flex:none;min-width:20px;height:18px;font-size:var(--fs-xs)}.lvm-bk li .lt-lv.none{background:var(--surf2);color:var(--txt3)}.lvm-bk p{margin:4px 0 0;font-size:var(--fs-xs);color:var(--txt3)}.lvm-pr{margin:6px 0 0;color:var(--red-t)}
 .lvm-pa{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lvm-pa:empty{display:none}.lvm-plog{margin:8px 0 0;padding:6px 0 0 16px;border-top:1px solid var(--bdr);color:var(--txt3);font-size:var(--fs-xs)}
 .lvm-g td{text-align:left;vertical-align:top;min-width:150px;padding:8px;font-size:var(--fs-xs);line-height:1.45}.lvm-g .lt-lv{width:24px;height:24px;font-size:12px;border-radius:6px}
 @media(pointer:coarse){.lvm-c{min-width:48px;min-height:44px;justify-content:center}.lvm-pb{width:44px;height:44px}}
@@ -2576,7 +2579,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>How are the scores out of 100 worked out?</dt><dd>Every score is <b>out of 100 for the student's own level</b>, and is always shown with that level: <b>B · 85/100</b> means 85 at level B. The level says where the student is; the score says how well they do what that level asks. When the level goes up, the score starts again against the new level, so compare scores only at the same level. The parts under a score are always <b>out of 5</b>. <b>Reading</b>: the share right at the result level × 100, over the sets done at that level (7 of 10 at C = C · 70). <b>Listening, Grammar, Vocabulary, Phonics</b> checked with questions: the share right at the result level × 100 (4 of 5 at B = B · 80). <b>Speaking, Writing</b>: the four points of the score sheet are each 0 to 5 for the task of that level — 5 does everything the level asks, 4 most, 3 about half, 2 a little, 1 hardly any, 0 nothing — and the score is the four added up × 5 (4 4 3 5 = 80). The points no longer move the level: the sheet is for the level of the task shown, or the one you pick. A total of 90 or more suggests trying the next level's task; 40 or less the one below. <b>A level with nothing to count</b> (picked by hand, or a level the questions did not reach) has no score — just the level. <b>By skill</b> in the reading result shows every skill on the same five dots, with the number of questions beside it. <b>Sheets saved before v185</b> scored each point by the level it looked like; they are not changed in what is stored, and are read as points for the rating's own level (at that level or above 4, one level below 2, two below 1) and shown with <b>≈</b> until the skill is rated again. The reading score is the score of the test itself: confirming a different class level does not change it. The scores are for you: on the student's row and Details, in the result window, in the teacher's copy of the report, in the CSV, and on the printed record sheet and rule card. The parents' copy still has no numbers.</dd>
           <dt>How many students and hours have I taught in all?</dt><dd>Reports → <b>Calendar history</b> → <b>Read the calendar</b>. It counts every lesson in your Google Calendar up to yesterday, before ClassDesk too: students, lessons, hours, by year and by student; the totals then stay at the top of the Dashboard. Check the colours under <b>Which entries are lessons</b> — tick a colour you used for lessons in earlier years. It needs the Google Calendar connection of Settings. For lessons recorded in ClassDesk itself: Reports → Students, period <b>All time</b> (up to five years), which now includes lessons of deleted students.</dd>
           <dt>Where do I see and set every student's level in each skill?</dt><dd>Level test → <b>Levels</b> (the switch at the top of the page, beside <b>Students</b>). Each cell shows the newest test result of that skill by itself. To use another level, press the cell and pick one (A–E, or with a step: C.4), then press <b>Save changes</b>. A cell you set is tinted; <b>Back to the test level</b> removes your level. When a later test says something else than your level, the cell is marked and you choose: keep yours, take the test's, or set another. A skill that was never tested stays "–" until you set it. <b>Level guide</b> shows what each level means; <b>Save as CSV</b> / <b>Bring in a CSV</b> move the table to a spreadsheet and back.</dd>
-          <dt>Why is Story comprehension apart from Reading?</dt><dd>Reading is what a student can read alone. Story comprehension is how well they follow a story that is read to them. A child may be A in Reading and C in Story comprehension, and should then get reading material at A but story and speaking work at C. No skill's level is taken from another: Story comprehension has no test, so it shows "–" until you set it in <b>Levels</b>.</dd>
+          <dt>Why is Story comprehension apart from Reading?</dt><dd>Reading is what a student can read alone. Story comprehension is how well they follow a story that is read to them. A child may be A in Reading and C in Story comprehension, and should then get reading material at A but story and speaking work at C. No skill's level is taken from another: Story comprehension has no test, so it shows "–" until you set it in <b>Levels</b>. To help you set it, its window lists the books the student read for a book check, each with the level of your test-book list it is in — "Books read: A 2 · B 1" — how it went, and whether the student could tell the story. A book in no list (or in two) shows "?". The app never sets the level from them.</dd>
           <dt>How do I see where each group stands?</dt><dd>Level test → <b>Group summary</b>. A group is the students of one class level (the same groups as the tags over the list); students with no level yet are a group of their own. Each box is one skill of one group and shows the <b>middle</b>: the level of the middle student, then the middle score among the students at that level — a score is for its own level, so scores of different levels are never mixed. With an even number of students the level is the lower of the two in the middle, so the plan fits the one who needs more. Under it the box says how far the group spreads (A–C, when the students are not all at one level) and how many have a result (3 of 5). Reading goes by each student's last finished test, the other skills by their last rating. Press a box to see its students from low to high, with the ones at the middle level marked ●, and the names of those with no result yet. Students marked <b>Not on my curriculum</b> are left out unless you turn the switch on. Nothing is saved — it is worked out when you open it.</dd>
           <dt>A student stopped in the middle of the reading test. How do I close it, and what is counted?</dt><dd>On the Level test page the student's row says <b>In progress</b>. Open <b>Details</b> and press <b>End here and judge</b> on the test. The result is worked out from the <b>sets the student finished</b>: the level and stage, the score, the number of questions and right answers, <b>By skill</b>, and the strengths and points to work on in the report. A set that was left part-way is not counted at all — its answers stay in the record (you can still open them under <b>How the test went</b>, marked <b>Not finished · not counted</b>), and the result window says how many answers were left out. If the student had passed a level securely and stopped in the next one, the result is that next level at the beginning stage with no score, because no set of that level was finished: confirm the class level yourself. A test with no finished set is recorded as stopped, with no level. The test is dated the <b>day the student last worked on it</b>, not the day you close it, so the report's "확인한 날" is the day of the lesson. The day can be changed in the result window (<b>Day of the test</b>, saved with <b>Confirm the class level</b>); for a test closed before v190 on a later day, the window offers the day it was started. A test closed this way cannot be continued; start a new one if the student should go on. The other skills can still be rated afterwards (<b>Still to rate</b>). Tests ended early before v187 are shown by the same rule; what is stored is not changed.</dd>
           <dt>How does a student start at the level I expect, and how do I pick a test book without typing?</dt><dd><b>Start level.</b> Level test → <b>Start levels</b>: press a level beside each student, or paste a list under <b>Set many at once</b>. From then on everything for that student begins there: <b>Start test</b>, the window between the skills (All skills), and each skill opened from Details or from <b>Still to rate</b> — its questions and its task open at that level. A student who has taken a reading test starts from that result, and a skill already rated starts from its last rating. A list can also come with a link (the address ends in <b>#levels=</b> and the list): the Start levels window opens with the list in its box and nothing is saved until you press <b>Apply</b>. <b>Test books.</b> The Book check window shows the books kept for a level as buttons, on the student's start level; press another level to see its books. Press a book and its title is in — then only the words missed are left to type. To change a level's list, type a title and press <b>Add to level …</b>, or press <b>Edit the list</b> and take one out. The lists are yours and go with your account; until you change them they are a starter set (level A is empty). Any other title can still be typed.</dd>
@@ -2615,6 +2618,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>What's new — recent changes</h3>
         <p>Newest first. Only changes that affect how you use the app are listed. The version you are running is shown at the bottom of the sidebar; if it is older than the top entry here, close the app fully and open it again.</p>
         <dl>
+          <dt>v212 · 2026-12-07</dt><dd><b>Levels: the books read, beside Story comprehension.</b> Press a student's Story comprehension cell: the window now lists the books the student read for a book check, each with the level of the test-book list it is in (the lists you pick from in the book check window) — "Books read: A 2 · B 1" for a student who read two A books and one B book — with how it went and whether the student could tell the story. With <b>Show test results</b> on, the cell reads "books A2·B1". A book in no list, or in two, shows "?". You still set the level yourself.</dd>
           <dt>v211 · 2026-12-07</dt><dd><b>Newspapers: what is on your shelf first, direct and indirect links apart.</b> In <b>For this week</b>, articles from issues you have come first, then the others. Each article says how it fits: <b>Fits</b> for a direct link to the week (for Float or Sink: floating, sinking, buoyancy, density, boats, ships, submarines) and <b>Near the topic</b> for the wider field (the ocean, sea creatures, fish, aquariums, experiments), listed after every direct one. The week's books count too — a week with "Who Sank the Boat?" finds boats and floating even if the topic does not say so. The list was checked against the publishers: The Kids Times No. 838 (2026-01-22) is now on the shelf (the publisher does not show its articles, so it has none in the list), and four NE Times Junior articles have their page numbers.</dd>
           <dt>v210 · 2026-12-06</dt><dd>Classes → Lesson note inbox. Confirm activities and homework, record workbook progress, then review, copy and mark a parent note sent.</dd>
           <dt>v209 · 2026-12-05</dt><dd><b>Calendar history: preparation time, apart from the hours taught.</b> Entries for the work around lessons — preparing, materials and printing, lesson notes, reports, level tests, homework and feedback, curriculum, buying books, observing a class, talks with parents, billing, paying and settling fees, working on the app — are counted as <b>Preparation</b>, whatever their colour, never as lessons ("+피드백" at the end of a lesson's title stays part of the lesson). A new card shows it with the total with lessons, a purple chart shows it by month or year, and the Dashboard line reads "… · N hrs preparing (N hrs in all)". The list "Counted as preparation" shows which entries were taken. Only what is in the calendar is counted. Read the calendar again to see it.</dd>
@@ -2723,7 +2727,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <!-- Maintainers: every release that changes how the app is used adds a line under "What's new" above
              and sets the version below to APP_VERSION. validate.mjs fails when the two drift apart. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          Guide written against version: <b>v211</b> · FAQ current as of: <b>2026-12-07</b><br/>
+          Guide written against version: <b>v212</b> · FAQ current as of: <b>2026-12-07</b><br/>
           (Each release that changes how the app is used adds a "What's new" line and updates this version)
         </p>
 
@@ -2877,7 +2881,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>100점 만점 점수는 어떻게 정해지나요?</dt><dd>모든 점수는 <b>그 학생 레벨 기준 100점 만점</b>이고, 항상 레벨과 함께 보여 줍니다: <b>B · 85/100</b>은 B 레벨에서 85점이라는 뜻입니다. 레벨은 학생이 어디에 있는지, 점수는 그 레벨이 요구하는 것을 얼마나 해내는지를 말합니다. 레벨이 오르면 점수는 새 레벨 기준으로 다시 시작하므로, 점수는 같은 레벨끼리만 비교하세요. 점수 아래의 세부 항목은 언제나 <b>5점 만점</b>입니다. <b>읽기</b>: 결과 레벨에서 푼 문항 중 맞은 비율 × 100 (C에서 10개 중 7개 = C · 70). <b>듣기·문법·어휘·파닉스</b>(문항으로 확인): 결과 레벨에서 맞힌 비율 × 100 (B에서 5개 중 4개 = B · 80). <b>말하기·쓰기</b>: 채점표 네 항목을 그 레벨 과제 기준으로 각각 0~5점으로 매기고 — 5는 그 레벨이 요구하는 것을 다 해냄, 4는 대부분, 3은 절반쯤, 2는 조금, 1은 거의 못함, 0은 반응 없음 — 네 항목을 더해 5를 곱한 것이 점수입니다(4 4 3 5 = 80). 이제 항목 점수가 레벨을 바꾸지 않습니다. 채점표는 화면에 보이는 과제의 레벨(또는 선생님이 직접 고른 레벨) 기준입니다. 합계가 90 이상이면 다음 레벨 과제를, 40 이하면 아래 레벨 과제를 해 보라고 알려 줍니다. <b>셀 것이 없는 레벨</b>(직접 고른 레벨, 문항이 닿지 않은 레벨)은 점수 없이 레벨만 보여 줍니다. 읽기 결과 창의 <b>스킬별</b>은 모든 스킬을 똑같이 점 다섯 개로 보여 주고, 옆에 문항 수를 적습니다. <b>v185 전에 저장한 채점표</b>는 항목마다 "어느 레벨의 모습인지"로 매긴 것입니다. 저장된 내용은 바꾸지 않고, 그 평가의 레벨 기준 점수로 바꿔 읽어(그 레벨 이상 4, 한 레벨 아래 2, 두 레벨 아래 1) 그 영역을 다시 평가할 때까지 <b>≈</b>와 함께 보여 줍니다. 읽기 점수는 테스트 자체의 점수라서, 수업 레벨을 다르게 확정해도 바뀌지 않습니다. 점수는 선생님만 봅니다: 학생 줄과 자세히, 결과 창, 선생님용 리포트, CSV, 인쇄하는 기록지와 진행 카드. 학부모용 리포트에는 여전히 숫자가 없습니다.</dd>
           <dt>지금까지 가르친 학생 수와 수업 시간을 모두 합치면?</dt><dd>보고서 → <b>캘린더 전체 기록</b> → <b>캘린더 읽기</b>. 구글 캘린더에 있는 어제까지의 모든 수업을 ClassDesk 이전 것까지 셉니다: 학생 수, 수업 횟수, 시간, 연도별·학생별. 그 뒤로는 합계가 대시보드 맨 위에 계속 보입니다. <b>어떤 일정을 수업으로 셀지</b>에서 색을 확인하세요 — 예전에 수업에 쓰신 색이 있으면 체크합니다. 설정의 구글 캘린더 연결이 필요합니다. ClassDesk에 기록한 수업만 보려면 보고서 → 학생, 기간 <b>전체 기간</b>(최대 5년)이며, 이제 삭제한 학생의 수업도 들어갑니다.</dd>
           <dt>모든 학생의 영역별 레벨은 어디서 보고 정하나요?</dt><dd>레벨테스트 → <b>레벨 관리</b>(화면 위쪽, <b>학생</b> 옆의 전환 버튼). 칸마다 그 영역의 가장 최근 테스트 결과가 자동으로 나옵니다. 다른 레벨을 쓰려면 칸을 눌러 고르고(A~E, 또는 C.4 같은 세부 레벨) <b>변경 저장</b>을 누르세요. 직접 정한 칸은 연한 색으로 표시되고, <b>테스트 레벨로 복원</b>을 누르면 직접 정한 레벨이 지워집니다. 나중에 본 테스트가 선생님이 정한 레벨과 다르면 그 칸에 표시가 붙고, 유지 / 테스트 레벨 적용 / 다른 레벨 중에서 고릅니다. 테스트한 적 없는 영역은 직접 정하기 전까지 ‘–’입니다. <b>레벨 기준</b>에서 레벨의 뜻을 볼 수 있고, <b>CSV 저장</b> / <b>CSV 불러오기</b>로 표를 스프레드시트로 옮겼다가 다시 가져올 수 있습니다.</dd>
-          <dt>이야기 이해는 왜 읽기와 따로 있나요?</dt><dd>읽기는 학생이 혼자 읽을 수 있는 수준이고, 이야기 이해는 읽어 주는 이야기를 얼마나 따라오는지입니다. 읽기는 A인데 이야기 이해는 C인 학생이 있을 수 있고, 그런 학생에게는 읽기 자료는 A, 이야기·말하기 활동은 C로 줍니다. 어떤 영역의 레벨도 다른 영역에서 가져오지 않습니다. 이야기 이해는 테스트가 없어서 <b>레벨 관리</b>에서 직접 정하기 전까지 ‘–’로 나옵니다.</dd>
+          <dt>이야기 이해는 왜 읽기와 따로 있나요?</dt><dd>읽기는 학생이 혼자 읽을 수 있는 수준이고, 이야기 이해는 읽어 주는 이야기를 얼마나 따라오는지입니다. 읽기는 A인데 이야기 이해는 C인 학생이 있을 수 있고, 그런 학생에게는 읽기 자료는 A, 이야기·말하기 활동은 C로 줍니다. 어떤 영역의 레벨도 다른 영역에서 가져오지 않습니다. 이야기 이해는 테스트가 없어서 <b>레벨 관리</b>에서 직접 정하기 전까지 ‘–’로 나옵니다. 정하실 때 참고하도록, 이야기 이해 칸을 누르면 책 읽기 확인에서 읽은 책이 그 책이 들어 있는 레벨별 테스트 책 목록의 레벨과 함께 나옵니다 — "읽은 책: A 2권 · B 1권", 정확도, 리텔링 결과까지. 어느 목록에도 없거나 두 목록에 있는 책은 "?"입니다. 앱이 이것으로 레벨을 정하지는 않습니다.</dd>
           <dt>그룹마다 어느 정도인지 한눈에 볼 수 있나요?</dt><dd>레벨테스트 → <b>그룹 요약</b>. 그룹은 수업 레벨이 같은 학생들입니다(목록 위의 표시와 같은 묶음). 레벨이 아직 없는 학생들은 따로 한 그룹입니다. 칸 하나가 한 그룹의 한 영역이고 <b>가운데 값</b>을 보여 줍니다: 가운데 학생의 레벨, 그리고 그 레벨 학생들의 가운데 점수 — 점수는 그 레벨 기준이라 레벨이 다른 점수는 섞지 않습니다. 학생 수가 짝수면 가운데 두 명 중 낮은 쪽 레벨로 잡아, 도움이 더 필요한 학생에게 계획이 맞도록 했습니다. 그 아래에는 그룹이 얼마나 퍼져 있는지(레벨이 서로 다를 때 A–C)와 결과가 있는 학생 수(5명 중 3)가 나옵니다. 읽기는 학생의 마지막 테스트, 다른 영역은 마지막 평가를 봅니다. 칸을 누르면 그 그룹 학생들이 낮은 순서로 나오고, 가운데 레벨 학생에는 ● 표시가, 아래에는 아직 결과가 없는 학생 이름이 나옵니다. <b>커리큘럼 외</b>로 표시한 학생은 스위치를 켜야 포함됩니다. 저장되는 것은 없고, 열 때마다 계산합니다.</dd>
           <dt>읽기 테스트를 풀다 만 학생은 어떻게 끝내고, 무엇이 계산되나요?</dt><dd>레벨테스트 페이지의 학생 줄에 <b>진행 중</b>이 보입니다. <b>자세히</b>를 열고 그 테스트의 <b>여기서 끝내고 판정</b>을 누릅니다. 결과는 <b>끝까지 푼 세트</b>만으로 계산합니다: 레벨과 단계, 점수, 문항 수와 정답 수, <b>스킬별</b>, 리포트의 강점과 보완할 점. 풀다 만 세트는 전혀 계산하지 않습니다 — 답은 기록에 그대로 남아 있고(<b>진행 경로</b>에서 <b>미완료 · 계산 제외</b>로 볼 수 있습니다), 결과 창에 몇 개를 뺐는지 나옵니다. 한 레벨을 안정적으로 통과하고 다음 레벨을 풀다 멈췄다면, 결과는 그 다음 레벨의 시작 단계이고 점수는 없습니다(그 레벨의 세트를 끝내지 않았기 때문입니다). 수업 레벨은 선생님이 직접 확정하세요. 끝까지 푼 세트가 하나도 없으면 레벨 없이 중단으로 기록됩니다. 테스트 날짜는 끝내기를 누른 날이 아니라 <b>학생이 마지막으로 푼 날</b>로 찍히므로, 리포트의 "확인한 날"이 수업한 날이 됩니다. 날짜는 결과 창의 <b>시험 본 날</b>에서 바꿀 수 있고 <b>수업 레벨 확정</b>을 누르면 저장됩니다. v190 전에 다른 날 끝내기 처리한 테스트는 결과 창이 시작한 날을 채워 줍니다. 이렇게 끝낸 테스트는 이어서 풀 수 없으니, 더 풀게 하려면 새 테스트를 시작하세요. 다른 영역은 끝낸 뒤에도 평가할 수 있습니다(<b>남은 영역</b>). v187 전에 중간에 끝낸 테스트도 같은 기준으로 보여 주며, 저장된 내용은 바꾸지 않습니다.</dd>
           <dt>학생이 예상 레벨에서 바로 시작하게 하려면요? 테스트용 책을 입력하지 않고 고르려면요?</dt><dd><b>시작 레벨.</b> 레벨테스트 → <b>시작 레벨</b>: 학생 옆의 레벨을 누르거나, <b>여러 명 한 번에 넣기</b>에 목록을 붙여 넣습니다. 그 뒤로는 그 학생의 모든 것이 그 레벨에서 시작합니다: <b>테스트 시작</b>, 영역 사이 창(모든 영역), 그리고 자세히나 <b>남은 영역</b>에서 연 각 영역 — 문항과 과제가 그 레벨로 열립니다. 읽기 테스트를 본 학생은 그 결과에서, 이미 평가한 영역은 마지막 평가에서 시작합니다. 목록은 링크로도 올 수 있습니다(주소 끝이 <b>#levels=</b>와 목록). 시작 레벨 창이 목록을 채운 채 열리고, <b>적용</b>을 누르기 전에는 저장되지 않습니다. <b>테스트용 책.</b> 책 읽기 확인 창에 그 레벨의 책이 버튼으로 보입니다(학생의 시작 레벨이 먼저). 다른 레벨을 누르면 그 레벨의 책이 나옵니다. 책을 누르면 제목이 들어가고, 틀린 단어 수만 적으면 됩니다. 레벨의 목록을 바꾸려면 제목을 적고 <b>레벨 …에 추가</b>를 누르거나, <b>목록 편집</b>을 눌러 뺍니다. 목록은 선생님 것이고 계정과 함께 갑니다. 바꾸기 전에는 기본 묶음이 들어 있습니다(레벨 A는 비어 있음). 다른 제목도 여전히 직접 적을 수 있습니다.</dd>
@@ -2916,6 +2920,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>새로운 기능 — 최근 변경 사항</h3>
         <p>최신순입니다. 앱을 쓰는 방법이 달라진 변경만 적었습니다. 지금 쓰는 버전은 사이드바 맨 아래에 나옵니다. 여기 맨 위 항목보다 낮다면 앱을 완전히 닫았다가 다시 여세요.</p>
         <dl>
+          <dt>v212 · 2026-12-07</dt><dd><b>레벨 관리: 이야기 이해 옆에 읽은 책.</b> 학생의 이야기 이해 칸을 누르면, 책 읽기 확인에서 읽은 책이 그 책이 들어 있는 레벨별 테스트 책 목록(책 읽기 창에서 고르는 목록)의 레벨과 함께 나옵니다 — A 책 두 권과 B 책 한 권을 읽은 학생은 "읽은 책: A 2권 · B 1권" — 정확도와 리텔링 결과도 함께. <b>테스트 결과 함께 보기</b>를 켜면 칸에 "책 A2·B1"이 나옵니다. 어느 목록에도 없거나 두 목록에 있는 책은 "?"입니다. 레벨은 전처럼 직접 정합니다.</dd>
           <dt>v211 · 2026-12-07</dt><dd><b>신문: 가지고 있는 호의 기사를 먼저, 직접·간접 연관을 나눠서.</b> <b>이 주에 맞는 기사</b>에서 보유한 호의 기사가 먼저 나오고, 그다음에 나머지가 나옵니다. 기사마다 어떻게 맞는지 보여 줍니다. <b>직접 연관</b>은 그 주와 바로 이어지는 기사(뜰까 가라앉을까라면 뜨기·가라앉기, 부력, 밀도, 배, 잠수함), <b>간접 연관</b>은 넓은 분야의 기사(바다, 해양 생물, 물고기, 수족관, 실험)이며 직접 연관 기사 뒤에 나옵니다. 그 주의 책도 봅니다 — 주제에 적혀 있지 않아도 "Who Sank the Boat?"가 있으면 배·뜨기 기사를 찾습니다. 기사 목록을 출판사 사이트와 대조했습니다: The Kids Times 838호(2026-01-22)가 보유한 신문에 추가되었고(출판사가 이 호의 기사 목록을 공개하지 않아 기사는 없습니다), NE Times Junior 기사 4개에 쪽 번호가 들어갔습니다.</dd>
           <dt>v210 · 2026-12-06</dt><dd>수업 → 수업노트 보관함에서 실제 활동과 숙제, 교재 진도를 확정한 뒤 학부모 노트를 검토하고 복사하세요. 전달 완료는 별도로 표시합니다.</dd>
           <dt>v209 · 2026-12-05</dt><dd><b>캘린더 전체 기록: 수업 시간과 따로 세는 준비 시간.</b> 수업 주변의 일 — 수업 준비, 자료·프린트, 수업노트, 리포트, 레벨테스트, 숙제·피드백, 커리큘럼, 교재 구매, 수업 참관, 학부모 상담, 수업료 청구·결제·정산, 앱 작업 — 일정은 색과 상관없이 수업이 아니라 <b>준비 시간</b>으로 셉니다(수업 제목 끝의 "+피드백"은 수업으로 둡니다). 새 카드에 준비 시간과 수업 포함 합계가, 보라색 그래프에 월별·연도별 준비 시간이 나오고, 대시보드 줄에는 "… · 준비 N시간 (합계 N시간)"이 붙습니다. "준비 시간으로 센 일정" 목록에서 어떤 일정이 들어갔는지 볼 수 있습니다. 캘린더에 있는 일정만 셉니다. 캘린더를 다시 읽으면 나옵니다.</dd>
@@ -3023,7 +3028,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 
         <!-- Maintainers: keep this Korean copy in step with the English one above. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          설명서 기준 버전: <b>v211</b> · 자주 묻는 질문 기준일: <b>2026-12-07</b><br/>
+          설명서 기준 버전: <b>v212</b> · 자주 묻는 질문 기준일: <b>2026-12-07</b><br/>
           (앱 사용 방법이 바뀌는 릴리스마다 "새로운 기능"에 한 줄을 더하고 이 버전을 올립니다)
         </p>
 
@@ -4213,7 +4218,7 @@ const I18N={ko:{
   // ── v160: book checks
   "Have the student read about 100 words aloud from a book they have not read. Count the words they miss or need help with, then ask what it was about.":"학생이 읽어 보지 않은 책에서 100단어쯤을 소리 내어 읽게 합니다. 틀리거나 도와준 단어를 세고, 읽은 뒤 무슨 내용이었는지 물어봅니다.",
   "Words read":"읽은 단어 수","Words missed":"틀린 단어 수","Told what it was about":"내용을 말했나요","Not asked":"안 물어봄",
-  "Comfortable alone":"혼자 읽기 편함","Right for lessons":"수업용으로 알맞음","Too hard for now":"아직 어려움",
+  "Comfortable alone":"혼자 읽기 편함","{lv} {n} books":"{lv} {n}권","Books read: {list}":"읽은 책: {list}","{n} not in a level's list":"레벨 목록에 없는 책 {n}권","books {list}":"책 {list}","No book checks yet.":"책 읽기 기록이 아직 없습니다.","Not in one level's list of test books":"레벨별 테스트 책 목록 한 곳에 들어 있지 않음","The level of a book is the list of test books it is in. Set the level yourself.":"책의 레벨은 그 책이 들어 있는 레벨별 테스트 책 목록으로 정합니다. 레벨은 직접 정하세요.","Right for lessons":"수업용으로 알맞음","Too hard for now":"아직 어려움",
   "Told it well":"잘 말함","Told it with help":"도와주면 말함","Could not tell it":"못 말함",
   "Book checks ({n})":"책 읽기 확인 ({n})","Book check":"책 읽기 확인","Add a book check":"책 읽기 확인 추가","({w} words, {m} missed)":"({w}단어 중 {m}개 틀림)",
   "Show all ({n})":"모두 보기 ({n})","Show fewer":"접기","Book check saved: {band}":"책 읽기 확인을 저장했습니다: {band}","Delete this book check?":"이 책 읽기 확인을 지울까요?","Book check deleted":"책 읽기 확인을 지웠습니다",
@@ -4977,7 +4982,7 @@ const gs=id=>students.find(s=>s.id===id);
 // the device's own timezone or system clock setting — this app is for a Korea-based class
 // schedule, so dates shouldn't shift depending on where/how the computer is configured.
 // Bumped on every release; rendered bottom-left so the running version is always visible.
-const APP_VERSION="v211";
+const APP_VERSION="v212";
 // Korean (and other IME) typing: the Enter that finishes a syllable arrives as a keydown with
 // isComposing (Safari: keyCode 229). Every Enter-to-save/search handler checks this first so the
 // half-typed word is not saved or searched early.
@@ -9602,11 +9607,14 @@ function lvmRows(){
   // a level not set stays last whichever way the column is sorted
   return rows.sort((a,b)=>{const x=rk(a,col),y=rk(b,col);return (x===y?0:x===Infinity?1:y===Infinity?-1:(x-y)*dir)||byName(a,b);});
 }
+// v212: "books A2·B1" — the books read, by the level of their list, for the small line of the Story cell
+const lvmBkShort=s=>{const B=ltBkStory(s);return tx("books {list}",{list:[...AEA.LEVELS.filter(L=>B.by[L]).map(L=>L+B.by[L]),...(B.unsure?["?"+B.unsure]:[])].join("·")});};
 const lvmChip=L=>`<span class="lt-lv lvm-lv${L?"":" none"}">${L?escapeAttr(L):"–"}</span>`;
 function lvmCellTitle(s,d){
   const t=lvTest(s,d),o=lvOver(s,d),L=lvShown(s,d),parts=[lvName(d)+(L?" "+L:"")];
   if(L)parts.push(lvGuide(d,lvBase(L)));
   parts.push(t?tx("Test result: {lv}",{lv:t.level+(t.score!=null?" · "+(t.old?"≈":"")+t.score+"/100":"")+(t.date?" · "+t.date:"")}):d==="story"?tx("No test for this skill — set by you."):tx("Not assessed yet."));
+  if(d==="story"){const B=ltBkStory(s);if(B.books.length)parts.push(tx("Books read: {list}",{list:[B.sum,B.unsure?tx("{n} not in a level's list",{n:B.unsure}):""].filter(Boolean).join(" · ")}));}
   if(o||(d==="overall"&&lvManual(s,d)))parts.push(tx("Set by you."));
   if(lvReview(s,d))parts.push(tx("The newest test result says something else — look at it again."));
   return parts.filter(Boolean).join("\n");
@@ -9634,7 +9642,7 @@ function lvmBodyHtml(){
         `<th scope="row"><button type="button" class="ltf-name" data-lt="who" data-sid="${sid}" title="${e(tx("Open this student's details"))}">${e(s.name||"")}</button>${s.k?` <span class="cell-muted2">${e(s.k)}</span>`:""}${offPlanBadge(s)}${tested?"":`<small>${e(tx("Not tested yet"))}</small>`}</th>`+
         LV_COLS.map(d=>{const L=lvShown(s,d),p=lvmPend(s,d),t=lvTest(s,d),man=p?!!p.to||(p.keep&&true):lvManual(s,d),rev=!p&&lvReview(s,d);
           return `<td class="${d==="overall"?"ltf-cls":""}"><button type="button" class="lvm-c${man?" man":""}${p?" pend":""}${rev?" rev":""}" data-l="${lvBase(L)}" data-lvm="cell" data-sid="${sid}" data-d="${d}" title="${e(lvmCellTitle(s,d))}">${lvmChip(L)}${rev?`<i class="lvm-flag" aria-hidden="true">!</i>`:""}`+
-            (LVM.cmp?`<small>${t?e(tx("test {lv}",{lv:t.level+(t.score!=null?" "+(t.old?"≈":"")+t.score:"")})):"–"}</small>`:"")+`</button></td>`;}).join("")+`</tr>`;}).join("")+`</tbody></table></div>`;
+            (LVM.cmp?`<small>${t?e(tx("test {lv}",{lv:t.level+(t.score!=null?" "+(t.old?"≈":"")+t.score:"")})):d==="story"&&ltBkStory(s).books.length?e(lvmBkShort(s)):"–"}</small>`:"")+`</button></td>`;}).join("")+`</tr>`;}).join("")+`</tbody></table></div>`;
   return h;
 }
 function lvmHtml(){
@@ -9671,6 +9679,7 @@ function lvmPopOpen(btn){
     `<p class="lvm-pg" id="lvm-pg">${e(base?lvGuide(d,base):tx("Press a level to see what it means."))}</p>`+
     `<p class="lvm-pi">${e(t?tx("Test result: {lv}",{lv:t.level+(t.score!=null?" · "+(t.old?"≈":"")+t.score+"/100":"")+(t.date?" · "+t.date:"")}):d==="story"?tx("No test for this skill — set by you."):tx("Not assessed yet."))}</p>`+
     (rev?`<p class="lvm-pr">${e(tx("The newest test result says something else — look at it again."))}</p>`:"")+
+    (d==="story"?lvmBkHtml(s):"")+
     `<div class="lvm-pa">`+(rev?`<button type="button" class="btn btn-sm" data-lvm="keep">${e(tx("Keep my level"))}</button>`:"")+
     ((d==="overall"?lvManual(s,d)||!!p:!!o||!!p)?`<button type="button" class="btn btn-sm" data-lvm="set" data-lv="">${e(t?tx("Back to the test level ({lv})",{lv:t.level}):tx("Take my level away"))}</button>`:"")+`</div>`+
     (log.length?`<ul class="lvm-plog">${log.map(x=>`<li>${e(fmtDate(new Date(x.at)))} · ${e(x.from||"–")} → ${e(x.to||"–")}</li>`).join("")}</ul>`:"");
@@ -9680,6 +9689,15 @@ function lvmPopOpen(btn){
   pop.style.top=(r.bottom+hh+8>innerHeight&&r.top-hh-6>0?r.top-hh-6:r.bottom+6)+"px";
   (pop.querySelector(".lvm-pb.on")||pop.querySelector(".lvm-pb"))?.focus();
   LVM.from=btn.dataset.sid+"|"+d;
+}
+// v212 — the books read for a check, in the Story comprehension window: how many of each level's list
+// (A 2 · B 1), then each book with its level, how it went and whether the student could tell it.
+function lvmBkHtml(s){
+  const e=escapeAttr,B=ltBkStory(s);
+  if(!B.books.length)return `<div class="lvm-bk"><p>${e(tx("No book checks yet."))}</p></div>`;
+  return `<div class="lvm-bk"><b>${e(tx("Books read: {list}",{list:B.sum||"–"}))}</b><ul>`+
+    B.books.map(({c,lv})=>`<li>${lv?`<span class="lt-lv">${lv}</span>`:`<span class="lt-lv none" title="${e(tx("Not in one level's list of test books"))}">?</span>`}<span>${e(c.book)} · ${ltBkAcc(c)}% ${e(LT_BK_NAME[ltBkBand(c)])}${"retell" in c&&LT_BK_RETELL[c.retell]?" · "+e(LT_BK_RETELL[c.retell]):""}${c.date?" · "+e(c.date):""}</span></li>`).join("")+`</ul>`+
+    `<p>${e(B.unsure?tx("{n} not in a level's list",{n:B.unsure})+" · ":"")}${e(tx("The level of a book is the list of test books it is in. Set the level yourself."))}</p></div>`;
 }
 function lvmPopSet(letter,close){
   const pop=document.getElementById("lvm-pop");if(!pop)return;
@@ -10976,6 +10994,23 @@ const LT_TEST_BOOKS={A:[],
 const LT_TB_MAX=30;
 const ltTbClean=a=>[...new Set((Array.isArray(a)?a:[]).filter(x=>typeof x==="string").map(x=>x.trim().slice(0,120)).filter(Boolean))].slice(0,LT_TB_MAX);
 const ltTestBooks=L=>{const o=settings&&settings.ltBooks;return ltTbClean(o&&typeof o==="object"&&!Array.isArray(o)&&Array.isArray(o[L])?o[L]:LT_TEST_BOOKS[L]);};
+// v212 — which level a checked book was picked from. A check keeps only the title; the level is the
+// list (of the teacher's test books by level) the title is in now — exact title first, then without a
+// bracketed note. A title in no list, or in two lists, is not sure ("").
+function ltBkLevelOf(title){
+  const t=normTitle(title),b=ltBkBare(title),hit=AEA.LEVELS.filter(L=>ltTestBooks(L).some(x=>normTitle(x)===t));
+  const lv=hit.length?hit:AEA.LEVELS.filter(L=>b&&ltTestBooks(L).some(x=>ltBkBare(x)===b));
+  return lv.length===1?lv[0]:"";
+}
+// The books a student read for a check, each once by its newest check, with the level of its list;
+// `by` counts them by level ("" = not sure). Never turned into a level by itself — the teacher sets it.
+function ltBkStory(s){
+  const seen=new Set(),books=[];
+  ltBookChecks(s).forEach(c=>{const k=c.book.trim().toLowerCase();if(seen.has(k))return;seen.add(k);books.push({c,lv:ltBkLevelOf(c.book)});});
+  const by={};books.forEach(x=>{by[x.lv]=(by[x.lv]||0)+1;});
+  const sum=AEA.LEVELS.filter(L=>by[L]).map(L=>tx("{lv} {n} books",{lv:L,n:by[L]})).join(" · ");
+  return {books,by,sum,unsure:by[""]||0};
+}
 // The lists as one object with the list of one level replaced; stored, and put back if the device cannot store it.
 function ltTestBooksPut(L,list){
   const had=Object.prototype.hasOwnProperty.call(settings,"ltBooks"),before=settings.ltBooks,hadU=Object.prototype.hasOwnProperty.call(settings,"_u"),oldU=settings._u;
