@@ -365,6 +365,87 @@ with sync_playwright() as pw:
  d.get_by_role('button',name='Close',exact=True).click()
  p.evaluate("""()=>{for(const id of ['g1','g2','g3'])lessons.splice(lessons.findIndex(l=>l.id===id),1);students.splice(students.findIndex(s=>s.id==='tg'),1);saveKey('lessons');saveKey('students');}""")
  print('PASS method tags filled in, changed and reused; home learning (empty is not zero); 0–3 on the goal; none of it in the parent note; report cards',flush=True)
+ # v216: a week's words and patterns in Curriculum; results picked in the lesson record; review by lesson date; the report card.
+ p.evaluate("openCurrModal('w')")
+ m=p.locator('#mo-curr');assert not m.locator('#cm-more').evaluate('e=>e.open')
+ # (the lesson list window is still open on top, so the editor's boxes are filled from the page rather than clicked)
+ p.evaluate("""()=>{for(const [id,v] of [['cm-theme','Discovery'],['cm-vocab','float, sink , float.'],['cm-patterns','What do you think?\\nI think …, because …']])document.getElementById(id).value=v;saveCurr();}""")
+ cur=p.evaluate("Object.fromEntries(curriculum.map(c=>[c.id,[c.theme||'',c.vocab||'',c.recur||'',c.patterns||'']]))")
+ assert cur['w']==['Discovery','float, sink','','What do you think?\nI think …, because …'] and cur['xmas'][0]=='Discovery' and cur['rest'][0]=='Discovery',cur   # the theme is the month's
+ p.evaluate("openCurrModal('xmas')")
+ assert m.locator('#cm-more').evaluate('e=>e.open') and m.locator('#cm-theme').input_value()=='Discovery'
+ p.evaluate("()=>{document.getElementById('cm-recur').value='float';saveCurr();}")
+ p.evaluate("()=>{_currNowId='w';currNowRender();}")
+ card=p.evaluate("document.getElementById('curr-now').textContent")
+ assert 'Monthly theme' in card and 'Discovery' in card and 'float, sink' in card and 'What do you think?' in card,card
+ p.evaluate("""()=>{_currNowId=null;students.push({id:'wd',name:'Word fixture',sched:'Tue 4:00pm, Thu 4:00pm',dur:1,rate:0,lv:{speaking:{l:'A'}}});
+  for(const [id,date] of [['w1','2026-12-01'],['w2','2026-12-03'],['w3','2026-12-08']])lessons.push({id,sid:'wd',date,time:'16:00',status:'unpaid',amt:0,dur:1,workbooks:[],books:[],schoolHW:[],bract:[]});}""")
+ def words(d):
+  box=d.locator('details',has_text='Words and patterns — new and review (optional)');box.locator('summary').click();box.locator('.flow-sub').first.wait_for();return box
+ res=lambda box,w:box.locator(f'select[aria-label="Result · {w}"]')
+ d=opened('w1');box=words(d)
+ assert 'Monthly theme: Discovery' in box.inner_text() and "This week's words" in box.inner_text() and 'Speaking patterns to recycle' in box.inner_text() and 'Due for review' not in box.inner_text()
+ assert res(box,'float').input_value()==''                                         # nothing is a result until it is picked
+ res(box,'float').select_option('own');res(box,'sink').select_option('intro');res(box,'What do you think?').select_option('help')
+ box.get_by_label('Other words checked today · comma between').fill('boat');box.get_by_role('button',name='Add to the list').click()
+ res(box,'boat').select_option('miss')
+ assert res(box,'float').input_value()=='own'                                      # the list was rebuilt; what was picked stays
+ assert not re.search('[가-힣]',d.inner_text()),'Korean text in the English lesson record'
+ d.get_by_role('button',name='Complete lesson & draft parent note').click()
+ text=d.get_by_label('Check and edit').input_value()
+ assert not re.search('float|sink|boat|What do you think|기억',text),text            # word results do not go to the parent
+ assert p.evaluate("lessons.find(l=>l.id==='w1').workflow.words")==[{'w':'float','r':'own'},{'w':'sink','r':'intro'},{'w':'What do you think?','r':'help','k':'pattern'},{'w':'boat','r':'miss'}]
+ d.get_by_role('button',name='Close',exact=True).click()
+ d=opened('w2');box=words(d)                                                       # two days later, the same week
+ t=box.inner_text()
+ assert 'last checked 2026-12-01 · Recalled on their own' in t and 'met in 1 lessons, not checked yet' in t and 'Due for review from earlier lessons' in t and 'last checked 2026-12-01 · Did not recall' in t,t
+ res(box,'float').select_option('own');res(box,'boat').select_option('help')
+ d.get_by_role('button',name='Complete without parent note').click()
+ d.get_by_role('button',name='Close',exact=True).click()
+ h=p.evaluate("Object.fromEntries([...flowWordHistory(lessons.filter(l=>l.sid==='wd'))].map(([k,r])=>[k,[r.met,r.checks.length,r.stage,r.next,r.misses,r.lastR]]))")
+ assert h=={'w:float':[2,2,1,'2026-12-17',0,'own'],'w:sink':[1,0,0,'',0,''],'p:what do you think':[1,1,0,'',0,'help'],'w:boat':[2,2,0,'',1,'help']},h
+ d=opened('w3');box=words(d)                                                       # the next week: its own list, and what is due
+ t=box.inner_text()
+ assert 'Words to meet again this week' in t and t.count('float')==1 and 'Due for review from earlier lessons' in t and 'sink' in t and 'boat' in t and 'What do you think?' in t,t
+ assert p.evaluate("flowWordsDue(flowWordHistory(lessons.filter(l=>l.sid==='wd')),'2026-12-08').map(r=>r.w)")==['sink','What do you think?','boat']   # oldest first; float is not due before 12-17
+ d.get_by_role('button',name='Close',exact=True).click()
+ card=p.evaluate("()=>{const el=document.createElement('div');document.body.append(el);el.innerHTML=rpWordsCard('wd',['2026-12']);const t=el.innerText;el.remove();return t;}")
+ assert 'Words met 3 · patterns met 1 · checked at least once 3 · recalled without help in a later lesson 1 · not recalled at the last check 0' in card and 'At the next lesson' in card and 'not recalled 1×' in card and 'not known' in card,card
+ assert not re.search('[가-힣]',card) and p.evaluate("rpWordsCard('',['2026-12'])")==''
+ # The card reads lessons up to the day in its heading: a record moved to a later date is not history yet. A word
+ # introduced today has no date for its next review — "At the next lesson", never "From" with nothing after it.
+ card=p.evaluate("""()=>{const day=td(),next=flowDayAdd(day,1),L=(id,date,w)=>({id,sid:'wd',date,time:'16:00',status:'unpaid',amt:0,dur:1,workflow:{state:'sent',words:[{w,r:w==='todayword'?'intro':'own'}]}});
+  lessons.push(L('wt',day,'todayword'),L('wf',next,'laterword'));
+  const el=document.createElement('div');document.body.append(el);el.innerHTML=rpWordsCard('wd',[next.slice(0,7)]);const t=el.innerText;el.remove();
+  for(const id of ['wt','wf'])lessons.splice(lessons.findIndex(l=>l.id===id),1);return t;}""")
+ assert 'todayword' in card and 'laterword' not in card,card
+ assert 'At the next lesson' in card and not re.search(r'From\s*($|\n)',card),card
+ # In the sheet, a week moved to another month takes that month's theme; it does not bring its own in. A month
+ # with no other weeks keeps what its new weeks bring. (The sheet writes a cell with csWrite.)
+ moved=p.evaluate("""()=>{const keep=JSON.stringify(curriculum);
+  curriculum.unshift({id:'m1',year:2027,month:'MAR',week:1,topic:'Seeds',theme:'Spring'});
+  curriculum.push({id:'m2',year:2027,month:'APR',week:2,topic:'Rain',theme:'Weather'},{id:'m3',year:2027,month:'MAY',week:1,topic:'Bugs',theme:'Outdoors'});
+  const row=id=>curriculum.find(c=>c.id===id);
+  csWrite(row('m1'),'month','APR');const a=[row('m1').theme,currMonthTheme(2027,'APR')];
+  csWrite(row('m3'),'month','JUN');const b=[row('m3').theme,currMonthTheme(2027,'JUN')];
+  curriculum.length=0;curriculum.push(...JSON.parse(keep));return [a,b];}""")
+ assert moved==[['Weather','Weather'],['Outdoors','Outdoors']],moved
+ # Three more ways a row meets a month. Writing the month it already has (a paste) changes nothing, also where
+ # only that week holds the theme. A topic the plan moves to another month takes that month's theme. And when a
+ # row is moved up or down and the dates stay in place, the theme stays with the date, like the week.
+ moved=p.evaluate("""()=>{const keep=JSON.stringify(curriculum),row=id=>curriculum.find(c=>c.id===id),out={};
+  for(const c of curriculum)delete c.theme;row('xmas').theme='Winter';
+  csWrite(row('xmas'),'month','DEC');out.same=row('xmas').theme;
+  for(const c of curriculum)c.theme='Winter';
+  curriculum.unshift({id:'m4',year:2026,month:'OCT',week:1,topic:'Leaves',theme:'Harvest'});curriculum.push({id:'m5',year:2026,month:'NOV',week:4,topic:'Seeds',theme:'Autumn'});
+  currApplyShifts([{ex:row('m4'),year:2026,month:'NOV',week:3}]);out.shift=[row('m4').theme,currMonthTheme(2026,'NOV')];
+  renderCurriculum();const i=CS.vis.indexOf(row('m5'));CS.r=CS.ar=i;CS.c=CS.ac=0;csMoveRows(1);
+  out.drag=[row('m5').month,row('m5').theme,row('w').month,row('w').theme,currMonthTheme(2026,'NOV'),currMonthTheme(2026,'DEC')];
+  curriculum.length=0;curriculum.push(...JSON.parse(keep));save();renderCurriculum();return out;}""")
+ assert moved=={'same':'Winter','shift':['Autumn','Autumn'],'drag':['DEC','Winter','NOV','Autumn','Autumn','Winter']},moved
+ p.evaluate("""()=>{for(const id of ['w1','w2','w3'])lessons.splice(lessons.findIndex(l=>l.id===id),1);students.splice(students.findIndex(s=>s.id==='wd'),1);
+  for(const c of curriculum)for(const k of ['theme','vocab','recur','patterns'])delete c[k];save();}""")
+ print('PASS words and patterns: set on a curriculum week, results picked in the lesson, review by lesson date, not in the parent note; report card',flush=True)
  p.reload();record=p.evaluate("JSON.parse(cloudJson(lessons.find(l=>l.id==='am')))")
  assert record['workflow']['assignment']['hash'] and 'data:image' not in json.dumps(record)
  # A second isolated device consumes the app's actual remote-apply function with a synthetic document.
