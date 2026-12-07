@@ -277,7 +277,7 @@ with sync_playwright() as pw:
  print('PASS time by area: plan until ticked, defaults by student and weekday, past record kept; homework times, note and reported time',flush=True)
  # v215: method tags filled in from the curriculum (changed only when wrong), English at home (empty is not zero), 0–3 on the goal.
  p.evaluate("""()=>{students.push({id:'tg',name:'Tag fixture',sched:'Tue 4:00pm',dur:1,rate:0,startDate:'2026-11-03',lv:{speaking:{l:'A'}}});
-  for(const [id,date] of [['g1','2026-12-01'],['g2','2026-12-02']])lessons.push({id,sid:'tg',date,time:'16:00',status:'unpaid',amt:0,dur:1,workbooks:[],books:[],schoolHW:[],bract:[]});}""")
+  for(const [id,date] of [['g1','2026-12-01'],['g2','2026-12-02'],['g3','2026-12-03']])lessons.push({id,sid:'tg',date,time:'16:00',status:'unpaid',amt:0,dur:1,workbooks:[],books:[],schoolHW:[],bract:[]});}""")
  d=opened('g1')
  tags=d.locator('details',has_text='Teaching methods and skills (optional)')
  tags.locator('summary').click();tags.get_by_text('Tick what you did first.').wait_for()
@@ -321,30 +321,49 @@ with sync_playwright() as pw:
  rec=p.evaluate("lessons.find(l=>l.id==='g2').workflow")
  assert all('tags' not in a for a in rec['actual']) and rec['home'] is None and rec['rubric'] is None,rec     # nothing is stored that the teacher did not set
  d.get_by_role('button',name='Close',exact=True).click()
+ d=opened('g3')                                                                    # the box is open: Check all / Uncheck all rebuild the rows
+ tags=d.locator('details',has_text='Teaching methods and skills (optional)');tags.locator('summary').click();tags.get_by_text('Tick what you did first.').wait_for()
+ d.get_by_role('button',name='Check all',exact=True).click();assert tags.locator('.flow-tagrow').count()==3
+ d.get_by_role('button',name='Uncheck all').click();assert tags.locator('.flow-tagrow').count()==0 and 'Tick what you did first.' in tags.inner_text()
+ d.locator('.flow-check',has_text='Skipped game').locator('input').check()
+ row=tags.locator('.flow-tagrow',has_text='Skipped game');assert 'As you set for this activity before' in row.inner_text()
+ row.get_by_role('button',name='Change the tags · Skipped game').click()          # every tag cleared: back to what the curriculum fills in
+ for name in ['Role-play','Game-based Learning']:tags.get_by_label(name,exact=True).uncheck()
+ tags.locator('select[aria-label="Language used · Skipped game"]').select_option('')
+ assert 'Leave everything unticked' in tags.inner_text()
+ tags.get_by_role('button',name='Use these tags').click()
+ row=tags.locator('.flow-tagrow',has_text='Skipped game')
+ assert 'Play-based Learning' in row.inner_text() and 'Filled in' in row.inner_text() and 'Role-play' not in row.inner_text() and 'As you set' not in row.inner_text(),row.inner_text()
+ d.get_by_role('button',name='Complete without parent note').click()
+ assert p.evaluate("lessons.find(l=>l.id==='g3').workflow.actual[0].tags")=={'methods':[],'skills':[],'lang':'','reset':True}
+ d.get_by_role('button',name='Close',exact=True).click()
+ d=opened('g3');tags=d.locator('details',has_text='Teaching methods and skills (optional)');tags.locator('.flow-tagrow').first.wait_for()   # open by itself: it holds a choice
+ assert 'Filled in' in tags.locator('.flow-tagrow',has_text='Skipped game').inner_text()
+ d.get_by_role('button',name='Close',exact=True).click()
  st=p.evaluate("flowTagStats(lessons.filter(l=>l.sid==='tg'&&l.workflow),lessons)")
- assert (st['lessons'],st['acts'],st['byTeacher'])==(2,3,2) and st['methods']['roleplay']=={'acts':2,'lessons':2} and 'play' not in st['methods'] and st['lang']=={'en':2,'mixed':0,'ko':0,'none':1},st
+ assert (st['lessons'],st['acts'],st['byTeacher'])==(3,4,2) and st['methods']['roleplay']=={'acts':2,'lessons':2} and st['methods']['play']=={'acts':1,'lessons':1} and st['lang']=={'en':2,'mixed':0,'ko':0,'none':2},st
  hs=p.evaluate("flowHomeStats(lessons.filter(l=>l.sid==='tg'))")
- assert (hs['lessons'],hs['told'],hs['sum']['readAlone'],hs['sum']['readDays'],hs['n']['readDays'])==(2,1,3,0,1) and 'listenMin' not in hs['n'] and hs['by']['parent']==1,hs
+ assert (hs['lessons'],hs['told'],hs['sum']['readAlone'],hs['sum']['readDays'],hs['n']['readDays'])==(3,1,3,0,1) and 'listenMin' not in hs['n'] and hs['by']['parent']==1,hs
  rs=p.evaluate("flowRubricStats(lessons.filter(l=>l.sid==='tg'))")
- assert (rs['lessons'],rs['rated'])==(2,1) and rs['areas']['speaking']['latest']==2 and rs['areas']['vocabulary']['counts']==[1,0,0,0] and 'grammar' not in rs['areas'],rs
+ assert (rs['lessons'],rs['rated'])==(3,1) and rs['areas']['speaking']['latest']==2 and rs['areas']['vocabulary']['counts']==[1,0,0,0] and 'grammar' not in rs['areas'],rs
  cards=p.evaluate("""()=>{const m=['2026-12'],el=document.createElement('div');document.body.append(el);const out={};
   for(const [k,h] of [['ov',rpOverviewCard('tg',m)],['me',rpMethodsCard('tg',m)],['ho',rpHomeCard('tg',m,rpLearningTotals('tg',m).hw)],['ru',rpRubricCard('tg',m)],['all',rpMethodsCard('',m)]]){el.innerHTML=h;out[k]=el.innerText;}
   el.remove();return out;}""")
  assert not re.search('[가-힣]',''.join(cards.values())),'Korean text in the English report cards'
  assert 'Lessons held' in cards['ov'] and 'Learning since 2026-11-03' in cards['ov'] and 'Speaking A' in cards['ov'],cards['ov']
  assert 'Role-play' in cards['me'] and '2 activities · 2 lessons' in cards['me'] and 'never in minutes' in cards['me'] and 'Role-play' in cards['all'],cards['me']
- assert 'Books read alone' in cards['ho'] and 'Days they read' in cards['ho'] and 'Listening to English' not in cards['ho'] and '1 of 2 lessons' in cards['ho'] and 'not added up' in cards['ho'],cards['ho']
- assert 'Speaking' in cards['ru'] and '2 · With a little help' in cards['ru'] and 'Grammar' not in cards['ru'] and 'never counted as 0' in cards['ru'],cards['ru']
- assert p.evaluate("rpOverviewCard('',['2026-12'])+rpHomeCard('',['2026-12'],{})+rpRubricCard('',['2026-12'])")==''   # these three are per student
+ assert 'Books read alone' in cards['ho'] and 'Days they read' in cards['ho'] and 'Listening to English' not in cards['ho'] and '1 of 3 lessons' in cards['ho'] and 'not added up' in cards['ho'],cards['ho']
+ assert 'Speaking' in cards['ru'] and '2 · With a little help' in cards['ru'] and 'Grammar' not in cards['ru'] and 'never counted as 0' in cards['ru'] and '0 · 0 · 1 · 0' in cards['ru'],cards['ru']   # the spread shows on a phone too
+ assert p.evaluate("rpOverviewCard('',['2026-12'])+rpHomeCard('',['2026-12'],{})+rpRubricCard('',['2026-12'])+rpOverviewCard('deleted-elsewhere',['2026-12'])")==''   # per student; a student who is gone gives no card
  d=opened('g1')                                                                    # reopened: what was set is still there
  home=d.locator('details',has_text='English at home since the last lesson (optional)')
  assert home.evaluate('e=>e.open') and home.locator('input[aria-label="Books read alone"]').input_value()=='3' and home.locator('input[aria-label="Days they read"]').input_value()=='0' and home.locator('input[aria-label="Listening to English (min)"]').input_value()==''
  assert d.locator('select[aria-label="0 to 3 · Speaking"]').input_value()=='2' and d.locator('select[aria-label="0 to 3 · Grammar"]').input_value()==''
- tags=d.locator('details',has_text='Teaching methods and skills (optional)');tags.locator('summary').click()
+ tags=d.locator('details',has_text='Teaching methods and skills (optional)');assert tags.evaluate('e=>e.open')   # open by itself: the record holds tags the teacher set
  tags.locator('.flow-tagrow').first.wait_for()
  assert 'Set by you' in tags.locator('.flow-tagrow',has_text='Skipped game').inner_text()
  d.get_by_role('button',name='Close',exact=True).click()
- p.evaluate("""()=>{for(const id of ['g1','g2'])lessons.splice(lessons.findIndex(l=>l.id===id),1);students.splice(students.findIndex(s=>s.id==='tg'),1);saveKey('lessons');saveKey('students');}""")
+ p.evaluate("""()=>{for(const id of ['g1','g2','g3'])lessons.splice(lessons.findIndex(l=>l.id===id),1);students.splice(students.findIndex(s=>s.id==='tg'),1);saveKey('lessons');saveKey('students');}""")
  print('PASS method tags filled in, changed and reused; home learning (empty is not zero); 0–3 on the goal; none of it in the parent note; report cards',flush=True)
  p.reload();record=p.evaluate("JSON.parse(cloudJson(lessons.find(l=>l.id==='am')))")
  assert record['workflow']['assignment']['hash'] and 'data:image' not in json.dumps(record)

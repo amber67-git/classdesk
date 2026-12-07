@@ -1580,7 +1580,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 .rp-ov .cell-main,.rp-src .cell-main,.rp-rb .cell-main{white-space:normal}
 .rp-area.wide{grid-template-columns:minmax(120px,200px) 1fr minmax(0,auto)}
 @media(max-width:560px){.rp-area.wide{grid-template-columns:minmax(0,1fr) auto}.rp-area.wide .bar{grid-column:1/-1;grid-row:2}
-  .rp-rb{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 64px}.rp-rb>:nth-child(4){display:none}}
+  .rp-rb{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 64px}.rp-rb>:nth-child(4){grid-column:2/-1}}
 .rp-hw{display:grid;gap:8px;align-items:center;grid-template-columns:110px minmax(0,1fr) 120px}
 .rp-hwbar,.rp-mix{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--surf2)}
 .rp-hwbar span,.rp-mix span{display:block;height:100%}
@@ -4580,6 +4580,7 @@ const I18N={ko:{
   "Time by area":"영역별 시간","No lesson in this period has its times checked yet. In a lesson record, set the minutes and tick “These times are how the lesson went”.":"이 기간에는 시간을 확인한 수업이 아직 없습니다. 수업 기록에서 분을 정하고 “실제 수업이 이 시간대로 진행됨”에 표시하세요.","From {a} of {b} lessons held whose times were checked ({m} min). Each minute is counted once, on what was mainly done.":"진행한 수업 {b}회 중 시간을 확인한 {a}회 기준입니다({m}분). 1분은 주로 한 활동 하나에만 한 번 셉니다.","Estimated time: {m} min a week in all, set for {n} of {t} pieces.":"예상 시간: 주 합계 {m}분 (숙제 {t}건 중 {n}건에 정함).","Time families reported: {m} min for {n} pieces.":"가정에서 알려 준 시간: {n}건, {m}분.","No time reported by families.":"가정에서 알려 준 시간은 없습니다.","Spelling & Phonics":"철자·파닉스","Main Activity":"메인 활동","Play-based Learning":"놀이 기반 학습","School / Academy Homework":"학교·학원 숙제","Less · {x}":"줄이기 · {x}","More · {x}":"늘리기 · {x}","Show estimated homework times in parent notes":"학부모 안내문에 숙제 예상 시간 넣기","Time they said it took (min) · {x}":"걸렸다고 알려 준 시간(분) · {x}","min reported":"분 (알려 준 시간)","Who said it · {x}":"알려 준 사람 · {x}","Who said it":"알려 준 사람","Parent":"학부모","These times are how the lesson went":"실제 수업이 이 시간대로 진행됨","Defaults and areas":"기본값과 영역","Total: {a} / {b} min":"합계: {a} / {b}분","Total: {a} min":"합계: {a}분","{n} min over the lesson length":"수업 시간보다 {n}분 많음","{n} min not placed — kept as unknown":"{n}분 미배정 — ‘모름’으로 둠","Checked by you — counted as the time of this lesson.":"선생님이 확인함 — 이 수업의 실제 시간으로 집계됩니다.","No times yet. Add the minutes, or leave this part out.":"아직 시간이 없습니다. 분을 넣거나 비워 두세요.","Filled in from this student's default — a plan until you tick the box below.":"이 학생의 기본값을 불러왔습니다 — 아래 칸에 표시하기 전까지는 예정 시간입니다.","Filled in from the last lesson — a plan until you tick the box below.":"지난 수업의 시간을 불러왔습니다 — 아래 칸에 표시하기 전까지는 예정 시간입니다.","Not checked yet — a plan until you tick the box below.":"아직 확인 전 — 아래 칸에 표시하기 전까지는 예정 시간입니다.","min":"분","Add the minutes first, or untick “These times are how the lesson went”.":"먼저 분을 넣거나 “실제 수업이 이 시간대로 진행됨” 표시를 푸세요.","Load previous lesson":"지난 수업 불러오기","No earlier lesson of this student has times.":"이 학생의 이전 수업에는 시간 기록이 없습니다.","Reset to default":"기본값으로 되돌리기","No default is saved for this student yet.":"이 학생에게 저장된 기본값이 아직 없습니다.","Add a break":"휴식 추가","Add the minutes first.":"먼저 분을 넣으세요.","Default saved. It fills in the next lessons; lessons already recorded keep their own times.":"기본값을 저장했습니다. 다음 수업부터 불러오며, 이미 기록한 수업의 시간은 그대로입니다.","Save as student default":"학생 기본값으로 저장","Save as default for {day} lessons":"{day} 수업 기본값으로 저장","Changes here are for this lesson only until you save them as the default.":"여기서 바꾼 시간은 기본값으로 저장하기 전까지 이 수업에만 적용됩니다.","Save the areas for this student":"이 학생의 영역 저장","Areas saved for this student.":"이 학생의 영역을 저장했습니다.","Estimated: {w} min a week · about {d} min a day over 7 days":"예상: 주 {w}분 · 7일 기준 하루 약 {d}분","No estimated time yet.":"예상 시간이 아직 없습니다.","{n} without a time":"시간 없는 숙제 {n}건","Save as this student's usual homework times":"이 학생의 평소 숙제 시간으로 저장","Tick the homework and set its times first.":"먼저 숙제에 표시하고 시간을 정하세요.","Homework times saved. They fill in the next lessons; this week's changes alone are not kept as the default.":"숙제 시간을 저장했습니다. 다음 수업부터 불러옵니다. 이번 주에만 바꾼 값은 저장하지 않으면 기본값이 되지 않습니다.","Put the estimated times in the parent note":"학부모 안내문에 예상 시간 넣기","Times a week · {x}":"주당 횟수 · {x}","times a week":"회 / 주","Minutes each time · {x}":"1회 시간(분) · {x}","min each":"분 / 회","Amount":"분량","Unit · {x}":"단위 · {x}","unit":"단위","pages":"쪽","words":"단어","books":"권","chapters":"챕터","questions":"문제","sentences":"문장",
   "Set by you|tags":"직접 정함","Lesson hours":"수업 시간"," h|unit":"시간","Lessons held, of those due":"예정 수업 중 진행한 비율","Homework done, of what was checked":"확인한 숙제 중 해 온 비율","Homework checked":"숙제 확인 비율","Workbook units finished":"끝낸 워크북 단원","Overview":"한눈에 보기","What":"항목","This period":"이번 기간","Period before":"직전 기간","The whole record is shown, so there is no period before it to compare.":"전체 기록을 보고 있어서 비교할 직전 기간이 없습니다.","Compared with {a} to {b}.":"{a} ~ {b} 기간과 비교했습니다.","No lessons or homework in the period before ({a} to {b}).":"직전 기간({a} ~ {b})에는 수업이나 숙제 기록이 없습니다.","Lessons due = on the timetable, less cancelled. “—” means no data, not zero.":"예정 수업 = 시간표에 있는 수업에서 취소된 수업을 뺀 것입니다. “—”는 0이 아니라 자료가 없다는 뜻입니다.","Learning since {d}":"{d}부터 수업","Levels now: {l}":"현재 레벨: {l}","Teaching methods and activities":"교육 방법과 활동","No activities are ticked in the lesson records of this period.":"이 기간의 수업 기록에 체크된 활동이 없습니다.","{a} activities · {l} lessons":"활동 {a}개 · 수업 {l}회","No method could be filled in for these activities.":"이 활동들에는 자동으로 채울 수 있는 교육 방법이 없습니다.","Skills the activities worked on: {s}":"활동이 다룬 영역: {s}","Language used, where you recorded it: {s}. Not recorded: {n}.":"사용 언어(기록한 활동만): {s}. 기록 없음: {n}.","{a} activities in {l} lessons. Counted per activity, never in minutes — lesson time is under Time by area, so nothing is counted twice. {t} of them carry tags you set; the rest are filled in from the curriculum wording and can be changed in the lesson record.":"수업 {l}회의 활동 {a}개입니다. 분 단위가 아니라 활동 수로만 셉니다. 수업 시간은 ‘영역별 시간’에만 들어가므로 두 번 세지 않습니다. 이 중 {t}개는 직접 정한 태그이고, 나머지는 커리큘럼 문구로 자동 채운 것이라 수업 기록에서 바꿀 수 있습니다.","Told by the family or the student":"가정이나 학생이 알려 준 내용","Learning in lessons and at home":"수업과 가정에서의 학습","Where the number comes from":"숫자의 출처","{h} h in {n} lessons":"수업 {n}회 · {h}시간","Your lesson records":"선생님의 수업 기록","Homework, estimated":"숙제 예상 시간","{m} min a week":"주 {m}분","Your estimate, set for {n} pieces":"선생님이 정한 예상치 · 숙제 {n}개","No estimate set":"예상 시간을 정하지 않음","Homework, time reported":"숙제에 걸린 시간(전달받음)","Told for {n} pieces":"숙제 {n}개에 대해 전달받음","Not told":"전달받지 못함","{src} · in {n} lessons":"{src} · 수업 {n}회","Home learning was written down in {a} of {b} lessons with a record ({d} days covered). Told by a parent {p} · by the student {s} · checked by you {t} · not recorded {u}.":"기록이 있는 수업 {b}회 중 {a}회에 가정 학습을 적었습니다({d}일 분량). 학부모가 알려 줌 {p} · 학생이 알려 줌 {s} · 직접 확인 {t} · 기록 없음 {u}.","Nothing about English at home is written down in this period. In a lesson record, open “English at home since the last lesson”.":"이 기간에는 가정에서의 영어 학습이 적혀 있지 않습니다. 수업 기록에서 “지난 수업 이후 가정에서의 영어”를 열어 적을 수 있습니다.","An empty box is not counted as zero. These lines are different things — they are not added up as “English input time”.":"빈칸은 0으로 세지 않습니다. 각 줄은 서로 다른 종류라서 “영어 노출 시간”으로 합치지 않습니다.","Performance on lesson goals (0–3)":"수업 목표 수행 기준 (0–3)","No 0–3 scores in this period. In a lesson record, open “Performance on today's goal”. It is optional.":"이 기간에는 0–3 기록이 없습니다. 수업 기록에서 “오늘 목표 수행 기준”을 열어 적을 수 있습니다. 선택 사항입니다.","Area":"영역","Latest":"최근","Times seen":"관찰 횟수","0 · 1 · 2 · 3":"0 · 1 · 2 · 3","Also noticed: {s}":"함께 관찰한 모습: {s}","Scored in {a} of {b} lessons with a record. Your own classroom scale — not a standardized test, and apart from levels A–E. Areas you did not look at are left out, never counted as 0.":"기록이 있는 수업 {b}회 중 {a}회에 적었습니다. 선생님의 수업 내 기준이며 표준화 검사가 아니고, 레벨 A–E와는 별개입니다. 보지 않은 영역은 빠지며 0으로 세지 않습니다.","Direct Instruction":"직접 교수","Experiential Learning":"체험 학습","Inquiry-based Learning":"탐구 기반 학습","Story-based Learning":"스토리 기반 학습","Communicative Language Teaching":"의사소통 중심 교수","Role-play":"역할극","Project-based Learning":"프로젝트 기반 학습","Game-based Learning":"게임 기반 학습","Scaffolding":"스캐폴딩(단계적 도움)","Retrieval Practice":"인출 연습","Spaced Repetition":"간격 반복","Repeated Reading":"반복 읽기","Independent Practice":"혼자 연습","Guided Practice":"안내된 연습","Incidental Language Learning":"우연적 언어 학습","Mostly English":"주로 영어","English and Korean":"영어와 한국어","Mostly Korean":"주로 한국어","Books read alone":"혼자 읽은 책(권)","Books read with a parent":"부모와 함께 읽은 책(권)","Days they read":"책 읽은 날(일)","Listening to English (min)":"영어 듣기(분)","Speaking practice (times)":"말하기 연습(회)","Vocabulary review (times)":"단어 복습(회)","Workbook chapters done":"워크북 진행(챕터)","Other English — academy, play (min)":"그 밖의 영어 — 학원, 놀이(분)","Phonological Awareness":"음운 인식","Reading Fluency":"읽기 유창성","Reading Comprehension":"읽기 이해","Spelling":"철자","Storytelling":"이야기 말하기","Pragmatic Language":"상황에 맞는 언어 사용","0 · Not yet":"0 · 아직 어려움","1 · With a lot of help":"1 · 도움이 많이 필요","2 · With a little help":"2 · 도움이 조금 필요","3 · On their own":"3 · 혼자서 해냄","Not applicable":"해당 없음","Not observed":"관찰하지 않음","Worked independently":"혼자서 해냄","Waited for prompts":"힌트를 기다림","Corrected themselves":"스스로 고침","Remembered from an earlier lesson":"이전 수업 내용을 기억함","Used it in a new situation":"새로운 상황에 적용함","The same error came back":"같은 실수가 반복됨","Took up feedback":"피드백을 반영함","Started the task on their own":"과제를 스스로 시작함","Used a strategy":"전략을 사용함","Stayed engaged":"끝까지 참여함","English at home since the last lesson (optional)":"지난 수업 이후 가정에서의 영어 (선택)","Write only what you were told or saw. Leave a box empty when you do not know — empty is not zero.":"들었거나 직접 본 것만 적으세요. 모르면 비워 두세요. 빈칸은 0이 아닙니다.","Who told you":"누가 알려 줬나요","I checked it myself":"직접 확인함","Note on home learning (optional)":"가정 학습 메모 (선택)","Teaching methods and skills (optional)":"교육 방법과 영역 (선택)","Filled in from the curriculum. Change an activity only if it is wrong — what you set is used for the same activity in other lessons. Minutes are not counted here.":"커리큘럼에서 자동으로 채웁니다. 틀린 활동만 바꾸세요. 한 번 정하면 다른 수업의 같은 활동에도 쓰입니다. 여기서는 시간(분)을 세지 않습니다.","Tick what you did first.":"먼저 진행한 활동을 체크하세요.","No tags":"태그 없음","As you set for this activity before":"이 활동에 전에 정한 대로","Filled in":"자동으로 채움","Related skills":"관련 영역","Language used · {x}":"사용 언어 · {x}","Use these tags":"이 태그로 정하기","Change the tags · {x}":"태그 바꾸기 · {x}","Performance on today's goal — 0 to 3 (optional)":"오늘 목표 수행 기준 — 0~3 (선택)","Your own classroom scale for what you saw today — not a test, and apart from levels A–E. Leave an area on “Not observed” unless you looked at it: it is never counted as 0. It does not go into the parent note.":"오늘 본 모습에 대한 선생님의 수업 내 기준입니다. 시험이 아니고 레벨 A–E와는 별개입니다. 보지 않은 영역은 “관찰하지 않음”으로 두세요. 0으로 세지 않습니다. 학부모 노트에는 들어가지 않습니다.","Goal you looked at (optional)":"오늘 살펴본 목표 (선택)","0 to 3 · {x}":"0~3 · {x}","Also noticed today (optional)":"오늘 함께 관찰한 모습 (선택)",
   "This period is not over yet, so its totals can still grow; the rates compare fairly.":"이번 기간은 아직 끝나지 않아서 합계는 더 늘 수 있습니다. 비율은 그대로 비교할 수 있습니다.",
+  "Leave everything unticked to go back to what the curriculum fills in.":"모두 해제하면 커리큘럼에서 자동으로 채운 값으로 돌아갑니다.",
 }};
 /* i18n-dict-end */
 function pickLang(){
@@ -8636,7 +8637,8 @@ function rpOverviewData(sid,months){
 }
 function rpOverviewCard(sid,months){
   if(!sid)return "";
-  const e=escapeHTMLBasic,s=gs(sid),now=rpOverviewData(sid,months);
+  const e=escapeHTMLBasic,s=gs(sid);if(!s)return "";
+  const now=rpOverviewData(sid,months);
   const whole=!parseInt(document.getElementById("rp-range")?.value??"3",10);
   const was=whole?null:rpOverviewData(sid,rpPrevMonths(months)),cmp=was&&was.any?was:null;
   const rows=[["held",tx("Lessons held"),""],["hours",tx("Lesson hours"),tx(" h|unit")],["perWeek",tx("Hours a week"),tx(" h|unit")],["kept",tx("Lessons held, of those due"),"%"],
@@ -8699,7 +8701,7 @@ function rpTally(arr){
 }
 function rpEmpty(icon,msg){return `<div class="empty"><i class="ti ti-${icon}"></i><p>${msg}</p></div>`;}
 function rpLearningView(months){
-  const sid=document.getElementById("rp-lsid")?.value||"";
+  const picked=document.getElementById("rp-lsid")?.value||"",sid=picked&&gs(picked)?picked:"";   // a student deleted on another device is no longer picked
   const t=rpLearningTotals(sid||null,months);
   const who=sid?gs(sid):null;
   const opts=`<option value="">${tx("All students")}</option>`+students.filter(s=>!s.archived||s.id===sid)
@@ -20950,7 +20952,8 @@ const FLOW_TAG_RULES=[
 function flowTagsClean(t){
   const pick=(list,all)=>[...new Set((Array.isArray(list)?list:[]).filter(k=>all.includes(k)))].sort((a,b)=>all.indexOf(a)-all.indexOf(b));
   const out={methods:pick(t?.methods,FLOW_METHODS),skills:pick(t?.skills,FLOW_SKILLS),lang:FLOW_LANGS.includes(t?.lang)?t.lang:""};
-  return out.methods.length||out.skills.length||out.lang?out:null;
+  // reset: the teacher cleared every tag — the activity goes back to what the curriculum fills in, here and from then on.
+  return out.methods.length||out.skills.length||out.lang?out:t?.reset?{...out,reset:true}:null;
 }
 function flowAutoTags(item){
   const methods=[],skills=[],text=String(item?.text||"");
@@ -20963,19 +20966,23 @@ function flowAutoTags(item){
 }
 const flowTagKey=item=>String(item?.text||"").trim().toLowerCase().replace(/\s+/g," ");
 // What the teacher set for the same activity in any lesson (the latest wins): set once, used for every student.
+const flowTagAt=l=>String(l?.date||"")+" "+flowTime(l);
 function flowTagMemo(list){
-  const memo=new Map(),seen=new Map();
+  const memo=new Map();
   for(const l of list||[])for(const a of l.workflow?.actual||[]){
-    const t=flowTagsClean(a.tags),k=flowTagKey(a),at=String(l.date||"")+" "+flowTime(l);
-    if(t&&k&&at>=(seen.get(k)||"")){seen.set(k,at);memo.set(k,t);}
+    const tags=flowTagsClean(a.tags),k=flowTagKey(a);
+    if(tags&&k){if(!memo.has(k))memo.set(k,[]);memo.get(k).push({at:flowTagAt(l),tags});}
   }
+  for(const rows of memo.values())rows.sort((a,b)=>a.at.localeCompare(b.at));
   return memo;
 }
-function flowTagsFor(item,memo){
+// `at` = the lesson the activity belongs to (flowTagAt): only what was set in an EARLIER lesson applies, so
+// setting a tag in December does not rewrite November. The record's own tags always come first.
+function flowTagsFor(item,memo,at){
   const own=flowTagsClean(item?.tags);
-  if(own)return {...own,from:"teacher"};
-  const same=memo?.get(flowTagKey(item));
-  return same?{...same,from:"same"}:{...flowAutoTags(item),from:"auto"};
+  if(own)return own.reset?{...flowAutoTags(item),from:"auto"}:{...own,from:"teacher"};
+  const same=(memo?.get(flowTagKey(item))||[]).filter(r=>at===undefined||r.at<at).pop()?.tags;
+  return same&&!same.reset?{...same,from:"same"}:{...flowAutoTags(item),from:"auto"};
 }
 // Counted per activity and per lesson — never in minutes.
 function flowTagStats(list,all){
@@ -20984,7 +20991,7 @@ function flowTagStats(list,all){
     const acts=l.workflow?.actual||[];if(!acts.length)continue;
     out.lessons++;const inLesson=new Set();
     for(const a of acts){
-      const t=flowTagsFor(a,memo);out.acts++;
+      const t=flowTagsFor(a,memo,flowTagAt(l));out.acts++;
       if(t.methods.length||t.skills.length)out.tagged++;
       if(t.from!=="auto")out.byTeacher++;
       for(const m of t.methods){const row=out.methods[m]=out.methods[m]||{acts:0,lessons:0};row.acts++;if(!inLesson.has(m)){inLesson.add(m);row.lessons++;}}
@@ -21463,7 +21470,7 @@ function openFlowLesson(occ,afterSave=()=>{}) {
     if(!items.length){flowNode(tagList,"p",tx("Tick what you did first.")).className="u-hint";return;}
     for(const item of items){
       const row=flowNode(tagList,"div");row.className="flow-tagrow";
-      const own=tagOwn(item),t=flowTagsFor(own?{...item,tags:own}:item,tagMemo);
+      const own=tagOwn(item),t=flowTagsFor(own?{...item,tags:own}:item,tagMemo,flowTagAt(target));
       flowNode(row,"strong",item.text);
       flowNode(row,"p",[...t.methods.map(flowMethodName),...t.skills.map(flowAreaName),t.lang?flowLangName(t.lang):""].filter(Boolean).join(" · ")||tx("No tags")).className="flow-tag";
       flowNode(row,"p",t.from==="teacher"?tx("Set by you|tags"):t.from==="same"?tx("As you set for this activity before"):tx("Filled in")).className="flow-tag"+(t.from==="auto"?"":" flow-tag-auto");
@@ -21475,17 +21482,21 @@ function openFlowLesson(occ,afterSave=()=>{}) {
         const box2=flowNode(row,"div");box2.className="flow-areas";
         const ks=FLOW_SKILLS.map(k=>({k,input:flowCheck(box2,flowAreaName(k),t.skills.includes(k))}));
         const lang=flowSelect(row,tx("Language used · {x}",{x:item.text}),[["",tx("Not recorded")],...FLOW_LANGS.map(k=>[k,flowLangName(k)])],t.lang);
+        flowNode(row,"p",tx("Leave everything unticked to go back to what the curriculum fills in.")).className="u-hint";
         flowButton(row,tx("Use these tags"),()=>{
-          // Nothing left ticked puts the activity back on what the curriculum fills in.
-          tagEdits.set(activityKey(item),flowTagsClean({methods:ms.filter(x=>x.input.checked).map(x=>x.k),skills:ks.filter(x=>x.input.checked).map(x=>x.k),lang:lang.value}));
+          // Nothing left ticked puts the activity back on what the curriculum fills in — kept as the teacher's
+          // choice (reset), so an earlier setting for the same activity does not come back.
+          tagEdits.set(activityKey(item),flowTagsClean({methods:ms.filter(x=>x.input.checked).map(x=>x.k),skills:ks.filter(x=>x.input.checked).map(x=>x.k),lang:lang.value,reset:true}));
           renderTags();
         });
       });
       change.setAttribute("aria-label",tx("Change the tags · {x}",{x:item.text}));
     }
   }
+  tagBox.open=!!draft?.actual?.some(a=>flowTagsClean(a.tags));
   tagBox.addEventListener("toggle",()=>{if(tagBox.open)renderTags();});
   sec2.addEventListener("change",e=>{if(tagBox.open&&!tagBox.contains(e.target))renderTags();});   // ticking an activity while it is open
+  actTools.addEventListener("click",()=>{if(tagBox.open)renderTags();});   // Check all / Uncheck all
   // ── 3. Time by area (v214) ──
   const sec3=flowSection(d,"3. "+tx("Time by area"));
   const timeState=flowNode(sec3,"p");timeState.className="flow-tag";

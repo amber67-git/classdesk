@@ -200,6 +200,24 @@ test("method tags: filled in from the group and wording, the teacher's choice wi
   // The period list can be shorter than the record: what was set earlier still applies.
   assert.equal(JSON.parse(JSON.stringify(f.flowTagStats([list[1]],list))).methods.roleplay.acts,1);
   assert.equal(JSON.parse(JSON.stringify(f.flowTagStats([list[1]]))).methods.roleplay,undefined);
+  // What was set applies to later lessons only: an earlier lesson with the same activity keeps what was filled in.
+  const early={id:"0",sid:"a",date:"2026-11-24",time:"16:00",workflow:{actual:[act("Animal bingo game")]}};
+  const all=[early,...list],m2=f.flowTagMemo(all);
+  assert.equal(f.flowTagsFor(early.workflow.actual[0],m2,"2026-11-24 16:00").from,"auto");
+  assert.equal(f.flowTagsFor(act("Animal bingo game"),m2,"2026-12-01 16:00").from,"auto");     // not from its own lesson's slot either
+  assert.equal(f.flowTagsFor(act("Animal bingo game"),m2,"2026-12-02 16:00").from,"same");
+  const s2=JSON.parse(JSON.stringify(f.flowTagStats([early],all)));
+  assert.deepEqual([s2.methods.roleplay,s2.methods.game,s2.byTeacher],[undefined,{acts:1,lessons:1},0]);
+  // Every tag cleared: back to what the curriculum fills in, and an earlier setting does not come back.
+  const reset=JSON.parse(JSON.stringify(f.flowTagsClean({methods:[],skills:[],lang:"",reset:true})));
+  assert.deepEqual(reset,{methods:[],skills:[],lang:"",reset:true});
+  assert.equal(f.flowTagsClean({methods:[],skills:[],lang:""}),null);
+  const cleared={id:"4",sid:"a",date:"2026-12-05",time:"16:00",workflow:{actual:[act("Animal bingo game",reset)]}};
+  const m3=f.flowTagMemo([...all,cleared]);
+  const own=JSON.parse(JSON.stringify(f.flowTagsFor(cleared.workflow.actual[0],m3,"2026-12-05 16:00")));
+  assert.deepEqual([own.from,own.methods],["auto",["play","game"]]);
+  assert.equal(f.flowTagsFor(act("Animal bingo game"),m3,"2026-12-09 16:00").from,"auto");
+  assert.equal(f.flowTagsFor(act("Animal bingo game"),m3,"2026-12-03 16:00").from,"same");     // before it was cleared
 });
 test("home learning: an empty box is not stored and not counted, zero is; sources are kept apart",()=>{
   const f=fixture();
