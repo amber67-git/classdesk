@@ -290,3 +290,43 @@ test("words: given is met and never known; the next review follows what the stud
   list=[{sid:"a",date:"2026-12-01"},L("2026-12-02",[{w:"boat",r:"intro"}])];
   assert.deepEqual([hist(list).size,rec(list,"w:boat").checks.length,rec(list,"w:boat").met],[1,0,1]);
 });
+test("words: a word as long as Weekly print allows keeps one history; every result picked is kept",()=>{
+  const f=fixture();
+  const plain=x=>JSON.parse(JSON.stringify(x));
+  // Weekly print allows 100 characters. The check must land on the word that was given, not on a cut copy of it.
+  const long="a".repeat(40)+" "+"b".repeat(59);
+  assert.equal(long.length,100);
+  assert.equal(plain(f.flowWordsClean([{w:long,r:"own"}]))[0].w,long);
+  assert.equal(plain(f.flowWordSplit(long))[0],long);
+  const list=[{sid:"a",date:"2026-12-01",time:"16:00",workflow:{assignment:{words:[long]}}},{sid:"a",date:"2026-12-08",time:"16:00",workflow:{words:[{w:long,r:"own"}]}}];
+  const hist=f.flowWordHistory(list);
+  assert.equal(hist.size,1);
+  assert.deepEqual([hist.get("w:"+long).met,hist.get("w:"+long).checks.length,hist.get("w:"+long).stage],[2,1,1]);
+  // 150 results picked in one lesson (a 100-word list and the week's own words) are all stored.
+  const many=Array.from({length:150},(_,i)=>({w:"word"+i,r:"recog"}));
+  assert.equal(f.flowWordsClean(many).length,150);
+  // The record stops a NEW pick at the limit and keeps what is there; changing one already picked is always allowed.
+  assert.equal(f.flowWordRoom(499,false),true);
+  assert.equal(f.flowWordRoom(500,false),false);
+  assert.equal(f.flowWordRoom(500,true),true);
+  assert.equal(f.flowWordsClean(Array.from({length:520},(_,i)=>({w:"w"+i,r:"own"}))).length,500);
+});
+test("words: a later lesson on the same day is the next lesson; a word at the first step has no date to show",()=>{
+  const f=fixture();
+  const plain=x=>JSON.parse(JSON.stringify(x));
+  const L=(date,time,words)=>({sid:"a",date,time,workflow:{words}});
+  const hist=f.flowWordHistory([L("2026-12-01","10:00",[{w:"boat",r:"intro"},{w:"sink",r:"miss"}])]),boat=hist.get("w:boat");
+  assert.equal(boat.seenAt,"2026-12-01 10:00");
+  assert.equal(f.flowWordDue(boat,"2026-12-01","2026-12-01 10:00"),false);          // not in the lesson it was met in
+  assert.equal(f.flowWordDue(boat,"2026-12-01","2026-12-01 16:00"),true);           // the second lesson that day
+  assert.deepEqual(plain(f.flowWordsDue(hist,"2026-12-01","2026-12-01 16:00").map(r=>r.w)),["boat","sink"]);
+  assert.equal(f.flowWordDue(boat,"2026-12-01"),false);                              // a report has only the day
+  assert.equal(f.flowWordDue(boat,"2026-12-02"),true);
+  // Introduced or not recalled today: "at the next lesson", never a line with an empty date.
+  assert.deepEqual(plain(f.flowWordNext(boat,"2026-12-01")),{k:"lesson",d:""});
+  assert.deepEqual(plain(f.flowWordNext(hist.get("w:sink"),"2026-12-01")),{k:"lesson",d:""});
+  assert.deepEqual(plain(f.flowWordNext(boat,"2026-12-05")),{k:"lesson",d:""});
+  const later=f.flowWordHistory([L("2026-12-01","10:00",[{w:"boat",r:"intro"}]),L("2026-12-03","10:00",[{w:"boat",r:"own"}])]).get("w:boat");
+  assert.deepEqual(plain(f.flowWordNext(later,"2026-12-10")),{k:"from",d:"2026-12-17"});
+  assert.deepEqual(plain(f.flowWordNext(later,"2026-12-20")),{k:"since",d:"2026-12-17"});
+});

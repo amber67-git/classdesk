@@ -47,6 +47,20 @@ for (const m of html.matchAll(/<style>([\s\S]*?)<\/style>/g)) {
 }
 if (styleIdx) ok(`${styleIdx} <style> block(s) balanced`);
 
+// A var(--token) the app never defines paints nothing: the rule falls back to the inherited value and
+// nobody is told (v216: --muted is a token of the printed sheets, not of the app). The app's own
+// stylesheets are the <style> blocks outside any <script>; print documents built in a script carry
+// their own tokens. A token set from the markup (style="--n:…") counts as defined.
+{
+  const page = html.replace(/<script(?:\s[^>]*)?>[\s\S]*?<\/script>/g, "");
+  const css = [...page.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join("\n");
+  const defined = new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
+  for (const m of html.matchAll(/style="(--[\w-]+):/g)) defined.add(m[1]);
+  const missing = [...new Set([...css.matchAll(/var\(\s*(--[\w-]+)\s*\)/g)].map((m) => m[1]))].filter((t) => !defined.has(t));
+  if (missing.length) fail(`the app's CSS uses token(s) it does not define: ${missing.join(", ")}`);
+  else ok(`every var(--token) in the app's CSS is defined (${defined.size} tokens)`);
+}
+
 // The deploy is confirmed by reading this value back off the live site, so it has to be there.
 const ver = html.match(/APP_VERSION\s*=\s*"(v\d+)"/);
 if (!ver) fail('APP_VERSION="vNN" not found in index.html');

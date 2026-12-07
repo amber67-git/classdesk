@@ -412,6 +412,24 @@ with sync_playwright() as pw:
  card=p.evaluate("()=>{const el=document.createElement('div');document.body.append(el);el.innerHTML=rpWordsCard('wd',['2026-12']);const t=el.innerText;el.remove();return t;}")
  assert 'Words met 3 · patterns met 1 · checked at least once 3 · recalled without help in a later lesson 1 · not recalled at the last check 0' in card and 'At the next lesson' in card and 'not recalled 1×' in card and 'not known' in card,card
  assert not re.search('[가-힣]',card) and p.evaluate("rpWordsCard('',['2026-12'])")==''
+ # The card reads lessons up to the day in its heading: a record moved to a later date is not history yet. A word
+ # introduced today has no date for its next review — "At the next lesson", never "From" with nothing after it.
+ card=p.evaluate("""()=>{const day=td(),next=flowDayAdd(day,1),L=(id,date,w)=>({id,sid:'wd',date,time:'16:00',status:'unpaid',amt:0,dur:1,workflow:{state:'sent',words:[{w,r:w==='todayword'?'intro':'own'}]}});
+  lessons.push(L('wt',day,'todayword'),L('wf',next,'laterword'));
+  const el=document.createElement('div');document.body.append(el);el.innerHTML=rpWordsCard('wd',[next.slice(0,7)]);const t=el.innerText;el.remove();
+  for(const id of ['wt','wf'])lessons.splice(lessons.findIndex(l=>l.id===id),1);return t;}""")
+ assert 'todayword' in card and 'laterword' not in card,card
+ assert 'At the next lesson' in card and not re.search(r'From\s*($|\n)',card),card
+ # In the sheet, a week moved to another month takes that month's theme; it does not bring its own in. A month
+ # with no other weeks keeps what its new weeks bring. (The sheet writes a cell with csWrite.)
+ moved=p.evaluate("""()=>{const keep=JSON.stringify(curriculum);
+  curriculum.unshift({id:'m1',year:2027,month:'MAR',week:1,topic:'Seeds',theme:'Spring'});
+  curriculum.push({id:'m2',year:2027,month:'APR',week:2,topic:'Rain',theme:'Weather'},{id:'m3',year:2027,month:'MAY',week:1,topic:'Bugs',theme:'Outdoors'});
+  const row=id=>curriculum.find(c=>c.id===id);
+  csWrite(row('m1'),'month','APR');const a=[row('m1').theme,currMonthTheme(2027,'APR')];
+  csWrite(row('m3'),'month','JUN');const b=[row('m3').theme,currMonthTheme(2027,'JUN')];
+  curriculum.length=0;curriculum.push(...JSON.parse(keep));return [a,b];}""")
+ assert moved==[['Weather','Weather'],['Outdoors','Outdoors']],moved
  p.evaluate("""()=>{for(const id of ['w1','w2','w3'])lessons.splice(lessons.findIndex(l=>l.id===id),1);students.splice(students.findIndex(s=>s.id==='wd'),1);
   for(const c of curriculum)for(const k of ['theme','vocab','recur','patterns'])delete c[k];save();}""")
  print('PASS words and patterns: set on a curriculum week, results picked in the lesson, review by lesson date, not in the parent note; report card',flush=True)

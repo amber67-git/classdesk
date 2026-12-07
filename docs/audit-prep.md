@@ -53,8 +53,8 @@
 
 ## 6. 테스트 결과 (v216, 자동)
 
-- `node .github/scripts/validate.mjs`: 통과 — 스크립트 구문, 스타일 블록, 버전·Guide 일치, 한국어 사전 누락 없음, `sw.js`·manifest·신문 색인 검사.
-- `node --test .github/scripts/*.test.mjs`: 25개 통과 — 교재 목차·추천, 숙제 집계, 학부모 안내, 주차 계산, 영역별 시간, 숙제 시간, 활동 태그, 가정 학습, 수행 기준, 단어 복습 이력.
+- `node .github/scripts/validate.mjs`: 통과 — 스크립트 구문, 스타일 블록, 정의되지 않은 CSS 토큰, 버전·Guide 일치, 한국어 사전 누락 없음, `sw.js`·manifest·신문 색인 검사.
+- `node --test .github/scripts/*.test.mjs`: 27개 통과 — 교재 목차·추천, 숙제 집계, 학부모 안내, 주차 계산, 영역별 시간, 숙제 시간, 활동 태그, 가정 학습, 수행 기준, 단어 복습 이력.
 - `python .github/scripts/lesson-workflow-ui.py`: 14개 시나리오 통과 — 휴대폰(390px)과 데스크톱 브라우저에서 수업 기록 전 과정, 동기화 적용, 백업 왕복, 시간표 변경, 레벨 창.
 - 같은 세 가지가 PR마다 GitHub Actions(Validate)에서 돈다.
 - 자동 테스트가 없는 영역: 수업료·입금, 레벨 테스트 진행 화면, 리포트의 사업 탭, 실제 Firestore 동기화(테스트는 동기화 적용 함수만 호출), 인쇄 결과물의 모양.

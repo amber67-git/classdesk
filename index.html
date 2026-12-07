@@ -842,7 +842,7 @@ button.lt-skill:hover{border-color:var(--bdr2)}
 .lvm-c{position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:2px;min-width:46px;padding:5px 6px;border:1px solid transparent;border-radius:8px;background:none;cursor:pointer;font-family:var(--font);color:var(--txt)}
 .lvm-c:hover{background:var(--surf2)}.lvm-c.man{background:var(--amb-l);border-color:var(--amb-t)}.lvm-c.pend{box-shadow:0 0 0 2px var(--grn)}
 .lvm-c small{font-size:var(--fs-xs);color:var(--txt3);white-space:nowrap}
-.lvm-flag{position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:50%;background:var(--red-t);color:var(--white);font-size:11px;font-weight:700;font-style:normal;line-height:16px;text-align:center}
+.lvm-flag{position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:50%;background:var(--red-t);color:var(--surf);font-size:11px;font-weight:700;font-style:normal;line-height:16px;text-align:center}
 .lt-lv.lvm-lv{width:auto;min-width:26px;height:26px;padding:0 6px;font-size:13px;border-radius:7px}.lt-lv.lvm-lv.none{background:var(--surf2);color:var(--txt3)}
 .lvm-c[data-l=A] .lvm-lv,.lvm-pb[data-lv=A]{background:var(--cyn-l);color:var(--cyn-t)}.lvm-c[data-l=B] .lvm-lv,.lvm-pb[data-lv=B]{background:var(--pri-l);color:var(--pri-t)}
 .lvm-c[data-l=C] .lvm-lv,.lvm-pb[data-lv=C]{background:var(--blu-l);color:var(--blu-t)}.lvm-c[data-l=D] .lvm-lv,.lvm-pb[data-lv=D]{background:var(--ind-l);color:var(--ind-t)}
@@ -1584,7 +1584,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 .rp-area.wide{grid-template-columns:minmax(120px,200px) 1fr minmax(0,auto)}
 @media(max-width:560px){.rp-area.wide{grid-template-columns:minmax(0,1fr) auto}.rp-area.wide .bar{grid-column:1/-1;grid-row:2}
   .rp-rb{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 64px}.rp-rb>:nth-child(4){grid-column:2/-1}
-  .grid-head.rp-wd{display:none}.rp-wd{grid-template-columns:1fr;gap:2px;padding:8px 0}.rp-wd>[data-l]::before{content:attr(data-l) ": ";color:var(--muted);font-size:11px}}
+  .grid-head.rp-wd{display:none}.rp-wd{grid-template-columns:1fr;gap:2px;padding:8px 0}.rp-wd>[data-l]::before{content:attr(data-l) ": ";color:var(--txt3);font-size:11px}}
 .rp-hw{display:grid;gap:8px;align-items:center;grid-template-columns:110px minmax(0,1fr) 120px}
 .rp-hwbar,.rp-mix{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--surf2)}
 .rp-hwbar span,.rp-mix span{display:block;height:100%}
@@ -1788,7 +1788,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 .flow-dialog .flow-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 16px;margin:6px 0}
 .flow-dialog .flow-grid>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;font-size:var(--fs-sm)}
 .flow-dialog .flow-grid input{width:84px;height:34px;text-align:right}.flow-dialog .flow-grid select{width:auto;max-width:170px;height:34px}
-.flow-dialog .flow-sub{font-size:12px;font-weight:600;color:var(--txt2);margin:10px 0 2px}.flow-dialog .flow-grid small{display:block;color:var(--muted);font-size:11px;font-weight:400}
+.flow-dialog .flow-sub{font-size:12px;font-weight:600;color:var(--txt2);margin:10px 0 2px}.flow-dialog .flow-grid small{display:block;color:var(--txt3);font-size:11px;font-weight:400}
 .flow-dialog .flow-tagrow{padding:8px 0;border-top:1px solid var(--bdr)}.flow-dialog .flow-tagrow:first-child{border-top:0}.flow-dialog .flow-tagrow .btn{margin-top:4px}
 .flow-dialog .flow-areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0 12px}
 .flow-dialog .flow-sec details{margin:8px 0 0}.flow-dialog .flow-sec details>summary{cursor:pointer;font-size:var(--fs-sm);color:var(--txt2)}
@@ -4600,6 +4600,7 @@ const I18N={ko:{
   "This period is not over yet, so its totals can still grow; the rates compare fairly.":"이번 기간은 아직 끝나지 않아서 합계는 더 늘 수 있습니다. 비율은 그대로 비교할 수 있습니다.",
   "Leave everything unticked to go back to what the curriculum fills in.":"모두 해제하면 커리큘럼에서 자동으로 채운 값으로 돌아갑니다.",
   "Words and patterns — review history":"단어와 표현 — 복습 이력","up to {d}":"{d}까지","No words yet. Words given with Weekly print, and words you check in a lesson record under “Words and patterns”, are listed here.":"아직 단어가 없습니다. 주간 인쇄로 배부한 단어와, 수업 기록의 “단어와 표현”에서 확인한 단어가 여기에 나옵니다.","Due since {d}":"{d}부터 복습할 때","At the next lesson":"다음 수업에","From {d}":"{d} 이후","pattern":"표현","First met":"처음 만난 날","Lessons met":"만난 수업 수","Last check":"최근 확인","not recalled {n}×":"기억 못 함 {n}회","Next review":"다음 복습","Words met {w} · patterns met {p} · checked at least once {c} · recalled without help in a later lesson {l} · not recalled at the last check {m} · due now {d}":"만난 단어 {w} · 만난 표현 {p} · 한 번 이상 확인 {c} · 이후 수업에서 도움 없이 기억 {l} · 최근 확인에서 기억 못 함 {m} · 지금 복습할 것 {d}","Word or pattern":"단어·표현","Show {n} more":"{n}개 더 보기","A word that was given or introduced is “met”, not known. The next review moves out (2 weeks, a month, 3 months) only after a recall without help in a later lesson, and comes back to the next lesson when a word is not recalled. Dates are the earliest day; the review happens at the first lesson on or after it.":"배부했거나 소개한 단어는 “만난” 단어일 뿐, 아는 단어로 세지 않습니다. 다음 복습 간격은 이후 수업에서 도움 없이 기억했을 때만 늘어나고(2주, 한 달, 3개월), 기억하지 못하면 다음 수업으로 돌아옵니다. 날짜는 가장 이른 날이며, 실제 복습은 그날이나 그 뒤 첫 수업에서 합니다.","Monthly theme":"월간 대주제","Target words":"목표 단어","Words to meet again":"다시 만날 단어","Speaking patterns":"말하기 표현","Introduced today":"오늘 소개함","Recognised it":"보고(듣고) 알아봄","Recalled with help":"도움을 받아 기억함","Recalled on their own":"혼자 기억함","Used it in a sentence":"문장에서 사용함","Did not recall":"기억하지 못함","Words and patterns — new and review (optional)":"단어와 표현 — 새 단어와 복습 (선택)","Pick a result only for what you checked today. A word that was given or introduced is not counted as known.":"오늘 확인한 것만 결과를 고르세요. 배부했거나 소개한 단어는 아는 단어로 세지 않습니다.","Other words checked today · comma between":"오늘 확인한 다른 단어 · 쉼표로 구분","Add to the list":"목록에 추가","last checked {d} · {r}":"최근 확인 {d} · {r}","met in {n} lessons, not checked yet":"수업 {n}회에서 만남, 아직 확인 안 함","Monthly theme: {t}":"월간 대주제: {t}","No words are set for this week and nothing is due for review. Add the week's words in Curriculum, or type the words you checked below.":"이번 주에 정한 단어가 없고 복습할 단어도 없습니다. 커리큘럼에서 이번 주 단어를 넣거나, 아래에 확인한 단어를 적으세요.","This week's words":"이번 주 단어","Words to meet again this week":"이번 주에 다시 만날 단어","Due for review from earlier lessons":"이전 수업에서 넘어온 복습 단어","Speaking patterns to recycle":"반복해서 쓸 말하기 표현","Other words checked today":"오늘 확인한 다른 단어","Result · {x}":"결과 · {x}","Words and patterns to recycle (optional)":"반복할 단어와 표현 (선택)","Only what fits this week naturally. The lesson record lists them, and brings back earlier words when they are due.":"이번 주에 자연스럽게 어울리는 것만 넣으세요. 수업 기록에 목록으로 나오고, 이전 단어는 복습할 때가 되면 다시 나옵니다.","Monthly theme — the same for every week of this month":"월간 대주제 — 이 달의 모든 주에 같이 적용","Target words of this week · comma between":"이번 주 목표 단어 · 쉼표로 구분","Words from earlier weeks to meet again · comma between":"이전 주에서 다시 만날 단어 · 쉼표로 구분","Speaking patterns to recycle · one a line":"반복해서 쓸 말하기 표현 · 한 줄에 하나",
+  "A lesson record keeps up to {n} word results. This one was not added.":"수업 기록 하나에는 단어 결과를 {n}개까지 저장합니다. 방금 고른 것은 추가되지 않았습니다.",
 }};
 /* i18n-dict-end */
 function pickLang(){
@@ -8727,15 +8728,16 @@ function rpRubricCard(sid,months){
     `<p class="u-hint" style="margin:6px 0 0">${e(tx("Scored in {a} of {b} lessons with a record. Your own classroom scale — not a standardized test, and apart from levels A–E. Areas you did not look at are left out, never counted as 0.",{a:st.rated,b:st.lessons}))}</p></div></div>`;
 }
 // v216 — words and speaking patterns: what was met, what was checked, what is due. Read from every lesson of
-// the student up to the end of the period (a review history has no meaning cut to one month).
+// the student up to the end of the period, or today when the period is still running (a review history
+// has no meaning cut to one month).
 function rpWordsCard(sid,months){
   if(!sid)return "";
   const e=escapeHTMLBasic,{to}=rpRange(months),day=to<td()?to:td();
-  const map=flowWordHistory(lessons.filter(l=>l.sid===sid&&l.date<=to&&!["cancelled","cancelpaid","deleted"].includes(l.status))),st=flowWordStats(map,day);
+  const map=flowWordHistory(lessons.filter(l=>l.sid===sid&&l.date<=day&&!["cancelled","cancelpaid","deleted"].includes(l.status))),st=flowWordStats(map,day);   // the same day as the heading: a record moved to a later date is not history yet
   const head=`<div class="card"><div class="ch"><div class="ct"><i class="ti ti-repeat"></i>${e(tx("Words and patterns — review history"))}</div><span class="cell-muted2">${e(tx("up to {d}",{d:day}))}</span></div><div class="cb p">`;
   if(!map.size)return head+`<p class="u-hint" style="margin:0">${e(tx("No words yet. Words given with Weekly print, and words you check in a lesson record under “Words and patterns”, are listed here."))}</p></div></div>`;
   const rows=[...map.values()].sort((a,b)=>(flowWordDue(b,day)-flowWordDue(a,day))||(a.next||a.seen).localeCompare(b.next||b.seen)||a.w.localeCompare(b.w));
-  const next=r=>flowWordDue(r,day)?(r.stage?tx("Due since {d}",{d:r.next}):tx("At the next lesson")):tx("From {d}",{d:r.next});
+  const next=r=>{const n=flowWordNext(r,day);return n.k==="since"?tx("Due since {d}",{d:n.d}):n.k==="from"?tx("From {d}",{d:n.d}):tx("At the next lesson");};
   const line=r=>`<div class="grid-row rp-wd"><div class="cell-main">${e(r.w)}${r.kind==="pattern"?` <span class="cell-muted2">${e(tx("pattern"))}</span>`:""}</div><div class="cell-muted2" data-l="${escapeAttr(tx("First met"))}">${e(r.first)}${r.topic?" · "+e(r.topic):""}</div><div class="tm" data-l="${escapeAttr(tx("Lessons met"))}">${r.met}</div>`+
     `<div data-l="${escapeAttr(tx("Last check"))}">${r.last?e(r.last+" · "+flowWordResult(r.lastR)):`<span class="cell-muted2">${e(tx("Not checked"))}</span>`}${r.misses?` <span class="cell-muted2">${e(tx("not recalled {n}×",{n:r.misses}))}</span>`:""}</div><div class="cell-muted2" data-l="${escapeAttr(tx("Next review"))}">${e(next(r))}</div></div>`;
   const shown=rows.slice(0,20),rest=rows.slice(20);
@@ -15549,7 +15551,19 @@ function csWrite(rec,col,val){
     }
   }
   rows.forEach(x=>{x[col]=out;});
+  if(col==="month")currThemeMoved(rows);
   return true;
+}
+// v216: the monthly theme belongs to the month. Weeks moved to another month in the sheet take the theme
+// that month already has (as the editor does) — a week must not carry its old month's theme in and, by
+// its place in the list, show it on the other weeks. A month with no other weeks keeps what they bring.
+function currThemeMoved(rows){
+  const moved=new Set(rows),theme=x=>String(x.theme||"").trim();
+  for(const x of rows){
+    const there=curriculum.filter(y=>!moved.has(y)&&y.year==x.year&&y.month===x.month);
+    const t=there.length?theme(there.find(theme)||{}):theme(rows.find(y=>y.year==x.year&&y.month===x.month&&theme(y))||{});
+    if(t)x.theme=t;else delete x.theme;
+  }
 }
 function csSave(){
   if(CS.wkNote){showToast(CS.wkNote);CS.wkNote=null;}
@@ -21119,14 +21133,18 @@ function flowRubricStats(list){
 // v216 — words and speaking patterns over time. A curriculum week can name its target words, the words to
 // meet again and the speaking patterns to recycle (all optional). What a student did with a word is written
 // only when the teacher picks a result; a word that was given or introduced is met, never "known".
+// Every result picked is kept: the lesson record stops a new pick at FLOW_WORD_MAX and says so, it never
+// drops one on saving.
+function flowWordRoom(size,has){return has||size<FLOW_WORD_MAX;}
 const FLOW_WORD_RESULTS=["intro","recog","help","own","use","miss"];
 const flowWordResult=k=>({intro:tx("Introduced today"),recog:tx("Recognised it"),help:tx("Recalled with help"),own:tx("Recalled on their own"),use:tx("Used it in a sentence"),miss:tx("Did not recall")})[k]||tx("Not checked");
+const FLOW_WORD_LEN=100,FLOW_WORD_MAX=500;   // one word or pattern: as long as Weekly print allows · results in one lesson
 const flowWordKey=w=>String(w||"").trim().toLowerCase().replace(/\s+/g," ").replace(/[.,!?;:]+$/,"");
 // Words: one a line or comma. Patterns: one a line (a pattern may hold a comma: "I think …, because …").
 function flowWordSplit(text,lines){
   const out=[],seen=new Set();
   for(const raw of String(text||"").split(lines?/[\n;]+/:/[\n,;]+/)){
-    const w=raw.trim().replace(/\s+/g," ").slice(0,80),k=flowWordKey(w);
+    const w=raw.trim().replace(/\s+/g," ").slice(0,FLOW_WORD_LEN),k=flowWordKey(w);
     if(k&&!seen.has(k)){seen.add(k);out.push(w);}
   }
   return out.slice(0,60);
@@ -21136,11 +21154,11 @@ const flowWordId=(w,pattern)=>(pattern?"p:":"w:")+flowWordKey(w);
 function flowWordsClean(list){
   const out=[],seen=new Set();
   for(const x of Array.isArray(list)?list:[]){
-    const w=String(x?.w||"").trim().replace(/\s+/g," ").slice(0,80),pattern=x?.k==="pattern",id=flowWordId(w,pattern);
+    const w=String(x?.w||"").trim().replace(/\s+/g," ").slice(0,FLOW_WORD_LEN),pattern=x?.k==="pattern",id=flowWordId(w,pattern);
     if(!flowWordKey(w)||!FLOW_WORD_RESULTS.includes(x?.r)||seen.has(id))continue;
     seen.add(id);out.push({w,r:x.r,...(pattern?{k:"pattern"}:{})});
   }
-  return out.slice(0,80);
+  return out.slice(0,FLOW_WORD_MAX);
 }
 // Days to the next review by stage. Stage 0 = at the next lesson; a word moves up a stage only when it is
 // recalled without help (or used) in a LATER lesson than the one it was first met in, stays where it is on a
@@ -21155,8 +21173,8 @@ function flowWordHistory(list){
     const meet=(w,pattern,r)=>{
       if(!flowWordKey(w))return;
       const key=flowWordId(w,pattern);let rec=map.get(key);
-      if(!rec)map.set(key,rec={key,w:String(w).trim(),kind:pattern?"pattern":"word",first:l.date,firstAt:at,week:l.workflow.week||"",topic:l.workflow.topic||"",met:0,checks:[],seen:"",last:"",lastR:"",misses:0,stage:0,later:0,next:""});
-      if(!inLesson.has(key)){inLesson.add(key);rec.met++;rec.seen=l.date;}
+      if(!rec)map.set(key,rec={key,w:String(w).trim(),kind:pattern?"pattern":"word",first:l.date,firstAt:at,week:l.workflow.week||"",topic:l.workflow.topic||"",met:0,checks:[],seen:"",seenAt:"",last:"",lastR:"",misses:0,stage:0,later:0,next:""});
+      if(!inLesson.has(key)){inLesson.add(key);rec.met++;rec.seen=l.date;rec.seenAt=at;}
       if(!r||r==="intro")return;                       // given or introduced: met, not checked
       const delayed=at>rec.firstAt;                      // false = checked in the lesson it was first met (immediate recall)
       rec.checks.push({date:l.date,r,delayed});rec.last=l.date;rec.lastR=r;
@@ -21171,8 +21189,14 @@ function flowWordHistory(list){
 }
 // Due at a lesson on `date`: stage 0 = any lesson after the one it was last met in (so a student with two
 // lessons a week meets it sooner than one with a single lesson); later stages = on or after the date.
-function flowWordDue(rec,date){return rec.stage?date>=rec.next:date>rec.seen;}
-function flowWordsDue(map,date){return [...map.values()].filter(r=>flowWordDue(r,date)).sort((a,b)=>(a.next||a.seen).localeCompare(b.next||b.seen)||a.w.localeCompare(b.w));}
+// `at` is the lesson's date and time (flowTagAt): with it, a second lesson on the same day, later than the
+// one the word was met in, counts as the next lesson. A report has only a day, so there a word met that
+// day is due from the day after.
+function flowWordDue(rec,date,at){return rec.stage?date>=rec.next:at?at>rec.seenAt:date>rec.seen;}
+// What a report says about the next review. Stage 0 has no date — it is "at the next lesson" whether or
+// not that lesson has come (a word introduced today is not due today, and has no date to show either).
+function flowWordNext(rec,date){return !rec.stage?{k:"lesson",d:""}:flowWordDue(rec,date)?{k:"since",d:rec.next}:{k:"from",d:rec.next};}
+function flowWordsDue(map,date,at){return [...map.values()].filter(r=>flowWordDue(r,date,at)).sort((a,b)=>(a.next||a.seen).localeCompare(b.next||b.seen)||a.w.localeCompare(b.w));}
 function flowWordStats(map,date){
   const out={words:0,patterns:0,checked:0,later:0,missed:0,due:0};
   for(const r of map.values()){
@@ -21621,7 +21645,8 @@ function openFlowLesson(occ,afterSave=()=>{}) {
   const wordBox=flowNode(sec2,"details");wordBox.className="flow-more";
   flowNode(wordBox,"summary",tx("Words and patterns — new and review (optional)"));
   flowNode(wordBox,"p",tx("Pick a result only for what you checked today. A word that was given or introduced is not counted as known.")).className="u-hint";
-  const wordList=flowNode(wordBox,"div"),wordHist=flowWordHistory(flowHistory(target));
+  const wordList=flowNode(wordBox,"div"),wordFull=flowNode(wordBox,"p"),wordHist=flowWordHistory(flowHistory(target));
+  wordFull.className="u-hint";wordFull.setAttribute("role","status");wordFull.hidden=true;
   const wordPicks=new Map(flowWordsClean(draft?.words).map(x=>[flowWordId(x.w,x.k==="pattern"),x])),wordExtra=[];
   const wordAdd=flowField(wordBox,tx("Other words checked today · comma between"),"input","");
   flowButton(wordBox,tx("Add to the list"),()=>{wordExtra.push(...flowWordSplit(wordAdd.value));wordAdd.value="";renderWords();});
@@ -21636,7 +21661,7 @@ function openFlowLesson(occ,afterSave=()=>{}) {
     for(const w of [...wk.target,...(assignment?.words||[])])add("week",w,false);
     for(const w of wk.recur)add("recur",w,false);
     for(const w of wk.patterns)add("pattern",w,true);
-    for(const r of flowWordsDue(wordHist,target.date).slice(0,12))add(r.kind==="pattern"?"pattern":"due",r.w,r.kind==="pattern");
+    for(const r of flowWordsDue(wordHist,target.date,flowTagAt(target)).slice(0,12))add(r.kind==="pattern"?"pattern":"due",r.w,r.kind==="pattern");
     for(const x of wordPicks.values())add("other",x.w,x.k==="pattern");
     for(const w of wordExtra)add("other",w,false);
     if(wk.theme)flowNode(wordList,"p",tx("Monthly theme: {t}",{t:wk.theme})).className="u-hint";
@@ -21651,7 +21676,11 @@ function openFlowLesson(occ,afterSave=()=>{}) {
         const sel=flowNode(row,"select");sel.setAttribute("aria-label",tx("Result · {x}",{x:r.w}));
         for(const [v,t] of [["",tx("Not checked")],...FLOW_WORD_RESULTS.map(k=>[k,flowWordResult(k)])]){const o=flowNode(sel,"option",t);o.value=v;}
         sel.value=wordPicks.get(r.key)?.r||"";
-        sel.onchange=()=>{if(sel.value)wordPicks.set(r.key,{w:r.w,r:sel.value,...(r.pattern?{k:"pattern"}:{})});else wordPicks.delete(r.key);};
+        sel.onchange=()=>{
+          if(sel.value&&!flowWordRoom(wordPicks.size,wordPicks.has(r.key))){sel.value="";wordFull.textContent=tx("A lesson record keeps up to {n} word results. This one was not added.",{n:FLOW_WORD_MAX});wordFull.hidden=false;return;}
+          wordFull.hidden=true;
+          if(sel.value)wordPicks.set(r.key,{w:r.w,r:sel.value,...(r.pattern?{k:"pattern"}:{})});else wordPicks.delete(r.key);
+        };
       }
     }
   }
