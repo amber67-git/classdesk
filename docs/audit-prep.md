@@ -1,10 +1,10 @@
-# 독립 제품 감사 준비 자료 (v214 기준)
+# 독립 제품 감사 준비 자료 (v215 기준)
 
 배포 뒤에 진행할 독립 전체 제품 감사를 위한 정리다. 감사자가 저장소만 보고도 현재 상태를 파악할 수 있게, 확인된 사실만 적었다. 실제 학생 정보는 이 저장소에 없으며 테스트는 가상 학생으로 한다.
 
 ## 1. 배포 버전과 구성
 
-- 배포 버전: **v214** (`index.html`의 `APP_VERSION`, 사이드바 아래와 Guide 끝에 표시).
+- 배포 버전: **v215** (`index.html`의 `APP_VERSION`, 사이드바 아래와 Guide 끝에 표시).
 - 배포: GitHub Pages가 `main` 브랜치의 파일을 그대로 서비스한다. 빌드 단계가 없다.
 - 구성: 단일 파일 PWA `index.html`(약 2MB, HTML·CSS·JS 포함), `sw.js`, `manifest.webmanifest`, `icons/`, `news/articles.json`(신문 색인), `plans/`(연간 커리큘럼 CSV), `vendor/`(Anthropic SDK).
 - 변경 절차: 기능 브랜치 → PR → 자동 검사(Validate) → CodeRabbit 리뷰 → squash 병합 → Pages 배포. `main`에 직접 푸시하지 않는다.
@@ -16,10 +16,10 @@
 |---|---|
 | Dashboard | 오늘 수업, 할 일, 요약 수치 |
 | Students | 학생 정보, 학습 프로필(목표·숙제·교재·안내 언어), 레벨 |
-| Classes (sessions) | 시간표와 수업 편집, 수업노트 보관함, **수업 기록**(커리큘럼 주 → 지난 숙제 → 활동 → 영역별 시간 → 교재 진도 → 숙제 → 메모 → 학부모 안내) |
+| Classes (sessions) | 시간표와 수업 편집, 수업노트 보관함, **수업 기록**(커리큘럼 주 → 지난 숙제[+가정 학습] → 활동[+교육 방법 태그] → 영역별 시간 → 교재 진도 → 숙제 → 메모[+0–3 수행 기준] → 학부모 안내) |
 | Reading | 책 읽기 확인, 읽기 기록 |
 | Payments | 수업료, 입금, 미납 |
-| Reports | 학생·학습·사업·캘린더 기록 탭. 학습 탭: 읽은 책, 숙제 완료율·확인률, 수업 시간(진행·기록 없음·취소), 영역별 시간, 교재 |
+| Reports | 학생·학습·사업·캘린더 기록 탭. 학습 탭: 한눈에 보기(직전 기간 비교), 읽은 책, 숙제 완료율·확인률, 수업 시간(진행·기록 없음·취소), 영역별 시간, 수업과 가정에서의 학습, 교육 방법과 활동, 수업 목표 수행 기준, 교재 |
 | Level test | 레벨 테스트 진행·결과, 레벨 관리 표, 테스트 책 목록 |
 | Curriculum | 주간 커리큘럼 표, 이번 주 카드, 주간 인쇄(Weekly print), 신문 기사 연결 |
 | Workbooks / Books | 교재와 목차, 도서관(AR 레벨, 확인한 줄거리) |
@@ -30,7 +30,7 @@
 
 - 저장 위치: 브라우저 localStorage의 `mc_*` 키(students, lessons, homework, assessments, curriculum, books, booklib, materials, income, todos, settings 등). 로그인하면 같은 내용이 Firestore에 행 단위로 동기화된다. 주간 인쇄 팩(이미지)은 기기별 IndexedDB에만 있다. 파일은 로그인했을 때 Firebase Cloud Storage의 `users/{uid}/…`에 올리고 주소만 기록에 둔다: 표지 이미지, 답 PDF, 레벨테스트의 학생 녹음과 사진(쓴 글·그림).
 - 수업: `lessons[]` — `sid, date, time, dur(시간), status, cancelWhy, workflow(확정 기록), workflowPlan(임시 저장)`.
-- 수업 기록 `workflow`: `week, weekAuto, weekLog, topic, actual, planned, homework, hwPlan, checks, progress, time, observation, next, draft, state, noteLang, sentText`. 필드 설명은 `docs/lesson-workflow.md`의 v213·v214 표.
+- 수업 기록 `workflow`: `week, weekAuto, weekLog, topic, actual(활동, 교사가 바꾼 태그 `tags` 포함), planned, homework, hwPlan, checks, progress, time, home(가정 학습), rubric(0–3 수행 기준), observation, next, draft, state, noteLang, sentText`. 필드 설명은 `docs/lesson-workflow.md`의 v213·v214·v215 표.
 - 학생: `students[]` — `learningProfile`(목표, 평소 숙제, 교재, 안내 언어), `timePlan`(시간·숙제 시간 기본값), `lv`(영역별 A–E 레벨), `bookChecks`.
 - 지표 정의: 숙제 완료율 = 완료 ÷ 확인, 확인률 = 확인 ÷ 배부 대상(면제·취소 제외), 수업 시간 = 기록이 있는 수업의 길이, 영역별 시간 = 교사가 확인한 수업의 분. 정의와 예시는 `docs/lesson-workflow.md`.
 - 원칙: 확인하지 않은 값은 0이 아니라 "모름/—"으로 둔다. 예정 값과 확인한 값, 예상 시간과 알려 준 시간을 섞지 않는다.
@@ -41,17 +41,19 @@
 - 문구: 교사 화면의 `tx()` 문구는 영어 원문을 키로 쓰고 한국어는 `I18N.ko` 사전에 둔다. 검사 스크립트(`validate.mjs`)가 `tx()`/`txSafe()`와 `data-i18n` 문구의 한국어 누락을 막는다. 레벨테스트의 학생 화면은 방식이 다르다: 고정 문구는 `ltL(on, ko, en)`, 문제의 한국어 도움말은 `LT_QKO`에 있고, 검사 스크립트는 이 둘의 누락을 검사하지 않는다.
 - 학부모에게 가는 글의 규칙: 레벨 글자·점수 없음, 약속하는 표현 없음, 실제로 한 일만.
 
-## 5. 최근 변경 (v212–v214)
+## 5. 최근 변경 (v212–v215)
 
 - v212: 레벨 관리 — 이야기 이해 옆에 읽은 책을 레벨 목록별로 표시.
 - v213: 수업 기록 영어화, 커리큘럼 주 한 줄 선택과 변경 이력, 숙제 상태 6가지와 완료율/확인률 분리, 수업 시간 집계, 학부모 안내 언어, 커리큘럼 이번 주 카드.
 - v214: 영역별 시간(5분 단위, 학생·요일 기본값, 확인한 시간만 집계), 숙제 예상 시간·횟수·분량과 알려 준 실제 시간, 리포트의 영역별 시간.
 
-## 6. 테스트 결과 (v214, 자동)
+- v215: 활동의 교육 방법·관련 영역·사용 언어 태그(커리큘럼에서 자동, 교사가 바꾼 것만 저장), 가정 학습 기록(빈칸은 0이 아님, 출처 표시), 0–3 수행 기준(A–E와 분리), 리포트 한눈에 보기와 카드 3종.
+
+## 6. 테스트 결과 (v215, 자동)
 
 - `node .github/scripts/validate.mjs`: 통과 — 스크립트 구문, 스타일 블록, 버전·Guide 일치, 한국어 사전 누락 없음, `sw.js`·manifest·신문 색인 검사.
-- `node --test .github/scripts/*.test.mjs`: 21개 통과 — 교재 목차·추천, 숙제 집계, 학부모 안내, 주차 계산, 영역별 시간, 숙제 시간.
-- `python .github/scripts/lesson-workflow-ui.py`: 12개 시나리오 통과 — 휴대폰(390px)과 데스크톱 브라우저에서 수업 기록 전 과정, 동기화 적용, 백업 왕복, 시간표 변경, 레벨 창.
+- `node --test .github/scripts/*.test.mjs`: 24개 통과 — 교재 목차·추천, 숙제 집계, 학부모 안내, 주차 계산, 영역별 시간, 숙제 시간, 활동 태그, 가정 학습, 수행 기준.
+- `python .github/scripts/lesson-workflow-ui.py`: 13개 시나리오 통과 — 휴대폰(390px)과 데스크톱 브라우저에서 수업 기록 전 과정, 동기화 적용, 백업 왕복, 시간표 변경, 레벨 창.
 - 같은 세 가지가 PR마다 GitHub Actions(Validate)에서 돈다.
 - 자동 테스트가 없는 영역: 수업료·입금, 레벨 테스트 진행 화면, 리포트의 사업 탭, 실제 Firestore 동기화(테스트는 동기화 적용 함수만 호출), 인쇄 결과물의 모양.
 
@@ -61,16 +63,19 @@
 - 수업 기록 창이 휴대폰에서 길다(영역 11줄 + 숙제 시간 줄).
 - 숙제 시간 기본값은 숙제 이름 글자로 찾으므로, 프로필의 분량 글자를 바꾸면 다시 정해야 한다.
 - 직접 적은 "그 밖의 숙제" 줄에는 시간 칸이 없다.
-- 리포트가 한 화면에 카드로 길게 이어진다(기간 비교·추이 그래프 없음).
+- 리포트가 한 화면에 카드로 길게 이어진다(v215에서 카드 4개가 더 늘었다. 기간 비교는 한눈에 보기 표 하나뿐이고 추이 그래프는 없다).
+- 활동 태그의 자동 값은 낱말 규칙으로 추정한 것이고, 같은 활동인지는 글자로 판단한다.
+- 가정 학습은 교사가 들은 내용을 직접 적는 방식이다(학부모 입력 화면·외부 앱 연동 없음).
 - `index.html` 한 파일이 약 2MB라 수정·리뷰 단위가 크다.
 - 두 기기에서 오프라인으로 같은 수업을 고치면 나중에 저장한 쪽이 남는다(행 단위 병합).
 
 ## 8. 미완료 기능 (요구 대비)
 
-`docs/lesson-workflow.md`의 "v214 — 요구사항별 구현 상태" 표가 기준이다. 요약:
+`docs/lesson-workflow.md`의 v214·v215 "요구사항별 구현 상태" 표가 기준이다. 요약:
 
-- 설계만: 교육방법 태그와 관련 영역(활동 분류), Content Fragment(안내문 조각).
-- 아직 안 함: 가정 학습 노출 기록(독서 횟수·듣기 등)과 Input/Output 구분, 어휘 복습 이력과 Spiral Curriculum, 0–3 수행 기준, 리포트 재구성(10개 영역·추이·기간 비교·Parent Report 분리·PDF/CSV), 개입(Action Research) 기록, 숙제 난이도·효율 분석, 정규 휴강일 구분, 숙제 마감일.
+- 설계만: Content Fragment(안내문 조각).
+- 일부: 활동 분류(워크시트 파일 자체의 태그 없음), 가정 학습 노출(Input/Output/Interaction 구분 집계 없음), 리포트(한눈에 보기와 카드만).
+- 아직 안 함: 어휘 복습 이력과 Spiral Curriculum, 리포트 재구성(10개 영역·추이 그래프·Parent Report 분리·PDF/CSV), 개입(Action Research) 기록, 숙제 난이도·효율 분석, 영역별 세부 루브릭 문구, 정규 휴강일 구분, 숙제 마감일.
 
 ## 9. 기술적 제약
 
