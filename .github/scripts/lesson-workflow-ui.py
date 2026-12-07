@@ -144,10 +144,137 @@ with sync_playwright() as pw:
    openWeeklyPrint();return [id,y.value,document.querySelector('#weekly-print-dialog select').value];}""")
  assert now[1]=='2024' and now[2]==now[0],now                   # this week opens even when Curriculum shows another year
  p.locator('#weekly-print-dialog').get_by_role('button',name='Close',exact=True).click()
- p.evaluate("""()=>{for(const id of ['s1','t1','t2'])lessons.splice(lessons.findIndex(l=>l.id===id),1);
+ # PR #86 follow-ups: an emptied note box, a filled-in topic kept in a draft, school homework typed in the lesson editor.
+ p.evaluate("openFlowLesson(lessons.find(l=>l.id==='t1'))");d=p.locator('dialog.flow-dialog').last
+ answers=[]
+ def answer(dlg):
+  dlg.accept() if answers.pop(0) else dlg.dismiss()
+ p.on('dialog',answer)
+ d.get_by_label('Check and edit').fill('');answers[:]=[False,False]
+ d.get_by_role('button',name='Complete lesson & draft parent note').click()   # keep the note → the box is empty → "remove it?" no
+ assert not answers and p.evaluate("lessons.find(l=>l.id==='t1').workflow.draft")=='Edited by the teacher, not saved yet'
+ assert d.get_by_label('Check and edit').input_value()==''      # nothing saved, and the box is not refilled
+ answers[:]=[False,True]
+ d.get_by_role('button',name='Complete lesson & draft parent note').click()   # … "remove it?" yes
+ w=p.evaluate("lessons.find(l=>l.id==='t1').workflow")
+ assert not answers and (w['draft'],w['state'])==('','pending'),w
+ p.remove_listener('dialog',answer)
+ d.get_by_role('button',name='Close',exact=True).click()
+ p.evaluate("()=>lessons.push({id:'t3',sid:'b',date:'2026-12-04',time:'11:00',status:'unpaid',amt:0,dur:1,workbooks:[],books:[],schoolHW:[],bract:[]})")
+ p.evaluate("openFlowLesson(lessons.find(l=>l.id==='t3'))");d=p.locator('dialog.flow-dialog').last
+ assert d.get_by_label('Topic of this lesson').input_value()=='Animals'
+ d.get_by_role('button',name='Save as draft').click();d.get_by_role('button',name='Close',exact=True).click()
+ assert p.evaluate("lessons.find(l=>l.id==='t3').workflowPlan.topicAuto")==True
+ p.evaluate("()=>{curriculum.find(c=>c.id==='w').topic='Zoo'}")
+ p.evaluate("openFlowLesson(lessons.find(l=>l.id==='t3'))");d=p.locator('dialog.flow-dialog').last
+ assert d.get_by_label('Topic of this lesson').input_value()=='Zoo'   # still the curriculum's topic, not the teacher's
+ d.get_by_role('button',name='Complete without parent note').click()
+ assert 'Tick at least one thing' in d.locator('.flow-status').inner_text() and not p.evaluate("!!lessons.find(l=>l.id==='t3').workflow")
+ d.get_by_label('Topic of this lesson').fill('Typed by the teacher')
+ d.get_by_role('button',name='Save as draft').click();d.get_by_role('button',name='Close',exact=True).click()
+ assert p.evaluate("'topicAuto' in lessons.find(l=>l.id==='t3').workflowPlan")==False
+ p.evaluate("()=>{curriculum.find(c=>c.id==='w').topic='Animals'}")
+ p.evaluate("openFlowLesson(lessons.find(l=>l.id==='t3'))");d=p.locator('dialog.flow-dialog').last
+ assert d.get_by_label('Topic of this lesson').input_value()=='Typed by the teacher'   # a draft without the mark (also every older draft) keeps its topic
+ d.get_by_role('button',name='Complete without parent note').click()
+ assert p.evaluate("lessons.find(l=>l.id==='t3').workflow.topic")=='Typed by the teacher'
+ d.get_by_role('button',name='Close',exact=True).click()
+ p.evaluate("""()=>{lessons.push({id:'t4',sid:'a',date:'2026-12-03',time:'12:00',status:'unpaid',amt:0,dur:1,workbooks:[],books:[],schoolHW:[],bract:[],flowPlanOnly:true,
+   workflowPlan:{week:'w',topic:'',activities:[],homework:[]}});}""")
+ t=p.evaluate("flowTimeStats('a','2026-12-03','2026-12-03')");assert (t['held'],t['open'])==(1,1),t   # s1 held, the draft-only slot not recorded
+ p.evaluate("()=>{openLessonModal('t4');addShwRow('Academy worksheet');saveLesson();}")
+ t=p.evaluate("flowTimeStats('a','2026-12-03','2026-12-03')")
+ assert (t['held'],t['open'])==(2,0) and not p.evaluate("!!lessons.find(l=>l.id==='t4').flowPlanOnly"),t   # school homework typed in the lesson editor is a record
+ p.evaluate("""()=>{for(const id of ['s1','t1','t2','t3','t4'])lessons.splice(lessons.findIndex(l=>l.id===id),1);
    for(const id of ['old','now']){const i=curriculum.findIndex(c=>c.id===id);if(i>=0)curriculum.splice(i,1);}
    document.getElementById('curr-yf').value='';renderCurriculum();showPage('sessions');saveKey('lessons');saveKey('curriculum');}""")
- print('PASS review: school homework held, auto topic not a lesson, edited note kept, one copy in a draft, this week in Weekly print',flush=True)
+ print('PASS review: school homework held (also from the lesson editor), auto topic not a lesson (also from a draft), edited or emptied note kept, one copy in a draft, this week in Weekly print',flush=True)
+ # v214: minutes by area (a plan until ticked, defaults by student and weekday, past records untouched) and homework times.
+ hwname='Vocabulary Practice · 10 words'
+ p.evaluate("""()=>{students.push({id:'tm',name:'Time fixture',sched:'Tue 4:00pm',dur:1,rate:0,extraSlots:[{sched:'Thu 4:00pm',dur:1,rate:0}],learningProfile:{homework:[{kind:'Vocabulary Practice',amount:'10 words'}]}});
+  for(const [id,date] of [['m1','2026-12-01'],['m2','2026-12-03'],['m0','2026-11-24']])lessons.push({id,sid:'tm',date,time:'16:00',status:'unpaid',amt:0,dur:1,workbooks:[],books:[],schoolHW:[],bract:[]});}""")
+ def opened(id):p.evaluate("id=>openFlowLesson(lessons.find(l=>l.id===id))",id);return p.locator('dialog.flow-dialog').last
+ mins=lambda d,area:d.locator(f'input[aria-label="{area} · min"]')
+ d=opened('m1')
+ assert not re.search('[가-힣]',d.inner_text()),'Korean text in the English lesson record'
+ assert 'No times yet' in d.locator('.flow-sec .flow-tag').last.inner_text() and mins(d,'Play-based Learning').count()==1 and mins(d,'Break').count()==0
+ for _ in range(3):d.get_by_role('button',name='More · Reading · min').click()
+ mins(d,'Workbook').fill('20')
+ assert mins(d,'Reading').input_value()=='15' and 'Total: 35 / 60 min' in d.inner_text() and '25 min not placed' in d.inner_text()
+ d.locator('.flow-check',has_text=hwname).locator('input').check()
+ for _ in range(5):d.get_by_role('button',name='More · Times a week · '+hwname).click()
+ d.get_by_role('button',name='More · Minutes each time · '+hwname).click()
+ assert 'Estimated: 25 min a week · about 4 min a day' in d.inner_text()
+ d.get_by_label('Put the estimated times in the parent note').check()
+ d.get_by_label('Topic of this lesson').fill('Winter words')
+ d.get_by_role('button',name='Complete lesson & draft parent note').click()
+ text=d.get_by_label('Check and edit').input_value()
+ assert hwname+' — 주 5회, 1회 약 5분' in text and '주 약 25분' in text and '예상 시간' in text,text
+ rec=p.evaluate("lessons.find(l=>l.id==='m1').workflow")
+ assert rec['time']['checked'] is False and rec['time']['alloc']=={'reading':15,'workbook':20} and rec['hwPlan'][hwname]['perWeek']==5 and rec['hwPlan'][hwname]['mins']==5,rec
+ assert p.evaluate("flowTimeStats('tm','2026-11-24','2026-12-06').timed")==0      # a plan is not the lesson's time
+ d.get_by_label('These times are how the lesson went').check()
+ assert 'Checked by you' in d.inner_text()
+ d.get_by_role('button',name='Complete lesson & draft parent note').click()      # "new note?" is dismissed: the note stays
+ rec=p.evaluate("lessons.find(l=>l.id==='m1').workflow.time")
+ assert rec['checked'] is True and rec['unknown']==25 and rec['dur']==60,rec
+ d.get_by_text('Defaults and areas').click()
+ d.get_by_role('button',name='Add a break').click();mins(d,'Break').fill('5')      # a break of this lesson only: not part of a default
+ d.get_by_role('button',name='Save as student default').click()
+ d.get_by_role('button',name='More · Reading · min').click()
+ d.get_by_role('button',name='Save as default for Tuesday lessons').click()
+ d.get_by_role('button',name="Save as this student's usual homework times").click()
+ plan=p.evaluate("students.find(s=>s.id==='tm').timePlan")
+ assert plan['all']=={'reading':15,'workbook':20} and plan['slots']=={'tue':{'reading':20,'workbook':20}} and plan['hw'][hwname]['perWeek']==5,plan
+ assert p.evaluate("lessons.find(l=>l.id==='m1').workflow.time.alloc.reading")==15   # the recorded lesson keeps its own times
+ d.get_by_role('button',name='Close',exact=True).click()
+ d=opened('m2')                                                                    # Thursday: the student's default, as a plan
+ assert mins(d,'Reading').input_value()=='15' and mins(d,'Workbook').input_value()=='20' and mins(d,'Break').count()==0
+ assert "this student's default" in d.inner_text() and not d.get_by_label('These times are how the lesson went').is_checked()
+ mins(d,'Speaking').fill('60');assert '35 min over the lesson length' in d.inner_text()
+ mins(d,'Speaking').fill('0')
+ d.locator(f'select[aria-label="{hwname}"]').select_option('done')
+ for _ in range(2):d.get_by_role('button',name='More · Time they said it took (min) · '+hwname).click()
+ d.locator(f'select[aria-label="Who said it · {hwname}"]').select_option('parent')
+ d.locator('.flow-check',has_text=hwname).locator('input').check()
+ assert d.locator(f'input[aria-label="Times a week · {hwname}"]').input_value()=='5'   # the usual homework times come back
+ d.get_by_role('button',name='Complete without parent note').click()
+ assert p.evaluate("lessons.find(l=>l.id==='m2').workflow.time.checked") is False
+ d.get_by_role('button',name='Close',exact=True).click()
+ hw=p.evaluate("flowHomework('tm').find(h=>h.lid==='m1')")
+ assert hw['status']=='done' and hw['reported']=={'mins':10,'by':'parent'} and hw['plan']['perWeek']==5,hw
+ t=p.evaluate("flowTimeStats('tm','2026-11-24','2026-12-06')")
+ assert (t['held'],t['timed'],t['areas'],t['unknownMin'])==(2,1,{'reading':15,'workbook':20},25),t
+ p.evaluate("()=>{lessons.find(l=>l.id==='m1').dur=1.5}")                     # the length is changed later in the lesson editor
+ t=p.evaluate("flowTimeStats('tm','2026-11-24','2026-12-06')")
+ assert (t['heldH'],t['areas'],t['unknownMin'])==(2.5,{'reading':15,'workbook':20},55),t   # 90 − 35: the added half hour is unknown, not lost
+ p.evaluate("()=>{lessons.find(l=>l.id==='m1').dur=1}")
+ st=p.evaluate("flowHwStats(flowHomework('tm'))")
+ assert (st['estMin'],st['estN'],st['repMin'],st['repN'])==(50,2,10,1),st      # estimate and reported time stay apart
+ d=opened('m0')                                                                    # Tuesday: that weekday's own default
+ assert mins(d,'Reading').input_value()=='20'
+ d.get_by_text('Defaults and areas').click()
+ assert d.get_by_label('Play-based Learning',exact=True).is_disabled()
+ d.get_by_label('Listening',exact=True).uncheck();d.get_by_role('button',name='Save the areas for this student').click()
+ assert mins(d,'Listening').count()==0 and mins(d,'Play-based Learning').count()==1
+ d.get_by_role('button',name='Add a break').click();assert mins(d,'Break').count()==1
+ mins(d,'Break').fill('5');d.get_by_role('button',name='Reset to default').click()
+ assert mins(d,'Break').input_value()=='5' and mins(d,'Reading').input_value()=='20'   # this lesson's break stays when the default is loaded
+ d.locator('.flow-check',has_text=hwname).locator('input').check()
+ pw=d.locator(f'input[aria-label="Times a week · {hwname}"]');me=d.locator(f'input[aria-label="Minutes each time · {hwname}"]')
+ assert (pw.input_value(),me.input_value())==('5','5')
+ me.fill('300');d.get_by_role('button',name='More · Minutes each time · '+hwname).click()
+ assert me.input_value()=='300'                                                    # the box stops where the saved value stops
+ me.fill('450');me.dispatch_event('change');assert me.input_value()=='300'
+ pw.fill('0');me.fill('0')                                                         # times cleared by the teacher …
+ accept=lambda x:x.accept()
+ p.on('dialog',accept);d.get_by_role('button',name='Next week ›').click();p.remove_listener('dialog',accept)
+ assert '— Animals' in d.locator('.flow-week-now').inner_text()
+ d.locator('.flow-check',has_text=hwname).locator('input').check()
+ assert (pw.input_value(),me.input_value())==('0','0')                             # … stay cleared when the list is rebuilt
+ d.get_by_role('button',name='Close',exact=True).click()
+ p.evaluate("""()=>{for(const id of ['m0','m1','m2'])lessons.splice(lessons.findIndex(l=>l.id===id),1);students.splice(students.findIndex(s=>s.id==='tm'),1);saveKey('lessons');saveKey('students');}""")
+ print('PASS time by area: plan until ticked, defaults by student and weekday, past record kept; homework times, note and reported time',flush=True)
  p.reload();record=p.evaluate("JSON.parse(cloudJson(lessons.find(l=>l.id==='am')))")
  assert record['workflow']['assignment']['hash'] and 'data:image' not in json.dumps(record)
  # A second isolated device consumes the app's actual remote-apply function with a synthetic document.

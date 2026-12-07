@@ -85,6 +85,26 @@ test("a manual homework edit advances past a check from a faster device",()=>{
   assert.equal(homework[0].checkedAt,300001);
   assert.equal(f.flowHomework("s")[0].status,"not_started");
 });
+test("a status edited in Reports keeps the reported time; the estimate follows a homework kept in the older list",()=>{
+  const homework=[{id:"h",sid:"s",lid:"one",assigned:"2026-12-01",content:"One page",status:"not_started",checkedAt:0}];
+  const lessons=[{id:"one",sid:"s",date:"2026-12-01",time:"10:00",workflow:{homework:["One page"],hwPlan:{"One page":{perWeek:3,mins:10}},checks:[]}},
+    {id:"two",sid:"s",date:"2026-12-03",time:"10:00",workflow:{homework:[],checks:[{ref:"h",result:"done",at:100,mins:10,by:"parent"}]}}];
+  const f=fixture({homework,lessons});
+  let list=f.flowHomework("s");
+  assert.equal(list.length,1);                                  // the same homework is counted once …
+  assert.deepEqual(JSON.parse(JSON.stringify(list[0].plan)),{perWeek:3,mins:10});   // … with its estimate
+  assert.equal(list[0].status,"done");assert.equal(list[0].reported.mins,10);
+  homework[0].status="in_progress";homework[0].checkedAt=200;  // Reports: the status alone is changed later
+  list=f.flowHomework("s");
+  assert.equal(list[0].status,"in_progress");
+  assert.deepEqual(JSON.parse(JSON.stringify(list[0].reported)),{mins:10,by:"parent"});
+  assert.equal(homework[0].reported,undefined);                 // the stored row is not written to
+});
+test("a break is not part of a default",()=>{
+  const f=fixture();
+  assert.deepEqual(JSON.parse(JSON.stringify(f.flowTimeReuse({reading:20,break:5}))),{reading:20});
+  assert.deepEqual(JSON.parse(JSON.stringify(f.flowTimeDefault({timePlan:{all:{reading:20,break:5}}},"2026-12-01").alloc)),{reading:20});
+});
 // v213
 const statsSrc=readFileSync("index.html","utf8").match(/function flowHwStats\(list\)\{[\s\S]*?\n\}/)[0];
 const flowHwStats=vm.runInNewContext(statsSrc+";flowHwStats");
@@ -124,4 +144,34 @@ test("curriculum weeks in time order; the week key of a date",()=>{
   assert.deepEqual({...f.flowWeekKey("2026-12-08")},{year:2026,month:"DEC",week:2});
   assert.deepEqual({...f.flowWeekKey("2027-01-03")},{year:2026,month:"DEC",week:5});   // its Thursday is 31 December
   assert.deepEqual({...f.flowWeekKey("2027-01-04")},{year:2027,month:"JAN",week:1});
+});
+test("v214 time by area: each minute placed once, the rest unknown; the weekday's default before the student's",()=>{
+  const f=fixture();
+  const totals=(a,m)=>({...f.flowTimeTotals(a,m)});
+  assert.deepEqual(totals({vocab:10,reading:15,speaking:15,workbook:20,main:15,play:15},90),{sum:90,unknown:0,over:0});
+  assert.deepEqual(totals({vocab:10,reading:15},90),{sum:25,unknown:65,over:0});
+  assert.deepEqual(totals({reading:60,play:40},90),{sum:100,unknown:0,over:10});
+  assert.deepEqual(totals({},90),{sum:0,unknown:90,over:0});
+  assert.deepEqual({...f.flowTimeClean({vocab:"10",bogus:5,reading:-3,play:12.4,break:5,main:0})},{vocab:10,play:12,break:5});
+  const s={timePlan:{all:{reading:30},slots:{tue:{speaking:20}}}};
+  assert.equal(f.flowTimeDefault(s,"2026-12-08").from,"slot");assert.deepEqual({...f.flowTimeDefault(s,"2026-12-08").alloc},{speaking:20});
+  assert.equal(f.flowTimeDefault(s,"2026-12-10").from,"default");assert.deepEqual({...f.flowTimeDefault(s,"2026-12-10").alloc},{reading:30});
+  assert.equal(f.flowTimeDefault({},"2026-12-10"),null);
+  assert.deepEqual(Array.from(f.flowTimeAreas({timePlan:{areas:["reading"]}})),["reading","play"]);
+  assert.equal(f.flowTimeAreas({}).length,11);assert.ok(!f.flowTimeAreas({}).includes("break"));
+});
+test("v214 homework time: an estimate only where both numbers are set; in the note only when asked, and called an estimate",()=>{
+  const f=fixture();
+  const plan=[{perWeek:5,mins:5},{perWeek:6,mins:15},{perWeek:4,mins:10},{perWeek:3,mins:5},{perWeek:2,mins:10}];
+  assert.deepEqual({...f.flowHwWeekly(plan)},{week:190,n:5,day:27});
+  assert.deepEqual({...f.flowHwWeekly([{perWeek:5,mins:0},{perWeek:0,mins:20},null])},{week:0,n:0,day:0});
+  assert.equal(f.flowHwClean({perWeek:0,mins:0,qty:0}),null);
+  assert.deepEqual({...f.flowHwClean({perWeek:"3",mins:7.4,qty:2,unit:"books"})},{perWeek:3,mins:7,qty:2,unit:"books"});
+  assert.equal(f.flowHwClean({perWeek:3,unit:"hours"}).unit,"");
+  const record={...facts,homework:["Vocabulary","Reading log"],hwPlan:{Vocabulary:{perWeek:5,mins:5},"Reading log":{perWeek:6,mins:15}}};
+  assert.doesNotMatch(f.flowNote(record,"standard","en"),/min/);
+  const en=f.flowNote({...record,hwTimeNote:true},"standard","en"),ko=f.flowNote({...record,hwTimeNote:true},"standard","ko");
+  assert.match(en,/• Vocabulary — 5 times a week, about 5 min each/);assert.match(en,/about 115 min a week \(about 16 min a day\)\. These times are estimates/);
+  assert.match(ko,/• Reading log — 주 6회, 1회 약 15분/);assert.match(ko,/주 약 115분\(하루 평균 약 16분\)입니다\. 예상 시간/);
+  assert.doesNotMatch(f.flowNote({...record,hwTimeNote:true,hwPlan:{Vocabulary:{perWeek:5,mins:0}}},"standard","en"),/min/);
 });
