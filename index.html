@@ -1574,6 +1574,13 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 }
 .rp-bk{display:grid;gap:8px;align-items:center;grid-template-columns:100px minmax(0,1fr) 90px 120px}
 .rp-wb{display:grid;gap:8px;align-items:center;grid-template-columns:minmax(0,1fr) 80px 110px 160px}
+.rp-ov{display:grid;gap:8px;align-items:center;grid-template-columns:minmax(0,1.6fr) 1fr 1fr 1fr}
+.rp-src{display:grid;gap:8px;align-items:center;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1.4fr)}
+.rp-rb{display:grid;gap:8px;align-items:center;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) 80px 110px}
+.rp-ov .cell-main,.rp-src .cell-main,.rp-rb .cell-main{white-space:normal}
+.rp-area.wide{grid-template-columns:minmax(120px,200px) 1fr minmax(0,auto)}
+@media(max-width:560px){.rp-area.wide{grid-template-columns:minmax(0,1fr) auto}.rp-area.wide .bar{grid-column:1/-1;grid-row:2}
+  .rp-rb{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 64px}.rp-rb>:nth-child(4){grid-column:2/-1}}
 .rp-hw{display:grid;gap:8px;align-items:center;grid-template-columns:110px minmax(0,1fr) 120px}
 .rp-hwbar,.rp-mix{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--surf2)}
 .rp-hwbar span,.rp-mix span{display:block;height:100%}
@@ -1773,6 +1780,11 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 .flow-dialog .flow-time-total{margin:8px 0 2px;font-size:var(--fs-sm);font-weight:600}.flow-dialog .flow-warn{color:var(--amb-t);font-weight:500}
 .flow-dialog .flow-hw:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 8px 26px}
 .flow-dialog .flow-hw select{width:auto}.flow-dialog .flow-hw .flow-step .flow-qty{width:84px;text-align:left}
+.flow-dialog .flow-more{margin:10px 0 0;padding:6px 12px;border:1px solid var(--bdr);border-radius:var(--r)}.flow-dialog .flow-more>summary{cursor:pointer;font-weight:600;font-size:13px;min-height:32px;display:flex;align-items:center}
+.flow-dialog .flow-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 16px;margin:6px 0}
+.flow-dialog .flow-grid>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;font-size:var(--fs-sm)}
+.flow-dialog .flow-grid input{width:84px;height:34px;text-align:right}.flow-dialog .flow-grid select{width:auto;max-width:170px;height:34px}
+.flow-dialog .flow-tagrow{padding:8px 0;border-top:1px solid var(--bdr)}.flow-dialog .flow-tagrow:first-child{border-top:0}.flow-dialog .flow-tagrow .btn{margin-top:4px}
 .flow-dialog .flow-areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0 12px}
 .flow-dialog .flow-sec details{margin:8px 0 0}.flow-dialog .flow-sec details>summary{cursor:pointer;font-size:var(--fs-sm);color:var(--txt2)}
 .rp-area{display:grid;grid-template-columns:minmax(120px,200px) 1fr auto;align-items:center;gap:4px 10px;font-size:var(--fs-sm);padding:3px 0}
@@ -2659,11 +2671,15 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>Where is break time?</dt><dd>Games, crafts, puzzles and free talk go under Play-based Learning, which is always in the list. A real rest is added with Add a break (under Defaults and areas) only for the lesson where it happened.</dd>
           <dt>A student has two lessons a week with a different plan each. How do I keep both?</dt><dd>Open a lesson of that weekday, set the minutes and press "Save as default for … lessons". That weekday's default is used first; "Save as student default" is used for the other lessons. Changing a default never changes a lesson already recorded.</dd>
           <dt>Is the homework time an estimate or the real time?</dt><dd>The times a week and minutes each time you set are an estimate (times × minutes = minutes a week). The real time is written down only when a parent or the student tells you — in 1. Previous homework of the next lesson — and the two are never mixed. Parents see the estimate only if you tick "Put the estimated times in the parent note" (or turn it on in the learning profile).</dd>
+          <dt>Do I have to tag every activity with a teaching method?</dt><dd>No. The tags are filled in from the curriculum wording and the activity's group. Open "Teaching methods and skills" in a lesson record only when you want to look, press Change on the one that is wrong, and that choice is used for the same activity from then on.</dd>
+          <dt>I don't know what a student did at home. What do I enter?</dt><dd>Nothing. Leave "English at home since the last lesson" closed or its boxes empty: empty means "not told" and is not counted as zero. Enter 0 only when the family said there was none.</dd>
+          <dt>Is the 0–3 score the same as the level A–E?</dt><dd>No. 0–3 is how the student did on one lesson's goal, on your own classroom scale (0 not yet · 1 with a lot of help · 2 with a little help · 3 on their own). Levels A–E come from the level test and are not changed by it. An area you did not look at stays on "Not observed" and is left out of the report.</dd>
           <dt>Can the parent note be in Korean while the app is in English?</dt><dd>Yes. Set the parent note language in the student's learning profile; you can change it for one lesson just above the Complete buttons. The app's own language is set in Settings.</dd>
         </dl>
         <h3>What's new — recent changes</h3>
         <p>Newest first. Only changes that affect how you use the app are listed. The version you are running is shown at the bottom of the sidebar; if it is older than the top entry here, close the app fully and open it again.</p>
         <dl>
+          <dt>v215 · 2026-12-07</dt><dd><b>Teaching methods, English at home, 0–3 on the goal, and an overview in Reports.</b> Three optional parts in the lesson record, all closed until you open them. <b>Teaching methods and skills</b> (under 2. Today's activities): each ticked activity is given its methods (Direct Instruction, Play-based, Experiential, Inquiry-based, Story-based, Communicative Language Teaching, Role-play, Project-based, Game-based, Scaffolding, Retrieval Practice, Spaced Repetition, Repeated Reading, Independent Practice, Guided Practice, Incidental Language Learning), related skills and the language used. They are filled in from the curriculum — you press <b>Change</b> only when one is wrong, and what you set is used for the same activity in every later lesson. Tags are counted per activity, never in minutes, so lesson time is not counted twice. <b>English at home since the last lesson</b> (under 1. Previous homework): books read alone and with a parent, days they read, listening minutes, speaking and vocabulary practice, workbook chapters, other English, and who told you. An empty box means "not told" and is never counted as zero. <b>Performance on today's goal — 0 to 3</b> (under 6. Class memo): your own classroom scale for twelve areas, with Not observed and Not applicable kept apart from 0; it is separate from levels A–E. None of these three goes into the parent note. Reports → Learning, with a student chosen, now starts with an <b>Overview</b> that puts this period beside the period before it, then <b>Learning in lessons and at home</b> (each line with where its number comes from — the lines are not added into one "input time"), <b>Teaching methods and activities</b> and <b>Performance on lesson goals</b>.</dd>
           <dt>v214 · 2026-12-07</dt><dd><b>Time by area and homework times.</b> The lesson record has a new part, <b>3. Time by area</b>: Listening, Vocabulary, Spelling &amp; Phonics, Reading, Speaking, Grammar, Writing, Workbook, Main Activity, Play-based Learning and School / Academy Homework, each moved 5 minutes at a time with − and + (or typed). The total is shown against the lesson's length, with the minutes over or not placed; a thin bar shows each share. Minutes filled in from a default are only a plan — they count as the lesson's time after you tick <b>These times are how the lesson went</b>. Under <b>Defaults and areas</b>: load the previous lesson, reset to the default, save the times as the student's default or as the default for that weekday's lesson, add a break, and choose the areas this student uses. Lessons already recorded keep their own times. In <b>5. Homework given today</b> each ticked piece of homework takes times a week, minutes each time and an amount; the estimated minutes a week and a day are added up, can be saved as the student's usual homework times, and go into the parent note only when you tick it (always called an estimate). In <b>1. Previous homework</b> you can write down the time the family or the student said it took. Reports → Learning shows <b>Time by area</b> from checked lessons only, and the homework card shows estimated and reported minutes apart.</dd>
           <dt>v213 · 2026-12-07</dt><dd><b>Lesson records in English, a week at a time.</b> In English the lesson record has no Korean left. Its curriculum is one line — the week of the lesson's date, with Previous week, Next week and Change — instead of a list of every week since 2024; another week asks first when activities are ticked, and each change is kept in the lesson's history. The record is in sections: previous homework (Not checked, Completed, Partially completed, Incomplete, Excused, Cancelled), today's activities (Check all, Uncheck all), workbook progress, homework given, notes. The parent note has its own language (student's profile, or per lesson), a new draft does not replace a note you wrote unless you say so, and the note sent is kept. Curriculum opens with <b>This week</b> (by the workspace clock — Korea time unless you changed it in Settings) above the sheet, and Weekly print opens on this week. Reports → Learning: <b>Lesson time</b> (held, not recorded, cancelled by reason) and homework completion apart from how much was checked. The lesson editor has a cancel reason to pick.</dd>
           <dt>v212 · 2026-12-07</dt><dd><b>Levels: the books read, beside Story comprehension.</b> Press a student's Story comprehension cell: the window now lists the books the student read for a book check, each with the level of the test-book list it is in (the lists you pick from in the book check window) — "Books read: A 2 · B 1" for a student who read two A books and one B book — with how it went and whether the student could tell the story. With <b>Show test results</b> on, the cell reads "books A2·B1". A book in no list, or in two, shows "?". You still set the level yourself.</dd>
@@ -2775,7 +2791,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <!-- Maintainers: every release that changes how the app is used adds a line under "What's new" above
              and sets the version below to APP_VERSION. validate.mjs fails when the two drift apart. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          Guide written against version: <b>v214</b> · FAQ current as of: <b>2026-12-07</b><br/>
+          Guide written against version: <b>v215</b> · FAQ current as of: <b>2026-12-07</b><br/>
           (Each release that changes how the app is used adds a "What's new" line and updates this version)
         </p>
 
@@ -2974,11 +2990,15 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>쉬는 시간은 어디에 적나요?</dt><dd>보드게임, 만들기, 퍼즐, 자유 대화는 항상 목록에 있는 놀이 기반 학습에 적습니다. 실제로 쉰 경우에만 그 수업에서 기본값과 영역 → 휴식 추가를 누릅니다.</dd>
           <dt>주 2회 수업인데 회차마다 시간 배분이 달라요. 둘 다 저장할 수 있나요?</dt><dd>그 요일의 수업을 열어 분을 정하고 "… 수업 기본값으로 저장"을 누르세요. 그 요일의 기본값을 먼저 쓰고, 나머지 수업에는 "학생 기본값으로 저장"한 값을 씁니다. 기본값을 바꿔도 이미 기록한 수업은 달라지지 않습니다.</dd>
           <dt>숙제 시간은 예상인가요, 실제 시간인가요?</dt><dd>주당 횟수와 1회 시간으로 정한 값은 예상입니다(횟수 × 분 = 주간 분). 실제 시간은 학부모나 학생이 알려 준 경우에만 다음 수업의 1. 지난 숙제에 적으며, 두 값은 섞이지 않습니다. 학부모 안내문에는 "학부모 안내문에 예상 시간 넣기"에 표시했을 때(또는 학습 프로필에서 켰을 때)만 들어갑니다.</dd>
+          <dt>활동마다 교육 방법 태그를 직접 골라야 하나요?</dt><dd>아닙니다. 커리큘럼 문구와 활동 종류로 자동으로 채워집니다. 확인하고 싶을 때만 수업 기록의 "교육 방법과 영역"을 열고, 틀린 활동에서 변경을 누르면 그 뒤로 같은 활동에는 그 내용이 쓰입니다.</dd>
+          <dt>학생이 집에서 무엇을 했는지 모르면 무엇을 적나요?</dt><dd>적지 않으면 됩니다. "지난 수업 이후 가정에서의 영어"를 닫아 두거나 칸을 비워 두세요. 빈칸은 "전달받지 못함"이며 0으로 세지 않습니다. 가정에서 하지 않았다고 알려 준 경우에만 0을 적습니다.</dd>
+          <dt>0–3 점수는 레벨 A–E와 같은 것인가요?</dt><dd>아닙니다. 0–3은 한 수업의 목표를 얼마나 해냈는지에 대한 선생님의 수업 내 기준입니다(0 아직 어려움 · 1 도움이 많이 필요 · 2 도움이 조금 필요 · 3 혼자서 해냄). 레벨 A–E는 레벨 테스트에서 나오며 이 점수로 바뀌지 않습니다. 보지 않은 영역은 "관찰하지 않음"으로 남고 리포트에서 빠집니다.</dd>
           <dt>앱은 영어인데 학부모 안내는 한국어로 쓸 수 있나요?</dt><dd>네. 학생의 학습 프로필에서 학부모 안내 언어를 정하고, 수업 하나만 바꿀 때는 수업 완료 버튼 바로 위에서 바꿉니다. 앱 언어는 설정에서 정합니다.</dd>
         </dl>
         <h3>새로운 기능 — 최근 변경 사항</h3>
         <p>최신순입니다. 앱을 쓰는 방법이 달라진 변경만 적었습니다. 지금 쓰는 버전은 사이드바 맨 아래에 나옵니다. 여기 맨 위 항목보다 낮다면 앱을 완전히 닫았다가 다시 여세요.</p>
         <dl>
+          <dt>v215 · 2026-12-07</dt><dd><b>교육 방법, 가정에서의 영어, 목표 수행 기준(0–3), 리포트 한눈에 보기.</b> 수업 기록에 선택 항목 세 가지가 생겼습니다. 모두 열기 전에는 접혀 있습니다. <b>교육 방법과 영역</b>(2. 오늘 활동 아래): 체크한 활동마다 교육 방법(직접 교수, 놀이 기반, 체험, 탐구 기반, 스토리 기반, 의사소통 중심 교수, 역할극, 프로젝트 기반, 게임 기반, 스캐폴딩, 인출 연습, 간격 반복, 반복 읽기, 혼자 연습, 안내된 연습, 우연적 언어 학습), 관련 영역, 사용 언어가 붙습니다. 커리큘럼에서 자동으로 채워지므로 틀린 것만 <b>변경</b>을 누르면 되고, 한 번 정한 내용은 이후 수업의 같은 활동에도 쓰입니다. 태그는 분이 아니라 활동 수로만 세므로 수업 시간을 두 번 세지 않습니다. <b>지난 수업 이후 가정에서의 영어</b>(1. 지난 숙제 아래): 혼자 읽은 책, 부모와 함께 읽은 책, 책 읽은 날, 영어 듣기 시간, 말하기·단어 연습 횟수, 워크북 챕터, 그 밖의 영어, 그리고 누가 알려 줬는지를 적습니다. 빈칸은 "전달받지 못함"이며 0으로 세지 않습니다. <b>오늘 목표 수행 기준 — 0~3</b>(6. 수업 메모 아래): 12개 영역에 대한 선생님의 수업 내 기준입니다. "관찰하지 않음"과 "해당 없음"은 0과 구분되며, 레벨 A–E와는 별개입니다. 이 세 가지는 학부모 안내문에 들어가지 않습니다. 리포트 → 학습에서 학생을 고르면 맨 위에 이번 기간과 직전 기간을 나란히 보여 주는 <b>한눈에 보기</b>가 나오고, 이어서 <b>수업과 가정에서의 학습</b>(줄마다 숫자의 출처 표시, "영어 노출 시간"으로 합치지 않음), <b>교육 방법과 활동</b>, <b>수업 목표 수행 기준</b> 카드가 나옵니다.</dd>
           <dt>v214 · 2026-12-07</dt><dd><b>영역별 시간과 숙제 시간.</b> 수업 기록에 <b>3. 영역별 시간</b>이 생겼습니다. 듣기, 어휘, 철자·파닉스, 독서, 말하기, 문법, 쓰기, 교재, 메인 활동, 놀이 기반 학습, 학교·학원 숙제를 −와 +로 5분씩 바꾸거나 직접 입력합니다. 합계가 수업 시간과 나란히 보이고, 넘친 시간이나 배정하지 않은 시간도 표시됩니다. 영역마다 가는 막대로 비중을 보여 줍니다. 기본값으로 불러온 시간은 예정일 뿐이며, <b>실제 수업이 이 시간대로 진행됨</b>에 표시해야 그 수업의 시간으로 집계됩니다. <b>기본값과 영역</b>에서 지난 수업 불러오기, 기본값으로 되돌리기, 학생 기본값 또는 그 요일 수업의 기본값으로 저장, 휴식 추가, 이 학생이 쓰는 영역 선택을 할 수 있습니다. 이미 기록한 수업의 시간은 바뀌지 않습니다. <b>5. 오늘 배부한 숙제</b>에서는 표시한 숙제마다 주당 횟수, 1회 시간, 분량을 정합니다. 주간·하루 예상 시간이 자동으로 합산되고, 학생의 평소 숙제 시간으로 저장할 수 있으며, 표시했을 때만 학부모 안내문에 들어갑니다(항상 예상 시간이라고 적습니다). <b>1. 지난 숙제</b>에는 가정이나 학생이 알려 준 실제 시간을 적을 수 있습니다. 리포트 → 학습에는 시간을 확인한 수업만으로 <b>영역별 시간</b>이 나오고, 숙제 카드에는 예상 시간과 알려 준 시간이 따로 나옵니다.</dd>
           <dt>v213 · 2026-12-07</dt><dd><b>수업 기록: 영어 화면, 한 주씩.</b> 영어 모드의 수업 기록에 한국어가 남지 않습니다. 커리큘럼은 2024년부터의 모든 주 목록 대신 한 줄입니다 — 수업 날짜의 주와 이전 주·다음 주·변경. 체크한 활동이 있으면 주를 바꾸기 전에 묻고, 바꾼 이력은 수업에 남습니다. 기록은 지난 숙제(미확인·완료·일부 완료·미완료·면제·취소), 오늘 활동(모두 선택·모두 해제), 교재 진도, 오늘 배부한 숙제, 교사 메모 순입니다. 학부모 안내는 언어를 따로 정하고(학습 프로필 또는 수업마다), 직접 고친 노트는 묻지 않고 바꾸지 않으며, 보낸 노트는 따로 남습니다. 커리큘럼 화면 위에 <b>이번 주</b>(작업 공간 시계 기준 — 설정에서 바꾸지 않았다면 한국 시간) 카드가 있고 주간 인쇄도 이번 주로 열립니다. 보고서 → 학습에 <b>수업 시간</b>(진행·기록 없음·사유별 취소)과 확인률과 나눈 숙제 완료율이 있습니다. 수업 편집에서 취소 사유를 고를 수 있습니다.</dd>
           <dt>v212 · 2026-12-07</dt><dd><b>레벨 관리: 이야기 이해 옆에 읽은 책.</b> 학생의 이야기 이해 칸을 누르면, 책 읽기 확인에서 읽은 책이 그 책이 들어 있는 레벨별 테스트 책 목록(책 읽기 창에서 고르는 목록)의 레벨과 함께 나옵니다 — A 책 두 권과 B 책 한 권을 읽은 학생은 "읽은 책: A 2권 · B 1권" — 정확도와 리텔링 결과도 함께. <b>테스트 결과 함께 보기</b>를 켜면 칸에 "책 A2·B1"이 나옵니다. 어느 목록에도 없거나 두 목록에 있는 책은 "?"입니다. 레벨은 전처럼 직접 정합니다.</dd>
@@ -3089,7 +3109,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 
         <!-- Maintainers: keep this Korean copy in step with the English one above. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          설명서 기준 버전: <b>v214</b> · 자주 묻는 질문 기준일: <b>2026-12-07</b><br/>
+          설명서 기준 버전: <b>v215</b> · 자주 묻는 질문 기준일: <b>2026-12-07</b><br/>
           (앱 사용 방법이 바뀌는 릴리스마다 "새로운 기능"에 한 줄을 더하고 이 버전을 올립니다)
         </p>
 
@@ -4558,6 +4578,9 @@ const I18N={ko:{
   "Why it was cancelled — counted in the reports":"취소 사유 — 보고서에 집계됩니다","Unknown":"모름","Student cancelled":"학생 측 취소","Teacher cancelled":"교사 측 취소","Holiday":"휴일","Illness":"아픔","Family schedule":"가족 일정","School event":"학교 행사","Rescheduled":"일정 변경",
   "Lesson time":"수업 시간","Pick a student to see the lessons held, not recorded and cancelled.":"학생을 고르면 진행한 수업, 기록 없는 수업, 취소한 수업이 나옵니다.","No data yet — this period has not started.":"아직 데이터가 없습니다 — 이 기간이 시작되지 않았습니다.","No lessons in this period.":"이 기간에 수업이 없습니다.","{a} to {b}":"{a} ~ {b}","{h} h · with a record":"{h}시간 · 기록 있음","Hours a week":"주당 시간","held hours ÷ weeks in the period":"진행 시간 ÷ 기간의 주 수","Not recorded":"기록 없음","{h} h on the timetable — not counted":"시간표상 {h}시간 — 집계 제외","{s} on the timetable. Longest gap between lessons held: {g}.":"시간표상 {s}회. 진행한 수업 사이 가장 긴 공백: {g}.","{n} days":"{n}일",
   "Time by area":"영역별 시간","No lesson in this period has its times checked yet. In a lesson record, set the minutes and tick “These times are how the lesson went”.":"이 기간에는 시간을 확인한 수업이 아직 없습니다. 수업 기록에서 분을 정하고 “실제 수업이 이 시간대로 진행됨”에 표시하세요.","From {a} of {b} lessons held whose times were checked ({m} min). Each minute is counted once, on what was mainly done.":"진행한 수업 {b}회 중 시간을 확인한 {a}회 기준입니다({m}분). 1분은 주로 한 활동 하나에만 한 번 셉니다.","Estimated time: {m} min a week in all, set for {n} of {t} pieces.":"예상 시간: 주 합계 {m}분 (숙제 {t}건 중 {n}건에 정함).","Time families reported: {m} min for {n} pieces.":"가정에서 알려 준 시간: {n}건, {m}분.","No time reported by families.":"가정에서 알려 준 시간은 없습니다.","Spelling & Phonics":"철자·파닉스","Main Activity":"메인 활동","Play-based Learning":"놀이 기반 학습","School / Academy Homework":"학교·학원 숙제","Less · {x}":"줄이기 · {x}","More · {x}":"늘리기 · {x}","Show estimated homework times in parent notes":"학부모 안내문에 숙제 예상 시간 넣기","Time they said it took (min) · {x}":"걸렸다고 알려 준 시간(분) · {x}","min reported":"분 (알려 준 시간)","Who said it · {x}":"알려 준 사람 · {x}","Who said it":"알려 준 사람","Parent":"학부모","These times are how the lesson went":"실제 수업이 이 시간대로 진행됨","Defaults and areas":"기본값과 영역","Total: {a} / {b} min":"합계: {a} / {b}분","Total: {a} min":"합계: {a}분","{n} min over the lesson length":"수업 시간보다 {n}분 많음","{n} min not placed — kept as unknown":"{n}분 미배정 — ‘모름’으로 둠","Checked by you — counted as the time of this lesson.":"선생님이 확인함 — 이 수업의 실제 시간으로 집계됩니다.","No times yet. Add the minutes, or leave this part out.":"아직 시간이 없습니다. 분을 넣거나 비워 두세요.","Filled in from this student's default — a plan until you tick the box below.":"이 학생의 기본값을 불러왔습니다 — 아래 칸에 표시하기 전까지는 예정 시간입니다.","Filled in from the last lesson — a plan until you tick the box below.":"지난 수업의 시간을 불러왔습니다 — 아래 칸에 표시하기 전까지는 예정 시간입니다.","Not checked yet — a plan until you tick the box below.":"아직 확인 전 — 아래 칸에 표시하기 전까지는 예정 시간입니다.","min":"분","Add the minutes first, or untick “These times are how the lesson went”.":"먼저 분을 넣거나 “실제 수업이 이 시간대로 진행됨” 표시를 푸세요.","Load previous lesson":"지난 수업 불러오기","No earlier lesson of this student has times.":"이 학생의 이전 수업에는 시간 기록이 없습니다.","Reset to default":"기본값으로 되돌리기","No default is saved for this student yet.":"이 학생에게 저장된 기본값이 아직 없습니다.","Add a break":"휴식 추가","Add the minutes first.":"먼저 분을 넣으세요.","Default saved. It fills in the next lessons; lessons already recorded keep their own times.":"기본값을 저장했습니다. 다음 수업부터 불러오며, 이미 기록한 수업의 시간은 그대로입니다.","Save as student default":"학생 기본값으로 저장","Save as default for {day} lessons":"{day} 수업 기본값으로 저장","Changes here are for this lesson only until you save them as the default.":"여기서 바꾼 시간은 기본값으로 저장하기 전까지 이 수업에만 적용됩니다.","Save the areas for this student":"이 학생의 영역 저장","Areas saved for this student.":"이 학생의 영역을 저장했습니다.","Estimated: {w} min a week · about {d} min a day over 7 days":"예상: 주 {w}분 · 7일 기준 하루 약 {d}분","No estimated time yet.":"예상 시간이 아직 없습니다.","{n} without a time":"시간 없는 숙제 {n}건","Save as this student's usual homework times":"이 학생의 평소 숙제 시간으로 저장","Tick the homework and set its times first.":"먼저 숙제에 표시하고 시간을 정하세요.","Homework times saved. They fill in the next lessons; this week's changes alone are not kept as the default.":"숙제 시간을 저장했습니다. 다음 수업부터 불러옵니다. 이번 주에만 바꾼 값은 저장하지 않으면 기본값이 되지 않습니다.","Put the estimated times in the parent note":"학부모 안내문에 예상 시간 넣기","Times a week · {x}":"주당 횟수 · {x}","times a week":"회 / 주","Minutes each time · {x}":"1회 시간(분) · {x}","min each":"분 / 회","Amount":"분량","Unit · {x}":"단위 · {x}","unit":"단위","pages":"쪽","words":"단어","books":"권","chapters":"챕터","questions":"문제","sentences":"문장",
+  "Set by you|tags":"직접 정함","Lesson hours":"수업 시간"," h|unit":"시간","Lessons held, of those due":"예정 수업 중 진행한 비율","Homework done, of what was checked":"확인한 숙제 중 해 온 비율","Homework checked":"숙제 확인 비율","Workbook units finished":"끝낸 워크북 단원","Overview":"한눈에 보기","What":"항목","This period":"이번 기간","Period before":"직전 기간","The whole record is shown, so there is no period before it to compare.":"전체 기록을 보고 있어서 비교할 직전 기간이 없습니다.","Compared with {a} to {b}.":"{a} ~ {b} 기간과 비교했습니다.","No lessons or homework in the period before ({a} to {b}).":"직전 기간({a} ~ {b})에는 수업이나 숙제 기록이 없습니다.","Lessons due = on the timetable, less cancelled. “—” means no data, not zero.":"예정 수업 = 시간표에 있는 수업에서 취소된 수업을 뺀 것입니다. “—”는 0이 아니라 자료가 없다는 뜻입니다.","Learning since {d}":"{d}부터 수업","Levels now: {l}":"현재 레벨: {l}","Teaching methods and activities":"교육 방법과 활동","No activities are ticked in the lesson records of this period.":"이 기간의 수업 기록에 체크된 활동이 없습니다.","{a} activities · {l} lessons":"활동 {a}개 · 수업 {l}회","No method could be filled in for these activities.":"이 활동들에는 자동으로 채울 수 있는 교육 방법이 없습니다.","Skills the activities worked on: {s}":"활동이 다룬 영역: {s}","Language used, where you recorded it: {s}. Not recorded: {n}.":"사용 언어(기록한 활동만): {s}. 기록 없음: {n}.","{a} activities in {l} lessons. Counted per activity, never in minutes — lesson time is under Time by area, so nothing is counted twice. {t} of them carry tags you set; the rest are filled in from the curriculum wording and can be changed in the lesson record.":"수업 {l}회의 활동 {a}개입니다. 분 단위가 아니라 활동 수로만 셉니다. 수업 시간은 ‘영역별 시간’에만 들어가므로 두 번 세지 않습니다. 이 중 {t}개는 직접 정한 태그이고, 나머지는 커리큘럼 문구로 자동 채운 것이라 수업 기록에서 바꿀 수 있습니다.","Told by the family or the student":"가정이나 학생이 알려 준 내용","Learning in lessons and at home":"수업과 가정에서의 학습","Where the number comes from":"숫자의 출처","{h} h in {n} lessons":"수업 {n}회 · {h}시간","Your lesson records":"선생님의 수업 기록","Homework, estimated":"숙제 예상 시간","{m} min a week":"주 {m}분","Your estimate, set for {n} pieces":"선생님이 정한 예상치 · 숙제 {n}개","No estimate set":"예상 시간을 정하지 않음","Homework, time reported":"숙제에 걸린 시간(전달받음)","Told for {n} pieces":"숙제 {n}개에 대해 전달받음","Not told":"전달받지 못함","{src} · in {n} lessons":"{src} · 수업 {n}회","Home learning was written down in {a} of {b} lessons with a record ({d} days covered). Told by a parent {p} · by the student {s} · checked by you {t} · not recorded {u}.":"기록이 있는 수업 {b}회 중 {a}회에 가정 학습을 적었습니다({d}일 분량). 학부모가 알려 줌 {p} · 학생이 알려 줌 {s} · 직접 확인 {t} · 기록 없음 {u}.","Nothing about English at home is written down in this period. In a lesson record, open “English at home since the last lesson”.":"이 기간에는 가정에서의 영어 학습이 적혀 있지 않습니다. 수업 기록에서 “지난 수업 이후 가정에서의 영어”를 열어 적을 수 있습니다.","An empty box is not counted as zero. These lines are different things — they are not added up as “English input time”.":"빈칸은 0으로 세지 않습니다. 각 줄은 서로 다른 종류라서 “영어 노출 시간”으로 합치지 않습니다.","Performance on lesson goals (0–3)":"수업 목표 수행 기준 (0–3)","No 0–3 scores in this period. In a lesson record, open “Performance on today's goal”. It is optional.":"이 기간에는 0–3 기록이 없습니다. 수업 기록에서 “오늘 목표 수행 기준”을 열어 적을 수 있습니다. 선택 사항입니다.","Area":"영역","Latest":"최근","Times seen":"관찰 횟수","0 · 1 · 2 · 3":"0 · 1 · 2 · 3","Also noticed: {s}":"함께 관찰한 모습: {s}","Scored in {a} of {b} lessons with a record. Your own classroom scale — not a standardized test, and apart from levels A–E. Areas you did not look at are left out, never counted as 0.":"기록이 있는 수업 {b}회 중 {a}회에 적었습니다. 선생님의 수업 내 기준이며 표준화 검사가 아니고, 레벨 A–E와는 별개입니다. 보지 않은 영역은 빠지며 0으로 세지 않습니다.","Direct Instruction":"직접 교수","Experiential Learning":"체험 학습","Inquiry-based Learning":"탐구 기반 학습","Story-based Learning":"스토리 기반 학습","Communicative Language Teaching":"의사소통 중심 교수","Role-play":"역할극","Project-based Learning":"프로젝트 기반 학습","Game-based Learning":"게임 기반 학습","Scaffolding":"스캐폴딩(단계적 도움)","Retrieval Practice":"인출 연습","Spaced Repetition":"간격 반복","Repeated Reading":"반복 읽기","Independent Practice":"혼자 연습","Guided Practice":"안내된 연습","Incidental Language Learning":"우연적 언어 학습","Mostly English":"주로 영어","English and Korean":"영어와 한국어","Mostly Korean":"주로 한국어","Books read alone":"혼자 읽은 책(권)","Books read with a parent":"부모와 함께 읽은 책(권)","Days they read":"책 읽은 날(일)","Listening to English (min)":"영어 듣기(분)","Speaking practice (times)":"말하기 연습(회)","Vocabulary review (times)":"단어 복습(회)","Workbook chapters done":"워크북 진행(챕터)","Other English — academy, play (min)":"그 밖의 영어 — 학원, 놀이(분)","Phonological Awareness":"음운 인식","Reading Fluency":"읽기 유창성","Reading Comprehension":"읽기 이해","Spelling":"철자","Storytelling":"이야기 말하기","Pragmatic Language":"상황에 맞는 언어 사용","0 · Not yet":"0 · 아직 어려움","1 · With a lot of help":"1 · 도움이 많이 필요","2 · With a little help":"2 · 도움이 조금 필요","3 · On their own":"3 · 혼자서 해냄","Not applicable":"해당 없음","Not observed":"관찰하지 않음","Worked independently":"혼자서 해냄","Waited for prompts":"힌트를 기다림","Corrected themselves":"스스로 고침","Remembered from an earlier lesson":"이전 수업 내용을 기억함","Used it in a new situation":"새로운 상황에 적용함","The same error came back":"같은 실수가 반복됨","Took up feedback":"피드백을 반영함","Started the task on their own":"과제를 스스로 시작함","Used a strategy":"전략을 사용함","Stayed engaged":"끝까지 참여함","English at home since the last lesson (optional)":"지난 수업 이후 가정에서의 영어 (선택)","Write only what you were told or saw. Leave a box empty when you do not know — empty is not zero.":"들었거나 직접 본 것만 적으세요. 모르면 비워 두세요. 빈칸은 0이 아닙니다.","Who told you":"누가 알려 줬나요","I checked it myself":"직접 확인함","Note on home learning (optional)":"가정 학습 메모 (선택)","Teaching methods and skills (optional)":"교육 방법과 영역 (선택)","Filled in from the curriculum. Change an activity only if it is wrong — what you set is used for the same activity in other lessons. Minutes are not counted here.":"커리큘럼에서 자동으로 채웁니다. 틀린 활동만 바꾸세요. 한 번 정하면 다른 수업의 같은 활동에도 쓰입니다. 여기서는 시간(분)을 세지 않습니다.","Tick what you did first.":"먼저 진행한 활동을 체크하세요.","No tags":"태그 없음","As you set for this activity before":"이 활동에 전에 정한 대로","Filled in":"자동으로 채움","Related skills":"관련 영역","Language used · {x}":"사용 언어 · {x}","Use these tags":"이 태그로 정하기","Change the tags · {x}":"태그 바꾸기 · {x}","Performance on today's goal — 0 to 3 (optional)":"오늘 목표 수행 기준 — 0~3 (선택)","Your own classroom scale for what you saw today — not a test, and apart from levels A–E. Leave an area on “Not observed” unless you looked at it: it is never counted as 0. It does not go into the parent note.":"오늘 본 모습에 대한 선생님의 수업 내 기준입니다. 시험이 아니고 레벨 A–E와는 별개입니다. 보지 않은 영역은 “관찰하지 않음”으로 두세요. 0으로 세지 않습니다. 학부모 노트에는 들어가지 않습니다.","Goal you looked at (optional)":"오늘 살펴본 목표 (선택)","0 to 3 · {x}":"0~3 · {x}","Also noticed today (optional)":"오늘 함께 관찰한 모습 (선택)",
+  "This period is not over yet, so its totals can still grow; the rates compare fairly.":"이번 기간은 아직 끝나지 않아서 합계는 더 늘 수 있습니다. 비율은 그대로 비교할 수 있습니다.",
+  "Leave everything unticked to go back to what the curriculum fills in.":"모두 해제하면 커리큘럼에서 자동으로 채운 값으로 돌아갑니다.",
 }};
 /* i18n-dict-end */
 function pickLang(){
@@ -5050,7 +5073,7 @@ const gs=id=>students.find(s=>s.id===id);
 // the device's own timezone or system clock setting — this app is for a Korea-based class
 // schedule, so dates shouldn't shift depending on where/how the computer is configured.
 // Bumped on every release; rendered bottom-left so the running version is always visible.
-const APP_VERSION="v214";
+const APP_VERSION="v215";
 // Korean (and other IME) typing: the Enter that finishes a syllable arrives as a keydown with
 // isComposing (Safari: keyCode 229). Every Enter-to-save/search handler checks this first so the
 // half-typed word is not saved or searched early.
@@ -8598,13 +8621,87 @@ function rpAreaRows(t){
     (t.unknownMin?`<div class="rp-area unk"><span>${e(tx("Unknown"))}</span><span class="bar"><i style="width:${pct(t.unknownMin)}%"></i></span><span class="tm">${e(tx("{n} min",{n:t.unknownMin}))} · ${pct(t.unknownMin)}%</span></div>`:"")+
     `<p class="u-hint" style="margin:6px 0 0">${e(tx("From {a} of {b} lessons held whose times were checked ({m} min). Each minute is counted once, on what was mainly done.",{a:t.timed,b:t.held,m:total}))}</p></div>`;
 }
+// v215 — overview for one student: this period beside the period of the same length before it.
+function rpPrevMonths(months){
+  const [y,m]=months[0].split("-").map(Number),out=[];
+  for(let i=months.length;i>=1;i--){const d=new Date(y,m-1-i,1);out.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"));}
+  return out;
+}
+//  kept = lessons held ÷ lessons due (on the timetable, less cancelled). Nothing here is a guess: a value with
+//  no data is null and is shown as "—".
+function rpOverviewData(sid,months){
+  const {from,to}=rpRange(months),t=flowTimeStats(sid,from,to),L=rpLearningTotals(sid,months),due=t.scheduled-t.cancelled;
+  const units=rpLessonsIn(sid,months).reduce((n,l)=>n+(l.workflow?.progress||[]).filter(p=>p.status==="completed").length,0);
+  return {from,to,held:t.held,hours:t.heldH,perWeek:t.perWeek,kept:due>0?Math.round(t.held/due*100):null,hwRate:L.hw.rate,hwCov:L.hw.coverage,
+    books:L.books.length,units,any:t.scheduled>0||L.lessons>0||L.hw.assigned>0};
+}
+function rpOverviewCard(sid,months){
+  if(!sid)return "";
+  const e=escapeHTMLBasic,s=gs(sid);if(!s)return "";
+  const now=rpOverviewData(sid,months);
+  const whole=!parseInt(document.getElementById("rp-range")?.value??"3",10);
+  const was=whole?null:rpOverviewData(sid,rpPrevMonths(months)),cmp=was&&was.any?was:null;
+  const rows=[["held",tx("Lessons held"),""],["hours",tx("Lesson hours"),tx(" h|unit")],["perWeek",tx("Hours a week"),tx(" h|unit")],["kept",tx("Lessons held, of those due"),"%"],
+    ["hwRate",tx("Homework done, of what was checked"),"%"],["hwCov",tx("Homework checked"),"%"],["books",tx("Books read"),""],["units",tx("Workbook units finished"),""]];
+  const show=(v,u)=>v==null?"—":v+u;
+  const diff=(a,b,u)=>a==null||b==null?"—":a===b?tx("same"):(a>b?"+":"−")+Math.abs(Math.round((a-b)*100)/100)+u;
+  const running=now.from<=td()&&td()<now.to;
+  const since=studentSince(s),levels=LV_SKILLS.map(k=>[lvName(k),lvApplied(s,k)]).filter(x=>x[1]).map(x=>x[0]+" "+x[1]).join(" · ");
+  return `<div class="card"><div class="ch"><div class="ct"><i class="ti ti-layout-dashboard"></i>${e(tx("Overview"))}</div><span class="cell-muted2">${e(tx("{a} to {b}",{a:now.from,b:running?td():now.to}))}</span></div><div class="cb p">`+
+    `<div class="grid-head rp-ov"><div>${e(tx("What"))}</div><div>${e(tx("This period"))}</div><div>${e(tx("Period before"))}</div><div>${e(tx("Change"))}</div></div>`+
+    rows.map(([k,name,u])=>`<div class="grid-row rp-ov"><div class="cell-main">${e(name)}</div><div class="tm">${e(show(now[k],u))}</div><div class="cell-muted2">${e(cmp?show(cmp[k],u):"—")}</div><div class="cell-muted2">${e(cmp?diff(now[k],cmp[k],u):"—")}</div></div>`).join("")+
+    `<p class="u-hint" style="margin:8px 0 0">${e(whole?tx("The whole record is shown, so there is no period before it to compare."):cmp?tx("Compared with {a} to {b}.",{a:was.from,b:was.to}):tx("No lessons or homework in the period before ({a} to {b}).",{a:was.from,b:was.to}))} ${e(running&&cmp?tx("This period is not over yet, so its totals can still grow; the rates compare fairly."):"")} ${e(tx("Lessons due = on the timetable, less cancelled. “—” means no data, not zero."))}</p>`+
+    `<p class="u-hint" style="margin:4px 0 0">${e([since?tx("Learning since {d}",{d:since}):"",levels?tx("Levels now: {l}",{l:levels}):""].filter(Boolean).join(" · "))}</p></div></div>`;
+}
+// v215 — how the activities were taught: counted per activity and per lesson, never in minutes (time is by area).
+function rpMethodsCard(sid,months){
+  const e=escapeHTMLBasic,st=flowTagStats(rpLessonsIn(sid||null,months).filter(l=>l.workflow),lessons);
+  const head=`<div class="card"><div class="ch"><div class="ct"><i class="ti ti-shapes"></i>${e(tx("Teaching methods and activities"))}</div></div><div class="cb p">`;
+  if(!st.acts)return head+`<p class="u-hint" style="margin:0">${e(tx("No activities are ticked in the lesson records of this period."))}</p></div></div>`;
+  const rows=Object.entries(st.methods).sort((a,b)=>b[1].acts-a[1].acts||FLOW_METHODS.indexOf(a[0])-FLOW_METHODS.indexOf(b[0])),top=rows[0]?.[1].acts||1;
+  const skills=Object.entries(st.skills).sort((a,b)=>b[1]-a[1]).map(([k,n])=>flowAreaName(k)+" "+n).join(" · ");
+  const said=st.lang.en+st.lang.mixed+st.lang.ko;
+  return head+(rows.length?rows.map(([k,r])=>`<div class="rp-area wide"><span>${e(flowMethodName(k))}</span><span class="bar"><i style="width:${Math.round(r.acts/top*100)}%"></i></span><span class="tm">${e(tx("{a} activities · {l} lessons",{a:r.acts,l:r.lessons}))}</span></div>`).join(""):`<p class="u-hint" style="margin:0">${e(tx("No method could be filled in for these activities."))}</p>`)+
+    (skills?`<p class="cell-muted2" style="margin:8px 0 0">${e(tx("Skills the activities worked on: {s}",{s:skills}))}</p>`:"")+
+    (said?`<p class="cell-muted2" style="margin:4px 0 0">${e(tx("Language used, where you recorded it: {s}. Not recorded: {n}.",{s:FLOW_LANGS.filter(k=>st.lang[k]).map(k=>flowLangName(k)+" "+st.lang[k]).join(" · "),n:st.lang.none}))}</p>`:"")+
+    `<p class="u-hint" style="margin:6px 0 0">${e(tx("{a} activities in {l} lessons. Counted per activity, never in minutes — lesson time is under Time by area, so nothing is counted twice. {t} of them carry tags you set; the rest are filled in from the curriculum wording and can be changed in the lesson record.",{a:st.acts,l:st.lessons,t:st.byTeacher}))}</p></div></div>`;
+}
+// v215 — learning at home and in lessons, each line with where the number comes from. Lesson time, time on
+// tasks and English heard or read are different things and are never added into one "input time".
+function rpHomeCard(sid,months,hw){
+  if(!sid)return "";
+  const e=escapeHTMLBasic,{from,to}=rpRange(months),t=flowTimeStats(sid,from,to),st=flowHomeStats(rpLessonsIn(sid,months));
+  const row=(what,amount,src)=>`<div class="grid-row rp-src"><div class="cell-main">${e(what)}</div><div class="tm">${e(amount)}</div><div class="cell-muted2">${e(src)}</div></div>`;
+  const told=tx("Told by the family or the student"),unit=k=>/Min$/.test(k)?tx("{n} min",{n:st.sum[k]}):String(st.sum[k]);
+  return `<div class="card"><div class="ch"><div class="ct"><i class="ti ti-home-heart"></i>${e(tx("Learning in lessons and at home"))}</div></div><div class="cb p">`+
+    `<div class="grid-head rp-src"><div>${e(tx("What"))}</div><div>${e(tx("Amount"))}</div><div>${e(tx("Where the number comes from"))}</div></div>`+
+    row(tx("Lesson time"),tx("{h} h in {n} lessons",{h:t.heldH,n:t.held}),tx("Your lesson records"))+
+    row(tx("Homework, estimated"),hw.estN?tx("{m} min a week",{m:hw.estMin}):"—",hw.estN?tx("Your estimate, set for {n} pieces",{n:hw.estN}):tx("No estimate set"))+
+    row(tx("Homework, time reported"),hw.repN?tx("{n} min",{n:hw.repMin}):"—",hw.repN?tx("Told for {n} pieces",{n:hw.repN}):tx("Not told"))+
+    FLOW_HOME.filter(([k])=>st.n[k]).map(([k])=>row(flowHomeName(k),unit(k),tx("{src} · in {n} lessons",{src:told,n:st.n[k]}))).join("")+
+    `<p class="u-hint" style="margin:8px 0 0">${e(st.told?tx("Home learning was written down in {a} of {b} lessons with a record ({d} days covered). Told by a parent {p} · by the student {s} · checked by you {t} · not recorded {u}.",{a:st.told,b:st.lessons,d:st.days,p:st.by.parent,s:st.by.student,t:st.by.teacher,u:st.by.unknown}):tx("Nothing about English at home is written down in this period. In a lesson record, open “English at home since the last lesson”."))} ${e(tx("An empty box is not counted as zero. These lines are different things — they are not added up as “English input time”."))}</p></div></div>`;
+}
+// v215 — the teacher's 0–3 scale on lesson goals. The latest score and how often each was seen; no average,
+// and an area that was not observed has no number at all.
+function rpRubricCard(sid,months){
+  if(!sid)return "";
+  const e=escapeHTMLBasic,st=flowRubricStats(rpLessonsIn(sid,months));
+  const head=`<div class="card"><div class="ch"><div class="ct"><i class="ti ti-stairs-up"></i>${e(tx("Performance on lesson goals (0–3)"))}</div></div><div class="cb p">`;
+  const areas=FLOW_RUBRIC_AREAS.filter(k=>st.areas[k]?.n);
+  if(!areas.length)return head+`<p class="u-hint" style="margin:0">${e(tx("No 0–3 scores in this period. In a lesson record, open “Performance on today's goal”. It is optional."))}</p></div></div>`;
+  const signs=Object.entries(st.noticed).sort((a,b)=>b[1]-a[1]).map(([k,n])=>flowRubricSign(k)+" "+n).join(" · ");
+  return head+`<div class="grid-head rp-rb"><div>${e(tx("Area"))}</div><div>${e(tx("Latest"))}</div><div>${e(tx("Times seen"))}</div><div>${e(tx("0 · 1 · 2 · 3"))}</div></div>`+
+    areas.map(k=>{const a=st.areas[k];return `<div class="grid-row rp-rb"><div class="cell-main">${e(flowRubricArea(k))}</div><div>${e(flowRubricScore(a.latest))} <span class="cell-muted2">${e(a.date)}</span></div><div class="tm">${a.n}</div><div class="cell-muted2">${a.counts.join(" · ")}</div></div>`;}).join("")+
+    (signs?`<p class="cell-muted2" style="margin:8px 0 0">${e(tx("Also noticed: {s}",{s:signs}))}</p>`:"")+
+    `<p class="u-hint" style="margin:6px 0 0">${e(tx("Scored in {a} of {b} lessons with a record. Your own classroom scale — not a standardized test, and apart from levels A–E. Areas you did not look at are left out, never counted as 0.",{a:st.rated,b:st.lessons}))}</p></div></div>`;
+}
 function rpTally(arr){
   const m={};arr.forEach(x=>{m[x]=(m[x]||0)+1;});
   return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([name,n])=>({name,n}));
 }
 function rpEmpty(icon,msg){return `<div class="empty"><i class="ti ti-${icon}"></i><p>${msg}</p></div>`;}
 function rpLearningView(months){
-  const sid=document.getElementById("rp-lsid")?.value||"";
+  const picked=document.getElementById("rp-lsid")?.value||"",sid=picked&&gs(picked)?picked:"";   // a student deleted on another device is no longer picked
   const t=rpLearningTotals(sid||null,months);
   const who=sid?gs(sid):null;
   const opts=`<option value="">${tx("All students")}</option>`+students.filter(s=>!s.archived||s.id===sid)
@@ -8617,7 +8714,11 @@ function rpLearningView(months){
     <div class="sc amb"><div class="sc-lbl">${tx("Homework done")}</div><div class="sc-val">${t.hw.rate!=null?t.hw.rate+"%":"—"}</div><div class="sc-sub">${t.hw.assigned?tx("{r} of {e} checked ({p})",{r:t.hw.reviewed,e:t.hw.eligible,p:t.hw.coverage!=null?t.hw.coverage+"%":"—"}):tx("none set")}</div></div>
     <div class="sc gry"><div class="sc-lbl">${tx("Workbooks")}</div><div class="sc-val">${t.wb.length}</div><div class="sc-sub">${tx("{n} lessons in period",{n:t.lessons})}</div></div>
   </div>`;
+  h+=rpOverviewCard(sid,months);
   h+=rpTimeCard(sid,months);
+  h+=rpHomeCard(sid,months,t.hw);
+  h+=rpMethodsCard(sid,months);
+  h+=rpRubricCard(sid,months);
 
   h+=`<div class="card"><div class="ch"><div class="ct"><i class="ti ti-book"></i>${tx("Books read")}</div><span class="cell-muted2">${t.curAr!=null?tx("last 5 average AR {ar}",{ar:t.curAr.toFixed(1)}):""}</span></div>`;
   h+=t.books.length?`<div class="grid-head rp-bk"><div>${tx("Date")}</div><div>${tx("Title")}</div><div>AR</div><div>${tx("Level")}</div></div>`
@@ -20826,6 +20927,144 @@ function flowHwWeekly(items){
 }
 // The parent note has its own language, apart from the app's (v213): a student taught in English can
 // still have a note in Korean. The facts come from the record; only these sentences change.
+// v215 — how an activity was taught. Methods, related skills and the language used are a different
+// measure from minutes (those are by area, once), so an experiment done in English is one activity with
+// several tags — never twice the time. Only tags the teacher set are stored; the rest are worked out
+// from the curriculum text each time and are always shown as "filled in".
+const FLOW_METHODS=["direct","play","experiential","inquiry","story","clt","roleplay","project","game","scaffold","retrieval","spaced","repeated","independent","guided","incidental"];
+const flowMethodName=k=>({direct:tx("Direct Instruction"),play:tx("Play-based Learning"),experiential:tx("Experiential Learning"),inquiry:tx("Inquiry-based Learning"),story:tx("Story-based Learning"),clt:tx("Communicative Language Teaching"),roleplay:tx("Role-play"),project:tx("Project-based Learning"),game:tx("Game-based Learning"),scaffold:tx("Scaffolding"),retrieval:tx("Retrieval Practice"),spaced:tx("Spaced Repetition"),repeated:tx("Repeated Reading"),independent:tx("Independent Practice"),guided:tx("Guided Practice"),incidental:tx("Incidental Language Learning")})[k]||k;
+const FLOW_SKILLS=["listening","speaking","reading","writing","vocab","phonics","grammar"];
+const FLOW_LANGS=["en","mixed","ko"];
+const flowLangName=k=>({en:tx("Mostly English"),mixed:tx("English and Korean"),ko:tx("Mostly Korean")})[k]||tx("Not recorded");
+const FLOW_TAG_GROUPS={"Reading & Story Comprehension":[["story"],["reading","listening"]],Speaking:[["clt"],["speaking"]],Writing:[["guided"],["writing"]],Grammar:[["direct"],["grammar"]],Workbook:[["guided"],[]]};
+const FLOW_TAG_RULES=[
+  [/experiment|predict|observe|\bsink\b|\bfloat\b|실험|관찰/i,["experiential","inquiry"],[]],
+  [/\bgames?\b|bingo|board|\bcards?\b|puzzle|게임|보드|퍼즐|빙고/i,["game","play"],[]],
+  [/role[- ]?play|pretend|act out|역할극|역할 놀이/i,["roleplay","clt"],["speaking"]],
+  [/craft|\bmake\b|making|\bbuild|\bdraw|paint|challenge|project|\bstem\b|coding|만들기|그리기|코딩|프로젝트/i,["project","experiential"],[]],
+  [/\bquiz|review|recall|복습|퀴즈/i,["retrieval"],[]],
+  [/read again|re-?read|repeated reading|다시 읽/i,["repeated"],["reading"]],
+  [/retell|\bstory|이야기/i,["story"],[]],
+  [/presentation|show (&|and) tell|발표/i,["clt"],["speaking"]],
+  [/conversation|\btalk\b|discuss|interview|대화|인터뷰/i,["clt"],["speaking"]],
+  [/\bsongs?\b|chant|노래|챈트/i,["incidental"],["listening"]],
+];
+function flowTagsClean(t){
+  const pick=(list,all)=>[...new Set((Array.isArray(list)?list:[]).filter(k=>all.includes(k)))].sort((a,b)=>all.indexOf(a)-all.indexOf(b));
+  const out={methods:pick(t?.methods,FLOW_METHODS),skills:pick(t?.skills,FLOW_SKILLS),lang:FLOW_LANGS.includes(t?.lang)?t.lang:""};
+  // reset: the teacher cleared every tag — the activity goes back to what the curriculum fills in, here and from then on.
+  return out.methods.length||out.skills.length||out.lang?out:t?.reset?{...out,reset:true}:null;
+}
+function flowAutoTags(item){
+  const methods=[],skills=[],text=String(item?.text||"");
+  if(item?.id&&item.skill){methods.push("guided");skills.push(item.skill==="vocabulary"?"vocab":item.skill);}
+  const g=FLOW_TAG_GROUPS[item?.group];
+  if(g){methods.push(...g[0]);skills.push(...g[1]);}
+  // Key words are read only in activities: a speaking prompt such as "Will it float?" is not an experiment.
+  if(item?.group==="Activities")for(const [re,m,k] of FLOW_TAG_RULES)if(re.test(text)){methods.push(...m);skills.push(...k);}
+  return flowTagsClean({methods,skills})||{methods:[],skills:[],lang:""};
+}
+const flowTagKey=item=>String(item?.text||"").trim().toLowerCase().replace(/\s+/g," ");
+// What the teacher set for the same activity in any lesson (the latest wins): set once, used for every student.
+const flowTagAt=l=>String(l?.date||"")+" "+flowTime(l);
+function flowTagMemo(list){
+  const memo=new Map();
+  for(const l of list||[])for(const a of l.workflow?.actual||[]){
+    const tags=flowTagsClean(a.tags),k=flowTagKey(a);
+    if(tags&&k){if(!memo.has(k))memo.set(k,[]);memo.get(k).push({at:flowTagAt(l),tags});}
+  }
+  for(const rows of memo.values())rows.sort((a,b)=>a.at.localeCompare(b.at));
+  return memo;
+}
+// `at` = the lesson the activity belongs to (flowTagAt): only what was set in an EARLIER lesson applies, so
+// setting a tag in December does not rewrite November. The record's own tags always come first.
+function flowTagsFor(item,memo,at){
+  const own=flowTagsClean(item?.tags);
+  if(own)return own.reset?{...flowAutoTags(item),from:"auto"}:{...own,from:"teacher"};
+  const same=(memo?.get(flowTagKey(item))||[]).filter(r=>at===undefined||r.at<at).pop()?.tags;
+  return same&&!same.reset?{...same,from:"same"}:{...flowAutoTags(item),from:"auto"};
+}
+// Counted per activity and per lesson — never in minutes.
+function flowTagStats(list,all){
+  const memo=flowTagMemo(all||list),out={lessons:0,acts:0,tagged:0,byTeacher:0,methods:{},skills:{},lang:{en:0,mixed:0,ko:0,none:0}};
+  for(const l of list||[]){
+    const acts=l.workflow?.actual||[];if(!acts.length)continue;
+    out.lessons++;const inLesson=new Set();
+    for(const a of acts){
+      const t=flowTagsFor(a,memo,flowTagAt(l));out.acts++;
+      if(t.methods.length||t.skills.length)out.tagged++;
+      if(t.from!=="auto")out.byTeacher++;
+      for(const m of t.methods){const row=out.methods[m]=out.methods[m]||{acts:0,lessons:0};row.acts++;if(!inLesson.has(m)){inLesson.add(m);row.lessons++;}}
+      for(const k of t.skills)out.skills[k]=(out.skills[k]||0)+1;
+      out.lang[t.lang||"none"]++;
+    }
+  }
+  return out;
+}
+// v215 — what the family said about English at home since the last lesson. Optional, never estimated:
+// an empty box is "not told" and is not stored; 0 is "they said none".
+const FLOW_HOME=[["readAlone",99],["readWith",99],["readDays",31],["listenMin",3000],["speakTimes",99],["vocabTimes",99],["wbChapters",99],["otherMin",3000]];
+const flowHomeName=k=>({readAlone:tx("Books read alone"),readWith:tx("Books read with a parent"),readDays:tx("Days they read"),listenMin:tx("Listening to English (min)"),speakTimes:tx("Speaking practice (times)"),vocabTimes:tx("Vocabulary review (times)"),wbChapters:tx("Workbook chapters done"),otherMin:tx("Other English — academy, play (min)")})[k]||k;
+function flowHomeClean(h){
+  const out={};
+  for(const [k,max] of FLOW_HOME){
+    const raw=h?.[k];if(raw===""||raw==null)continue;
+    const n=Math.round(Number(raw));if(Number.isFinite(n)&&n>=0)out[k]=Math.min(n,max);
+  }
+  const note=String(h?.note||"").trim().slice(0,300);
+  if(!Object.keys(out).length&&!note)return null;
+  if(note)out.note=note;
+  out.by=["parent","student","teacher"].includes(h?.by)?h.by:"unknown";
+  if(/^\d{4}-\d{2}-\d{2}$/.test(h?.since||""))out.since=h.since;
+  return out;
+}
+function flowHomeStats(list){
+  const out={lessons:0,told:0,days:0,sum:{},n:{},by:{parent:0,student:0,teacher:0,unknown:0}};
+  for(const l of list||[]){
+    if(!l.workflow)continue;
+    out.lessons++;
+    const h=flowHomeClean(l.workflow.home);if(!h)continue;
+    out.told++;out.by[h.by]++;
+    if(h.since&&h.since<l.date)out.days+=Math.min(31,Math.round((Date.parse(l.date)-Date.parse(h.since))/864e5));
+    for(const [k] of FLOW_HOME)if(h[k]!=null){out.sum[k]=(out.sum[k]||0)+h[k];out.n[k]=(out.n[k]||0)+1;}
+  }
+  return out;
+}
+// v215 — performance on a lesson goal, 0 to 3: the teacher's own classroom rubric, apart from levels A–E.
+// An area that was not observed has no row; it is never a 0.
+const FLOW_RUBRIC_AREAS=["listening","speaking","vocabulary","phonAware","phonics","fluency","comprehension","grammar","spelling","writing","storytelling","pragmatic"];
+const flowRubricArea=k=>({listening:tx("Listening"),speaking:tx("Speaking"),vocabulary:tx("Vocabulary"),phonAware:tx("Phonological Awareness"),phonics:tx("Phonics"),fluency:tx("Reading Fluency"),comprehension:tx("Reading Comprehension"),grammar:tx("Grammar"),spelling:tx("Spelling"),writing:tx("Writing"),storytelling:tx("Storytelling"),pragmatic:tx("Pragmatic Language")})[k]||k;
+const flowRubricScore=v=>({0:tx("0 · Not yet"),1:tx("1 · With a lot of help"),2:tx("2 · With a little help"),3:tx("3 · On their own"),na:tx("Not applicable")})[v]||tx("Not observed");
+const FLOW_RUBRIC_SIGNS=["independent","prompt","selfCorrect","delayedRecall","transfer","errorRecur","feedback","initiation","strategy","engagement"];
+const flowRubricSign=k=>({independent:tx("Worked independently"),prompt:tx("Waited for prompts"),selfCorrect:tx("Corrected themselves"),delayedRecall:tx("Remembered from an earlier lesson"),transfer:tx("Used it in a new situation"),errorRecur:tx("The same error came back"),feedback:tx("Took up feedback"),initiation:tx("Started the task on their own"),strategy:tx("Used a strategy"),engagement:tx("Stayed engaged")})[k]||k;
+function flowRubricClean(r){
+  const scores={};
+  for(const k of FLOW_RUBRIC_AREAS){
+    const v=r?.scores?.[k];
+    if(v==="na")scores[k]="na";
+    else if(v!==""&&v!=null&&[0,1,2,3].includes(Number(v)))scores[k]=Number(v);
+  }
+  const noticed=[...new Set((Array.isArray(r?.noticed)?r.noticed:[]).filter(k=>FLOW_RUBRIC_SIGNS.includes(k)))];
+  const goal=String(r?.goal||"").trim().slice(0,200);
+  if(!Object.keys(scores).length&&!noticed.length)return null;
+  return {...(goal?{goal}:{}),scores,noticed};
+}
+function flowRubricStats(list){
+  const out={lessons:0,rated:0,areas:{},noticed:{}};
+  const rows=(list||[]).filter(l=>l.workflow).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||flowTime(a).localeCompare(flowTime(b)));
+  for(const l of rows){
+    out.lessons++;
+    const r=flowRubricClean(l.workflow.rubric);if(!r)continue;
+    out.rated++;
+    for(const [k,v] of Object.entries(r.scores)){
+      const a=out.areas[k]=out.areas[k]||{n:0,counts:[0,0,0,0],na:0,latest:null,date:""};
+      if(v==="na"){a.na++;continue;}
+      a.n++;a.counts[v]++;a.latest=v;a.date=l.date;
+    }
+    for(const k of r.noticed)out.noticed[k]=(out.noticed[k]||0)+1;
+  }
+  return out;
+}
 const FLOW_NOTE={
   ko:{hello:"안녕하세요, Amber입니다~!",intro:"오늘 수업 내용 전달드립니다.",introActs:"오늘 함께한 수업 내용을 전해 드려요.",introHw:"오늘 수업 내용과 가정에서 해 볼 숙제를 함께 안내드립니다.",bye:"감사합니다~!",completed:"마쳤습니다.",partial:"일부 진행했습니다.",review:"복습이 필요합니다.",
     hwEach:(t,m)=>"주 "+t+"회, 1회 약 "+m+"분",hwTotal:(w,d)=>"예상 가정 학습량은 주 약 "+w+"분(하루 평균 약 "+d+"분)입니다. 예상 시간이며 아이마다 다를 수 있습니다."},
@@ -21198,11 +21437,66 @@ function openFlowLesson(occ,afterSave=()=>{}) {
     select.addEventListener("change",show);show();
     return {ref,text,old:saved?.checks?.find(c=>c.ref===ref),select,mins,by};
   });
+  // v215: English at home since the last lesson — only what the teacher was told or saw; an empty box is not a zero.
+  const homeBox=flowNode(checks,"details");homeBox.className="flow-more";
+  flowNode(homeBox,"summary",tx("English at home since the last lesson (optional)"));
+  flowNode(homeBox,"p",tx("Write only what you were told or saw. Leave a box empty when you do not know — empty is not zero.")).className="u-hint";
+  const homeOld=flowHomeClean(draft?.home)||{};
+  const homeGrid=flowNode(homeBox,"div");homeGrid.className="flow-grid";
+  const homeFields=FLOW_HOME.map(([k,max])=>{
+    const row=flowNode(homeGrid,"div");flowNode(row,"span",flowHomeName(k));
+    const input=flowNode(row,"input");input.type="number";input.min=0;input.max=max;input.inputMode="numeric";input.placeholder="—";input.setAttribute("aria-label",flowHomeName(k));input.value=homeOld[k]??"";
+    return {k,input};
+  });
+  const homeBy=flowSelect(homeBox,tx("Who told you"),[["",tx("Not recorded")],["parent",tx("Parent")],["student",tx("Student")],["teacher",tx("I checked it myself")]],["parent","student","teacher"].includes(homeOld.by)?homeOld.by:"");
+  const homeNote=flowField(homeBox,tx("Note on home learning (optional)"),"input",homeOld.note||"");
+  homeBox.open=Object.keys(homeOld).length>0;
+  const captureHome=()=>flowHomeClean({...Object.fromEntries(homeFields.map(h=>[h.k,h.input.value])),by:homeBy.value,note:homeNote.value,since:last&&last.date<target.date?last.date:""});
   // ── 2. Today's activities ──
   const sec2=flowSection(d,"2. "+tx("Today's activities"));
   const sheetRow=flowRow(sec2),selWrap=flowNode(sec2,"div"),activities=flowNode(sec2,"div");
   const actTools=flowRow(sec2);
   const manual=flowField(sec2,tx("Other activities done · one a line"),"textarea");manual.rows=2;
+  // v215: how the ticked activities were taught — filled in from the curriculum; the teacher changes one only when it is wrong.
+  const tagBox=flowNode(sec2,"details");tagBox.className="flow-more";
+  flowNode(tagBox,"summary",tx("Teaching methods and skills (optional)"));
+  flowNode(tagBox,"p",tx("Filled in from the curriculum. Change an activity only if it is wrong — what you set is used for the same activity in other lessons. Minutes are not counted here.")).className="u-hint";
+  const tagList=flowNode(tagBox,"div"),tagMemo=flowTagMemo(lessons),tagEdits=new Map();
+  const tagOwn=item=>{const k=activityKey(item);return tagEdits.has(k)?tagEdits.get(k):draft?.actual?.find(r=>activityKey(r)===k)?.tags;};
+  const doneNow=()=>[...activityInputs.filter(a=>a.input.checked).map(a=>a.item),...flowLines(manual.value).map(text=>({text,group:"Activities",manual:true}))];
+  function renderTags() {
+    tagList.replaceChildren();
+    const items=doneNow();
+    if(!items.length){flowNode(tagList,"p",tx("Tick what you did first.")).className="u-hint";return;}
+    for(const item of items){
+      const row=flowNode(tagList,"div");row.className="flow-tagrow";
+      const own=tagOwn(item),t=flowTagsFor(own?{...item,tags:own}:item,tagMemo,flowTagAt(target));
+      flowNode(row,"strong",item.text);
+      flowNode(row,"p",[...t.methods.map(flowMethodName),...t.skills.map(flowAreaName),t.lang?flowLangName(t.lang):""].filter(Boolean).join(" · ")||tx("No tags")).className="flow-tag";
+      flowNode(row,"p",t.from==="teacher"?tx("Set by you|tags"):t.from==="same"?tx("As you set for this activity before"):tx("Filled in")).className="flow-tag"+(t.from==="auto"?"":" flow-tag-auto");
+      const change=flowButton(row,tx("Change"),()=>{
+        row.replaceChildren();flowNode(row,"strong",item.text);
+        const box=flowNode(row,"div");box.className="flow-areas";
+        const ms=FLOW_METHODS.map(k=>({k,input:flowCheck(box,flowMethodName(k),t.methods.includes(k))}));
+        flowNode(row,"p",tx("Related skills")).className="flow-tag";
+        const box2=flowNode(row,"div");box2.className="flow-areas";
+        const ks=FLOW_SKILLS.map(k=>({k,input:flowCheck(box2,flowAreaName(k),t.skills.includes(k))}));
+        const lang=flowSelect(row,tx("Language used · {x}",{x:item.text}),[["",tx("Not recorded")],...FLOW_LANGS.map(k=>[k,flowLangName(k)])],t.lang);
+        flowNode(row,"p",tx("Leave everything unticked to go back to what the curriculum fills in.")).className="u-hint";
+        flowButton(row,tx("Use these tags"),()=>{
+          // Nothing left ticked puts the activity back on what the curriculum fills in — kept as the teacher's
+          // choice (reset), so an earlier setting for the same activity does not come back.
+          tagEdits.set(activityKey(item),flowTagsClean({methods:ms.filter(x=>x.input.checked).map(x=>x.k),skills:ks.filter(x=>x.input.checked).map(x=>x.k),lang:lang.value,reset:true}));
+          renderTags();
+        });
+      });
+      change.setAttribute("aria-label",tx("Change the tags · {x}",{x:item.text}));
+    }
+  }
+  tagBox.open=!!draft?.actual?.some(a=>flowTagsClean(a.tags));
+  tagBox.addEventListener("toggle",()=>{if(tagBox.open)renderTags();});
+  sec2.addEventListener("change",e=>{if(tagBox.open&&!tagBox.contains(e.target))renderTags();});   // ticking an activity while it is open
+  actTools.addEventListener("click",()=>{if(tagBox.open)renderTags();});   // Check all / Uncheck all
   // ── 3. Time by area (v214) ──
   const sec3=flowSection(d,"3. "+tx("Time by area"));
   const timeState=flowNode(sec3,"p");timeState.className="flow-tag";
@@ -21317,6 +21611,25 @@ function openFlowLesson(occ,afterSave=()=>{}) {
   const sec5=flowSection(d,"6. "+tx("Teacher notes"));
   const observation=flowField(sec5,tx("Observations (optional)"),"textarea",saved?.observation??plan?.observation??"");observation.rows=2;
   const next=flowField(sec5,tx("Next lesson goals (optional)"),"input",saved?.next??plan?.next??"");
+  // v215: performance on today's goal, 0 to 3 — the teacher's own scale, apart from levels A–E and never in the parent note.
+  const rubBox=flowNode(sec5,"details");rubBox.className="flow-more";
+  flowNode(rubBox,"summary",tx("Performance on today's goal — 0 to 3 (optional)"));
+  flowNode(rubBox,"p",tx("Your own classroom scale for what you saw today — not a test, and apart from levels A–E. Leave an area on “Not observed” unless you looked at it: it is never counted as 0. It does not go into the parent note.")).className="u-hint";
+  const rubOld=flowRubricClean(draft?.rubric)||{scores:{},noticed:[]};
+  const rubGoal=flowField(rubBox,tx("Goal you looked at (optional)"),"input",rubOld.goal||"");
+  const rubGrid=flowNode(rubBox,"div");rubGrid.className="flow-grid";
+  const rubInputs=FLOW_RUBRIC_AREAS.map(k=>{
+    const row=flowNode(rubGrid,"div");flowNode(row,"span",flowRubricArea(k));
+    const sel=flowNode(row,"select");sel.setAttribute("aria-label",tx("0 to 3 · {x}",{x:flowRubricArea(k)}));
+    for(const v of ["",0,1,2,3,"na"])sel.add(new Option(flowRubricScore(v),String(v)));
+    sel.value=rubOld.scores[k]!=null?String(rubOld.scores[k]):"";
+    return {k,sel};
+  });
+  flowNode(rubBox,"p",tx("Also noticed today (optional)")).className="u-hint";
+  const signBox=flowNode(rubBox,"div");signBox.className="flow-areas";
+  const signInputs=FLOW_RUBRIC_SIGNS.map(k=>({k,input:flowCheck(signBox,flowRubricSign(k),rubOld.noticed.includes(k))}));
+  rubBox.open=Object.keys(rubOld.scores).length>0||rubOld.noticed.length>0;
+  const captureRubric=()=>flowRubricClean({goal:rubGoal.value,scores:Object.fromEntries(rubInputs.map(r=>[r.k,r.sel.value])),noticed:signInputs.filter(x=>x.input.checked).map(x=>x.k)});
   let activityInputs=[],homeInputs=[],assignment=null,noteField=null,autoTopic="";
   flowButton(sheetRow,tx("Weekly print · record what was given"),()=>{
     if(!week.value)throw Error(tx("Pick the curriculum week first."));
@@ -21465,12 +21778,14 @@ function openFlowLesson(occ,afterSave=()=>{}) {
   function capture() {
     const actual=activityInputs.filter(a=>a.input.checked).map(a=>a.item);
     for(const text of flowLines(manual.value))actual.push({text,group:"Activities",manual:true});
+    // Only tags the teacher set are stored with the activity; what the curriculum fills in is worked out when read.
+    for(let i=0;i<actual.length;i++){const {tags,...rest}=actual[i],own=flowTagsClean(tagOwn(rest));actual[i]=own?{...rest,tags:own}:rest;}
     const homework=[...new Set([...homeInputs.filter(a=>a.input.checked).map(a=>a.text),...flowLines(extraHw.value)])];
-    return {schema:1,sid:studentId,printed:printed.checked,slotTime:flowTime(occ),week:week.value,weekAuto:suggested,weekLog:weekLog(),topic:topic.value.trim(),noteLang:noteLang.value,planned:activityInputs.map(a=>a.item),plannedHomework:homeInputs.map(a=>a.text),baseHomework:homeInputs.filter(a=>a.base).map(a=>a.text),actual,homework,assignment,checks:checkInputs.filter(x=>x.select.value).map(x=>({text:x.text,result:x.select.value,at:x.old?.result===x.select.value?x.old.at:flowCheckStamp(x.ref,studentId),ref:x.ref,...(!x.mins.input.closest("[hidden]")&&x.mins.value?{mins:x.mins.value,by:x.by.value||"unknown"}:{})})),time:captureTime(),hwPlan:captureHw(),hwTimeNote:hwNote.checked,progress:editors.map(fn=>fn()).filter(Boolean),observation:observation.value.trim(),next:next.value.trim()};
+    return {schema:1,sid:studentId,printed:printed.checked,slotTime:flowTime(occ),week:week.value,weekAuto:suggested,weekLog:weekLog(),topic:topic.value.trim(),noteLang:noteLang.value,planned:activityInputs.map(a=>a.item),plannedHomework:homeInputs.map(a=>a.text),baseHomework:homeInputs.filter(a=>a.base).map(a=>a.text),actual,homework,assignment,checks:checkInputs.filter(x=>x.select.value).map(x=>({text:x.text,result:x.select.value,at:x.old?.result===x.select.value?x.old.at:flowCheckStamp(x.ref,studentId),ref:x.ref,...(!x.mins.input.closest("[hidden]")&&x.mins.value?{mins:x.mins.value,by:x.by.value||"unknown"}:{})})),time:captureTime(),hwPlan:captureHw(),hwTimeNote:hwNote.checked,home:captureHome(),rubric:captureRubric(),progress:editors.map(fn=>fn()).filter(Boolean),observation:observation.value.trim(),next:next.value.trim()};
   }
   // The topic the curriculum filled in does not count: only one the teacher typed (or the lesson already had).
   const ownTopic=r=>!!r.topic&&r.topic!==autoTopic&&(r.topic!==(curriculum.find(x=>x.id===r.week)?.topic||"")||r.topic===(target.topic||"").trim());
-  const empty=r=>!ownTopic(r)&&!r.checks.length&&!r.time?.checked&&!r.actual.length&&!r.homework.length&&!r.observation&&!r.progress.some(p=>!["notStarted","skip"].includes(p.status));
+  const empty=r=>!ownTopic(r)&&!r.checks.length&&!r.time?.checked&&!r.rubric&&!r.actual.length&&!r.homework.length&&!r.observation&&!r.progress.some(p=>!["notStarted","skip"].includes(p.status));
   const primary=flowButton(confirmRow,tx("Complete lesson & draft parent note"),()=>{
     const record=capture();
     if(empty(record))throw Error(tx("Tick at least one thing that happened in the lesson."));
@@ -21495,7 +21810,7 @@ function openFlowLesson(occ,afterSave=()=>{}) {
   if(!saved)flowButton(confirmRow,tx("Save as draft"),()=>{
     const c=capture();
     persist({week:c.week,weekAuto:c.weekAuto,weekLog:c.weekLog,topic:c.topic,...(c.topic&&c.topic===autoTopic?{topicAuto:true}:{}),noteLang:c.noteLang,assignment:c.assignment,progress:c.progress.map(p=>({...p,status:"notStarted"})),activities:[...c.planned,...c.actual.filter(a=>a.manual&&!c.planned.some(x=>activityKey(x)===activityKey(a)))],homework:[...new Set([...c.baseHomework,...flowLines(extraHw.value)])],
-      actual:c.actual,given:c.homework,checks:c.checks,observation:c.observation,next:c.next,time:c.time,hwPlan:c.hwPlan,hwTimeNote:c.hwTimeNote},"workflowPlan");
+      actual:c.actual,given:c.homework,checks:c.checks,observation:c.observation,next:c.next,time:c.time,hwPlan:c.hwPlan,hwTimeNote:c.hwTimeNote,home:c.home,rubric:c.rubric},"workflowPlan");
     flowMessage(d,tx("Draft saved. Nothing counts as done until you complete the lesson."));
   });
   function renderNote() {

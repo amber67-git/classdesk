@@ -175,3 +175,79 @@ test("v214 homework time: an estimate only where both numbers are set; in the no
   assert.match(ko,/• Reading log — 주 6회, 1회 약 15분/);assert.match(ko,/주 약 115분\(하루 평균 약 16분\)입니다\. 예상 시간/);
   assert.doesNotMatch(f.flowNote({...record,hwTimeNote:true,hwPlan:{Vocabulary:{perWeek:5,mins:0}}},"standard","en"),/min/);
 });
+test("method tags: filled in from the group and wording, the teacher's choice wins and follows the activity",()=>{
+  const f=fixture();
+  const auto=item=>JSON.parse(JSON.stringify(f.flowAutoTags(item)));
+  assert.deepEqual(auto({group:"Activities",text:"Animal bingo game"}).methods,["play","game"]);
+  assert.deepEqual(auto({group:"Speaking",text:"Will it float?"}).methods.includes("experiential"),false);   // key words are read in activities only
+  assert.equal(auto({group:"Activities",text:"Wrap a present"}).methods.includes("clt"),false);               // "present" is not a presentation
+  assert.equal(f.flowTagsClean({methods:["nope"],skills:[],lang:"fr"}),null);
+  assert.deepEqual(JSON.parse(JSON.stringify(f.flowTagsClean({methods:["game","direct","game"],skills:["vocab"],lang:"en"}))),{methods:["direct","game"],skills:["vocab"],lang:"en"});
+  const act=(text,tags)=>({group:"Activities",text,...(tags?{tags}:{})});
+  const list=[
+    {id:"1",sid:"a",date:"2026-12-01",time:"16:00",workflow:{actual:[act("Animal bingo game",{methods:["roleplay"],skills:["speaking"],lang:"en"}),act("Draw a zoo")]}},
+    {id:"2",sid:"b",date:"2026-12-02",time:"16:00",workflow:{actual:[act("animal  Bingo game")]}},
+    {id:"3",sid:"a",date:"2026-12-03",time:"16:00",workflow:{actual:[]}},
+  ];
+  const memo=f.flowTagMemo(list);
+  assert.equal(f.flowTagsFor(list[1].workflow.actual[0],memo).from,"same");
+  assert.equal(f.flowTagsFor(act("Draw a zoo"),memo).from,"auto");
+  const st=JSON.parse(JSON.stringify(f.flowTagStats(list)));
+  assert.deepEqual([st.lessons,st.acts,st.byTeacher],[2,3,2]);                       // a lesson with nothing ticked is not counted
+  assert.deepEqual(st.methods.roleplay,{acts:2,lessons:2});
+  assert.equal(st.methods.game,undefined);                                          // the teacher's choice replaces what was filled in
+  assert.deepEqual(st.lang,{en:2,mixed:0,ko:0,none:1});
+  // The period list can be shorter than the record: what was set earlier still applies.
+  assert.equal(JSON.parse(JSON.stringify(f.flowTagStats([list[1]],list))).methods.roleplay.acts,1);
+  assert.equal(JSON.parse(JSON.stringify(f.flowTagStats([list[1]]))).methods.roleplay,undefined);
+  // What was set applies to later lessons only: an earlier lesson with the same activity keeps what was filled in.
+  const early={id:"0",sid:"a",date:"2026-11-24",time:"16:00",workflow:{actual:[act("Animal bingo game")]}};
+  const all=[early,...list],m2=f.flowTagMemo(all);
+  assert.equal(f.flowTagsFor(early.workflow.actual[0],m2,"2026-11-24 16:00").from,"auto");
+  assert.equal(f.flowTagsFor(act("Animal bingo game"),m2,"2026-12-01 16:00").from,"auto");     // not from its own lesson's slot either
+  assert.equal(f.flowTagsFor(act("Animal bingo game"),m2,"2026-12-02 16:00").from,"same");
+  const s2=JSON.parse(JSON.stringify(f.flowTagStats([early],all)));
+  assert.deepEqual([s2.methods.roleplay,s2.methods.game,s2.byTeacher],[undefined,{acts:1,lessons:1},0]);
+  // Every tag cleared: back to what the curriculum fills in, and an earlier setting does not come back.
+  const reset=JSON.parse(JSON.stringify(f.flowTagsClean({methods:[],skills:[],lang:"",reset:true})));
+  assert.deepEqual(reset,{methods:[],skills:[],lang:"",reset:true});
+  assert.equal(f.flowTagsClean({methods:[],skills:[],lang:""}),null);
+  const cleared={id:"4",sid:"a",date:"2026-12-05",time:"16:00",workflow:{actual:[act("Animal bingo game",reset)]}};
+  const m3=f.flowTagMemo([...all,cleared]);
+  const own=JSON.parse(JSON.stringify(f.flowTagsFor(cleared.workflow.actual[0],m3,"2026-12-05 16:00")));
+  assert.deepEqual([own.from,own.methods],["auto",["play","game"]]);
+  assert.equal(f.flowTagsFor(act("Animal bingo game"),m3,"2026-12-09 16:00").from,"auto");
+  assert.equal(f.flowTagsFor(act("Animal bingo game"),m3,"2026-12-03 16:00").from,"same");     // before it was cleared
+});
+test("home learning: an empty box is not stored and not counted, zero is; sources are kept apart",()=>{
+  const f=fixture();
+  const clean=h=>JSON.parse(JSON.stringify(f.flowHomeClean(h)));
+  assert.equal(f.flowHomeClean({readAlone:"",listenMin:null,by:"parent"}),null);
+  assert.deepEqual(clean({readAlone:"0",readDays:"45",listenMin:"-5",otherMin:"abc",by:"someone",since:"2026-11-24"}),{readAlone:0,readDays:31,by:"unknown",since:"2026-11-24"});
+  assert.deepEqual(clean({note:" read with grandma ",by:"student"}),{note:"read with grandma",by:"student"});
+  const st=JSON.parse(JSON.stringify(f.flowHomeStats([
+    {date:"2026-12-01",workflow:{home:{readAlone:2,listenMin:30,by:"parent",since:"2026-11-24"}}},
+    {date:"2026-12-08",workflow:{home:{readAlone:0,by:"student",since:"2026-12-01"}}},
+    {date:"2026-12-15",workflow:{}},
+    {date:"2026-12-22"},
+  ])));
+  assert.deepEqual([st.lessons,st.told,st.days],[3,2,14]);
+  assert.deepEqual(st.sum,{readAlone:2,listenMin:30});assert.deepEqual(st.n,{readAlone:2,listenMin:1});
+  assert.deepEqual(st.by,{parent:1,student:1,teacher:0,unknown:0});
+});
+test("0–3 on the goal: not observed is no row, not applicable is no score, the latest follows the lesson date",()=>{
+  const f=fixture();
+  const clean=r=>JSON.parse(JSON.stringify(f.flowRubricClean(r)));
+  assert.equal(f.flowRubricClean({scores:{speaking:"",grammar:null},noticed:["nope"],goal:"x"}),null);
+  assert.deepEqual(clean({scores:{speaking:"3",grammar:"na",writing:7,level:2},noticed:["transfer","transfer"],goal:" retell "}),{goal:"retell",scores:{speaking:3,grammar:"na"},noticed:["transfer"]});
+  const st=JSON.parse(JSON.stringify(f.flowRubricStats([
+    {date:"2026-12-08",time:"16:00",workflow:{rubric:{scores:{speaking:1,grammar:"na"},noticed:["prompt"]}}},
+    {date:"2026-12-01",time:"16:00",workflow:{rubric:{scores:{speaking:0,vocabulary:2},noticed:["prompt","transfer"]}}},
+    {date:"2026-12-15",time:"16:00",workflow:{}},
+  ])));
+  assert.deepEqual([st.lessons,st.rated],[3,2]);
+  assert.deepEqual(st.areas.speaking,{n:2,counts:[1,1,0,0],na:0,latest:1,date:"2026-12-08"});
+  assert.deepEqual(st.areas.grammar,{n:0,counts:[0,0,0,0],na:1,latest:null,date:""});
+  assert.equal(st.areas.writing,undefined);
+  assert.deepEqual(st.noticed,{prompt:2,transfer:1});
+});
