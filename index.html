@@ -6698,7 +6698,7 @@ function saveLesson(){
       if((existing.workflow||existing.workflowPlan) && existing.sid!==sid){alert(flowLang("Create a separate lesson for a different student.","기록이 확정된 수업은 학생을 바꿀 수 없어요. 별도 수업을 등록해 주세요."));return;}
       if(obj.movedFrom)obj.movedDur=existing.movedDur??existing.dur;
       lessons[i]={...existing,...obj};
-      if(existing.flowPlanOnly && (obj.books.length||obj.workbooks.some(w=>w.pd)||obj.bract.length||obj.note))delete lessons[i].flowPlanOnly;
+      if(existing.flowPlanOnly && (obj.books.length||obj.workbooks.some(w=>w.pd)||obj.bract.length||obj.schoolHW.length||obj.topic||obj.note))delete lessons[i].flowPlanOnly;
     }
     else if(isVirtualLesson){
       const occurrence=occurrenceById(editLid);
@@ -21301,7 +21301,7 @@ function openFlowLesson(occ,afterSave=()=>{}) {
   const sec5=flowSection(d,"6. "+tx("Teacher notes"));
   const observation=flowField(sec5,tx("Observations (optional)"),"textarea",saved?.observation??plan?.observation??"");observation.rows=2;
   const next=flowField(sec5,tx("Next lesson goals (optional)"),"input",saved?.next??plan?.next??"");
-  let activityInputs=[],homeInputs=[],assignment=null,noteField=null;
+  let activityInputs=[],homeInputs=[],assignment=null,noteField=null,autoTopic="";
   flowButton(sheetRow,tx("Weekly print · record what was given"),()=>{
     if(!week.value)throw Error(tx("Pick the curriculum week first."));
     openWeeklyPrint({week:week.value,sid:studentId,onAssigned:async()=>{
@@ -21321,7 +21321,8 @@ function openFlowLesson(occ,afterSave=()=>{}) {
   function renderPlan(reset,keep=null) {
     if(reset){manual.value="";extraHw.value="";}
     const c=curriculum.find(x=>x.id===week.value), prior=reset?null:saved, back=reset?null:draft;
-    topic.value=prior?.topic??(!reset?plan?.topic:undefined)??target.topic??"";if(!topic.value)topic.value=c?.topic||"";
+    // A topic the curriculum filled in (now, or in a draft that says so) follows the curriculum and is not the teacher's.
+    topic.value=prior?.topic??(!reset&&!plan?.topicAuto?plan?.topic:undefined)??target.topic??"";autoTopic="";if(!topic.value)autoTopic=topic.value=(c?.topic||"").trim();
     activities.replaceChildren();hwBox.replaceChildren();actTools.replaceChildren();
     const rows=prior?.planned||(!reset&&plan?.activities)||flowActivities(target,c,s);
     const options=[...(keep?.rows||rows).filter(r=>!r.id)];
@@ -21452,17 +21453,18 @@ function openFlowLesson(occ,afterSave=()=>{}) {
     return {schema:1,sid:studentId,printed:printed.checked,slotTime:flowTime(occ),week:week.value,weekAuto:suggested,weekLog:weekLog(),topic:topic.value.trim(),noteLang:noteLang.value,planned:activityInputs.map(a=>a.item),plannedHomework:homeInputs.map(a=>a.text),baseHomework:homeInputs.filter(a=>a.base).map(a=>a.text),actual,homework,assignment,checks:checkInputs.filter(x=>x.select.value).map(x=>({text:x.text,result:x.select.value,at:x.old?.result===x.select.value?x.old.at:flowCheckStamp(x.ref,studentId),ref:x.ref,...(!x.mins.input.closest("[hidden]")&&x.mins.value?{mins:x.mins.value,by:x.by.value||"unknown"}:{})})),time:captureTime(),hwPlan:captureHw(),hwTimeNote:hwNote.checked,progress:editors.map(fn=>fn()).filter(Boolean),observation:observation.value.trim(),next:next.value.trim()};
   }
   // The topic the curriculum filled in does not count: only one the teacher typed (or the lesson already had).
-  const ownTopic=r=>!!r.topic&&(r.topic!==(curriculum.find(x=>x.id===r.week)?.topic||"")||r.topic===(target.topic||"").trim());
+  const ownTopic=r=>!!r.topic&&r.topic!==autoTopic&&(r.topic!==(curriculum.find(x=>x.id===r.week)?.topic||"")||r.topic===(target.topic||"").trim());
   const empty=r=>!ownTopic(r)&&!r.checks.length&&!r.time?.checked&&!r.actual.length&&!r.homework.length&&!r.observation&&!r.progress.some(p=>!["notStarted","skip"].includes(p.status));
   const primary=flowButton(confirmRow,tx("Complete lesson & draft parent note"),()=>{
     const record=capture();
     if(empty(record))throw Error(tx("Tick at least one thing that happened in the lesson."));
     // A note the teacher has already written is kept: a new draft only when the teacher says so.
     const keep=!!saved?.draft&&!confirm(tx("Make a new parent note from the updated lesson? Press Cancel to keep the note as it is."));
-    const typed=noteField?.isConnected&&noteField.value.trim()?noteField.value.trim():"";
-    const kept=keep?typed||saved.draft:"";
+    // The box is what the teacher sees: an emptied box is not refilled from the saved note — it is removed only on a yes.
+    const kept=keep?(noteField?.isConnected?noteField.value.trim():saved.draft):"";
+    if(keep&&!kept&&!confirm(tx("Remove the parent note drafted for this lesson?")))return;
     const draftText=keep?kept:flowNote(record,saved?.length||"standard",record.noteLang);
-    persist({...record,homeStatus:saved?.homeStatus||{},draft:draftText,length:saved?.length||"standard",state:keep&&kept===saved.draft?saved.state:"draft",sentText:saved?.sentText,sentAt:saved?.sentAt});
+    persist({...record,homeStatus:saved?.homeStatus||{},draft:draftText,length:saved?.length||"standard",state:keep&&kept===saved.draft?saved.state:draftText?"draft":"pending",sentText:saved?.sentText,sentAt:saved?.sentAt});
     flowMessage(d,tx("Lesson completed. Check the parent note below."));
     renderNote();
   });
@@ -21476,7 +21478,7 @@ function openFlowLesson(occ,afterSave=()=>{}) {
   });
   if(!saved)flowButton(confirmRow,tx("Save as draft"),()=>{
     const c=capture();
-    persist({week:c.week,weekAuto:c.weekAuto,weekLog:c.weekLog,topic:c.topic,noteLang:c.noteLang,assignment:c.assignment,progress:c.progress.map(p=>({...p,status:"notStarted"})),activities:[...c.planned,...c.actual.filter(a=>a.manual&&!c.planned.some(x=>activityKey(x)===activityKey(a)))],homework:[...new Set([...c.baseHomework,...flowLines(extraHw.value)])],
+    persist({week:c.week,weekAuto:c.weekAuto,weekLog:c.weekLog,topic:c.topic,...(c.topic&&c.topic===autoTopic?{topicAuto:true}:{}),noteLang:c.noteLang,assignment:c.assignment,progress:c.progress.map(p=>({...p,status:"notStarted"})),activities:[...c.planned,...c.actual.filter(a=>a.manual&&!c.planned.some(x=>activityKey(x)===activityKey(a)))],homework:[...new Set([...c.baseHomework,...flowLines(extraHw.value)])],
       actual:c.actual,given:c.homework,checks:c.checks,observation:c.observation,next:c.next,time:c.time,hwPlan:c.hwPlan,hwTimeNote:c.hwTimeNote},"workflowPlan");
     flowMessage(d,tx("Draft saved. Nothing counts as done until you complete the lesson."));
   });

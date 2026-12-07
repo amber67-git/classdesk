@@ -144,10 +144,51 @@ with sync_playwright() as pw:
    openWeeklyPrint();return [id,y.value,document.querySelector('#weekly-print-dialog select').value];}""")
  assert now[1]=='2024' and now[2]==now[0],now                   # this week opens even when Curriculum shows another year
  p.locator('#weekly-print-dialog').get_by_role('button',name='Close',exact=True).click()
- p.evaluate("""()=>{for(const id of ['s1','t1','t2'])lessons.splice(lessons.findIndex(l=>l.id===id),1);
+ # PR #86 follow-ups: an emptied note box, a filled-in topic kept in a draft, school homework typed in the lesson editor.
+ p.evaluate("openFlowLesson(lessons.find(l=>l.id==='t1'))");d=p.locator('dialog.flow-dialog').last
+ answers=[]
+ def answer(dlg):
+  dlg.accept() if answers.pop(0) else dlg.dismiss()
+ p.on('dialog',answer)
+ d.get_by_label('Check and edit').fill('');answers[:]=[False,False]
+ d.get_by_role('button',name='Complete lesson & draft parent note').click()   # keep the note → the box is empty → "remove it?" no
+ assert not answers and p.evaluate("lessons.find(l=>l.id==='t1').workflow.draft")=='Edited by the teacher, not saved yet'
+ assert d.get_by_label('Check and edit').input_value()==''      # nothing saved, and the box is not refilled
+ answers[:]=[False,True]
+ d.get_by_role('button',name='Complete lesson & draft parent note').click()   # … "remove it?" yes
+ w=p.evaluate("lessons.find(l=>l.id==='t1').workflow")
+ assert not answers and (w['draft'],w['state'])==('','pending'),w
+ p.remove_listener('dialog',answer)
+ d.get_by_role('button',name='Close',exact=True).click()
+ p.evaluate("()=>lessons.push({id:'t3',sid:'b',date:'2026-12-04',time:'11:00',status:'unpaid',amt:0,dur:1,workbooks:[],books:[],schoolHW:[],bract:[]})")
+ p.evaluate("openFlowLesson(lessons.find(l=>l.id==='t3'))");d=p.locator('dialog.flow-dialog').last
+ assert d.get_by_label('Topic of this lesson').input_value()=='Animals'
+ d.get_by_role('button',name='Save as draft').click();d.get_by_role('button',name='Close',exact=True).click()
+ assert p.evaluate("lessons.find(l=>l.id==='t3').workflowPlan.topicAuto")==True
+ p.evaluate("()=>{curriculum.find(c=>c.id==='w').topic='Zoo'}")
+ p.evaluate("openFlowLesson(lessons.find(l=>l.id==='t3'))");d=p.locator('dialog.flow-dialog').last
+ assert d.get_by_label('Topic of this lesson').input_value()=='Zoo'   # still the curriculum's topic, not the teacher's
+ d.get_by_role('button',name='Complete without parent note').click()
+ assert 'Tick at least one thing' in d.locator('.flow-status').inner_text() and not p.evaluate("!!lessons.find(l=>l.id==='t3').workflow")
+ d.get_by_label('Topic of this lesson').fill('Typed by the teacher')
+ d.get_by_role('button',name='Save as draft').click();d.get_by_role('button',name='Close',exact=True).click()
+ assert p.evaluate("'topicAuto' in lessons.find(l=>l.id==='t3').workflowPlan")==False
+ p.evaluate("()=>{curriculum.find(c=>c.id==='w').topic='Animals'}")
+ p.evaluate("openFlowLesson(lessons.find(l=>l.id==='t3'))");d=p.locator('dialog.flow-dialog').last
+ assert d.get_by_label('Topic of this lesson').input_value()=='Typed by the teacher'   # a draft without the mark (also every older draft) keeps its topic
+ d.get_by_role('button',name='Complete without parent note').click()
+ assert p.evaluate("lessons.find(l=>l.id==='t3').workflow.topic")=='Typed by the teacher'
+ d.get_by_role('button',name='Close',exact=True).click()
+ p.evaluate("""()=>{lessons.push({id:'t4',sid:'a',date:'2026-12-03',time:'12:00',status:'unpaid',amt:0,dur:1,workbooks:[],books:[],schoolHW:[],bract:[],flowPlanOnly:true,
+   workflowPlan:{week:'w',topic:'',activities:[],homework:[]}});}""")
+ t=p.evaluate("flowTimeStats('a','2026-12-03','2026-12-03')");assert (t['held'],t['open'])==(1,1),t   # s1 held, the draft-only slot not recorded
+ p.evaluate("()=>{openLessonModal('t4');addShwRow('Academy worksheet');saveLesson();}")
+ t=p.evaluate("flowTimeStats('a','2026-12-03','2026-12-03')")
+ assert (t['held'],t['open'])==(2,0) and not p.evaluate("!!lessons.find(l=>l.id==='t4').flowPlanOnly"),t   # school homework typed in the lesson editor is a record
+ p.evaluate("""()=>{for(const id of ['s1','t1','t2','t3','t4'])lessons.splice(lessons.findIndex(l=>l.id===id),1);
    for(const id of ['old','now']){const i=curriculum.findIndex(c=>c.id===id);if(i>=0)curriculum.splice(i,1);}
    document.getElementById('curr-yf').value='';renderCurriculum();showPage('sessions');saveKey('lessons');saveKey('curriculum');}""")
- print('PASS review: school homework held, auto topic not a lesson, edited note kept, one copy in a draft, this week in Weekly print',flush=True)
+ print('PASS review: school homework held (also from the lesson editor), auto topic not a lesson (also from a draft), edited or emptied note kept, one copy in a draft, this week in Weekly print',flush=True)
  # v214: minutes by area (a plan until ticked, defaults by student and weekday, past records untouched) and homework times.
  hwname='Vocabulary Practice · 10 words'
  p.evaluate("""()=>{students.push({id:'tm',name:'Time fixture',sched:'Tue 4:00pm, Thu 4:00pm',dur:1,rate:0,learningProfile:{homework:[{kind:'Vocabulary Practice',amount:'10 words'}]}});
