@@ -15550,8 +15550,9 @@ function csWrite(rec,col,val){
       if(k)keys.set(k,x);
     }
   }
+  const went=col==="month"?rows.filter(x=>x.month!==out):[];   // only the rows whose month really changes (a paste may write the same month)
   rows.forEach(x=>{x[col]=out;});
-  if(col==="month")currThemeMoved(rows);
+  if(went.length)currThemeMoved(went);
   return true;
 }
 // v216: the monthly theme belongs to the month. Weeks moved to another month in the sheet take the theme
@@ -15936,11 +15937,11 @@ function csDatesStay(before){
   const span=before.slice(i,j+1),shown=new Set(CS.vis);
   const dated=r=>!!r.month&&String(r.week??"").trim()!==""&&shown.has(r)&&!(r.mv&&(r.mv.month||r.mv.week));
   if(!span.every(dated)||!span.every((r,k)=>!k||currLegacyCmp(span[k-1],r)<0))return false;
-  const slots=span.map(r=>({year:r.year,month:r.month,week:r.week})),moved=[];
+  const slots=span.map(r=>({year:r.year,month:r.month,week:r.week,theme:r.theme})),moved=[];   // v216: the monthly theme is the month's — it stays with the date, like the week
   after.slice(i,j+1).forEach((r,k)=>{
     const s=slots[k];if(r.year===s.year&&r.month===s.month&&String(r.week)===String(s.week))return;
     if(s.year===undefined)delete r.year;else r.year=s.year;
-    r.month=s.month;r.week=s.week;moved.push(r);
+    r.month=s.month;r.week=s.week;if(s.theme)r.theme=s.theme;else delete r.theme;moved.push(r);
   });
   const step=CS.undo[CS.undo.length-1];if(moved.length&&step&&!step.after)step.whole=true;
   return moved;
@@ -16576,7 +16577,11 @@ function currPlanCells(ex,b,it){
 }
 // A topic goes to the month (or the year) the plan now has it in. It gives up its place in the
 // list, so the list puts it where its new date belongs (currOrdered), like a row that is new.
-function currApplyShifts(list){list.forEach(({ex,year,month,week})=>{ex.year=year;ex.month=month;ex.week=week;delete ex.ord;});}
+function currApplyShifts(list){
+  const went=list.filter(({ex,year,month})=>ex.year!=year||ex.month!==month).map(x=>x.ex);
+  list.forEach(({ex,year,month,week})=>{ex.year=year;ex.month=month;ex.week=week;delete ex.ord;});
+  currThemeMoved(went);                                 // v216: in its new month a topic takes that month's theme
+}
 // Topics the shipped plan has renamed: [year, month, title before, title now]. With these a plan
 // that was imported earlier follows: the topic takes its new name and category, and its Activities
 // too as long as they still read as the plan wrote them (CURR_PLAN_WAS_ACTS) — a text the teacher

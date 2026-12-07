@@ -430,6 +430,19 @@ with sync_playwright() as pw:
   csWrite(row('m3'),'month','JUN');const b=[row('m3').theme,currMonthTheme(2027,'JUN')];
   curriculum.length=0;curriculum.push(...JSON.parse(keep));return [a,b];}""")
  assert moved==[['Weather','Weather'],['Outdoors','Outdoors']],moved
+ # Three more ways a row meets a month. Writing the month it already has (a paste) changes nothing, also where
+ # only that week holds the theme. A topic the plan moves to another month takes that month's theme. And when a
+ # row is moved up or down and the dates stay in place, the theme stays with the date, like the week.
+ moved=p.evaluate("""()=>{const keep=JSON.stringify(curriculum),row=id=>curriculum.find(c=>c.id===id),out={};
+  for(const c of curriculum)delete c.theme;row('xmas').theme='Winter';
+  csWrite(row('xmas'),'month','DEC');out.same=row('xmas').theme;
+  for(const c of curriculum)c.theme='Winter';
+  curriculum.unshift({id:'m4',year:2026,month:'OCT',week:1,topic:'Leaves',theme:'Harvest'});curriculum.push({id:'m5',year:2026,month:'NOV',week:4,topic:'Seeds',theme:'Autumn'});
+  currApplyShifts([{ex:row('m4'),year:2026,month:'NOV',week:3}]);out.shift=[row('m4').theme,currMonthTheme(2026,'NOV')];
+  renderCurriculum();const i=CS.vis.indexOf(row('m5'));CS.r=CS.ar=i;CS.c=CS.ac=0;csMoveRows(1);
+  out.drag=[row('m5').month,row('m5').theme,row('w').month,row('w').theme,currMonthTheme(2026,'NOV'),currMonthTheme(2026,'DEC')];
+  curriculum.length=0;curriculum.push(...JSON.parse(keep));save();renderCurriculum();return out;}""")
+ assert moved=={'same':'Winter','shift':['Autumn','Autumn'],'drag':['DEC','Winter','NOV','Autumn','Autumn','Winter']},moved
  p.evaluate("""()=>{for(const id of ['w1','w2','w3'])lessons.splice(lessons.findIndex(l=>l.id===id),1);students.splice(students.findIndex(s=>s.id==='wd'),1);
   for(const c of curriculum)for(const k of ['theme','vocab','recur','patterns'])delete c[k];save();}""")
  print('PASS words and patterns: set on a curriculum week, results picked in the lesson, review by lesson date, not in the parent note; report card',flush=True)
