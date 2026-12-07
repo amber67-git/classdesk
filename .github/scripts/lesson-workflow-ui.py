@@ -191,7 +191,7 @@ with sync_playwright() as pw:
  print('PASS review: school homework held (also from the lesson editor), auto topic not a lesson (also from a draft), edited or emptied note kept, one copy in a draft, this week in Weekly print',flush=True)
  # v214: minutes by area (a plan until ticked, defaults by student and weekday, past records untouched) and homework times.
  hwname='Vocabulary Practice · 10 words'
- p.evaluate("""()=>{students.push({id:'tm',name:'Time fixture',sched:'Tue 4:00pm, Thu 4:00pm',dur:1,rate:0,learningProfile:{homework:[{kind:'Vocabulary Practice',amount:'10 words'}]}});
+ p.evaluate("""()=>{students.push({id:'tm',name:'Time fixture',sched:'Tue 4:00pm',dur:1,rate:0,extraSlots:[{sched:'Thu 4:00pm',dur:1,rate:0}],learningProfile:{homework:[{kind:'Vocabulary Practice',amount:'10 words'}]}});
   for(const [id,date] of [['m1','2026-12-01'],['m2','2026-12-03'],['m0','2026-11-24']])lessons.push({id,sid:'tm',date,time:'16:00',status:'unpaid',amt:0,dur:1,workbooks:[],books:[],schoolHW:[],bract:[]});}""")
  def opened(id):p.evaluate("id=>openFlowLesson(lessons.find(l=>l.id===id))",id);return p.locator('dialog.flow-dialog').last
  mins=lambda d,area:d.locator(f'input[aria-label="{area} · min"]')
@@ -219,6 +219,7 @@ with sync_playwright() as pw:
  rec=p.evaluate("lessons.find(l=>l.id==='m1').workflow.time")
  assert rec['checked'] is True and rec['unknown']==25 and rec['dur']==60,rec
  d.get_by_text('Defaults and areas').click()
+ d.get_by_role('button',name='Add a break').click();mins(d,'Break').fill('5')      # a break of this lesson only: not part of a default
  d.get_by_role('button',name='Save as student default').click()
  d.get_by_role('button',name='More · Reading · min').click()
  d.get_by_role('button',name='Save as default for Tuesday lessons').click()
@@ -228,7 +229,7 @@ with sync_playwright() as pw:
  assert p.evaluate("lessons.find(l=>l.id==='m1').workflow.time.alloc.reading")==15   # the recorded lesson keeps its own times
  d.get_by_role('button',name='Close',exact=True).click()
  d=opened('m2')                                                                    # Thursday: the student's default, as a plan
- assert mins(d,'Reading').input_value()=='15' and mins(d,'Workbook').input_value()=='20'
+ assert mins(d,'Reading').input_value()=='15' and mins(d,'Workbook').input_value()=='20' and mins(d,'Break').count()==0
  assert "this student's default" in d.inner_text() and not d.get_by_label('These times are how the lesson went').is_checked()
  mins(d,'Speaking').fill('60');assert '35 min over the lesson length' in d.inner_text()
  mins(d,'Speaking').fill('0')
@@ -244,6 +245,10 @@ with sync_playwright() as pw:
  assert hw['status']=='done' and hw['reported']=={'mins':10,'by':'parent'} and hw['plan']['perWeek']==5,hw
  t=p.evaluate("flowTimeStats('tm','2026-11-24','2026-12-06')")
  assert (t['held'],t['timed'],t['areas'],t['unknownMin'])==(2,1,{'reading':15,'workbook':20},25),t
+ p.evaluate("()=>{lessons.find(l=>l.id==='m1').dur=1.5}")                     # the length is changed later in the lesson editor
+ t=p.evaluate("flowTimeStats('tm','2026-11-24','2026-12-06')")
+ assert (t['heldH'],t['areas'],t['unknownMin'])==(2.5,{'reading':15,'workbook':20},55),t   # 90 − 35: the added half hour is unknown, not lost
+ p.evaluate("()=>{lessons.find(l=>l.id==='m1').dur=1}")
  st=p.evaluate("flowHwStats(flowHomework('tm'))")
  assert (st['estMin'],st['estN'],st['repMin'],st['repN'])==(50,2,10,1),st      # estimate and reported time stay apart
  d=opened('m0')                                                                    # Tuesday: that weekday's own default
@@ -253,6 +258,20 @@ with sync_playwright() as pw:
  d.get_by_label('Listening',exact=True).uncheck();d.get_by_role('button',name='Save the areas for this student').click()
  assert mins(d,'Listening').count()==0 and mins(d,'Play-based Learning').count()==1
  d.get_by_role('button',name='Add a break').click();assert mins(d,'Break').count()==1
+ mins(d,'Break').fill('5');d.get_by_role('button',name='Reset to default').click()
+ assert mins(d,'Break').input_value()=='5' and mins(d,'Reading').input_value()=='20'   # this lesson's break stays when the default is loaded
+ d.locator('.flow-check',has_text=hwname).locator('input').check()
+ pw=d.locator(f'input[aria-label="Times a week · {hwname}"]');me=d.locator(f'input[aria-label="Minutes each time · {hwname}"]')
+ assert (pw.input_value(),me.input_value())==('5','5')
+ me.fill('300');d.get_by_role('button',name='More · Minutes each time · '+hwname).click()
+ assert me.input_value()=='300'                                                    # the box stops where the saved value stops
+ me.fill('450');me.dispatch_event('change');assert me.input_value()=='300'
+ pw.fill('0');me.fill('0')                                                         # times cleared by the teacher …
+ accept=lambda x:x.accept()
+ p.on('dialog',accept);d.get_by_role('button',name='Next week ›').click();p.remove_listener('dialog',accept)
+ assert '— Animals' in d.locator('.flow-week-now').inner_text()
+ d.locator('.flow-check',has_text=hwname).locator('input').check()
+ assert (pw.input_value(),me.input_value())==('0','0')                             # … stay cleared when the list is rebuilt
  d.get_by_role('button',name='Close',exact=True).click()
  p.evaluate("""()=>{for(const id of ['m0','m1','m2'])lessons.splice(lessons.findIndex(l=>l.id===id),1);students.splice(students.findIndex(s=>s.id==='tm'),1);saveKey('lessons');saveKey('students');}""")
  print('PASS time by area: plan until ticked, defaults by student and weekday, past record kept; homework times, note and reported time',flush=True)

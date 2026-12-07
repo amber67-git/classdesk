@@ -85,6 +85,26 @@ test("a manual homework edit advances past a check from a faster device",()=>{
   assert.equal(homework[0].checkedAt,300001);
   assert.equal(f.flowHomework("s")[0].status,"not_started");
 });
+test("a status edited in Reports keeps the reported time; the estimate follows a homework kept in the older list",()=>{
+  const homework=[{id:"h",sid:"s",lid:"one",assigned:"2026-12-01",content:"One page",status:"not_started",checkedAt:0}];
+  const lessons=[{id:"one",sid:"s",date:"2026-12-01",time:"10:00",workflow:{homework:["One page"],hwPlan:{"One page":{perWeek:3,mins:10}},checks:[]}},
+    {id:"two",sid:"s",date:"2026-12-03",time:"10:00",workflow:{homework:[],checks:[{ref:"h",result:"done",at:100,mins:10,by:"parent"}]}}];
+  const f=fixture({homework,lessons});
+  let list=f.flowHomework("s");
+  assert.equal(list.length,1);                                  // the same homework is counted once …
+  assert.deepEqual(JSON.parse(JSON.stringify(list[0].plan)),{perWeek:3,mins:10});   // … with its estimate
+  assert.equal(list[0].status,"done");assert.equal(list[0].reported.mins,10);
+  homework[0].status="in_progress";homework[0].checkedAt=200;  // Reports: the status alone is changed later
+  list=f.flowHomework("s");
+  assert.equal(list[0].status,"in_progress");
+  assert.deepEqual(JSON.parse(JSON.stringify(list[0].reported)),{mins:10,by:"parent"});
+  assert.equal(homework[0].reported,undefined);                 // the stored row is not written to
+});
+test("a break is not part of a default",()=>{
+  const f=fixture();
+  assert.deepEqual(JSON.parse(JSON.stringify(f.flowTimeReuse({reading:20,break:5}))),{reading:20});
+  assert.deepEqual(JSON.parse(JSON.stringify(f.flowTimeDefault({timePlan:{all:{reading:20,break:5}}},"2026-12-01").alloc)),{reading:20});
+});
 // v213
 const statsSrc=readFileSync("index.html","utf8").match(/function flowHwStats\(list\)\{[\s\S]*?\n\}/)[0];
 const flowHwStats=vm.runInNewContext(statsSrc+";flowHwStats");

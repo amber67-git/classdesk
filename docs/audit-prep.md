@@ -28,7 +28,7 @@
 
 ## 3. 주요 데이터 구조
 
-- 저장 위치: 브라우저 localStorage의 `mc_*` 키(students, lessons, homework, assessments, curriculum, books, booklib, materials, income, todos, settings 등). 로그인하면 같은 내용이 Firestore에 행 단위로 동기화된다. 주간 인쇄 팩(이미지)은 기기별 IndexedDB에만 있다.
+- 저장 위치: 브라우저 localStorage의 `mc_*` 키(students, lessons, homework, assessments, curriculum, books, booklib, materials, income, todos, settings 등). 로그인하면 같은 내용이 Firestore에 행 단위로 동기화된다. 주간 인쇄 팩(이미지)은 기기별 IndexedDB에만 있다. 파일은 로그인했을 때 Firebase Cloud Storage의 `users/{uid}/…`에 올리고 주소만 기록에 둔다: 표지 이미지, 답 PDF, 레벨테스트의 학생 녹음과 사진(쓴 글·그림).
 - 수업: `lessons[]` — `sid, date, time, dur(시간), status, cancelWhy, workflow(확정 기록), workflowPlan(임시 저장)`.
 - 수업 기록 `workflow`: `week, weekAuto, weekLog, topic, actual, planned, homework, hwPlan, checks, progress, time, observation, next, draft, state, noteLang, sentText`. 필드 설명은 `docs/lesson-workflow.md`의 v213·v214 표.
 - 학생: `students[]` — `learningProfile`(목표, 평소 숙제, 교재, 안내 언어), `timePlan`(시간·숙제 시간 기본값), `lv`(영역별 A–E 레벨), `bookChecks`.
@@ -38,7 +38,7 @@
 ## 4. 디자인 가이드
 
 - `DESIGN.md`(약 500줄): 색·간격·글자 토큰, 카드·표·버튼 규칙, 화면별 메모. 새 화면은 같은 토큰만 쓴다.
-- 문구: 모든 화면 문구는 영어 원문을 `tx()`로 쓰고 한국어는 `I18N.ko` 사전에 둔다. 검사 스크립트가 한국어가 빠진 문구를 막는다.
+- 문구: 교사 화면의 `tx()` 문구는 영어 원문을 키로 쓰고 한국어는 `I18N.ko` 사전에 둔다. 검사 스크립트(`validate.mjs`)가 `tx()`/`txSafe()`와 `data-i18n` 문구의 한국어 누락을 막는다. 레벨테스트의 학생 화면은 방식이 다르다: 고정 문구는 `ltL(on, ko, en)`, 문제의 한국어 도움말은 `LT_QKO`에 있고, 검사 스크립트는 이 둘의 누락을 검사하지 않는다.
 - 학부모에게 가는 글의 규칙: 레벨 글자·점수 없음, 약속하는 표현 없음, 실제로 한 일만.
 
 ## 5. 최근 변경 (v212–v214)
@@ -50,7 +50,7 @@
 ## 6. 테스트 결과 (v214, 자동)
 
 - `node .github/scripts/validate.mjs`: 통과 — 스크립트 구문, 스타일 블록, 버전·Guide 일치, 한국어 사전 누락 없음, `sw.js`·manifest·신문 색인 검사.
-- `node --test .github/scripts/*.test.mjs`: 19개 통과 — 교재 목차·추천, 숙제 집계, 학부모 안내, 주차 계산, 영역별 시간, 숙제 시간.
+- `node --test .github/scripts/*.test.mjs`: 21개 통과 — 교재 목차·추천, 숙제 집계, 학부모 안내, 주차 계산, 영역별 시간, 숙제 시간.
 - `python .github/scripts/lesson-workflow-ui.py`: 12개 시나리오 통과 — 휴대폰(390px)과 데스크톱 브라우저에서 수업 기록 전 과정, 동기화 적용, 백업 왕복, 시간표 변경, 레벨 창.
 - 같은 세 가지가 PR마다 GitHub Actions(Validate)에서 돈다.
 - 자동 테스트가 없는 영역: 수업료·입금, 레벨 테스트 진행 화면, 리포트의 사업 탭, 실제 Firestore 동기화(테스트는 동기화 적용 함수만 호출), 인쇄 결과물의 모양.
@@ -74,9 +74,9 @@
 
 ## 9. 기술적 제약
 
-- 서버가 없다. 계산은 모두 브라우저에서 하고, 저장은 localStorage(용량 한도 약 5MB)와 Firestore다.
+- 서버가 없다. 계산은 모두 브라우저에서 하고, 저장은 localStorage(용량 한도 약 5MB), Firestore, Cloud Storage(표지·답 PDF·레벨테스트 녹음과 사진)다. Firestore와 Storage의 보안 규칙 파일은 이 저장소에 없다 — Firebase 콘솔에서 관리하므로 감사 때 콘솔의 규칙을 따로 확인해야 한다.
 - 한 파일 구조라 모듈 단위 테스트는 스크립트 블록을 잘라 `vm`으로 돌린다(`lesson-workflow-code`, `weekly-print-code`).
-- 학생 개인정보를 외부 AI에 보내지 않는다. 기기 내 모델은 안내문의 도입 문장 종류만 고르며 학생 글을 받지 않는다. 학부모에게 자동 전송하지 않는다(복사해서 직접 보냄).
+- 앱이 가진 학생 이름과 기록은 외부 AI에 보내지 않는다. 예외가 하나 있다: 레벨테스트 쓰기 창의 "AI로 확인"은 교사가 누를 때, 교사 자신의 Claude API 키로, 쓴 글 사진을 Anthropic에 보낸다. 사진을 가리는 처리는 없으므로 사진에 이름이 적혀 있으면 그 이름도 함께 간다. 기기 내 모델은 안내문의 도입 문장 종류만 고르며 학생 글을 받지 않는다. 학부모에게 자동 전송하지 않는다(복사해서 직접 보냄).
 - 공개 저장소다. 실제 학생 이름·연락처·수업노트·백업 파일은 커밋하지 않는다(`CLAUDE.md`는 추적하지 않음).
 - "오늘"은 작업 공간 시간대(바꾸지 않았다면 한국 시간)를 따른다.
 

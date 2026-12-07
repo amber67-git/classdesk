@@ -162,10 +162,10 @@ Work가 주마다 보내는 구조화 JSON에 아래 조각을 담고, ClassDesk
 
 | 필드 | 뜻 |
 |---|---|
-| `workflow.time.alloc` | `{영역:분}`. 영역 = `listening, vocab, phonics, reading, speaking, grammar, writing, workbook, main, play, schoolhw`, 그리고 추가했을 때만 `break` |
+| `workflow.time.alloc` | `{영역:분}`. 영역 = `listening, vocab, phonics, reading, speaking, grammar, writing, workbook, main, play, schoolhw`, 그리고 추가했을 때만 `break`(그 수업에만 남고, 기본값이나 지난 수업 불러오기에는 들어가지 않는다) |
 | `workflow.time.dur` | 저장 당시 수업 길이(분) |
 | `workflow.time.checked` | 교사가 "실제 수업이 이 시간대로 진행됨"에 표시했는지. `false`면 예정 시간이며 어디에도 집계하지 않는다 |
-| `workflow.time.unknown` | 확인한 수업에서 배정하지 않은 분. 다른 영역에 나누지 않는다 |
+| `workflow.time.unknown` | 확인한 수업에서 배정하지 않은 분(확인할 때의 값). 다른 영역에 나누지 않는다. 집계는 지금의 수업 길이에서 배정한 분을 빼서 다시 구하므로, 나중에 수업 길이를 바꿔도 늘어난 시간이 "모름"으로 잡힌다 |
 | `workflow.time.from` | 숫자의 출처: `slot`(요일 기본값), `default`(학생 기본값), `previous`(지난 수업), `lesson`(이 수업에서 고침), `none` |
 | `workflow.time.at` | 확인한 시각 |
 | `workflow.hwPlan[숙제]` | `{perWeek, mins, qty, unit}` — 주당 횟수, 1회 예상 분, 분량, 단위(`pages, words, books, chapters, questions, sentences`) |
@@ -215,5 +215,5 @@ Work가 주마다 보내는 구조화 JSON에 아래 조각을 담고, ClassDesk
 
 ### 7. QA (v214에서 더한 것)
 
-- `node --test` 19개: 합계·미배정·초과, 값 정리, 요일 기본값 우선, 영역 선택, 주간 숙제 합계(예시 190분·27분), 안내문에 예상 시간이 들어가는 조건과 문구(영·한).
+- `node --test` 21개: 합계·미배정·초과, 값 정리, 요일 기본값 우선, 영역 선택, 주간 숙제 합계(예시 190분·27분), 안내문에 예상 시간이 들어가는 조건과 문구(영·한).
 - `lesson-workflow-ui.py`: 기본값 없음 → 분 입력 → 합계·미배정 표시, 확인 전에는 집계 0, 확인 후 집계, 학생 기본값·요일 기본값 저장과 다음 수업 불러오기, 과거 기록 불변, 초과 표시, 숙제 시간과 안내문, 알려 준 시간과 출처, 영역 저장, 휴식 추가, 영어 화면에 한국어 없음.

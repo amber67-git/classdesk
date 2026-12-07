@@ -8517,8 +8517,10 @@ function flowTimeStats(sid,from,to){
       // v214: minutes by area — only from lessons whose times the teacher ticked as checked; a plan is not counted.
       const tm=done&&l.workflow?.time;
       if(tm&&tm.checked===true){
-        out.timed++;out.unknownMin+=Number(tm.unknown)||0;
-        for(const [k,n] of Object.entries(tm.alloc||{}))if(Number(n)>0)out.areas[k]=(out.areas[k]||0)+Number(n);
+        // What is not placed is worked out from the length the lesson has now, so a later change of the length is not lost.
+        let placed=0;
+        for(const [k,n] of Object.entries(tm.alloc||{}))if(Number(n)>0){out.areas[k]=(out.areas[k]||0)+Number(n);placed+=Number(n);}
+        out.timed++;out.unknownMin+=h?Math.max(0,Math.round(h*60)-placed):Number(tm.unknown)||0;
       }
     }
   }
@@ -20721,12 +20723,21 @@ function flowHomework(sid) {
   // v213: "Incomplete" is a check (seen, not done) — not the same as never checked. Excused and cancelled
   // are kept apart so they leave the completion rate.
   const status={done:"done",partial:"in_progress",notYet:"incomplete",skipped:"skipped",excused:"excused",cancelled:"cancelled"};
-  const result=legacy.map(h=>checked.has(h.id)&&(checked.get(h.id).at||0)>=(h.checkedAt||0)?{...h,checkedAt:checked.get(h.id).at,status:status[checked.get(h.id).result]||h.status,reported:checked.get(h.id).mins?{mins:checked.get(h.id).mins,by:checked.get(h.id).by||"unknown"}:null}:h);
+  // v214: the time a family reported and the estimate set in the lesson record belong to the homework, whichever
+  // side changed its status last — a status edited in Reports does not drop them.
+  const said=c=>c?.mins?{mins:c.mins,by:c.by||"unknown"}:null, plain=t=>String(t||"").replace(/ · /g," ");
+  const byId=new Map(rows.map(l=>[l.id,l]));
+  const planOf=h=>{const w=byId.get(h.lid)?.workflow,text=(w?.homework||[]).find(t=>plain(t)===plain(h.content));return text&&w.hwPlan?.[text]||null;};
+  const result=legacy.map(h=>{
+    const c=checked.get(h.id),plan=h.lid?planOf(h):null,more={...(plan?{plan}:{}),...(said(c)?{reported:said(c)}:{})};
+    if(c&&(c.at||0)>=(h.checkedAt||0))return {...h,...more,checkedAt:c.at,status:status[c.result]||h.status,reported:said(c)};
+    return Object.keys(more).length?{...h,...more}:h;
+  });
   for(const l of rows){
     for(const text of l.workflow?.homework||[]){
-      if(legacy.some(h=>h.lid===l.id&&String(h.content||"").replace(/ · /g," ")===text.replace(/ · /g," ")))continue;
+      if(legacy.some(h=>h.lid===l.id&&plain(h.content)===plain(text)))continue;
       const id="flow."+encodeURIComponent(l.id)+"."+encodeURIComponent(text);
-      result.push({id,lid:l.id,sid:l.sid,assigned:l.date,content:text,plan:l.workflow.hwPlan?.[text]||null,reported:checked.get(id)?.mins?{mins:checked.get(id).mins,by:checked.get(id).by||"unknown"}:null,checkedAt:Math.max(checked.get(id)?.at||0,l.workflow.homeStatus?.[text]?.at||0),status:(checked.has(id)&&(checked.get(id).at||0)>=(l.workflow.homeStatus?.[text]?.at||0)?status[checked.get(id).result]:l.workflow.homeStatus?.[text]?.status)||"not_started",workflow:true});
+      result.push({id,lid:l.id,sid:l.sid,assigned:l.date,content:text,plan:l.workflow.hwPlan?.[text]||null,reported:said(checked.get(id)),checkedAt:Math.max(checked.get(id)?.at||0,l.workflow.homeStatus?.[text]?.at||0),status:(checked.has(id)&&(checked.get(id).at||0)>=(l.workflow.homeStatus?.[text]?.at||0)?status[checked.get(id).result]:l.workflow.homeStatus?.[text]?.status)||"not_started",workflow:true});
     }
   }
   return result;
@@ -20789,9 +20800,11 @@ function flowTimeTotals(alloc,mins){
 }
 const flowTimeSlot=date=>["sun","mon","tue","wed","thu","fri","sat"][new Date(date+"T12:00:00Z").getUTCDay()];
 // The default of a student: the one of that weekday's lesson first (Lesson 1, Lesson 2 …), then the one for every lesson.
+// A break belongs to the lesson it happened in: it is never part of what is reused.
+function flowTimeReuse(a){const {break:rest,...alloc}=flowTimeClean(a);return alloc;}
 function flowTimeDefault(s,date){
   const p=s?.timePlan||{},slot=p.slots?.[flowTimeSlot(date)];
-  return slot?{alloc:flowTimeClean(slot),from:"slot"}:p.all?{alloc:flowTimeClean(p.all),from:"default"}:null;
+  return slot?{alloc:flowTimeReuse(slot),from:"slot"}:p.all?{alloc:flowTimeReuse(p.all),from:"default"}:null;
 }
 // The areas shown for a student. Play-based learning is always offered; a break only when one is added.
 function flowTimeAreas(s){
@@ -20913,6 +20926,7 @@ function flowStepper(parent,label,value,{step=5,max=600,unit=""}={}) {
   minus.onclick=()=>{const v=api.value;api.value=v%step?Math.floor(v/step)*step:v-step;api.onchange();};
   plus.onclick=()=>{api.value=Math.floor(api.value/step)*step+step;api.onchange();};
   input.oninput=()=>api.onchange();
+  input.addEventListener("change",()=>{api.value=api.value;});   // a typed number over the limit is shown as what is kept
   return api;
 }
 function flowMessage(d,text){d.querySelector(".flow-status").textContent=text;}
@@ -21227,6 +21241,8 @@ function openFlowLesson(occ,afterSave=()=>{}) {
     timeUpdate();
   }
   const timeNow=()=>flowTimeClean(Object.fromEntries(timeInputs.map(t=>[t.key,t.step.value])));
+  // The break of this lesson stays when a default or an earlier lesson is loaded over it.
+  const ownBreak=()=>{const b=timeNow().break;return b?{break:b}:{};};
   function captureTime() {
     const alloc=timeNow(),t=flowTimeTotals(alloc,mins),old=saved?.time;
     if(timeChecked.checked&&!t.sum)throw Error(tx("Add the minutes first, or untick “These times are how the lesson went”."));
@@ -21241,25 +21257,25 @@ function openFlowLesson(occ,afterSave=()=>{}) {
     timeRender(prior?flowTimeClean(prior.alloc):usual?usual.alloc:{},prior?prior.from||"lesson":usual?usual.from:"none");
     const tools=flowRow(timeMore);
     flowButton(tools,tx("Load previous lesson"),()=>{
-      const before=history.find(l=>l.workflow?.time&&Object.keys(flowTimeClean(l.workflow.time.alloc)).length);
+      const before=history.find(l=>l.workflow?.time&&Object.keys(flowTimeReuse(l.workflow.time.alloc)).length);
       if(!before)throw Error(tx("No earlier lesson of this student has times."));
-      timeChecked.checked=false;timeRender(flowTimeClean(before.workflow.time.alloc),"previous");
+      timeChecked.checked=false;timeRender({...flowTimeReuse(before.workflow.time.alloc),...ownBreak()},"previous");
     });
     flowButton(tools,tx("Reset to default"),()=>{
       const now=flowTimeDefault(student(),target.date);
       if(!now)throw Error(tx("No default is saved for this student yet."));
-      timeChecked.checked=false;timeRender(now.alloc,now.from);
+      timeChecked.checked=false;timeRender({...now.alloc,...ownBreak()},now.from);
     });
     flowButton(tools,tx("Add a break"),()=>{if(!timeShown.includes("break")){timeShown.push("break");timeRender(timeNow(),timeFrom);}});
     const keep=flowRow(timeMore);
     const saveDefault=(where)=>{
-      const alloc=timeNow();
+      const alloc=flowTimeReuse(timeNow());
       if(!Object.keys(alloc).length)throw Error(tx("Add the minutes first."));
       writeTimePlan(p=>where==="all"?{...p,all:alloc}:{...p,slots:{...(p.slots||{}),[slot]:alloc}});
       flowMessage(d,tx("Default saved. It fills in the next lessons; lessons already recorded keep their own times."));
     };
     flowButton(keep,tx("Save as student default"),()=>saveDefault("all"));
-    const days=new Set((String(s.sched||"").toLowerCase().match(/\b(mon|tue|wed|thu|fri|sat|sun)/g)||[]));
+    const days=new Set(getSlotsForStudent(gs(studentId)||s,target.date).flatMap(x=>String(x.sched||"").toLowerCase().match(/\b(mon|tue|wed|thu|fri|sat|sun)/g)||[]));
     if(days.size>1||s.timePlan?.slots?.[slot])flowButton(keep,tx("Save as default for {day} lessons",{day:slotDay}),()=>saveDefault("slot"));
     flowNode(timeMore,"p",tx("Changes here are for this lesson only until you save them as the default.")).className="u-hint";
     const areaBox=flowNode(timeMore,"div");areaBox.className="flow-areas";
@@ -21341,10 +21357,10 @@ function openFlowLesson(occ,afterSave=()=>{}) {
     if(!names.length)flowNode(hwBox,"p",tx("No homework is planned. Add what you gave below.")).className="u-hint";
     const usualHw=(gs(studentId)||s).timePlan?.hw||{},priorHw=reset?{}:saved?saved.hwPlan||{}:plan?.hwPlan||{};
     homeInputs=names.map(text=>{
-      const input=flowCheck(hwBox,text,given.includes(text)),more=flowNode(hwBox,"div"),v=hwMemo.get(text)||priorHw[text]||flowHwClean(usualHw[text])||{};
+      const input=flowCheck(hwBox,text,given.includes(text)),more=flowNode(hwBox,"div"),v=hwMemo.has(text)?hwMemo.get(text)||{}:priorHw[text]||flowHwClean(usualHw[text])||{};
       more.className="flow-hw";
       const perWeek=flowStepper(more,tx("Times a week · {x}",{x:text}),v.perWeek||0,{step:1,max:14,unit:tx("times a week")});
-      const minutes=flowStepper(more,tx("Minutes each time · {x}",{x:text}),v.mins||0,{unit:tx("min each")});
+      const minutes=flowStepper(more,tx("Minutes each time · {x}",{x:text}),v.mins||0,{max:300,unit:tx("min each")});
       const amount=flowNode(more,"span");amount.className="flow-step";
       const qty=flowNode(amount,"input");qty.type="number";qty.min=0;qty.inputMode="numeric";qty.className="flow-qty";qty.placeholder=tx("Amount");qty.setAttribute("aria-label",tx("Amount · {kind}",{kind:text}));qty.value=v.qty||"";
       const unit=flowNode(amount,"select");unit.setAttribute("aria-label",tx("Unit · {x}",{x:text}));
