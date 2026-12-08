@@ -37,3 +37,8 @@ jobs:
         run: |
           source "$RUNNER_TEMP/classdesk-qa/bin/activate"
           python .github/scripts/backup-restore-ui.py
+      - name: Test two devices editing the same record, with made-up records and a stand-in cloud
+        timeout-minutes: 10
+        run: |
+          source "$RUNNER_TEMP/classdesk-qa/bin/activate"
+          python .github/scripts/sync-merge-ui.py
