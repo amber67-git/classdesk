@@ -407,6 +407,10 @@ button.ph-chip{line-height:1.5}                                                 
 ```
 버튼 줄: 오른쪽 정렬, [Cancel] [Save(primary)]. 삭제 버튼은 왼쪽 끝. 비밀번호/PIN 창처럼 뒤 내용이 보이면 안 되는 경우 배경을 불투명(`--bg`)으로.
 
+복원 전 확인(v217, `#mo-restore`): 바뀌기 전에 보여 주는 창. 위에서부터 파일 이름·만든 날짜(`rs-src`), 복원할 수 없을 때의 이유 상자(`rs-err`: `--red` 테두리, `--red-l` 바탕, 글자 `--chip-red-t`, `role="alert"`), 건수 표(`rs-tbl`: 항목 이름은 왼쪽, 숫자는 오른쪽 정렬·`tabular-nums`, 전역 `th`의 대문자·sticky를 끈다), 비게 되는 줄의 알약 표시(`rs-flag` — 색만으로 알리지 않도록 "N개 모두 사라짐" 글자가 함께 나온다), 확인 체크 줄(`rs-ack`: `--amb-l` 바탕, 체크 전에는 primary 버튼이 `disabled`), 안내(`u-hint`). 복원할 수 없는 파일이면 primary 버튼을 숨기고 Cancel이 Close가 된다.
+끝나지 않은 복원(`#mo-restore-back`): `data-stay="1"`인 `.mo`는 바깥을 눌러도 닫히지 않고, X 버튼이 없어 Esc로도 닫히지 않는다 — 선택지 가운데 하나를 골라야 한다. 버튼은 세로로 쌓고(`rb-acts`), 권하는 것 하나만 primary, 데이터를 포기하는 선택은 `btn-d`.
+복원 전 복사본 목록(`rs-copy`): 한 줄에 날짜·건수와 [되돌리기] [내려받기] [삭제(`btn-d`)].
+
 ### Empty state
 ```css
 .empty{display:flex;flex-direction:column;align-items:center;padding:48px 20px;color:var(--txt3)}  /* 아이콘 + 한 줄 문구 */

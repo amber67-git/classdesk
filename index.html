@@ -1081,6 +1081,30 @@ textarea{height:auto;padding:8px 10px;resize:vertical}
 /* MODAL */
 .mo{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:999;align-items:center;justify-content:center;backdrop-filter:blur(2px);padding:0 16px}
 .mo.show{display:flex}
+/* v217: restore preview, unfinished restore, copies kept before a restore */
+.rs-box{width:560px}
+.rs-src{font-size:13px;color:var(--txt2);margin:0 0 12px;line-height:1.5;overflow-wrap:anywhere}
+.rs-err{border:1px solid var(--red);background:var(--red-l);color:var(--chip-red-t);border-radius:var(--r);padding:12px 14px;margin-bottom:14px;font-size:13px;line-height:1.5}
+.rs-err ul{margin:8px 0 0;padding-left:18px}
+.rs-err p{margin:8px 0 0;font-size:12px}
+.rs-tbl{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:12px}
+.rs-tbl thead,.rs-tbl thead tr{background:none}
+.rs-tbl th,.rs-tbl td{padding:7px 8px;border-bottom:1px solid var(--bdr);text-align:right;font-variant-numeric:tabular-nums;font-size:13px;font-weight:400;color:var(--txt);background:none;text-transform:none;letter-spacing:0;white-space:normal;position:static}
+.rs-tbl thead th{font-size:11.5px;font-weight:600;color:var(--txt2)}
+.rs-tbl tbody th,.rs-tbl thead th:first-child{text-align:left;font-weight:500}
+.rs-tbl tbody tr:hover td{background:none}
+.rs-tbl tbody tr:last-child th,.rs-tbl tbody tr:last-child td{border-bottom:0}
+.rs-tbl .rs-gone td:last-child,.rs-tbl .rs-less td:last-child{font-weight:700}
+.rs-flag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--red-l);color:var(--chip-red-t);font-size:11px;font-weight:600}
+.rs-notes{margin:0 0 12px;padding-left:18px;font-size:12px;color:var(--txt2);line-height:1.5}
+.rs-ack{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border:1px solid var(--amb-bdr);background:var(--amb-l);color:var(--chip-amb-t);border-radius:var(--r);font-size:13px;line-height:1.45;margin-bottom:12px;cursor:pointer}
+.rs-ack input[type=checkbox]{width:18px;height:18px;min-width:18px;flex:0 0 18px;margin:1px 0 0;padding:0;accent-color:var(--grn)}
+#rb-body p{font-size:13px;line-height:1.55;margin:0 0 10px}
+.rb-acts{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.rb-acts .btn{justify-content:center}
+.rs-copy{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--bdr);font-size:13px}
+.rs-copy:first-child{border-top:0;padding-top:0}
+.rs-copy-acts{display:flex;gap:6px;flex-wrap:wrap}
 .confirm-pop{position:fixed;z-index:2000;background:var(--surf);border:1px solid var(--bdr2);border-radius:var(--rl);box-shadow:var(--shl);padding:12px 14px;width:260px}
 .confirm-pop-msg{font-size:13px;color:var(--txt);margin-bottom:10px;font-weight:500}
 .confirm-pop-actions{display:flex;justify-content:flex-end;gap:6px}
@@ -2316,7 +2340,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
     <div class="card" style="margin-bottom:16px">
       <div class="ch"><div class="ct" data-i18n><i class="ti ti-download"></i>Export</div></div>
       <div class="cb p">
-        <p class="u-hint" style="margin-bottom:12px" data-i18n>Downloads everything as one JSON file: students, lessons, payments, curriculum, workbooks, books, material, templates, custom-field settings, and API keys. Keep this file as your master backup.</p>
+        <p class="u-hint" style="margin-bottom:12px" data-i18n>Downloads everything as one JSON file: students, lessons, payments, curriculum, workbooks, books, material, templates and custom-field settings. API keys are not in it. Keep this file as your master backup.</p>
         <button class="btn btn-p" onclick="exportBackup()" data-i18n><i class="ti ti-download"></i> Export backup (JSON)</button>
         <div id="storage-gauge" style="margin-top:16px"></div>
         <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--bdr)">
@@ -2343,8 +2367,16 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
       <div class="ch"><div class="ct" data-i18n><i class="ti ti-upload"></i>Import</div></div>
       <div class="cb p">
         <p class="u-hint" style="margin-bottom:12px"><b style="color:var(--red)" data-i18n>Replaces ALL data on this browser</b> <span data-i18n>with the backup file's contents, then reloads the app. Use this to move your data to another browser, computer, or address.</span></p>
+        <p class="u-hint" style="margin-bottom:12px" data-i18n>The file is checked first. You see how many records there are now and how many there would be, and nothing changes until you confirm. A file that is incomplete or damaged is not restored.</p>
         <button class="btn" onclick="document.getElementById('backup-file-inp').click()" data-i18n><i class="ti ti-upload"></i> Import backup (JSON)</button>
         <input type="file" id="backup-file-inp" accept=".json,application/json" style="display:none" onchange="importBackupFile(this)"/>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="ch"><div class="ct" data-i18n><i class="ti ti-history"></i>Copies kept before a restore</div></div>
+      <div class="cb p">
+        <p class="u-hint" style="margin-bottom:12px" data-i18n>Before a restore replaces the data on this browser, ClassDesk keeps a copy of the data as it was. The last two are kept, on this browser only. Put one back if a restore turned out to be the wrong file.</p>
+        <div id="backup-copies"></div>
       </div>
     </div>
   </div>
@@ -2566,6 +2598,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>What if my internet goes down?</dt><dd>The app keeps working as usual. Changes are saved to this browser first and queued; they upload automatically when the connection returns — even if you closed the app in between.</dd>
           <dt>Where do I see sync status?</dt><dd>Settings → Account shows "✓ Synced (time)". If a sync failure message persists, check your sign-in status and internet connection.</dd>
           <dt>Do I still need backups?</dt><dd>The cloud acts as a copy, but accidental deletions sync too. A monthly Export backup is still recommended.</dd>
+          <dt>What happens when I import a backup?</dt><dd>The file is checked, then a window shows how many students, lessons and other records are on this browser now and how many there would be after the restore. Nothing changes until you press <b>Replace the data on this browser</b>. A file that is incomplete or damaged is refused. Before the data is replaced, a copy of it is kept under Settings → Backup → <b>Copies kept before a restore</b> (the last two, on this browser only), so a wrong restore can be put back. That copy lives in the same browser: clearing the browser's data removes it too, so it does not replace your backup files. When you are signed in, the cloud and your other devices follow the restore at the next sync.</dd>
         </dl>
 
         <h3>Reading page — books read per student</h3>
@@ -2686,6 +2719,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>What's new — recent changes</h3>
         <p>Newest first. Only changes that affect how you use the app are listed. The version you are running is shown at the bottom of the sidebar; if it is older than the top entry here, close the app fully and open it again.</p>
         <dl>
+          <dt>v217 · 2026-12-08</dt><dd><b>Restoring a backup can no longer wipe your records.</b> Until now, Settings → Backup → Import replaced everything on the browser with whatever the file held, so a file that was incomplete (one with the settings only, for example) left the browser with the sample students and no lessons — and, when signed in, the cloud followed. Now the file is <b>checked first</b>. A file without its student list, with a part that is damaged or cut short, or changed after it was made is not restored, and nothing on the browser changes. A file that passes opens <b>Check before restoring</b>: for students, lessons, homework and the rest, how many records are on this browser now and how many there would be afterwards. If a list would end up empty, you tick a line that names it before the button works. Just before the data is replaced, a <b>copy of the data as it was</b> is kept on this browser; the last two are under Settings → Backup → <b>Copies kept before a restore</b>, where each can be put back, downloaded or deleted. If the browser runs out of room part-way, the old data is written back and checked. If a restore is ever cut off in the middle, the app says so the next time it opens, keeps sync off until you choose, and offers that copy. New backup files also carry a list of their own contents, which is how a damaged file is recognised; backups made by earlier versions still restore. This update changes neither your records nor the backup files you already have.</dd>
           <dt>v216 · 2026-12-07</dt><dd><b>Words and speaking patterns that come back.</b> A curriculum week can now name, under <b>Words and patterns to recycle (optional)</b> in its editor: the week's target words, words from earlier weeks to meet again, speaking patterns to recycle ("What do you think?", "Let's try again."), and a monthly theme that is shared by every week of that month. None of it is required, and the weekly topics stay as they are. The <b>This week</b> card shows them. In the lesson record, <b>Words and patterns — new and review (optional)</b> (under 2. Today's activities) lists this week's words (with the words given through Weekly print), the words to meet again, the patterns, and the words that are <b>due for review from earlier lessons</b>. You pick a result only for what you checked: Introduced today · Recognised it · Recalled with help · Recalled on their own · Used it in a sentence · Did not recall. A word that was given or introduced is "met", never counted as known. The next review follows what the student did: it moves out to two weeks, a month and three months only after a recall without help in a later lesson, stays where it is after a recall with help, and comes back to the next lesson when a word is not recalled. It goes by the student's real lesson dates, so a student with two lessons a week meets a word again sooner. Reports → Learning, with a student chosen, has <b>Words and patterns — review history</b>: first met, lessons met, last check, times not recalled and the next review for every word. Nothing here goes into the parent note.</dd>
           <dt>v215 · 2026-12-07</dt><dd><b>Teaching methods, English at home, 0–3 on the goal, and an overview in Reports.</b> Three optional parts in the lesson record, all closed until you open them. <b>Teaching methods and skills</b> (under 2. Today's activities): each ticked activity is given its methods (Direct Instruction, Play-based, Experiential, Inquiry-based, Story-based, Communicative Language Teaching, Role-play, Project-based, Game-based, Scaffolding, Retrieval Practice, Spaced Repetition, Repeated Reading, Independent Practice, Guided Practice, Incidental Language Learning), related skills and the language used. They are filled in from the curriculum — you press <b>Change</b> only when one is wrong, and what you set is used for the same activity in every later lesson. Tags are counted per activity, never in minutes, so lesson time is not counted twice. <b>English at home since the last lesson</b> (under 1. Previous homework): books read alone and with a parent, days they read, listening minutes, speaking and vocabulary practice, workbook chapters, other English, and who told you. An empty box means "not told" and is never counted as zero. <b>Performance on today's goal — 0 to 3</b> (under 6. Class memo): your own classroom scale for twelve areas, with Not observed and Not applicable kept apart from 0; it is separate from levels A–E. None of these three goes into the parent note. Reports → Learning, with a student chosen, now starts with an <b>Overview</b> that puts this period beside the period before it, then <b>Learning in lessons and at home</b> (each line with where its number comes from — the lines are not added into one "input time"), <b>Teaching methods and activities</b> and <b>Performance on lesson goals</b>.</dd>
           <dt>v214 · 2026-12-07</dt><dd><b>Time by area and homework times.</b> The lesson record has a new part, <b>3. Time by area</b>: Listening, Vocabulary, Spelling &amp; Phonics, Reading, Speaking, Grammar, Writing, Workbook, Main Activity, Play-based Learning and School / Academy Homework, each moved 5 minutes at a time with − and + (or typed). The total is shown against the lesson's length, with the minutes over or not placed; a thin bar shows each share. Minutes filled in from a default are only a plan — they count as the lesson's time after you tick <b>These times are how the lesson went</b>. Under <b>Defaults and areas</b>: load the previous lesson, reset to the default, save the times as the student's default or as the default for that weekday's lesson, add a break, and choose the areas this student uses. Lessons already recorded keep their own times. In <b>5. Homework given today</b> each ticked piece of homework takes times a week, minutes each time and an amount; the estimated minutes a week and a day are added up, can be saved as the student's usual homework times, and go into the parent note only when you tick it (always called an estimate). In <b>1. Previous homework</b> you can write down the time the family or the student said it took. Reports → Learning shows <b>Time by area</b> from checked lessons only, and the homework card shows estimated and reported minutes apart.</dd>
@@ -2799,7 +2833,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <!-- Maintainers: every release that changes how the app is used adds a line under "What's new" above
              and sets the version below to APP_VERSION. validate.mjs fails when the two drift apart. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          Guide written against version: <b>v216</b> · FAQ current as of: <b>2026-12-07</b><br/>
+          Guide written against version: <b>v217</b> · FAQ current as of: <b>2026-12-08</b><br/>
           (Each release that changes how the app is used adds a "What's new" line and updates this version)
         </p>
 
@@ -2888,6 +2922,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>인터넷이 끊기면요?</dt><dd>앱은 평소처럼 동작합니다. 바뀐 내용은 먼저 이 브라우저에 저장되어 대기하다가, 연결이 돌아오면 자동으로 올라갑니다 — 그 사이에 앱을 닫았더라도 마찬가지입니다.</dd>
           <dt>동기화 상태는 어디서 보나요?</dt><dd>설정 → 계정에 "✓ 동기화됨 (시각)"이 표시됩니다. 동기화 실패 메시지가 계속 보이면 로그인 상태와 인터넷 연결을 확인하세요.</dd>
           <dt>그래도 백업이 필요한가요?</dt><dd>클라우드가 사본 역할을 하지만, 실수로 지운 것도 그대로 동기화됩니다. 한 달에 한 번 내보내기 백업을 여전히 권합니다.</dd>
+          <dt>백업을 가져오면 어떻게 되나요?</dt><dd>파일을 먼저 검사한 뒤, 학생·수업 등 항목마다 지금 이 브라우저의 기록 수와 복원 후 기록 수를 보여 주는 창이 열립니다. <b>이 브라우저의 데이터 교체</b>를 누르기 전에는 아무것도 바뀌지 않습니다. 빠진 부분이 있거나 손상된 파일은 복원하지 않습니다. 데이터를 바꾸기 전에 복사본을 설정 → 백업 → <b>복원 전 복사본</b>에 보관하므로(최근 2개, 이 브라우저에만) 잘못 복원했을 때 되돌릴 수 있습니다. 이 복사본은 같은 브라우저 안에 있어서 브라우저 데이터를 지우면 함께 사라집니다. 백업 파일을 대신하지는 않습니다. 로그인되어 있으면 다음 동기화 때 클라우드와 다른 기기도 복원 내용을 따라갑니다.</dd>
         </dl>
 
         <h3>독서 화면 — 학생별 읽은 책</h3>
@@ -3008,6 +3043,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>새로운 기능 — 최근 변경 사항</h3>
         <p>최신순입니다. 앱을 쓰는 방법이 달라진 변경만 적었습니다. 지금 쓰는 버전은 사이드바 맨 아래에 나옵니다. 여기 맨 위 항목보다 낮다면 앱을 완전히 닫았다가 다시 여세요.</p>
         <dl>
+          <dt>v217 · 2026-12-08</dt><dd><b>백업을 복원하다가 기록이 사라지는 일을 막았습니다.</b> 지금까지 설정 → 백업 → 가져오기는 파일에 든 내용으로 브라우저의 모든 데이터를 그대로 바꿨습니다. 그래서 내용이 빠진 파일(예: 설정만 든 파일)을 복원하면 브라우저에 예시 학생만 남고 수업 기록이 사라졌고, 로그인된 상태라면 클라우드도 따라 바뀌었습니다. 이제는 파일을 <b>먼저 검사</b>합니다. 학생 목록이 없는 파일, 일부가 손상되었거나 중간에 잘린 파일, 만든 뒤에 내용이 바뀐 파일은 복원하지 않으며 브라우저의 데이터는 그대로입니다. 검사를 통과한 파일은 <b>복원 전 확인</b> 창이 열려 학생·수업·숙제 등 항목마다 지금 이 브라우저의 기록 수와 복원 후 기록 수를 보여 줍니다. 복원하면 비게 되는 항목이 있으면 그 항목 이름이 적힌 줄에 체크해야 버튼이 눌립니다. 데이터를 바꾸기 직전에 <b>바꾸기 전 데이터의 복사본</b>을 이 브라우저에 보관합니다. 최근 2개가 설정 → 백업 → <b>복원 전 복사본</b>에 있고, 거기서 되돌리거나 내려받거나 삭제할 수 있습니다. 복원 도중 저장 공간이 모자라면 원래 데이터를 다시 써 넣고 확인합니다. 복원이 중간에 끊긴 경우에는 다음에 앱을 열 때 알려 주고, 선택하실 때까지 동기화를 꺼 두며, 그 복사본으로 되돌릴 수 있습니다. 새로 만드는 백업 파일에는 파일 안의 내용 목록이 함께 들어가 손상된 파일을 알아볼 수 있습니다. 이전 버전에서 만든 백업도 그대로 복원됩니다. 이번 업데이트로 선생님의 기록이나 이미 가지고 계신 백업 파일이 바뀌지는 않습니다.</dd>
           <dt>v216 · 2026-12-07</dt><dd><b>다시 돌아오는 단어와 말하기 표현.</b> 커리큘럼 주 편집 창의 <b>반복할 단어와 표현 (선택)</b>에서 그 주의 목표 단어, 이전 주에서 다시 만날 단어, 반복해서 쓸 말하기 표현("What do you think?", "Let's try again."), 그리고 그 달의 모든 주가 함께 쓰는 월간 대주제를 정할 수 있습니다. 모두 선택 사항이며 기존 주간 주제는 그대로입니다. <b>이번 주</b> 카드에도 나옵니다. 수업 기록의 <b>단어와 표현 — 새 단어와 복습 (선택)</b>(2. 오늘 활동 아래)에는 이번 주 단어(주간 인쇄로 배부한 단어 포함), 다시 만날 단어, 말하기 표현, 그리고 <b>이전 수업에서 넘어온 복습 단어</b>가 나옵니다. 확인한 것만 결과를 고릅니다: 오늘 소개함 · 보고(듣고) 알아봄 · 도움을 받아 기억함 · 혼자 기억함 · 문장에서 사용함 · 기억하지 못함. 배부했거나 소개한 단어는 "만난" 단어일 뿐 아는 단어로 세지 않습니다. 다음 복습은 학생이 실제로 한 결과를 따릅니다. 이후 수업에서 도움 없이 기억했을 때만 2주, 한 달, 3개월로 늘어나고, 도움을 받아 기억하면 그대로이며, 기억하지 못하면 다음 수업으로 돌아옵니다. 학생의 실제 수업 날짜 기준이라 주 2회 학생은 더 빨리 다시 만납니다. 리포트 → 학습에서 학생을 고르면 <b>단어와 표현 — 복습 이력</b>에 단어마다 처음 만난 날, 만난 수업 수, 최근 확인, 기억 못 한 횟수, 다음 복습이 나옵니다. 이 내용은 학부모 안내문에 들어가지 않습니다.</dd>
           <dt>v215 · 2026-12-07</dt><dd><b>교육 방법, 가정에서의 영어, 목표 수행 기준(0–3), 리포트 한눈에 보기.</b> 수업 기록에 선택 항목 세 가지가 생겼습니다. 모두 열기 전에는 접혀 있습니다. <b>교육 방법과 영역</b>(2. 오늘 활동 아래): 체크한 활동마다 교육 방법(직접 교수, 놀이 기반, 체험, 탐구 기반, 스토리 기반, 의사소통 중심 교수, 역할극, 프로젝트 기반, 게임 기반, 스캐폴딩, 인출 연습, 간격 반복, 반복 읽기, 혼자 연습, 안내된 연습, 우연적 언어 학습), 관련 영역, 사용 언어가 붙습니다. 커리큘럼에서 자동으로 채워지므로 틀린 것만 <b>변경</b>을 누르면 되고, 한 번 정한 내용은 이후 수업의 같은 활동에도 쓰입니다. 태그는 분이 아니라 활동 수로만 세므로 수업 시간을 두 번 세지 않습니다. <b>지난 수업 이후 가정에서의 영어</b>(1. 지난 숙제 아래): 혼자 읽은 책, 부모와 함께 읽은 책, 책 읽은 날, 영어 듣기 시간, 말하기·단어 연습 횟수, 워크북 챕터, 그 밖의 영어, 그리고 누가 알려 줬는지를 적습니다. 빈칸은 "전달받지 못함"이며 0으로 세지 않습니다. <b>오늘 목표 수행 기준 — 0~3</b>(6. 수업 메모 아래): 12개 영역에 대한 선생님의 수업 내 기준입니다. "관찰하지 않음"과 "해당 없음"은 0과 구분되며, 레벨 A–E와는 별개입니다. 이 세 가지는 학부모 안내문에 들어가지 않습니다. 리포트 → 학습에서 학생을 고르면 맨 위에 이번 기간과 직전 기간을 나란히 보여 주는 <b>한눈에 보기</b>가 나오고, 이어서 <b>수업과 가정에서의 학습</b>(줄마다 숫자의 출처 표시, "영어 노출 시간"으로 합치지 않음), <b>교육 방법과 활동</b>, <b>수업 목표 수행 기준</b> 카드가 나옵니다.</dd>
           <dt>v214 · 2026-12-07</dt><dd><b>영역별 시간과 숙제 시간.</b> 수업 기록에 <b>3. 영역별 시간</b>이 생겼습니다. 듣기, 어휘, 철자·파닉스, 독서, 말하기, 문법, 쓰기, 교재, 메인 활동, 놀이 기반 학습, 학교·학원 숙제를 −와 +로 5분씩 바꾸거나 직접 입력합니다. 합계가 수업 시간과 나란히 보이고, 넘친 시간이나 배정하지 않은 시간도 표시됩니다. 영역마다 가는 막대로 비중을 보여 줍니다. 기본값으로 불러온 시간은 예정일 뿐이며, <b>실제 수업이 이 시간대로 진행됨</b>에 표시해야 그 수업의 시간으로 집계됩니다. <b>기본값과 영역</b>에서 지난 수업 불러오기, 기본값으로 되돌리기, 학생 기본값 또는 그 요일 수업의 기본값으로 저장, 휴식 추가, 이 학생이 쓰는 영역 선택을 할 수 있습니다. 이미 기록한 수업의 시간은 바뀌지 않습니다. <b>5. 오늘 배부한 숙제</b>에서는 표시한 숙제마다 주당 횟수, 1회 시간, 분량을 정합니다. 주간·하루 예상 시간이 자동으로 합산되고, 학생의 평소 숙제 시간으로 저장할 수 있으며, 표시했을 때만 학부모 안내문에 들어갑니다(항상 예상 시간이라고 적습니다). <b>1. 지난 숙제</b>에는 가정이나 학생이 알려 준 실제 시간을 적을 수 있습니다. 리포트 → 학습에는 시간을 확인한 수업만으로 <b>영역별 시간</b>이 나오고, 숙제 카드에는 예상 시간과 알려 준 시간이 따로 나옵니다.</dd>
@@ -3120,7 +3156,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 
         <!-- Maintainers: keep this Korean copy in step with the English one above. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          설명서 기준 버전: <b>v216</b> · 자주 묻는 질문 기준일: <b>2026-12-07</b><br/>
+          설명서 기준 버전: <b>v217</b> · 자주 묻는 질문 기준일: <b>2026-12-08</b><br/>
           (앱 사용 방법이 바뀌는 릴리스마다 "새로운 기능"에 한 줄을 더하고 이 버전을 올립니다)
         </p>
 
@@ -3754,6 +3790,123 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
   </div>
 </div>
 
+<!-- v217: what a restore would do, shown before anything changes -->
+<div class="mo" id="mo-restore">
+  <div class="mb rs-box">
+    <div class="mt"><span data-i18n>Check before restoring</span><button class="bic" onclick="closeModal('mo-restore')" title="Close" data-i18n-title><i class="ti ti-x"></i></button></div>
+    <div id="rs-body"></div>
+    <div class="mf"><button class="btn" id="rs-cancel" onclick="closeModal('mo-restore')" data-i18n>Cancel</button><button class="btn btn-p" id="rs-go" onclick="backupRestoreGo()" data-i18n>Replace the data on this browser</button></div>
+  </div>
+</div>
+<!-- v217: a restore that did not finish. No Close button and no closing by a click outside: one of the choices has to be made. -->
+<div class="mo" id="mo-restore-back" data-stay="1">
+  <div class="mb rs-box">
+    <div class="mt"><span data-i18n>A restore did not finish</span></div>
+    <div id="rb-body"></div>
+    <div class="rb-acts">
+      <button class="btn btn-p" id="rb-back" onclick="backupInterruptedBack()" data-i18n>Put back the data from before the restore</button>
+      <button class="btn" id="rb-down" onclick="backupInterruptedDownload()" data-i18n>Download that copy as a file</button>
+      <button class="btn" onclick="document.getElementById('backup-file-inp').click()" data-i18n>Import a backup file</button>
+      <button class="btn btn-d" onclick="backupInterruptedKeep()" data-i18n>Continue with what is here now</button>
+    </div>
+  </div>
+</div>
+
+<script id="backup-code">
+// BACKUP CHECKS (v217). A backup file is {app:"classdesk", version, exportedAt, data:{storage key: stored text}}.
+// Version 1 (up to v216) is the stored texts and nothing else. Version 2 adds the app version and a list of
+// contents — for every key its length, a checksum and, for a list, how many records — so a file that lost a
+// part is seen as incomplete before anything on this browser is touched. Nothing in this block reads or writes
+// storage or the page: the functions only look at what they are given, so they are tested without a browser.
+const BACKUP_FORMAT=2;
+const BACKUP_LISTS=["students","lessons","homework","curriculum","books","booklib","materials","todos","income","assessments"];
+// A ledger without its student list is not a ledger: restoring one would put the 14 sample students in place of
+// the real ones (and, signed in, tell the cloud to do the same). Every version must carry it; version 2 must
+// also carry every key its own list of contents names.
+const BACKUP_REQUIRED=["mc_students"];
+const BACKUP_REFS={lessons:"sid",homework:"sid"};    // records that belong to a student
+function backupAccepts(key){return typeof key==="string"&&(key.startsWith("mc_")||key==="gcse_cx");}
+function backupHash(text){let h=0x811c9dc5;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,0x01000193);}return (h>>>0).toString(16).padStart(8,"0");}
+function backupParse(text){try{return {ok:true,value:JSON.parse(text)};}catch(e){return {ok:false};}}
+function backupListName(key){const name=String(key).startsWith("mc_")?String(key).slice(3):"";return BACKUP_LISTS.includes(name)?name:"";}
+// Records in a list key; null when the key is not a list, is not there, or cannot be read as one.
+function backupCount(key,text){
+  if(typeof text!=="string"||!backupListName(key))return null;
+  const p=backupParse(text);return p.ok&&Array.isArray(p.value)?p.value.length:null;
+}
+function backupManifest(data){const m={};for(const k of Object.keys(data)){const v=data[k];m[k]={len:v.length,h:backupHash(v),n:backupCount(k,v)};}return m;}
+function backupPayload(data,exportedAt,appVersion){return {app:"classdesk",version:BACKUP_FORMAT,appVersion,exportedAt,manifest:backupManifest(data),data};}
+// Look at a parsed backup file next to what this browser holds now (`current`: storage key → stored text).
+// errors: the file must not be restored. notes: worth saying, not a reason to stop. rows: per list, the number
+// of records now and after. emptied: lists that hold records now and would hold none — the teacher has to say
+// yes to those by name. data: exactly what a restore would write.
+function backupInspect(payload,current,own){
+  const out={ok:false,format:0,when:"",appVersion:"",errors:[],notes:[],rows:[],emptied:[],ignored:0,data:{},settings:{now:false,after:false}};
+  const err=(code,key,n)=>{out.errors.push({code,key:key||"",n:n||0});};
+  if(!payload||typeof payload!=="object"||Array.isArray(payload)||payload.app!=="classdesk"||!payload.data||typeof payload.data!=="object"||Array.isArray(payload.data)){err("not-backup");return out;}
+  out.format=payload.version;
+  if(payload.version!==1&&payload.version!==2){err(typeof payload.version==="number"&&payload.version>BACKUP_FORMAT?"newer":"not-backup");return out;}
+  out.when=typeof payload.exportedAt==="string"?payload.exportedAt:"";
+  out.appVersion=typeof payload.appVersion==="string"?payload.appVersion:"";
+  for(const k of Object.keys(payload.data)){
+    if(!backupAccepts(k)){out.ignored++;continue;}          // only this app's own keys are ever written
+    if(typeof payload.data[k]!=="string"){err("value-type",k);continue;}
+    out.data[k]=payload.data[k];
+  }
+  if(!Object.keys(out.data).length&&!out.errors.length){err("empty");return out;}
+  // `own`: a copy this browser made of itself just before a restore. It is that browser's storage as it was,
+  // and a browser still showing the built-in students has no stored list — which is then how it goes back.
+  if(!own)for(const k of BACKUP_REQUIRED)if(!(k in payload.data))err("missing",k);
+  if(payload.version===2){
+    const man=payload.manifest;
+    if(!man||typeof man!=="object"||Array.isArray(man))err("manifest-none");
+    else{
+      for(const k of Object.keys(man)){
+        if(!backupAccepts(k))continue;
+        if(!(k in payload.data)){if(!BACKUP_REQUIRED.includes(k))err("missing",k);continue;}
+        const v=out.data[k],m=man[k];
+        if(typeof v==="string"&&(!m||m.len!==v.length||m.h!==backupHash(v)))err("changed",k);
+      }
+      for(const k of Object.keys(out.data))if(!(k in man))err("changed",k);
+    }
+  }
+  const lists={};
+  for(const k of Object.keys(out.data)){
+    const name=backupListName(k),isSettings=k==="mc_settings";
+    if(!name&&!isSettings)continue;
+    if(out.errors.some(e=>e.key===k))continue;
+    const p=backupParse(out.data[k]);
+    if(!p.ok){err("bad-json",k);continue;}
+    if(isSettings){if(!p.value||typeof p.value!=="object"||Array.isArray(p.value))err("shape",k);continue;}
+    if(!Array.isArray(p.value)){err("shape",k);continue;}
+    const bad=p.value.filter(r=>!r||typeof r!=="object"||Array.isArray(r)).length;
+    if(bad){err("record",k,bad);continue;}
+    lists[name]=p.value;
+  }
+  if(lists.students){
+    const ids=new Set(lists.students.map(s=>s.id));
+    for(const name of Object.keys(BACKUP_REFS)){
+      const f=BACKUP_REFS[name],lost=(lists[name]||[]).filter(r=>r[f]!==undefined&&r[f]!==null&&r[f]!==""&&!ids.has(r[f])).length;
+      if(!lost)continue;
+      // A deleted student's lessons stay in the ledger, so some records without a student are normal. A
+      // student list with nobody in it under lessons that all belong to someone is a file that lost its students.
+      if(!lists.students.length)err("refs-all","mc_"+name,lost);else out.notes.push({code:"refs",key:"mc_"+name,n:lost});
+    }
+  }
+  const cur=current||{};
+  for(const name of BACKUP_LISTS){
+    const k="mc_"+name,now=backupCount(k,cur[k]),inBackup=k in out.data;
+    if(now===null&&!inBackup)continue;
+    const after=inBackup&&lists[name]?lists[name].length:null;
+    out.rows.push({key:name,now,after,inBackup});
+    if(now>0&&!(after>0))out.emptied.push(name);
+  }
+  out.settings={now:typeof cur.mc_settings==="string",after:"mc_settings" in out.data};
+  if(out.settings.now&&!out.settings.after)out.emptied.push("settings");   // templates, rates and the rest go back to the app's own
+  out.ok=!out.errors.length;
+  return out;
+}
+</script>
 <script>
 // ═══════════════════════════════════════════════
 // DATA
@@ -4176,7 +4329,7 @@ const I18N={ko:{
   "A field with that name already exists.":"같은 이름의 항목이 이미 있습니다.","A built-in field with that name already exists.":"같은 이름의 기본 항목이 이미 있습니다.",
   "Delete this custom field permanently? All data stored under this field on all records will be lost.":"이 사용자 항목을 완전히 삭제할까요? 모든 기록에서 이 항목에 저장된 값이 사라집니다.",
   // settings: backup
-  "Current data on this browser":"이 브라우저의 현재 데이터","Export":"내보내기","Downloads everything as one JSON file: students, lessons, payments, curriculum, workbooks, books, material, templates, custom-field settings, and API keys. Keep this file as your master backup.":"학생, 수업, 수업료, 커리큘럼, 교재, 도서, 교구, 템플릿, 사용자 항목 설정, API 키를 JSON 파일 하나로 내려받습니다. 이 파일을 기본 백업으로 보관하세요.",
+  "Current data on this browser":"이 브라우저의 현재 데이터","Export":"내보내기","Downloads everything as one JSON file: students, lessons, payments, curriculum, workbooks, books, material, templates and custom-field settings. API keys are not in it. Keep this file as your master backup.":"학생, 수업, 수업료, 커리큘럼, 교재, 도서, 교구, 템플릿, 사용자 항목 설정을 JSON 파일 하나로 내려받습니다. API 키는 들어가지 않습니다. 이 파일을 기본 백업으로 보관하세요.",
   "Export backup (JSON)":"백업 내보내기 (JSON)","Browser storage used":"브라우저 저장 공간 사용량","Largest: {list}":"가장 큰 항목: {list}",
   "⚠️ Storage is nearly full — export a backup now. Uploaded cover images are the usual cause; replacing them with Google Books covers (URLs) frees space.":"⚠️ 저장 공간이 거의 찼습니다 — 지금 백업을 내보내세요. 보통 직접 올린 표지 이미지가 원인이며, Google 도서 표지(링크)로 바꾸면 공간이 비워집니다.",
   "Move covers and PDFs to the cloud":"표지와 PDF를 클라우드로 옮기기","Moves cover images and answer PDFs stored in the browser to Firebase Storage. Only links stay in the browser, so storage usage stays tiny even with hundreds of files. Sign-in required.":"브라우저에 저장된 표지 이미지와 정답 PDF를 Firebase Storage로 옮깁니다. 브라우저에는 링크만 남아 파일이 수백 개여도 저장 공간을 거의 쓰지 않습니다. 로그인이 필요합니다.",
@@ -4190,9 +4343,9 @@ const I18N={ko:{
   "{n} cancelled lesson(s) sit on days the timetable does not cover:":"시간표에 없는 날의 취소 기록 {n}건:","Remove them?":"지울까요?","{n} found, nothing removed.":"{n}건 찾음, 지우지 않았습니다.","{n} removed.":"{n}건 지웠습니다.","{n} stray cancelled lessons removed":"남은 취소 기록 {n}건을 지웠습니다",
   "Import":"가져오기","Replaces ALL data on this browser":"이 브라우저의 모든 데이터를 교체합니다","with the backup file's contents, then reloads the app. Use this to move your data to another browser, computer, or address.":"— 백업 파일 내용으로 바꾼 뒤 앱을 다시 엽니다. 다른 브라우저·컴퓨터·주소로 데이터를 옮길 때 쓰세요.",
   "Import backup (JSON)":"백업 가져오기 (JSON)","This file isn't valid JSON.":"올바른 JSON 파일이 아닙니다.","This doesn't look like a ClassDesk backup file.":"ClassDesk 백업 파일이 아닌 것 같습니다.","The backup file is empty.":"백업 파일이 비어 있습니다.",
-  "Import backup from {when}?\n\nThis REPLACES all ClassDesk data in this browser ({n} entries). This cannot be undone.":"{when}의 백업을 가져올까요?\n\n이 브라우저의 ClassDesk 데이터를 모두 교체합니다({n}개 항목). 되돌릴 수 없습니다.",
-  "⚠️ Restore failed.\n\nStorage may be full, or the browser blocked saving.\nYour existing data was restored to how it was.":"⚠️ 복원에 실패했습니다.\n\n저장 공간이 가득 찼거나 브라우저가 저장을 막았을 수 있습니다.\n기존 데이터는 원래대로 되돌렸습니다.",
-  "Backup imported. The app will now reload.":"백업을 가져왔습니다. 앱을 다시 엽니다.","Couldn't read the file.":"파일을 읽을 수 없습니다.",
+  
+  
+  "Couldn't read the file.":"파일을 읽을 수 없습니다.",
   // settings: API keys
   "(for cover image search)":"(표지 이미지 검색용)","Get an API key at":"API 키는","and a Search Engine ID (cx) at":"에서, 검색 엔진 ID(cx)는","100 free queries per day.":"에서 받습니다. 하루 100회까지 무료입니다.",
   "API Key":"API 키","Search Engine ID (cx)":"검색 엔진 ID (cx)","Please enter both the API Key and Search Engine ID.":"API 키와 검색 엔진 ID를 모두 입력하세요.","API keys saved":"API 키를 저장했습니다",
@@ -4601,6 +4754,7 @@ const I18N={ko:{
   "Leave everything unticked to go back to what the curriculum fills in.":"모두 해제하면 커리큘럼에서 자동으로 채운 값으로 돌아갑니다.",
   "Words and patterns — review history":"단어와 표현 — 복습 이력","up to {d}":"{d}까지","No words yet. Words given with Weekly print, and words you check in a lesson record under “Words and patterns”, are listed here.":"아직 단어가 없습니다. 주간 인쇄로 배부한 단어와, 수업 기록의 “단어와 표현”에서 확인한 단어가 여기에 나옵니다.","Due since {d}":"{d}부터 복습할 때","At the next lesson":"다음 수업에","From {d}":"{d} 이후","pattern":"표현","First met":"처음 만난 날","Lessons met":"만난 수업 수","Last check":"최근 확인","not recalled {n}×":"기억 못 함 {n}회","Next review":"다음 복습","Words met {w} · patterns met {p} · checked at least once {c} · recalled without help in a later lesson {l} · not recalled at the last check {m} · due now {d}":"만난 단어 {w} · 만난 표현 {p} · 한 번 이상 확인 {c} · 이후 수업에서 도움 없이 기억 {l} · 최근 확인에서 기억 못 함 {m} · 지금 복습할 것 {d}","Word or pattern":"단어·표현","Show {n} more":"{n}개 더 보기","A word that was given or introduced is “met”, not known. The next review moves out (2 weeks, a month, 3 months) only after a recall without help in a later lesson, and comes back to the next lesson when a word is not recalled. Dates are the earliest day; the review happens at the first lesson on or after it.":"배부했거나 소개한 단어는 “만난” 단어일 뿐, 아는 단어로 세지 않습니다. 다음 복습 간격은 이후 수업에서 도움 없이 기억했을 때만 늘어나고(2주, 한 달, 3개월), 기억하지 못하면 다음 수업으로 돌아옵니다. 날짜는 가장 이른 날이며, 실제 복습은 그날이나 그 뒤 첫 수업에서 합니다.","Monthly theme":"월간 대주제","Target words":"목표 단어","Words to meet again":"다시 만날 단어","Speaking patterns":"말하기 표현","Introduced today":"오늘 소개함","Recognised it":"보고(듣고) 알아봄","Recalled with help":"도움을 받아 기억함","Recalled on their own":"혼자 기억함","Used it in a sentence":"문장에서 사용함","Did not recall":"기억하지 못함","Words and patterns — new and review (optional)":"단어와 표현 — 새 단어와 복습 (선택)","Pick a result only for what you checked today. A word that was given or introduced is not counted as known.":"오늘 확인한 것만 결과를 고르세요. 배부했거나 소개한 단어는 아는 단어로 세지 않습니다.","Other words checked today · comma between":"오늘 확인한 다른 단어 · 쉼표로 구분","Add to the list":"목록에 추가","last checked {d} · {r}":"최근 확인 {d} · {r}","met in {n} lessons, not checked yet":"수업 {n}회에서 만남, 아직 확인 안 함","Monthly theme: {t}":"월간 대주제: {t}","No words are set for this week and nothing is due for review. Add the week's words in Curriculum, or type the words you checked below.":"이번 주에 정한 단어가 없고 복습할 단어도 없습니다. 커리큘럼에서 이번 주 단어를 넣거나, 아래에 확인한 단어를 적으세요.","This week's words":"이번 주 단어","Words to meet again this week":"이번 주에 다시 만날 단어","Due for review from earlier lessons":"이전 수업에서 넘어온 복습 단어","Speaking patterns to recycle":"반복해서 쓸 말하기 표현","Other words checked today":"오늘 확인한 다른 단어","Result · {x}":"결과 · {x}","Words and patterns to recycle (optional)":"반복할 단어와 표현 (선택)","Only what fits this week naturally. The lesson record lists them, and brings back earlier words when they are due.":"이번 주에 자연스럽게 어울리는 것만 넣으세요. 수업 기록에 목록으로 나오고, 이전 단어는 복습할 때가 되면 다시 나옵니다.","Monthly theme — the same for every week of this month":"월간 대주제 — 이 달의 모든 주에 같이 적용","Target words of this week · comma between":"이번 주 목표 단어 · 쉼표로 구분","Words from earlier weeks to meet again · comma between":"이전 주에서 다시 만날 단어 · 쉼표로 구분","Speaking patterns to recycle · one a line":"반복해서 쓸 말하기 표현 · 한 줄에 하나",
   "A lesson record keeps up to {n} word results. This one was not added.":"수업 기록 하나에는 단어 결과를 {n}개까지 저장합니다. 방금 고른 것은 추가되지 않았습니다.",
+  "Lessons|records":"수업 기록","To-dos":"할 일","Level tests":"레벨 테스트","Nothing on this browser was changed.":"이 브라우저의 데이터는 바뀌지 않았습니다.","This backup was made by a newer ClassDesk than the one open here. Reload the app to update it, then try again.":"이 백업은 지금 열려 있는 것보다 새 버전의 ClassDesk에서 만든 파일입니다. 앱을 새로 고쳐 업데이트한 뒤 다시 시도하세요.","{name} is missing from the file. A whole backup always has it.":"파일에 {name} 항목이 없습니다. 온전한 백업에는 항상 들어 있습니다.","{name} is not the same as when the backup was made: the file was cut short or changed afterwards.":"{name} 항목이 백업을 만들 때와 다릅니다. 파일이 중간에 잘렸거나 나중에 수정되었습니다.","The file's own list of contents is missing, so it cannot be checked.":"파일 안의 내용 목록이 없어 확인할 수 없습니다.","{name} cannot be read: the saved text is damaged.":"{name} 항목을 읽을 수 없습니다. 저장된 내용이 손상되었습니다.","{name} is not in the form ClassDesk saves it in.":"{name} 항목이 ClassDesk가 저장하는 형식이 아닙니다.","{name} has {n} entries that are not records.":"{name} 항목에 기록이 아닌 것이 {n}개 있습니다.","{name}: {n} records belong to students, but the file has no students at all.":"{name}: 학생에게 딸린 기록이 {n}개인데 파일에는 학생이 한 명도 없습니다.","The copy this browser kept on {when}, before a restore":"복원 전에 이 브라우저가 보관한 복사본 ({when})","backup made on {when}":"{when}에 만든 백업","This file cannot be restored. Nothing on this browser was changed.":"이 파일은 복원할 수 없습니다. 이 브라우저의 데이터는 바뀌지 않았습니다.","Keep the file as it is. If another device still has the data, export a new backup there.":"파일은 그대로 두세요. 데이터가 남아 있는 다른 기기가 있다면 거기서 백업을 새로 내보내세요.","Records":"기록","On this browser now":"지금 이 브라우저","After the restore":"복원 후","In the file":"파일 안","not in the file":"파일에 없음","cannot be read":"읽을 수 없음","all {n} removed":"{n}개 모두 사라짐","saved":"저장됨","app defaults":"앱 기본값","from the file":"파일의 설정","{name}: {n} records are of students who are not in this file's student list (students deleted before the backup). They are restored as they are.":"{name}: 이 파일의 학생 목록에 없는 학생(백업 전에 삭제한 학생)의 기록이 {n}개 있습니다. 그대로 복원됩니다.","{n} entries in the file are not ClassDesk data and are left out.":"파일의 항목 {n}개는 ClassDesk 데이터가 아니어서 제외합니다.","I have checked: after this restore, this browser has no {list}.":"확인했습니다. 복원하면 이 브라우저에 {list} 기록이 하나도 남지 않습니다.","First the data as it is now is kept as a copy on this browser (Settings → Backup → Copies kept before a restore), so a wrong restore can be put back.":"먼저 지금 데이터를 이 브라우저에 복사본으로 보관합니다(설정 → 백업 → 복원 전 복사본). 잘못 복원했을 때 되돌릴 수 있습니다.","You are signed in. At the next sync the cloud is made the same as this restore: records it does not have are removed from the cloud and from your other devices too.":"로그인되어 있습니다. 다음 동기화 때 클라우드도 이 복원 내용과 같아집니다. 복원 내용에 없는 기록은 클라우드와 다른 기기에서도 지워집니다.","This browser is not letting ClassDesk save right now: its storage is full or blocked. Free some space (Settings → Backup shows what takes it), then try again.":"지금 이 브라우저에 저장할 수 없습니다. 저장 공간이 가득 찼거나 막혀 있습니다. 공간을 비운 뒤(설정 → 백업에서 사용량 확인) 다시 시도하세요.","This browser could not keep its own copy of the data as it is now, so the copy was downloaded as a file:\n{name}\n\nCheck that the file is in your downloads before going on.\n\nGo on with the restore?":"이 브라우저에 지금 데이터의 복사본을 보관할 수 없어 파일로 내려받았습니다:\n{name}\n\n계속하기 전에 다운로드 폴더에 이 파일이 있는지 확인하세요.\n\n복원을 계속할까요?","The restore did not go through. The data on this browser was put back as it was, and checked entry by entry.":"복원하지 못했습니다. 이 브라우저의 데이터는 원래대로 되돌렸고, 항목마다 확인했습니다.","The usual cause is room: the backup needs more storage than this browser has left.":"대개 공간 문제입니다. 백업이 이 브라우저에 남은 저장 공간보다 큽니다.","Sync is paused: a restore did not finish":"동기화 멈춤: 복원이 끝나지 않았습니다","A restore was started on this browser and did not finish, so the data here may be incomplete. Syncing is off until you choose, so nothing incomplete goes to the cloud.":"이 브라우저에서 시작한 복원이 끝나지 않아 데이터가 온전하지 않을 수 있습니다. 선택하실 때까지 동기화를 꺼 두어, 온전하지 않은 데이터가 클라우드로 올라가지 않습니다.","The copy made just before that restore is safe on this browser: {s} students, {l} lessons ({when}).":"그 복원 직전에 만든 복사본이 이 브라우저에 안전하게 있습니다: 학생 {s}명, 수업 {l}건 ({when}).","The copy made just before that restore was downloaded as a file: {name}. Import that file to get the data back.":"그 복원 직전의 복사본은 파일로 내려받았습니다: {name}. 그 파일을 가져오면 데이터를 되찾을 수 있습니다.","The copy made before that restore was not found on this browser. Import your latest backup file.":"그 복원 전의 복사본을 이 브라우저에서 찾지 못했습니다. 가장 최근 백업 파일을 가져오세요.","Saved on this browser now: {s} students, {l} lessons.":"지금 이 브라우저에 저장된 것: 학생 {s}명, 수업 {l}건.","Saved on this browser now: no student list, {l} lessons.":"지금 이 브라우저에 저장된 것: 학생 목록 없음, 수업 {l}건.","Continue with the data that is on this browser now?\n\nIf it is incomplete, it stays that way. The copy from before the restore stays in Settings → Backup.":"지금 이 브라우저에 있는 데이터로 계속할까요?\n\n온전하지 않다면 그 상태로 남습니다. 복원 전 복사본은 설정 → 백업에 그대로 있습니다.","This browser does not let ClassDesk keep copies here. Before a restore, the copy is downloaded as a file instead.":"이 브라우저에는 복사본을 보관할 수 없습니다. 복원 전에 복사본을 파일로 내려받습니다.","No copies yet. One is made each time a backup is restored.":"아직 복사본이 없습니다. 백업을 복원할 때마다 하나씩 만들어집니다.","Put back":"되돌리기","Download":"내려받기","Delete this copy? It cannot be put back afterwards.":"이 복사본을 삭제할까요? 삭제하면 되돌릴 수 없습니다.","The earlier data was put back: {s} students, {l} lessons on this browser now.":"이전 데이터로 되돌렸습니다. 지금 이 브라우저: 학생 {s}명, 수업 {l}건.","Backup restored: {s} students, {l} lessons on this browser now.":"백업을 복원했습니다. 지금 이 브라우저: 학생 {s}명, 수업 {l}건.","The file is checked first. You see how many records there are now and how many there would be, and nothing changes until you confirm. A file that is incomplete or damaged is not restored.":"파일을 먼저 검사합니다. 지금 기록 수와 복원 후 기록 수를 보여 드리고, 확인하시기 전에는 아무것도 바뀌지 않습니다. 빠진 부분이 있거나 손상된 파일은 복원하지 않습니다.","Copies kept before a restore":"복원 전 복사본","Before a restore replaces the data on this browser, ClassDesk keeps a copy of the data as it was. The last two are kept, on this browser only. Put one back if a restore turned out to be the wrong file.":"복원으로 이 브라우저의 데이터를 바꾸기 전에, 바꾸기 전 데이터를 복사본으로 보관합니다. 최근 2개를 이 브라우저에만 보관합니다. 잘못된 파일을 복원했다면 여기서 되돌리세요.","Check before restoring":"복원 전 확인","Replace the data on this browser":"이 브라우저의 데이터 교체","A restore did not finish":"복원이 끝나지 않았습니다","Put back the data from before the restore":"복원 전 데이터로 되돌리기","Download that copy as a file":"그 복사본을 파일로 내려받기","Import a backup file":"백업 파일 가져오기","Continue with what is here now":"지금 있는 데이터로 계속",
 }};
 /* i18n-dict-end */
 function pickLang(){
@@ -5017,7 +5171,19 @@ const saveKey=key=>{save();return !saveFailedKeys.includes(key);};
 // copy it replaces — so an edit made meanwhile on another device still outranks it.
 // {key, rec(record,now) → stamp, del(id,now) → stamp}; null the rest of the time.
 let saveStampHook=null;
+// v217 (restore): nothing is saved while a restore is swapping storage, nor while one that did not
+// finish waits for the teacher's choice — see BACKUP & RESTORE. Read here, before anything can save.
+let backupBusy=false;
+let restoreInterrupted=(()=>{
+  let raw=null;
+  try{raw=localStorage.getItem("cd_restore_journal");}catch(e){return null;}
+  if(raw===null)return null;
+  let j=null;try{j=JSON.parse(raw);}catch(e){}
+  if(j&&j.step==="copy"){try{localStorage.removeItem("cd_restore_journal");}catch(e){}return null;}   // stopped before anything was changed
+  return j&&typeof j==="object"?j:{step:"write"};
+})();
 function save(){
+  if(backupBusy||restoreInterrupted)return false;
   let ok=true;
   saveFailedKeys=[];
   const ops={};       // key → [{id,j,u} | {id,u,d:true}] for the sync layer
@@ -5093,7 +5259,7 @@ const gs=id=>students.find(s=>s.id===id);
 // the device's own timezone or system clock setting — this app is for a Korea-based class
 // schedule, so dates shouldn't shift depending on where/how the computer is configured.
 // Bumped on every release; rendered bottom-left so the running version is always visible.
-const APP_VERSION="v216";
+const APP_VERSION="v217";
 // Korean (and other IME) typing: the Enter that finishes a syllable arrives as a keydown with
 // isComposing (Safari: keyCode 229). Every Enter-to-save/search handler checks this first so the
 // half-typed word is not saved or searched early.
@@ -6937,6 +7103,7 @@ function switchSettingsTab(t){
   }
   if(t==="backup"){
     renderBackupInfo();
+    renderBackupCopies();
   }
 }
 
@@ -7274,21 +7441,45 @@ function compressImageDataUrl(src,maxDim=520,quality=0.85){
     img.src=src;
   });
 }
-function exportBackup(){
-  const data={};
-  for(let i=0;i<localStorage.length;i++){
-    const key=localStorage.key(i);
-    if(key.startsWith("mc_")||key==="gcse_cx"){
-      data[key]=localStorage.getItem(key);
-    }
-  }
-  const payload={app:"classdesk",version:1,exportedAt:new Date().toISOString(),data};
+// ══════════════════════════════════════════════════════════════════
+// BACKUP & RESTORE (v217)
+// A restore replaces everything this browser holds, so it goes in four steps and stops at the first
+// one that fails, with the data still as it was:
+//   1. backupInspect (the "backup-code" block) reads the file. A file that is incomplete or damaged
+//      is refused here, before anything is touched.
+//   2. The teacher sees how many records there are now and how many there would be, and says yes.
+//   3. A copy of the data as it is now goes into IndexedDB — a different store from localStorage, so
+//      a full or failing localStorage does not take the copy with it — and is read back.
+//   4. The swap. localStorage has no transactions, so "all or nothing" is made of: a journal entry
+//      written first, the new values written and read back, and on any failure the old values written
+//      back and read back. If even that fails, or the tab dies in between, the journal is still there
+//      at the next start: sync stays off and the teacher is offered the copy from step 3.
+// ══════════════════════════════════════════════════════════════════
+const RESTORE_JOURNAL="cd_restore_journal";
+const RECOVERY_DB="classdesk-recovery",RECOVERY_STORE="copies",RECOVERY_KEEP=2;
+let backupPending=null;     // what the open preview would restore: {data, src}
+let restoreCopy=null;       // the copy an unfinished restore left, once read
+function backupName(key){
+  const n=String(key).replace(/^mc_/,"");
+  const names={students:tx("Students"),lessons:tx("Lessons|records"),homework:tx("Homework"),curriculum:tx("Curriculum"),books:tx("Workbooks"),booklib:tx("Books"),materials:tx("Material"),todos:tx("To-dos"),income:tx("Other income"),assessments:tx("Level tests"),settings:tx("Settings")};
+  return names[n]||String(key);
+}
+function backupWhen(iso){const d=iso?new Date(iso):null;return d&&!isNaN(d)?d.toLocaleString(LOCALE):tx("unknown date");}
+function backupCurrent(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(backupAccepts(k))d[k]=localStorage.getItem(k);}return d;}
+// Students and lessons in a set of stored texts. A browser with no stored student list shows the built-in one.
+function backupCounts(data){const s=backupCount("mc_students",data.mc_students),l=backupCount("mc_lessons",data.mc_lessons);return {s:s===null?("mc_students" in data?0:DS.length):s,l:l||0};}
+function backupDownload(payload,name){
   const blob=new Blob([JSON.stringify(payload)],{type:"application/json"});
   const a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);
-  a.download=`classdesk-backup-${td()}.json`;
-  a.click();
+  a.href=URL.createObjectURL(blob);a.download=name;a.click();
   URL.revokeObjectURL(a.href);
+}
+function exportBackup(){
+  const data=backupCurrent();
+  // The student list is what makes the file a ledger. A browser that never changed it has no stored
+  // list (the app shows the built-in one), so the file states the list this browser is showing.
+  if(!("mc_students" in data))data.mc_students=JSON.stringify(students);
+  backupDownload(backupPayload(data,new Date().toISOString(),APP_VERSION),`classdesk-backup-${td()}.json`);
   // Remember when the last backup was taken — drives the 30-day reminder banner
   localStorage.setItem("mc_last_export",new Date().toISOString());
   document.getElementById("backup-banner")?.remove();
@@ -7302,53 +7493,250 @@ function importBackupFile(inp){
   reader.onload=()=>{
     let payload;
     try{payload=JSON.parse(reader.result);}
-    catch{alert(tx("This file isn't valid JSON."));return;}
-    if(payload?.app!=="classdesk"||typeof payload.data!=="object"||!payload.data){
-      alert(tx("This doesn't look like a ClassDesk backup file."));return;
-    }
-    const keys=Object.keys(payload.data);
-    if(!keys.length){alert(tx("The backup file is empty."));return;}
-    const when=payload.exportedAt?new Date(payload.exportedAt).toLocaleString(LOCALE):tx("unknown date");
-    if(!confirm(tx("Import backup from {when}?\n\nThis REPLACES all ClassDesk data in this browser ({n} entries). This cannot be undone.",{when,n:keys.length})))return;
-    // SAFETY: snapshot current data BEFORE wiping. The old code deleted everything and only then
-    // wrote the new values — if a write failed midway (quota exceeded, private mode), the user
-    // ended up with neither the old data nor the import. Now we can roll back.
-    const snapshot={};
-    for(let i=0;i<localStorage.length;i++){
-      const k=localStorage.key(i);
-      if(k.startsWith("mc_")||k==="gcse_cx")snapshot[k]=localStorage.getItem(k);
-    }
-    const wipeMc=()=>{
-      for(let i=localStorage.length-1;i>=0;i--){
-        const k=localStorage.key(i);
-        if(k.startsWith("mc_"))localStorage.removeItem(k);
-      }
-    };
-    try{
-      wipeMc(); // so records deleted after the export don't linger
-      keys.forEach(k=>{
-        // Only accept expected key families — keeps a tampered file from writing arbitrary keys
-        if(k.startsWith("mc_")||k==="gcse_cx"){
-          localStorage.setItem(k,payload.data[k]);
-        }
-      });
-    }catch(e){
-      console.error("Import failed, rolling back:",e);
-      try{
-        wipeMc();
-        Object.keys(snapshot).forEach(k=>localStorage.setItem(k,snapshot[k]));
-      }catch(re){console.error("Rollback also failed:",re);}
-      alert(tx("⚠️ Restore failed.\n\nStorage may be full, or the browser blocked saving.\nYour existing data was restored to how it was.")+"\n\n"+(e.message||""));
-      return;
-    }
-    // Tell the sync layer this browser's data is now the truth: on the next server contact it
-    // uploads every record and tombstones whatever the cloud has that the backup doesn't.
-    try{localStorage.setItem("cd_restore_pending","1");localStorage.removeItem(TOMB_KEY);}catch(e){}
-    alert(tx("Backup imported. The app will now reload."));
-    location.reload();
+    catch{alert(tx("This file isn't valid JSON.")+"\n\n"+tx("Nothing on this browser was changed."));return;}
+    backupPreview(backupInspect(payload,backupCurrent()),{kind:"file",name:file.name});
   };
   reader.onerror=()=>alert(tx("Couldn't read the file."));
   reader.readAsText(file);
+}
+function backupErrorText(er){
+  const name=backupName(er.key);
+  switch(er.code){
+    case "not-backup":return tx("This doesn't look like a ClassDesk backup file.");
+    case "empty":return tx("The backup file is empty.");
+    case "newer":return tx("This backup was made by a newer ClassDesk than the one open here. Reload the app to update it, then try again.");
+    case "missing":return tx("{name} is missing from the file. A whole backup always has it.",{name});
+    case "changed":return tx("{name} is not the same as when the backup was made: the file was cut short or changed afterwards.",{name});
+    case "manifest-none":return tx("The file's own list of contents is missing, so it cannot be checked.");
+    case "value-type":case "bad-json":return tx("{name} cannot be read: the saved text is damaged.",{name});
+    case "shape":return tx("{name} is not in the form ClassDesk saves it in.",{name});
+    case "record":return tx("{name} has {n} entries that are not records.",{name,n:er.n});
+    case "refs-all":return tx("{name}: {n} records belong to students, but the file has no students at all.",{name,n:er.n});
+  }
+  return String(er.code);
+}
+// The window between choosing a file and anything changing. src: {kind:"file",name} or {kind:"copy",at}.
+function backupPreview(report,src){
+  const h=escapeHTMLBasic,box=document.getElementById("rs-body"),go=document.getElementById("rs-go");
+  backupPending=report.ok?{data:report.data,src}:null;
+  const num=v=>v===null||v===undefined?"—":String(v);
+  let html=`<p class="rs-src">${src.kind==="copy"
+    ?h(tx("The copy this browser kept on {when}, before a restore",{when:backupWhen(src.at)}))
+    :`<b>${h(src.name||"")}</b> · ${h(tx("backup made on {when}",{when:backupWhen(report.when)}))}${report.appVersion?" · ClassDesk "+h(report.appVersion):""}`}</p>`;
+  if(!report.ok){
+    html+=`<div class="rs-err" role="alert"><b>${h(tx("This file cannot be restored. Nothing on this browser was changed."))}</b>
+      <ul>${report.errors.map(er=>`<li>${h(backupErrorText(er))}</li>`).join("")}</ul>
+      <p>${h(tx("Keep the file as it is. If another device still has the data, export a new backup there."))}</p></div>`;
+  }
+  if(report.rows.length){
+    html+=`<table class="rs-tbl"><thead><tr><th scope="col">${h(tx("Records"))}</th><th scope="col">${h(tx("On this browser now"))}</th><th scope="col">${h(report.ok?tx("After the restore"):tx("In the file"))}</th></tr></thead><tbody>`+
+      report.rows.map(r=>{
+        const gone=report.ok&&report.emptied.includes(r.key),less=report.ok&&r.after!==null&&r.now!==null&&r.after<r.now;
+        const after=!r.inBackup?tx("not in the file"):r.after===null?tx("cannot be read"):String(r.after);
+        return `<tr class="${gone?"rs-gone":less?"rs-less":""}"><th scope="row">${h(backupName(r.key))}</th><td>${num(r.now)}</td><td>${h(after)}${gone?` <span class="rs-flag">${h(tx("all {n} removed",{n:r.now}))}</span>`:""}</td></tr>`;
+      }).join("")+
+      `<tr class="${report.ok&&report.emptied.includes("settings")?"rs-gone":""}"><th scope="row">${h(tx("Settings"))}</th><td>${h(report.settings.now?tx("saved"):tx("app defaults"))}</td><td>${h(report.settings.after?tx("from the file"):tx("app defaults"))}</td></tr></tbody></table>`;
+  }
+  const notes=report.notes.filter(n=>n.code==="refs").map(n=>tx("{name}: {n} records are of students who are not in this file's student list (students deleted before the backup). They are restored as they are.",{name:backupName(n.key),n:n.n}));
+  if(report.ignored)notes.push(tx("{n} entries in the file are not ClassDesk data and are left out.",{n:report.ignored}));
+  if(notes.length)html+=`<ul class="rs-notes">${notes.map(t=>`<li>${h(t)}</li>`).join("")}</ul>`;
+  if(report.ok){
+    if(report.emptied.length)html+=`<label class="rs-ack"><input type="checkbox" id="rs-ack" onchange="document.getElementById('rs-go').disabled=!this.checked"/><span>${h(tx("I have checked: after this restore, this browser has no {list}.",{list:report.emptied.map(backupName).join(", ")}))}</span></label>`;
+    if(!restoreInterrupted)html+=`<p class="u-hint">${h(tx("First the data as it is now is kept as a copy on this browser (Settings → Backup → Copies kept before a restore), so a wrong restore can be put back."))}</p>`;
+    if(syncUser)html+=`<p class="u-hint">${h(tx("You are signed in. At the next sync the cloud is made the same as this restore: records it does not have are removed from the cloud and from your other devices too."))}</p>`;
+  }
+  box.innerHTML=html;
+  go.style.display=report.ok?"":"none";go.disabled=report.ok&&report.emptied.length>0;
+  document.getElementById("rs-cancel").textContent=report.ok?tx("Cancel"):tx("Close");
+  openModal("mo-restore");
+}
+function backupRestoreGo(){
+  const p=backupPending;if(!p||backupBusy)return;
+  const ack=document.getElementById("rs-ack");if(ack&&!ack.checked)return;
+  backupPending=null;closeModal("mo-restore");
+  backupReplace(p.data,p.src);
+}
+// ── The copy kept before a restore (IndexedDB) ──
+function recoveryDb(){
+  return new Promise((res,rej)=>{
+    let rq;
+    try{rq=indexedDB.open(RECOVERY_DB,1);}catch(e){rej(e);return;}
+    rq.onupgradeneeded=()=>{rq.result.createObjectStore(RECOVERY_STORE,{keyPath:"id"});};
+    rq.onsuccess=()=>res(rq.result);
+    rq.onerror=()=>rej(rq.error||new Error("IndexedDB did not open"));
+    rq.onblocked=()=>rej(new Error("IndexedDB is blocked"));
+  });
+}
+function recoveryRun(mode,fn){
+  return recoveryDb().then(db=>new Promise((res,rej)=>{
+    let rq;
+    try{
+      const t=db.transaction(RECOVERY_STORE,mode);
+      rq=fn(t.objectStore(RECOVERY_STORE));
+      t.oncomplete=()=>{db.close();res(rq?rq.result:undefined);};
+      t.onerror=t.onabort=()=>{db.close();rej(t.error||new Error("IndexedDB write did not finish"));};
+    }catch(e){db.close();rej(e);}
+  }));
+}
+function recoveryList(){return recoveryRun("readonly",s=>s.getAll()).then(a=>(a||[]).sort((x,y)=>x.at<y.at?1:x.at>y.at?-1:0));}
+function recoveryGet(id){return recoveryRun("readonly",s=>s.get(id));}
+async function recoverySave(data,at){
+  const copy={id:"c"+Date.now(),at,appVersion:APP_VERSION,manifest:backupManifest(data),data};
+  await recoveryRun("readwrite",s=>s.put(copy));
+  const back=await recoveryGet(copy.id);
+  if(!back||!back.data||Object.keys(data).length!==Object.keys(back.data).length||Object.keys(data).some(k=>back.data[k]!==data[k]))throw new Error("The copy did not read back the same");
+  const all=await recoveryList();
+  for(const old of all.filter(c=>c.id!==copy.id).slice(RECOVERY_KEEP-1)){try{await recoveryRun("readwrite",s=>s.delete(old.id));}catch(e){console.error(e);}}
+  return copy.id;
+}
+// A copy as a backup file. The copy is this browser's storage as it was; a file has to name its students.
+function recoveryPayload(copy,asFile){
+  const data=Object.assign({},copy.data);
+  if(!asFile)return {app:"classdesk",version:BACKUP_FORMAT,appVersion:copy.appVersion,exportedAt:copy.at,manifest:copy.manifest,data};
+  if(!("mc_students" in data))data.mc_students=JSON.stringify(DS);
+  return backupPayload(data,copy.at,copy.appVersion);
+}
+// ── The swap ──
+function backupJournalRead(){
+  let raw=null;
+  try{raw=localStorage.getItem(RESTORE_JOURNAL);}catch(e){return null;}
+  if(raw===null)return null;
+  try{const j=JSON.parse(raw);return j&&typeof j==="object"?j:{step:"write"};}catch(e){return {step:"write"};}
+}
+// Every ClassDesk entry out, the given ones in, each read back. `exact` also takes out the one entry a
+// backup may leave alone (the search-engine id), so that putting the old data back leaves nothing new behind.
+function backupWrite(data,exact){
+  // The names are listed first and removed afterwards: the order of key(i) is the browser's own and changes as
+  // entries go, so removing while counting through them leaves some behind (the restore up to v216 did).
+  const had=[];
+  for(let i=0;i<localStorage.length;i++)had.push(localStorage.key(i));
+  for(const k of had)if(k.startsWith("mc_")||(exact&&backupAccepts(k)&&!(k in data)))localStorage.removeItem(k);
+  for(const k of Object.keys(data))localStorage.setItem(k,data[k]);
+  for(const k of Object.keys(data))if(localStorage.getItem(k)!==data[k])throw new Error("Not saved as written: "+k);
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("mc_")&&!(k in data))throw new Error("Left over: "+k);}
+}
+function backupSwap(data,before){
+  try{backupWrite(data,false);return {state:"done"};}
+  catch(e){
+    console.error("Restore failed, putting the data back:",e);
+    try{backupWrite(before,true);return {state:"unchanged",error:e};}
+    catch(re){console.error("Putting the data back failed too:",re);return {state:"broken",error:e};}
+  }
+}
+async function backupReplace(data,src){
+  if(backupBusy)return;
+  backupBusy=true;          // save() and incoming sync stand still from here
+  const recovering=!!restoreInterrupted,at=new Date().toISOString();
+  const cannotSave=tx("This browser is not letting ClassDesk save right now: its storage is full or blocked. Free some space (Settings → Backup shows what takes it), then try again.");
+  const stop=msg=>{try{localStorage.removeItem(RESTORE_JOURNAL);}catch(e){} backupBusy=false;if(msg)alert(tx("Nothing on this browser was changed.")+"\n\n"+msg);};
+  let copy=recovering?restoreInterrupted.copy||null:null;
+  if(!recovering){
+    // Can this browser save at all? One small entry answers that before anything else is done.
+    try{localStorage.setItem(RESTORE_JOURNAL,JSON.stringify({at,step:"copy"}));}
+    catch(e){backupBusy=false;alert(tx("Nothing on this browser was changed.")+"\n\n"+cannotSave);return;}
+    const now=backupCurrent();
+    try{copy={kind:"browser",id:await recoverySave(now,at)};}
+    catch(e){
+      console.error("No copy could be kept in IndexedDB:",e);
+      const name=`classdesk-before-restore-${td()}.json`;
+      let ok=false;
+      try{
+        backupDownload(recoveryPayload({data:now,at,appVersion:APP_VERSION},true),name);
+        ok=confirm(tx("This browser could not keep its own copy of the data as it is now, so the copy was downloaded as a file:\n{name}\n\nCheck that the file is in your downloads before going on.\n\nGo on with the restore?",{name}));
+      }catch(e2){console.error(e2);}
+      if(!ok){stop("");return;}
+      copy={kind:"file",name};
+    }
+    try{localStorage.setItem(RESTORE_JOURNAL,JSON.stringify({at,step:"write",copy}));}
+    catch(e){stop(cannotSave);return;}
+  }
+  // From here to the reload nothing waits, so no other part of the app runs in between.
+  const r=backupSwap(data,backupCurrent());
+  if(r.state==="done"){
+    // Tell the sync layer this browser's data is now the truth: on the next server contact it
+    // uploads every record and tombstones whatever the cloud has that the restore doesn't.
+    try{localStorage.setItem("cd_restore_pending","1");localStorage.removeItem(TOMB_KEY);}catch(e){}
+    try{localStorage.removeItem(RESTORE_JOURNAL);}catch(e){}
+    try{sessionStorage.setItem("cd_restore_note",src&&src.kind==="copy"?"back":"done");}catch(e){}
+    location.reload();      // backupBusy stays set: the old data in memory must not be saved over the new
+    return;
+  }
+  backupBusy=false;
+  if(r.state==="unchanged"){
+    if(!recovering)try{localStorage.removeItem(RESTORE_JOURNAL);}catch(e){}
+    alert(tx("The restore did not go through. The data on this browser was put back as it was, and checked entry by entry.")+"\n\n"+tx("The usual cause is room: the backup needs more storage than this browser has left.")+(r.error&&r.error.message?"\n\n"+r.error.message:""));
+    renderBackupCopies();
+    return;
+  }
+  // Neither the new data nor the old could be written. The journal stays, so this is still known after a reload.
+  restoreInterrupted=backupJournalRead()||{step:"write",copy,at};
+  if(syncUser){stopCloudSync();setSyncStatus(tx("Sync is paused: a restore did not finish"),"err");}
+  backupInterrupted();
+}
+// ── A restore that did not finish ──
+async function backupInterrupted(){
+  const j=restoreInterrupted;if(!j)return;
+  const h=escapeHTMLBasic,box=document.getElementById("rb-body");
+  restoreCopy=null;
+  if(j.copy&&j.copy.kind==="browser"){try{restoreCopy=await recoveryGet(j.copy.id)||null;}catch(e){console.error(e);}}
+  const now=backupCounts(backupCurrent()),stored="mc_students" in backupCurrent();
+  let html=`<p>${h(tx("A restore was started on this browser and did not finish, so the data here may be incomplete. Syncing is off until you choose, so nothing incomplete goes to the cloud."))}</p>`;
+  if(restoreCopy){const c=backupCounts(restoreCopy.data);html+=`<p class="rb-copy"><b>${h(tx("The copy made just before that restore is safe on this browser: {s} students, {l} lessons ({when}).",{s:c.s,l:c.l,when:backupWhen(restoreCopy.at)}))}</b></p>`;}
+  else if(j.copy&&j.copy.kind==="file")html+=`<p class="rb-copy"><b>${h(tx("The copy made just before that restore was downloaded as a file: {name}. Import that file to get the data back.",{name:j.copy.name}))}</b></p>`;
+  else html+=`<p class="rb-copy"><b>${h(tx("The copy made before that restore was not found on this browser. Import your latest backup file."))}</b></p>`;
+  html+=`<p class="u-hint">${h(stored?tx("Saved on this browser now: {s} students, {l} lessons.",{s:now.s,l:now.l}):tx("Saved on this browser now: no student list, {l} lessons.",{l:now.l}))}</p>`;
+  box.innerHTML=html;
+  document.getElementById("rb-back").style.display=restoreCopy?"":"none";
+  document.getElementById("rb-down").style.display=restoreCopy?"":"none";
+  openModal("mo-restore-back");
+}
+function backupInterruptedBack(){
+  const c=restoreCopy;if(!c)return;
+  backupPreview(backupInspect(recoveryPayload(c,false),backupCurrent(),true),{kind:"copy",at:c.at});
+}
+function backupInterruptedDownload(){const c=restoreCopy;if(c)backupDownload(recoveryPayload(c,true),`classdesk-before-restore-${String(c.at).slice(0,10)}.json`);}
+function backupInterruptedKeep(){
+  if(!confirm(tx("Continue with the data that is on this browser now?\n\nIf it is incomplete, it stays that way. The copy from before the restore stays in Settings → Backup.")))return;
+  try{localStorage.removeItem(RESTORE_JOURNAL);}catch(e){}
+  location.reload();
+}
+// ── Settings → Backup → Copies kept before a restore ──
+async function renderBackupCopies(){
+  const el=document.getElementById("backup-copies");if(!el)return;
+  const h=escapeHTMLBasic;
+  let list;
+  try{list=await recoveryList();}
+  catch(e){el.innerHTML=`<p class="u-hint">${h(tx("This browser does not let ClassDesk keep copies here. Before a restore, the copy is downloaded as a file instead."))}</p>`;return;}
+  if(!list.length){el.innerHTML=`<p class="u-hint">${h(tx("No copies yet. One is made each time a backup is restored."))}</p>`;return;}
+  el.innerHTML=list.map(c=>{
+    const n=backupCounts(c.data||{});
+    return `<div class="rs-copy"><div><b>${h(backupWhen(c.at))}</b><div class="u-hint">${h(tx("{n} students",{n:n.s}))} · ${h(tx("{n} lessons",{n:n.l}))}${c.appVersion?" · ClassDesk "+h(c.appVersion):""}</div></div>
+      <div class="rs-copy-acts"><button class="btn btn-sm" onclick="backupPutBack('${h(c.id)}')">${h(tx("Put back"))}</button><button class="btn btn-sm" onclick="backupCopyDownload('${h(c.id)}')">${h(tx("Download"))}</button><button class="btn btn-sm btn-d" onclick="backupCopyDelete('${h(c.id)}')">${h(tx("Delete"))}</button></div></div>`;
+  }).join("");
+}
+async function backupPutBack(id){
+  let c=null;try{c=await recoveryGet(id);}catch(e){console.error(e);}
+  if(!c){renderBackupCopies();return;}
+  backupPreview(backupInspect(recoveryPayload(c,false),backupCurrent(),true),{kind:"copy",at:c.at});
+}
+async function backupCopyDownload(id){
+  let c=null;try{c=await recoveryGet(id);}catch(e){console.error(e);}
+  if(c)backupDownload(recoveryPayload(c,true),`classdesk-before-restore-${String(c.at).slice(0,10)}.json`);
+}
+async function backupCopyDelete(id){
+  if(!confirm(tx("Delete this copy? It cannot be put back afterwards.")))return;
+  try{await recoveryRun("readwrite",s=>s.delete(id));}catch(e){console.error(e);}
+  renderBackupCopies();
+}
+// At start: an unfinished restore comes first; otherwise say what a restore that just finished left here.
+function backupStartup(){
+  let note="";
+  try{note=sessionStorage.getItem("cd_restore_note")||"";sessionStorage.removeItem("cd_restore_note");}catch(e){}
+  if(restoreInterrupted){backupInterrupted();return;}
+  if(!note)return;
+  const v={s:students.length,l:lessons.length};
+  showToast(note==="back"?tx("The earlier data was put back: {s} students, {l} lessons on this browser now.",v):tx("Backup restored: {s} students, {l} lessons on this browser now.",v));
+  clearTimeout(_toastTimer);_toastTimer=setTimeout(()=>document.getElementById("app-toast")?.remove(),7000);
 }
 function renderSettings(){
   const langSel=document.getElementById("lang-sel");if(langSel)langSel.value=settings.lang||"auto";
@@ -20118,6 +20506,7 @@ function rerenderCurrentPage(){
 
 // One collection's listener callback.
 async function onSyncSnapshot(key,ev){
+  if(backupBusy||restoreInterrupted)return;   // v217: storage is being swapped by a restore — see BACKUP & RESTORE
   if(ev.error){console.error("Sync listener failed:",key,ev.error);syncListenErr[key]=String(ev.error.message||ev.error.code||"");syncShowListenErr();return;}
   delete syncListenErr[key];
   const seen=cloudSeen[key]||(cloudSeen[key]=new Map());
@@ -20226,6 +20615,9 @@ async function reconcileKey(key){
 function localIsSample(){return startedWithSamples;}
 function startCloudSync(user){
   stopCloudSync();
+  // v217: a restore that did not finish may have left half a ledger here. It is not sent anywhere,
+  // and nothing from the cloud is mixed into it, until the teacher has chosen what to do.
+  if(restoreInterrupted){setSyncStatus(tx("Sync is paused: a restore did not finish"),"err");return;}
   if(syncUser?.uid!==user?.uid)document.querySelectorAll("dialog.flow-dialog,#weekly-print-dialog").forEach(d=>d.close());
   syncUser=user;
   if(!window.__syncWatch){setSyncStatus("Loading Firebase…");return;}
@@ -20525,14 +20917,14 @@ document.addEventListener("DOMContentLoaded",()=>{
   document.querySelectorAll(".mo").forEach(m=>{
     let downOnBackdrop=false;
     m.addEventListener("mousedown",e=>{downOnBackdrop=(e.target===m);});
-    m.addEventListener("click",e=>{if(downOnBackdrop&&e.target===m)m.classList.remove("show");downOnBackdrop=false;});
+    m.addEventListener("click",e=>{if(downOnBackdrop&&e.target===m&&!m.dataset.stay)m.classList.remove("show");downOnBackdrop=false;});
   });
   pinGuard();               // v192: with a PIN in force the Dashboard starts with its amounts hidden
   showPage("dashboard");
   ltOpenAgain();            // v168: closed in the middle of a level test — back to that student's test
   ltLevelsFromLink();       // v181: a list of start levels that came with the address
-  showOnboarding();
-  checkBackupReminder();
+  if(!restoreInterrupted){showOnboarding();checkBackupReminder();}
+  backupStartup();          // v217: an unfinished restore, or word of one that just finished
   // The first check normally comes from the auth callback (signed out) or the end of the first
   // cloud read (signed in). This is only the fallback for when Firebase never loads at all.
   setTimeout(()=>{if(!feeAuthKnown){feeAuthKnown=true;checkFeeReminder();currAscKick();ltSyncNotice();}},20000);

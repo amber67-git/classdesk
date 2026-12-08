@@ -32,3 +32,8 @@ jobs:
           python -m pip install --disable-pip-version-check playwright==1.55.0 Pillow==11.3.0 PyMuPDF==1.26.6
           python -m playwright install --with-deps chromium --only-shell
           python .github/scripts/lesson-workflow-ui.py
+      - name: Test backup restore with made-up records in an isolated browser
+        timeout-minutes: 5
+        run: |
+          source "$RUNNER_TEMP/classdesk-qa/bin/activate"
+          python .github/scripts/backup-restore-ui.py
