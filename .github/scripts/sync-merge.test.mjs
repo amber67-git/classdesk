@@ -6,7 +6,7 @@ import test from "node:test";
 // The rules for one record changed on two devices (D02). Made-up records only.
 const html=readFileSync("index.html","utf8");
 const src=html.split('<script id="sync-merge-code">')[1].split("</script>")[0];
-const api=vm.runInNewContext(src+"\n;({syncVvText,syncVvRead,syncDot,syncDotRead,syncMetaPack,syncMetaOpen,syncMetaTake,syncMetaNext,syncMetaTrim,syncDiff,syncRelation,syncSeen,syncMerge,syncSettle,syncSame,syncContent,SYNC_DOTS_MAX,SYNC_DOT_AGE})");
+const api=vm.runInNewContext(src+"\n;({syncVvText,syncVvRead,syncDot,syncDotRead,syncMetaPack,syncMetaOpen,syncMetaTake,syncMetaNext,syncMetaTrim,syncDiff,syncRelation,syncCompare,syncSeen,syncMerge,syncSettle,syncSame,syncStable,syncContent,SYNC_DOTS_MAX,SYNC_DOT_AGE})");
 const plain=v=>JSON.parse(JSON.stringify(v));
 const DAY=864e5,T0=1765000000000;                      // stamps are times in ms; the tests use ones near a real date
 const base={id:"l1",sid:"s1",date:"2026-12-01",notes:"",status:"unpaid",workflow:{topic:"Animals",observation:"",next:"",checks:[]}};
@@ -21,8 +21,7 @@ function device(me,rec,u,meta){
   d.edit=(now,more,flow)=>d.set(now,edit(d.rec,more||{},flow));
   // what applyRemoteRecord does with a copy from the cloud
   d.hear=o=>{
-    if(o.u===d.u&&!(d.meta&&o.meta&&api.syncVvText(d.meta.v)!==api.syncVvText(o.meta.v)))return "same";   // the same stamp is the same copy, unless the notes differ
-    const rel=api.syncRelation(d.u,d.meta&&d.meta.v,o.u,o.meta&&o.meta.v);
+    const rel=api.syncCompare(d.rec,d.u,d.meta,o.rec,o.u,o.meta);
     if(rel==="theirs"){d.rec=plain(o.rec);d.u=o.u;d.meta=plain(o.meta);}
     if(rel==="both"){const m=api.syncMerge(d.rec,d.meta,d.u,o.rec,o.meta,o.u);d.rec={id:d.rec.id,...plain(m.rec)};d.u=m.u;d.meta=plain(m.meta);d.last=m;}
     return rel;
@@ -260,4 +259,92 @@ test("three devices, any order of hearing: they end the same and nothing written
       for(const e of d.rec._c||[])assert.ok(e.p.join(".")==="workflow.observation"&&said.has(e.v)&&e.v!==obs,"round "+round+": "+JSON.stringify(e));
     }
   }
+});
+
+// ── found by an independent review of v218 before it was merged ──
+const holds=(d,text)=>JSON.stringify(api.syncContent(d.rec)).includes(JSON.stringify(text));
+
+test("of two edits to one field the one made later is used, whichever copy is the newer one",()=>{
+  const [tab,pc]=pair();
+  pc.edit(T0,{notes:"pc, written 10:00"});
+  tab.edit(T0+5*60e3,{notes:"tablet, written 10:05"});
+  pc.edit(T0+10*60e3,{status:"paid"});                   // the pc's copy is the newer one; its text is not
+  const t=tab.copy(),p=pc.copy();
+  assert.equal(pc.hear(t),"both");assert.equal(tab.hear(p),"both");
+  assert.ok(same(tab,pc));
+  assert.equal(pc.rec.notes,"tablet, written 10:05");
+  assert.deepEqual(plain(pc.rec._c).map(e=>[e.v,e.u]),[["pc, written 10:00",T0]]);    // with the time it was written
+  assert.equal(pc.rec.status,"paid");
+});
+
+test("three devices that merged the same edits on two ways end with one record",()=>{
+  const tab=device("tab",base,1000,null),pc=device("pc",base,1000,null),ph=device("ph",base,1000,null);
+  const t1=tab.edit(T0+3000,{notes:"tablet text"}).copy();
+  const p1=pc.edit(T0+12000,{notes:"pc text"}).copy();
+  ph.hear(t1);
+  const t2=tab.edit(T0+20000,{status:"paid"}).copy();
+  assert.equal(ph.hear(p1),"both");const phM=ph.copy();
+  assert.equal(pc.hear(t2),"both");const pcM=pc.copy();
+  assert.equal(tab.hear(phM),"both");const tabM=tab.copy();
+  tab.hear(pcM);pc.hear(tabM);pc.hear(tab.copy());tab.hear(pc.copy());ph.hear(pc.copy());
+  assert.ok(same(tab,pc)&&same(pc,ph),"the devices hold different copies");
+  for(const text of ["tablet text","pc text"])assert.ok(holds(pc,text),text+" is gone");
+});
+
+test("the same stamp and the same edits contained, yet another text: every device takes the same one of the two",()=>{
+  const note={v:{_:1000,tab:T0,pc:T0+1},w:{_:1000},f:{notes:"pc:"+(T0+1).toString(36)}};
+  const x={rec:{...base,notes:"pc text",_c:[{p:["notes"],u:T0,v:"tablet text"}]},u:T0+2,meta:note};
+  const y={rec:{...base,notes:"tablet text",_c:[{p:["notes"],u:T0+1,v:"pc text"}]},u:T0+2,meta:note};
+  const a=api.syncCompare(x.rec,x.u,x.meta,y.rec,y.u,y.meta),b=api.syncCompare(y.rec,y.u,y.meta,x.rec,x.u,x.meta);
+  assert.deepEqual([a,b].sort(),["mine+","theirs"]);     // one keeps its own and sends it again, the other takes it
+  assert.equal(api.syncCompare(x.rec,x.u,x.meta,plain(x.rec),x.u,plain(x.meta)),"same");
+  assert.equal(api.syncCompare(x.rec,x.u,null,y.rec,y.u,null),"same");                 // without notes: as before v218
+});
+
+test("a value put aside stays while a copy that met both edits still has it in the field: nobody chose",()=>{
+  const tab=device("tab",base,1000,null),pc=device("pc",base,1000,null),ph=device("ph",base,1000,null);
+  const p1=pc.edit(T0+10000,{notes:"pc text"}).copy();
+  ph.hear(p1);
+  const t1=tab.edit(T0+18000,{notes:"tablet text"}).copy();
+  pc.edit(T0+21000,{status:"paid"});
+  pc.hear(t1);
+  const t2=tab.edit(T0+37000,{notes:"tablet text, corrected"}).copy();
+  ph.hear(t1);ph.hear(t2);
+  pc.hear(ph.copy());tab.hear(pc.copy());ph.hear(pc.copy());pc.hear(ph.copy());tab.hear(pc.copy());
+  assert.ok(same(tab,pc)&&same(pc,ph));
+  assert.ok(holds(pc,"pc text"),"the pc's text is in no field and not put aside");
+  assert.equal(pc.rec.notes,"tablet text, corrected");
+  // The rule itself. Two copies met the edits a ("x") and b ("y") and settled them the other way round (notes
+  // folded away, so the copies' stamps decided). Then c, on the copy with "y" in use, wrote "z" over it.
+  const e={p:["notes"],u:5,v:"x",a:"a:1",b:"b:2"},other={p:["notes"],u:6,v:"y",a:"b:2",b:"a:1"};
+  const M={v:{a:1,b:2,c:9},w:{},f:{notes:"c:9"}},T={v:{a:1,b:2,d:8},w:{},f:{notes:"a:1",t:"d:8"}};
+  for(const m of [api.syncMerge({notes:"z",t:"1",_c:[e]},M,50,{notes:"x",t:"2",_c:[other]},T,60),api.syncMerge({notes:"x",t:"2",_c:[other]},T,60,{notes:"z",t:"1",_c:[e]},M,50)]){
+    assert.equal(m.rec.notes,"z");                       // written knowing "y"; nobody who wrote it had seen "x" chosen away
+    assert.deepEqual(plain(m.rec._c).map(c=>c.v),["x"],"x is in no field and not put aside");
+  }
+});
+
+test("two entries for the same value put aside: the same one stays whichever copy is called mine",()=>{
+  const e1={p:["notes"],u:5,v:"x",a:"a:1",b:"b:2"},e2={p:["notes"],u:9,v:"x",a:"a:1",b:"c:3"};
+  const A={notes:"n1",t:"1",_c:[e1]},B={notes:"n1",t:"2",_c:[e2]};
+  const M={v:{a:1,b:2,d:50},w:{},f:{t:"d:1e"}},T={v:{a:1,c:3,e:60},w:{},f:{t:"e:1o"}};
+  const m1=api.syncMerge(A,M,50,B,T,60),m2=api.syncMerge(B,T,60,A,M,50);
+  assert.deepEqual(plain(m1.rec),plain(m2.rec));
+  assert.equal(m1.rec._c.filter(e=>e.v==="x").length,1);
+});
+
+test("a cover still waiting for its upload is put aside as empty, the way it reads in the cloud",()=>{
+  const big="data:application/pdf;base64,"+"A".repeat(200000),dot=(d,u)=>d+":"+u.toString(36);
+  const M={v:{_:1000,a:T0},w:{_:1000},f:{pdf:dot("a",T0)}},T={v:{_:1000,b:T0+5},w:{_:1000},f:{pdf:dot("b",T0+5)}};
+  const m=api.syncMerge({id:"b1",pdf:big},M,T0,{id:"b1",pdf:"https://files.example/answer.pdf"},T,T0+5);
+  assert.equal(m.rec.pdf,"https://files.example/answer.pdf");
+  assert.ok(JSON.stringify(m.rec).length<1000,"the file went into the values put aside");
+  assert.deepEqual(plain(m.rec._c).map(e=>[e.p,"v" in e]),[[["pdf"],false]]);
+  const small="data:image/png;base64,AAAA";                // a small one travels as it is, and is kept
+  const n=api.syncMerge({id:"b1",thumb:small},{...M,f:{thumb:dot("a",T0)}},T0,{id:"b1",thumb:"https://files.example/c.png"},{...T,f:{thumb:dot("b",T0+5)}},T0+5);
+  assert.equal(n.rec._c[0].v,small);
+});
+
+test("a document that is not a record carries no note and does not throw",()=>{
+  for(const bad of [null,5,"x",[],true])assert.equal(api.syncMetaTake(bad,5),null);
 });

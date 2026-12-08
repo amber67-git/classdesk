@@ -321,6 +321,41 @@ def cloud_falls_back(pw):
  b.connect();r=settled(c,a,b);assert r['notes']=='Second'
  done(a,b);return 'the newer copy went up again, once'
 
+def undo_in_sheet(pw):
+ """Ctrl+Z in the curriculum sheet puts a row back as it was — without its stamp. It is still the copy its note is
+ of: a topic the tablet wrote meanwhile is set against the computer's, not taken without a word. A row copied in
+ the sheet does not take the values put aside along."""
+ row=dict(id='c1',year=2026,month='DEC',week='1',topic='Animals',acts='Game',_u=1000)
+ c,a,b=pair(pw,seed=dict(SEED,curriculum=[row]))
+ a.edit("l.topic='Zoo animals (tablet)'",'curriculum','c1')
+ b.connect();b.edit("l.topic='Farm animals (computer)'",'curriculum','c1');c.pump()
+ n=b.p.evaluate("__mock.log.filter(k=>k==='curriculum').length")
+ b.p.evaluate("()=>{showPage('curriculum');csSnap();curriculum.find(x=>x.id==='c1').acts='Song';if(!save())throw new Error('not saved');csUndo();}")
+ b.p.wait_for_timeout(50);n=b.p.evaluate("__mock.log.filter(k=>k==='curriculum').length")-n;c.pump()
+ r=b.l1('curriculum','c1');assert r['acts']=='Game' and r['topic']=='Farm animals (computer)' and r.get('_u'),r
+ # two writes: the change and the undo. A third would be this device merging the row with its own copy from before
+ # the undo, because the undo had made it a copy that says nothing of what it contains.
+ note=b.p.evaluate("syncLin.curriculum.c1");assert n==2 and note['u']==r['_u'] and '_:' in note['v'] and 'topic' in note['f'],(n,note)
+ a.connect();r=settled(c,a,b,list='curriculum',id='c1')
+ assert r['topic']=='Farm animals (computer)' and [e.get('v') for e in r.get('_c',[])]==['Zoo animals (tablet)'],content(r)
+ n=b.p.evaluate("()=>{const i=CS.vis.findIndex(x=>x.id==='c1');csSelect(i,0);csDuplicate();return curriculum.filter(x=>x.topic==='Farm animals (computer)').map(x=>(x._c||[]).length)}")
+ assert sorted(n)==[0,1] and not b.errors,(n,b.errors)
+ done(a,b);return 'the tablet\'s topic is put aside after an undo on the computer; a copied row starts with nothing aside'
+
+def broken_input(pw):
+ """What is stored on the device and what comes from the cloud is not trusted: notes that are not notes are left
+ out, and a document that is not a record is passed over — the rest of what arrived with it is still taken."""
+ c=Cloud();a=Device(pw,c,'A',extra="localStorage.setItem('cd_sync_lin',JSON.stringify({lessons:'x',students:5,zzz:null,homework:[1]}))")
+ a.connect();a.edit("l.notes='Saved all the same'");c.pump()
+ assert json.loads(c.docs['lessons']['l1']['j'])['notes']=='Saved all the same' and '_a' in json.loads(c.docs['lessons']['l1']['j'])
+ u=a.l1()['_u'];s36=a.p.evaluate("u=>u.toString(36)",u+9)
+ c.docs['lessons']['l1']=dict(j='null',u=u+5,d=False);c.docs['lessons']['zz']=dict(j='null',u=5,d=False);c.docs['lessons']['yy']=dict(j='[1,2]',u=5,d=False)
+ c.docs['lessons']['l2']=dict(j=text(dict(lesson('l2','s2','2026-12-02'),notes='Arrived with them',_a=dict(u=u+9,v='_:rs,zz9:'+s36,w='_:rs',f=dict(notes='zz9:'+s36,__proto__='zz9:1')))),u=u+9,d=False)
+ c.pump()
+ assert a.l1()['notes']=='Saved all the same' and a.l1('lessons','l2')['notes']=='Arrived with them'
+ assert a.p.evaluate("lessons.length")==2 and a.p.evaluate("({}).notes")is None and not a.errors,a.errors
+ done(a);return 'saved with broken notes on the device; documents that are not records passed over, the next one taken'
+
 def deleted_elsewhere(pw):
  """Unchanged from before: of a deletion and an edit of the same lesson, the later one wins on both devices.
  (Deleted last but uploaded first, the deletion is sent again when the deleting device next starts.)"""
@@ -422,7 +457,7 @@ def choose(pw):
  assert not a.dialogs and not b.dialogs,(a.dialogs,b.dialogs)
  done(a,b);return 'both texts shown in Korean at 390px, the other one taken and synced; kept-as-is from Settings in English'
 
-SCENARIOS=[different_fields,same_field,typed_bit_by_bit,one_after_the_other,three_devices,clock_ahead,closed_in_between,no_indexeddb,notes_lost,signed_out,other_lists,older_app,same_millisecond,cloud_falls_back,deleted_elsewhere,restore_still_wins,choose,random_days]
+SCENARIOS=[different_fields,same_field,typed_bit_by_bit,one_after_the_other,three_devices,clock_ahead,closed_in_between,no_indexeddb,notes_lost,signed_out,other_lists,older_app,same_millisecond,cloud_falls_back,undo_in_sheet,broken_input,deleted_elsewhere,restore_still_wins,choose,random_days]
 if __name__=='__main__':
  failed=ran=0
  only=os.getenv('D02_ONLY','').split(',') if os.getenv('D02_ONLY') else None

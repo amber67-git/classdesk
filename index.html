@@ -4000,7 +4000,7 @@ function syncMetaOpen(o,u){
   return {v,w,f};
 }
 // The note a copy from the cloud came with (null: none to go by). Takes it out of the record either way.
-function syncMetaTake(rec,u){const meta=syncMetaOpen(rec._a,u);delete rec._a;return meta;}
+function syncMetaTake(rec,u){if(!syncPlain(rec))return null;const meta=syncMetaOpen(rec._a,u);delete rec._a;return meta;}
 // Content in one fixed order, so two copies that say the same thing read the same whatever order their fields are in.
 function syncStable(v){
   if(v===undefined)return "";
@@ -4083,6 +4083,17 @@ function syncRelation(lu,L,ru,R){
   if(lHasAll)return "mine+";
   return "both";
 }
+// The whole question for the copy held here (as it reads in the cloud) and one that arrives. The same stamp is the
+// same copy — unless both carry a note. Notes that differ: two devices wrote in the same millisecond, or each
+// merged another pair of copies. The same edits contained and yet another text: the same copies were merged on
+// two ways (three devices). Each of the two then holds every value, in the field or put aside, so one is taken —
+// the one every device picks, by its text. Returns "same" or what syncRelation says.
+function syncCompare(mine,lu,L,theirs,ru,R){
+  if(ru!==lu||(L&&R&&syncVvText(L.v)!==syncVvText(R.v)))return syncRelation(lu,L&&L.v,ru,R&&R.v);
+  if(!L||!R)return "same";
+  const a=syncStable([syncContent(mine),syncMetaPack(lu,L)]),b=syncStable([syncContent(theirs),syncMetaPack(ru,R)]);
+  return a===b?"same":a<b?"theirs":"mine+";
+}
 // Has a copy containing `has` seen the edit that wrote a field? dot: the field's note — an edit, a set of edits
 // (a field noted one level down, asked about as a whole), or nothing, and then w speaks for it.
 function syncSeen(dot,w,has){
@@ -4099,7 +4110,7 @@ function syncDotLater(a,b){
 // Merge two copies written apart: mine (note M, stamp mu) and theirs (note T, stamp tu).
 // Returns {rec, meta, u, conflicts}: rec has no id and no stamp; u and meta are the merged copy's stamp and note;
 // conflicts are the values this merge put aside in rec._c —
-//   {p: path, u: stamp of the copy the value is from, v: the value (absent = the field was empty),
+//   {p: path, u: when the value was written (its copy's stamp when the edit is not known), v: the value (absent = empty),
 //    a, b: the edits that wrote the value put aside and the one in use, when both are known}.
 // Lists are taken whole: two changed lists are a field both changed, not something to interleave.
 // The answer does not depend on which of the two copies is called "mine".
@@ -4115,10 +4126,14 @@ function syncMerge(mine,M,mu,theirs,T,tu){
     const theySawMine=syncSeen(dm,M.w,T.v),iSawTheirs=syncSeen(dt,T.w,M.v);
     if(iSawTheirs&&!theySawMine)return {v:mv,dot:dm};       // written here knowing theirs
     if(theySawMine&&!iSawTheirs)return {v:tv,dot:dt};       // written there knowing mine
-    const lost=mineNewer?tv:mv,won={v:mineNewer?mv:tv,dot:mineNewer?dm:dt},lostDot=mineNewer?dt:dm;
+    // Both wrote it unseen. The write made later is used — by the two edits where both are known, else by the copies.
+    const xm=syncDotRead(dm),xt=syncDotRead(dt),mineWins=xm&&xt&&xm[1]!==xt[1]?xm[1]>xt[1]:mineNewer;
+    const lost=mineWins?tv:mv,won={v:mineWins?mv:tv,dot:mineWins?dm:dt},lostDot=mineWins?dt:dm,lostAt=mineWins?xt:xm;
     if(!(syncEmpty(mv)&&syncEmpty(tv))&&!(path.length===1&&path[0]==="ord")){   // a row's place in a list is not worth a question
-      const e={p:path,u:mineNewer?tu:mu};
-      if(!syncEmpty(lost))e.v=lost;
+      const e={p:path,u:lostAt?lostAt[1]:mineWins?tu:mu};
+      // A cover or PDF still waiting for its upload goes to the cloud as "" (cloudJson): put aside it is "" as well,
+      // which is what every other device makes of it — and it does not push the document past its size limit.
+      if(!syncEmpty(lost)&&!(typeof lost==="string"&&lost.length>150000&&lost.startsWith("data:")))e.v=lost;
       if(typeof lostDot==="string"&&typeof won.dot==="string"){e.a=lostDot;e.b=won.dot;}
       conflicts.push(e);
     }
@@ -4145,14 +4160,19 @@ function syncMerge(mine,M,mu,theirs,T,tu){
     }
   }
   // The values put aside travel with the record. One that only one copy has is dropped when the other copy
-  // contains both edits it came from — that copy had it too, and the teacher settled it there. Also dropped:
-  // one whose value the field now holds, and a second one saying the same.
+  // contains both edits it came from and no longer holds that value in the field — that copy had it too, and the
+  // teacher settled it there. (A copy that holds the value in the field met the same two edits and put the other
+  // one aside: nobody chose.) Also dropped: one whose value the field now holds. Of two saying the same, the one
+  // that reads first stays — the same one whichever copy is called "mine".
   const list=x=>Array.isArray(x._c)?x._c.filter(e=>e&&Array.isArray(e.p)&&e.p.length):[],key=e=>syncStable([e.p,e.v]);
   const inMine=new Set(list(mine).map(key)),inTheirs=new Set(list(theirs).map(key)),kept=new Map();
   const settled=(e,has)=>!!(e.a&&e.b)&&syncSeen(e.a,{},has)&&syncSeen(e.b,{},has);
-  const keep=e=>{const now=syncPathGet(rec,e.p);if(!kept.has(key(e))&&!syncSame(now,e.v)&&!(syncEmpty(e.v)&&syncEmpty(now)))kept.set(key(e),e);};
-  for(const e of list(mine))if(inTheirs.has(key(e))||!settled(e,T.v))keep(e);
-  for(const e of list(theirs))if(inMine.has(key(e))||!settled(e,M.v))keep(e);
+  const keep=e=>{
+    const now=syncPathGet(rec,e.p),k=key(e);
+    if(!syncSame(now,e.v)&&!(syncEmpty(e.v)&&syncEmpty(now))&&(!kept.has(k)||syncStable(e)<syncStable(kept.get(k))))kept.set(k,e);
+  };
+  for(const e of list(mine))if(inTheirs.has(key(e))||!settled(e,T.v)||syncSame(syncPathGet(theirs,e.p),e.v))keep(e);
+  for(const e of list(theirs))if(inMine.has(key(e))||!settled(e,M.v)||syncSame(syncPathGet(mine,e.p),e.v))keep(e);
   for(const e of conflicts)keep(e);
   const all=[...kept.values()].sort((a,b)=>{const x=key(a),y=key(b);return x<y?-1:x>y?1:0;});
   if(all.length)rec._c=all;
@@ -5452,7 +5472,14 @@ const SYNC_DEV=(()=>{
 // not in them: screens copy, compare and rebuild records, and none of them should have to carry this along.
 // A note counts only for the copy with that very stamp — a record put back by a restore has none.
 const SYNC_LIN_KEY="cd_sync_lin",SYNC_LIN_MAX=2000;
-let syncLin=(()=>{try{const o=JSON.parse(localStorage.getItem(SYNC_LIN_KEY)||"{}");return o&&typeof o==="object"&&!Array.isArray(o)?o:{};}catch(e){return {};}})();
+let syncLin=(()=>{
+  const out={};
+  try{
+    const o=JSON.parse(localStorage.getItem(SYNC_LIN_KEY)||"{}");
+    if(syncPlain(o))for(const k of Object.keys(o))if(syncPlain(o[k]))out[k]=o[k];     // anything else is not a set of notes
+  }catch(e){}
+  return out;
+})();
 let syncLinDirty=false;
 function syncLinGet(key,id,u){return u&&syncLin[key]?syncMetaOpen(syncLin[key][id],u):null;}
 function syncLinSet(key,id,u,meta){(syncLin[key]||(syncLin[key]={}))[id]=syncMetaPack(u,meta);syncLinDirty=true;}
@@ -5534,7 +5561,9 @@ function save(){
         // a copy with the same _u (applyRemoteRecord). A record never synced (no _u) is stamped.
         if(!(key==="curriculum"&&rec._u&&prev.has(rec.id)&&sameButOrd(prev.get(rec.id),c))){
           // v218: the copy written now carries a note of what it contains and which fields this edit wrote.
-          const before=rec._u||0;
+          // A record put back without its stamp (Ctrl+Z in the curriculum sheet) is still the copy its note is of.
+          const kept=!rec._u&&prev.has(rec.id)&&syncLin[key]?syncLin[key][rec.id]:null;
+          const before=rec._u||(kept&&typeof kept.u==="number"?kept.u:0);
           if(saveStampHook&&saveStampHook.key===key){rec._u=saveStampHook.rec(rec,now);wrote.push([rec,before,null]);}
           else{const next=syncLinNext(key,rec,before,prev.get(rec.id),now);rec._u=next.u;wrote.push([rec,before,next.meta]);if(next.u>syncMaxU)syncMaxU=next.u;}
         }
@@ -16321,7 +16350,7 @@ function csApplyStep(from,to,whole){
     const i=curriculum.findIndex(r=>r.id===id),cur=i>=0?csJson(curriculum[i]):undefined;
     if(cur!==from.get(id)){skipped++;return;}
     if(json===undefined){if(i>=0)curriculum.splice(i,1);}           // in place: the sync layer holds this array
-    else if(i>=0)curriculum[i]=JSON.parse(json);
+    else if(i>=0){const u=curriculum[i]._u;curriculum[i]=JSON.parse(json);if(u)curriculum[i]._u=u;}   // v218: the stamp says which copy this is
     else curriculum.push(JSON.parse(json));
   });
   save();renderCurriculum();
@@ -16443,7 +16472,7 @@ function csAddRow(){
 function csDuplicate(){
   const rows=csSelRows();if(!rows.length)return;
   csSnap();
-  const copies=rows.map(r=>{const c=JSON.parse(JSON.stringify(r));c.id=uid();c.week="";delete c._u;delete c.ord;delete c.mv;return c;});   // v184: a week has one row
+  const copies=rows.map(r=>{const c=JSON.parse(JSON.stringify(r));c.id=uid();c.week="";delete c._u;delete c.ord;delete c.mv;delete c._c;return c;});   // v184: a week has one row
   curriculum.push(...copies);const full=currOrdered().filter(r=>!copies.includes(r));   // (the copies are placed, not placed after)
   csPlaceBlock(copies,full[full.indexOf(rows[rows.length-1])+1]||null);
   CS.keep={rid:copies[0].id,col:CS.cols[CS.c],arid:copies[copies.length-1].id,acol:CS.cols[CS.c]};
@@ -20068,7 +20097,7 @@ function syncPush(ops){
 // Set when a remote settings copy lacked values we kept: the cloud copy is then missing them too,
 // so a third device would start from defaults. afterRemoteApplied() writes the merged copy back.
 let _settingsRepush=false;
-function applyRemoteRecord(key,id,data){
+function applyRemoteRecord(key,id,data,own){   // own: this device's own write, not yet in the cloud
   const ru=data.u||0;
   if(key==="settings"){
     if(id!=="settings"||data.d)return false;
@@ -20099,6 +20128,7 @@ function applyRemoteRecord(key,id,data){
     const tombU=(loadTombs()[key]||{})[id]||0;
     if(tombU>=ru)return false;           // we deleted it more recently than this copy was edited
     let rec;try{rec=JSON.parse(data.j);}catch(e){console.error("Bad record",key,id,e);return false;}
+    if(!syncPlain(rec))return false;
     const R=syncMetaTake(rec,ru);
     rec.id=id;rec._u=ru;arr.push(rec);
     if(R)syncLinSet(key,id,ru,R);else syncLinDrop(key,id);
@@ -20112,9 +20142,12 @@ function applyRemoteRecord(key,id,data){
   if(ru===lu&&!(L||key==="curriculum"))return false;   // the same stamp without a note: the same copy
   let rec;try{rec=JSON.parse(data.j);}catch(e){console.error("Bad record",key,id,e);return false;}
   const R=syncMetaTake(rec,ru);
-  // The same stamp is the same copy — unless both carry a note and the notes differ: two devices then wrote in the
-  // same millisecond, or each merged another pair of copies.
-  const rel=ru===lu&&!(L&&R&&syncVvText(L.v)!==syncVvText(R.v))?"same":syncRelation(lu,L&&L.v,ru,R&&R.v);
+  if(!syncPlain(rec))return false;
+  // Which of the two is to be kept (syncCompare). With the same stamp the texts decide, so this copy is read as
+  // it went to the cloud. A curriculum row that differs by its place only is the same copy (v138, below).
+  let mine=arr[idx];
+  if(ru===lu&&L&&R){try{mine=JSON.parse(cloudJson(mine));}catch(e){}}
+  const rel=ru===lu&&key==="curriculum"&&sameButOrd(rec,arr[idx])?"same":syncCompare(mine,lu,L,rec,ru,R);
   if(rel==="same"){
     // v138: a curriculum row moved on another device arrives with the same _u (see save()).
     // Take its ord when that is the only difference; content precedence is untouched.
@@ -20122,7 +20155,7 @@ function applyRemoteRecord(key,id,data){
     if(key==="curriculum"&&typeof rec.ord==="number"&&rec.ord!==cur.ord&&sameButOrd(rec,cur)){cur.ord=rec.ord;return true;}
     return false;
   }
-  if(rel==="mine+")syncAgainOut.push([key,id]);
+  if(rel==="mine+"&&!own)syncAgainOut.push([key,id]);   // an older write of our own on its way up is not what the cloud holds
   if(rel!=="theirs"&&rel!=="both")return false;
   const cur=arr[idx];
   // A remote copy carries "" where we still hold a base64 cover/PDF that hasn't been uploaded
@@ -20966,7 +20999,7 @@ async function onSyncSnapshot(key,ev){
     if(ch.type==="removed"){seen.delete(ch.id);continue;} // docs are never deleted server-side; defensive
     seen.set(ch.id,{u:ch.data.u||0,d:!!ch.data.d});
     if((ch.data.u||0)>syncMaxU)syncMaxU=ch.data.u;
-    if(!holdOff&&applyRemoteRecord(key,ch.id,ch.data))touched=true;
+    if(!holdOff&&applyRemoteRecord(key,ch.id,ch.data,!!ch.pending))touched=true;
   }
   if(touched)afterRemoteApplied(key);
   syncMergedFlush(!ev.fromCache&&!!syncReconciled[key]);   // v218: copies merged just now go up; word of values put aside
