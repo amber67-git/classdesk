@@ -311,9 +311,14 @@ def check_pdf(rep, root, f, pages, manifest, state):
                     bad("HDR-01/name-date-line", "Name and Date are on two different lines")
                 elif middle <= view.width / 2:
                     bad("HDR-01/name-date-line", "the Name and Date line is not at the upper right")
-        elif purpose in head["reviewOnPurposes"] and not any(topic and has_word(norm(" ".join(s["text"] for s in spans)), topic) for _, spans in lines):
-            # Also a page whose purpose was left out ("other"): without this it would pass unseen.
-            rep.r("HDR-01/topic-not-on-activity-page", where, f"{purpose} page does not carry the weekly topic; correct only for a standalone prop or booklet panel")
+        else:
+            if purpose in head["reviewOnPurposes"] and header is None:
+                # The topic somewhere in the body is not a header. Also for a page whose purpose was left out ("other").
+                rep.r("HDR-01/topic-not-on-activity-page", where, f"{purpose} page does not carry the weekly topic in its header band; correct only for a standalone prop or booklet panel")
+            if kind == "normal" and purpose != "activity":
+                # An ordinary page that is neither a learning page nor activity material: nothing above measured it.
+                rep.r("HDR-01/page-purpose-not-stated", where, "an ordinary page without a stated purpose: its header place and its Name and Date line were not measured; "
+                      "state the purpose, or confirm it is not a learning page")
 
         # The header repeats the topic on every page, and the topic is often a taught word (Wolf): the
         # page text used for word and answer checks leaves the header line out.
@@ -463,7 +468,7 @@ def check_levels(rep, root, manifest, layout, state):
     senses = {}
     for level in RULES["levels"]:
         d = manifest["levels"][level]
-        pages = [(n, p) for n, p in enumerate(layout.get(main, []), 1) if p.get("level") == level]
+        pages = [(n, p) for n, p in enumerate(layout.get(main, []), 1) if level in qa.page_levels(p)]       # also a page shared by levels
         prints = {}
         used = {}
         for w in d["coreWords"]:
@@ -620,7 +625,10 @@ def compare_previous(rep, manifest, previous):
             continue
         compared.append(label)
         for level in RULES["levels"]:
-            if kinds(manifest, level, "type") and kinds(manifest, level, "type") == kinds(old, level, "type"):
+            if not kinds(old, level, "type"):
+                # Compared for the other levels only: name the gap instead of passing over it.
+                rep.r("VAR-01/previous-pack-not-comparable", f"{label} · {level}", "this earlier manifest records no exercises for this level, so the level was not compared with it")
+            elif kinds(manifest, level, "type") and kinds(manifest, level, "type") == kinds(old, level, "type"):
                 rep.r("VAR-01/repeats-previous-pack", level, f"exactly the same exercise types as {label}")
             elif kinds(manifest, level, "family") and kinds(manifest, level, "family") == kinds(old, level, "family"):
                 rep.r("VAR-01/repeats-previous-pack", level, f"exactly the same Worksheet(HM) families as {label}, with other detailed activities")

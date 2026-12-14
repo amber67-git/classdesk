@@ -110,7 +110,7 @@ FAULTS = {
     "turned-name-date-left": "HDR-01/name-date-line",
 }
 # The restaurant pack already has a page without the topic (its menu), so a second one proves nothing there.
-ONLY = {"menu-split": {"restaurant"}, "homework-task-in-other-file": {"restaurant"}, "page-purpose-left-out": {"wolf", "float"}}
+ONLY = {"menu-split": {"restaurant"}, "homework-task-in-other-file": {"restaurant"}, "page-purpose-left-out": {"wolf", "float"}, "topic-in-body-only": {"wolf", "float"}}
 # Warning signs: the pack must NOT fail, and the named line must be handed to a person.
 FLAGS = {
     "picture-low-resolution": "IMG-01/low-ppi",
@@ -122,9 +122,10 @@ FLAGS = {
     "five-families": "VAR-01/below-family-target",
     "same-name-pair": "VAR-01/same-name-two-skills",
     "page-purpose-left-out": "HDR-01/topic-not-on-activity-page",
+    "topic-in-body-only": "HDR-01/topic-not-on-activity-page",
     "newspaper-mode-page": "MODE-01/non-standard-mode-on-learning-page",
 }
-if fixtures.SAME_NAME is None:                  # the registry no longer has one name under two skills: nothing to warn about
+if fixtures.SAME_NAME is None:                  # no such pair in the registry today: main() still tests the warning with made-up names
     del FLAGS["same-name-pair"]
 # Variants that are not faults: the pack must come out like the clean pack, plus the flags named here.
 MUST_PASS = {"korean-meaning-lines": set(), "vocabulary-page-saved-turned": {"IMG-01/rotated"}}
@@ -212,6 +213,65 @@ def main():
         if (list(shown) != artifact.RULES["requiredReviewIds"] or shown["HDR-01"] != ("PASS", "PASS") or shown["HWS-01"] != ("NOT CHECKED", "PASS")
                 or shown["TPL-01"][0] != "NOT CHECKED" or shown["SRC-01"][0] != "NOT CHECKED"):
             problems.append(f"evidence: clean pack gave {shown}")
+        # One name under two activity IDs is handed to a person. Tested with made-up names, so the
+        # warning stays covered when the registry has no such pair of its own.
+        ab = [t for t in wolf["levels"]["AB"]["tasks"] if t["type"] in artifact.qa.LIVE.name]
+        pair = next(((a, b) for a in ab for b in ab if a["type"] != b["type"] and a["family"] != b["family"]), None)
+        names = artifact.qa.LIVE.name
+        kept = dict(names)
+        if pair is None:
+            problems.append("same name: the synthetic pack has no two activities to rename")
+        else:
+            names[pair[0]["type"]] = names[pair[1]["type"]] = "synthetic shared name"
+            try:
+                rep = artifact.run(wolf, good)
+            finally:
+                names.clear()
+                names.update(kept)
+            if rep.fail or "VAR-01/same-name-two-skills" not in {x["code"] for x in rep.review}:
+                problems.append(f"same name: failures {sorted(reported(rep))}, flags {sorted(x['code'] for x in rep.review)}")
+            if "VAR-01/same-name-two-skills" in {x["code"] for x in artifact.run(wolf, good).review}:
+                problems.append("same name: the warning is still there with the real names")
+
+        # A page says whose it is with `level`, or with `levels` when levels share it: both forms count the same.
+        def pages_of(m):
+            return [p for s in m["printSegments"] for p in s["pages"]]
+        hw = wolf["levels"]["AB"]["homework"][0]["page"]
+        shared = json.loads(json.dumps(wolf))
+        del pages_of(shared)[hw - 1]["level"]
+        pages_of(shared)[hw - 1]["levels"] = ["AB"]
+        rep = artifact.run(shared, good)
+        if rep.fail or {x["code"] for x in rep.review} != CLEAN_FLAGS["wolf"]:
+            problems.append(f"page levels: a homework page marked with levels gave {sorted(reported(rep))} {sorted(x['code'] for x in rep.review)}")
+        pages_of(shared)[hw - 1]["levels"] = ["AB", "C"]       # C does not list it as homework
+        if "HW-01/page-map-mismatch" not in reported(artifact.run(shared, good)):
+            problems.append("page levels: a homework page shared with a level that does not list it was accepted")
+        del pages_of(shared)[hw - 1]["levels"]
+        if not any(x.startswith("MANIFEST: AB: homework page is not marked for this level") for x in reported(artifact.run(shared, good))):
+            problems.append("page levels: a homework page that names no level was accepted")
+
+        # An ordinary page whose purpose is left out is not measured as a learning page: a person is told so,
+        # also when the topic stands in the body only or the Name and Date line is missing.
+        for variant, drop in (("clean", None), ("topic-missing", "HDR-01/topic-missing"), ("name-date-missing", "HDR-01/name-date-missing")):
+            folder = base / "wolf" / variant
+            m = json.loads((folder / "manifest.json").read_text())
+            before = artifact.run(m, folder)
+            if drop is None:
+                n = next(i for i, p in enumerate(pages_of(m)) if p.get("kind") == "normal" and p.get("purpose") == "classwork")
+            else:
+                at = next((x["where"] for x in before.fail + before.review if x["code"] == drop), None)
+                if at is None:
+                    problems.append(f"page purpose: {variant} did not report {drop}")
+                    continue
+                n = int(at.split(" p.")[1].split()[0]) - 1
+            del pages_of(m)[n]["purpose"]
+            rep = artifact.run(m, folder)
+            here = {x["code"] for x in rep.review if x["where"].endswith(f" p.{n + 1}")}
+            want = {"HDR-01/page-purpose-not-stated"} | ({"HDR-01/topic-not-on-activity-page"} if variant == "topic-missing" else set())
+            # (Unmarking a homework page breaks the homework map too; only this page's header results matter here.)
+            if not want <= here or any(x["code"].startswith("HDR-01/") and x["where"].endswith(f" p.{n + 1}") for x in rep.fail):
+                problems.append(f"page purpose · {variant}: page {n + 1} flagged {sorted(here)}, expected {sorted(want)}; failures {sorted(reported(rep))}")
+
         # A page that cannot be read: nothing measured on pages may be shown as PASS for the pack.
         real = artifact.fitz.Page.get_bboxlog
 
@@ -259,6 +319,14 @@ def main():
             empty = "VAR-01/previous-pack-not-comparable" in {x["code"] for x in rep.review}
             if rep.fail or got != want or empty != (label == "empty file") or not any("compared with %d manifest(s)" % (0 if empty else 1) in x for x in rep.info):
                 problems.append(f"earlier packs · {label}: template evidence {got}, expected {want}; failures {reported(rep)}; flags {sorted(x['code'] for x in rep.review)}")
+        # An earlier manifest with exercises for some levels only: those levels are compared, the others are named.
+        partial = json.loads(json.dumps(earlier))
+        partial["levels"]["C"]["tasks"] = []
+        rep = artifact.run(wolf, good, previous=[partial])
+        gaps = [x["where"] for x in rep.review if x["code"] == "VAR-01/previous-pack-not-comparable"]
+        repeats = {x["where"] for x in rep.review if x["code"] == "VAR-01/repeats-previous-pack"}
+        if rep.fail or len(gaps) != 1 or not gaps[0].endswith("· C") or repeats != {"AB", "DE"}:
+            problems.append(f"earlier packs · one level empty: not comparable at {gaps}, repeats at {sorted(repeats)}, failures {reported(rep)}")
         out = subprocess.run(cli + [str(good / "manifest.json"), "--dir", str(good), "--previous", str(base / "float" / "clean" / "manifest.json")], capture_output=True, text=True)
         if out.returncode != 0 or "REVIEW  VAR-01/repeats-previous-pack" not in out.stdout or "EVIDENCE  HWS-01  automated: NOT CHECKED  ·  person: PASS" not in out.stdout:
             problems.append("command line: --previous did not flag a repeated plan\n" + out.stdout[-900:] + out.stderr[-600:])

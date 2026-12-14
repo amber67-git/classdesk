@@ -301,12 +301,15 @@ class Pack:
         return task
 
     def cards(self, file, level, title):
-        left_out = self.is_("page-purpose-left-out") and level == "AB"
+        in_body = self.is_("topic-in-body-only") and level == "AB"      # the topic is printed, but not as a header
+        left_out = (self.is_("page-purpose-left-out") or in_body) and level == "AB"
         pg = self.page(file, kind="cutout", purpose="left out" if left_out else "activity", level=level, title=title)
         for i in range(8):
             x, y = 50 + (i % 2) * 250, 140 + (i // 2) * 160
             pg.draw_rect(fitz.Rect(x, y, x + 230, y + 140), color=BLACK, width=1, dashes="[4 3] 0")
             self.text(pg, (x + 20, y + 75), f"Card {i + 1}: placeholder prompt", 12)
+            if in_body and i == 6:
+                self.text(pg, (x + 20, y + 105), self.topic, 12)
 
     # ---- the pack --------------------------------------------------------------------
     def build(self):
@@ -394,7 +397,7 @@ class Pack:
             self.segments.append({"file": rp, "label": "Role-play", "pages": []})
             if self.is_("homework-task-in-other-file"):
                 for i in range(10):
-                    self.text(self.page(rp, title=f"Role-play notes {i + 1}"), (50, 180), "Placeholder notes for the role-play.", 14)
+                    self.text(self.page(rp, level="AB", title=f"Role-play notes {i + 1}"), (50, 180), "Placeholder notes for the role-play.", 14)
             for kind, title in (("menu-front", "Menu - outside"), ("menu-back", "Menu - inside")):
                 pg = self.page(rp, kind=kind, purpose="activity", title=title, landscape=True, stored_upright=kind == "menu-back")
                 if kind == "menu-front":            # colour is allowed on activity material

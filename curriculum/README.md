@@ -44,7 +44,7 @@ The result lines are FAIL, REVIEW, HUMAN and EVIDENCE; `docs/curriculum/WORKSHEE
 
 Check 3 needs the manifest to say what each page is, so it can look for it in the file:
 
-- on each page of `printSegments`: `level` (AB / C / DE; a page shared by levels lists them in `levels` instead), `purpose` (vocabulary, classwork, homework, activity, other), `title` (required on homework pages: the checker looks for this text in red), `orientation: "landscape"` where it applies, and `mode` (standard, activity, newspaper; standard when left out). The vocabulary pages of a level, in order, are its `vocabularyPages`.
+- on each page of `printSegments`: `level` (AB / C / DE; a page shared by levels lists them in `levels` instead; every task and homework page needs one of the two), `purpose` (vocabulary, classwork, homework, activity, other), `title` (required on homework pages: the checker looks for this text in red), `orientation: "landscape"` where it applies, and `mode` (standard, activity, newspaper; standard when left out). The vocabulary pages of a level, in order, are its `vocabularyPages`.
 - `coreWords[].asset`: path of the illustration file, relative to the pack folder.
 - `styleTokens` [{role, font, size, color}]: every font, size and colour the pack uses, one entry per role, as Core Principles §6 requires per template.
 - `extraAssets` [{id, asset, purpose, pages: [{file, page}]}]: every planned picture that is not a core-word illustration. `purpose` is one of the values in `worksheet-rules.json` (`assetPurposes`); `file` may be left out for the worksheet file.

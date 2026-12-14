@@ -302,6 +302,13 @@ def page_layout(m):
     return layout
 
 
+def page_levels(page):
+    """The levels a page is for: `levels` for a page shared by several, else its single `level`."""
+    if isinstance(page.get("levels"), list):
+        return [x for x in page["levels"] if isinstance(x, str)]
+    return [page["level"]] if isinstance(page.get("level"), str) else []
+
+
 def worksheet_file(m):
     names = [f.get("name", "") for f in m.get("files", []) if str(f.get("name", "")).endswith("_Worksheet.pdf")]
     return names[0] if len(names) == 1 else None
@@ -327,16 +334,17 @@ def validate(m):
         return pages is not None and isinstance(n, int) and not isinstance(n, bool) and 0 < n <= len(pages) and pages[n - 1].get("kind") == "normal"
 
     def of_level(file, n, level):
-        # A page that says whose it is cannot serve another level. A page for several levels lists them in `levels`.
+        # A task or homework page must say whose it is: a page marked for another level, or for none,
+        # cannot be counted here. A page for several levels lists them in `levels`.
         if not content(file, n):
             return True                         # reported as not a content page
-        page = layout[file][n - 1]
-        owners = page["levels"] if isinstance(page.get("levels"), list) else [page["level"]] if "level" in page else None
-        return owners is None or level in owners
+        return level in page_levels(layout[file][n - 1])
     for pages in layout.values():
         for page in pages:
             check(page.get("level") is None or page["level"] in RULES["levels"], "unknown page level")
-            check(page.get("levels") is None or (isinstance(page["levels"], list) and bool(page["levels"]) and set(page["levels"]) <= set(RULES["levels"])), "unknown page level")
+            check(page.get("levels") is None or (isinstance(page["levels"], list) and bool(page["levels"]) and all(isinstance(x, str) for x in page["levels"])
+                                                 and set(page["levels"]) <= set(RULES["levels"])), "unknown page level")
+            check(page.get("level") is None or page.get("levels") is None, "a page names its level with level or with levels, not both")
     check(isinstance(m.get("topic"), str) and m["topic"].strip() != "", "weekly topic missing")
     variety = m.get("variety") if isinstance(m.get("variety"), dict) else {}
     earlier = variety.get("previousPacks")
@@ -372,8 +380,8 @@ def validate(m):
         check(len(listed) == len(set(listed)), level + ": homework page listed twice")
         check(all(content(main, n) for n in listed), level + ": homework page is not a content page of the worksheet file")
         check(all(content(t.get("file", main), t.get("page")) for t in tasks), level + ": task page is not a content page of its file")
-        check(all(of_level(main, n, level) for n in listed), level + ": homework page belongs to another level")
-        check(all(of_level(t.get("file", main), t.get("page"), level) for t in tasks), level + ": task page belongs to another level")
+        check(all(of_level(main, n, level) for n in listed), level + ": homework page is not marked for this level")
+        check(all(of_level(t.get("file", main), t.get("page"), level) for t in tasks), level + ": task page is not marked for this level")
     files = m.get("files", [])
     check(bool(files), "no files")
     filemap = {f.get("name"): f.get("pages") for f in files}
@@ -431,7 +439,9 @@ def validate(m):
 
 def self_test():
     import copy
-    for problems in (registry_errors(), docs_sync_errors(), private_material_errors()):
+    # One after the other: a registry fault is reported before the document comparison reads the registry on trust.
+    for find in (registry_errors, docs_sync_errors, private_material_errors):
+        problems = find()
         assert not problems, "\n".join(problems)
     assert set(RULES["conditionalReviewIds"]) <= set(RULES["requiredReviewIds"])
 
@@ -505,7 +515,8 @@ def self_test():
     assert not re.fullmatch(RULES["filenamePattern"], "\uff12\uff10\uff12\uff16_DEC_03_Test_Worksheet.pdf"), "file names are ASCII"
 
     name = "2026_DEC_03_Test_Worksheet.pdf"
-    pages = [{"kind":"cutout"},{"kind":"blank"}] + [{"kind":"normal"}]*4
+    shared = list(RULES["levels"])              # this small pack's content pages serve every level
+    pages = [{"kind":"cutout"},{"kind":"blank"}] + [{"kind":"normal","levels":shared} for _ in range(4)]
     m = {"policyVersion": RULES["version"], "policyCommit": "a"*40, "levels": {}, "topic": "Test",
          "variety": {"previousPacks": ["2026_NOV_04_One", "2026_DEC_01_Two"]},
          "files": [{"name":name,"sha256":"b"*64,"pages":len(pages)}],
@@ -567,8 +578,11 @@ def self_test():
             (lambda x:x.pop("variety"), "variety review: name the earlier packs that were compared, or say why fewer exist"),
             (lambda x:x["variety"].update(previousPacks=["2026_DEC_01_Two"]), "variety review: name the earlier packs that were compared, or say why fewer exist"),
             (lambda x:x["variety"].update(previousPacks=["2026_DEC_01_Two", " 2026_dec_01_two "]), "variety review: name the earlier packs that were compared, or say why fewer exist"),
-            (lambda x:x["printSegments"][0]["pages"].__setitem__(2, {"kind":"normal","level":"C"}), "AB: task page belongs to another level"),
-            (lambda x:x["printSegments"][0]["pages"].__setitem__(2, {"kind":"normal","level":"C"}), "DE: homework page belongs to another level"),
+            (lambda x:x["printSegments"][0]["pages"].__setitem__(2, {"kind":"normal","level":"C"}), "AB: task page is not marked for this level"),
+            (lambda x:x["printSegments"][0]["pages"].__setitem__(2, {"kind":"normal"}), "AB: task page is not marked for this level"),
+            (lambda x:x["printSegments"][0]["pages"].__setitem__(2, {"kind":"normal"}), "DE: homework page is not marked for this level"),
+            (lambda x:x["printSegments"][0]["pages"].__setitem__(2, {"kind":"normal","level":"C","levels":["AB","C","DE"]}), "a page names its level with level or with levels, not both"),
+            (lambda x:x["printSegments"][0]["pages"].__setitem__(2, {"kind":"normal","level":"C"}), "DE: homework page is not marked for this level"),
             (lambda x:x["printSegments"][0]["pages"].__setitem__(2, {"kind":"normal","level":"Z"}), "unknown page level"),
             (lambda x:x["printSegments"][0]["pages"].__setitem__(2, {"kind":"normal","levels":[]}), "unknown page level"),
             (lambda x:x["printSegments"][0]["pages"][2].update(mode="rainbow"), "unknown design mode"),
@@ -584,7 +598,7 @@ def self_test():
         assert message in validate(c), (message, validate(c))
     assert validate([]) and validate({})
     c = copy.deepcopy(m)
-    c["printSegments"][0]["pages"][2] = {"kind":"normal","allow":["HW-02/homework-label-color"],"allowReason":"owner accepted"}
+    c["printSegments"][0]["pages"][2] = {"kind":"normal","levels":shared,"allow":["HW-02/homework-label-color"],"allowReason":"owner accepted"}
     assert not validate(c), validate(c)
     c = copy.deepcopy(m)                        # all of these are accepted
     c["variety"] = {"previousPacks": [], "note": "first pack of the course: nothing earlier to compare"}
@@ -612,9 +626,14 @@ def self_test():
         c = copy.deepcopy(grown)
         breakage(c)
         assert registry_errors(c), "a broken registry was accepted"
-    older = copy.deepcopy(REG)
-    older["detail"][0]["formerNames"] = ["First name"]
-    assert stability_errors(older, REG), "dropping an earlier name was not noticed"
+    # Name history, on a registry of its own: whatever the live entries are called, now or one day.
+    was = {"detail": [{"id": "VOC-01", "skill": "VOC", "name": "Second name", "formerNames": ["First name"]}]}
+    def now(**change):
+        return {"detail": [{"id": "VOC-01", "skill": "VOC", "name": "Second name", "formerNames": ["First name"], **change}]}
+    assert not stability_errors(was, now()) and not stability_errors(was, now(name="Third name", formerNames=["First name", "Second name"]))
+    assert stability_errors(was, now(formerNames=[])), "dropping an earlier name was not noticed"
+    assert stability_errors(was, now(name="Third name")), "a rename without its old name was not noticed"
+    assert stability_errors(was, now(skill="SPK")) and stability_errors(was, {"detail": []})
     assert policy_commit_errors("a" * 40, "HEAD") and policy_commit_errors("not a sha", "HEAD")
     # A checkout git cannot read must not pass as "no difference from policy".
     import tempfile
