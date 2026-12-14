@@ -1,0 +1,148 @@
+# ClassDesk — Worksheet Core Principles & Release Gate
+
+**Status:** Mandatory production standard  
+**Scope:** Weekly book-based worksheets, newspaper worksheets, homework, illustration packs, shared activity/role-play materials  
+**Owner:** ClassDesk curriculum team  
+**Rule:** MUST = release-blocking requirement; SHOULD = default unless an exception is explicitly approved.
+
+## 1. Single source of truth
+
+- MUST preserve the approved Wolf worksheet design and established ClassDesk level framework. Change the content, not the visual system, unless the user approves a redesign.
+- MUST read the actual book text or user-provided pages before selecting core vocabulary or writing book-specific comprehension questions. Record the source and verify each book word against it. If unavailable, flag unverified items and do not label the pack final.
+- MUST distinguish `Book Vocabulary`, `Role-play / Topic Vocabulary`, and `Newspaper Vocabulary`. Do not count topic or newspaper words as book vocabulary unless verified in the book.
+- MUST reuse approved common activities instead of duplicating them inside each level's worksheet. The learning worksheets and shared activity pack remain separate PDFs.
+- MUST use the latest explicit user decision when it supersedes an earlier rule. No silent redesign, scope change, or claim of verification.
+
+## 2. File naming & deliverables
+
+- `YYYY_MON_WW_Topic_Worksheet.pdf` — combined A/B, C, D/E learning pack.
+- `YYYY_MON_WW_Topic_Roleplay.pdf` — one shared role-play pack; no duplicate level copies.
+- `YYYY_MON_WW_Topic_Teacher_Guide.pdf` when requested.
+- `YYYY_MON_WW_Topic_Illustration_Pack` for the reusable illustration assets.
+- ASCII filenames; uppercase English three-letter month; two-digit week of the month; underscore separators. Use the agreed curriculum week, not ISO week number. Example: `2026_DEC_03_At_the_Restaurant_Worksheet.pdf`.
+- MUST provide exact page ranges for each level based on the final exported PDF, including inserted blank pages. Do not reuse stale ranges.
+
+## 3. Level framework
+
+| Requirement | A/B | C | D/E |
+|---|---|---|---|
+| Core book words | Exactly 6 | Exactly 10 | Exactly 12 |
+| Vocabulary layout | Picture cards | List, image on left | 2 pages, 6 words each, image on left |
+| Vocabulary detail | Word + picture + Korean meaning if helpful | Word, POS, Korean meaning, English definition | Word, POS, Korean meaning, English definition, synonym/related word |
+| Book comprehension | Short, concrete, oral or picture choice | 10 meaningful questions, complete sentences as appropriate | Analysis, inference, evidence, evaluation |
+| Speaking | Short reusable patterns; A can answer orally, B may write | 4–6 connected sentences / guided retelling / Hot Seat | Extended responses, reasons, examples, counterarguments where appropriate |
+| Newspaper | Not required | Guided Discussion / Pre-Debate | Structured Debate |
+| Homework | At least 4 substantive pages | At least 4 substantive pages | At least 4 substantive pages |
+
+- A/B MUST be substantially easier than C. Avoid compulsory long spelling, abstract definitions, or lengthy written answers. Make writing optional for early learners where appropriate.
+- C MUST be more than isolated word recall; provide comprehension, sentence use and supported speaking. C.4 may use scaffolds, C.8 may work more independently.
+- D/E MUST be more than C with harder words. Require contextual meaning, morphology, nuanced interpretation, comparison, and evidence-based reasoning.
+- Use the book's actual structure. Do not impose chronological story sequencing on non-narrative or contrast-based books.
+- Page count may expand to preserve writing room and homework minimums; do not shrink fonts or illustrations to force an outdated page limit. Blank pages do not count toward learning or homework minimums.
+
+## 4. Vocabulary integrity
+
+- MUST choose actual book words first, prioritize usable words, and normalize inflected forms appropriately. Record book form, target lemma, intended sense, POS, Korean gloss, definition and illustration ID in the source manifest.
+- MUST keep closely related words together rather than fill core slots with redundant meanings. Example: `fidget` as core, `squirm` as related word; explain the distinction if relevant. Do not call near-synonyms exact equivalents indiscriminately.
+- MUST align the tested sense and POS with the taught sense. If `bite` is taught as a noun, a definition or sentence using the verb needs explicit labeling. If `rude` is taught as an adjective, its definition must be adjectival, not a verb phrase such as “act without consideration”.
+- MUST ensure core vocabulary counts, word banks, examples, matching, spelling, homework, and comprehension targets stay aligned after any revision. Optional extension vocabulary must be clearly labeled; no hidden extra required words.
+- Each definition/question has one defensible answer unless multiple answers are explicitly allowed. Check word-bank membership, counts, uniqueness, grammar, spelling and inflection. Randomize option order and matching positions without creating ambiguity.
+- MUST avoid displaying answers unintentionally in student exercises. A model/example is labeled as such. No printed answer key unless explicitly requested; maintain an internal answer map for validation.
+
+## 5. Illustration system
+
+- EVERY core word in every level MUST have a clear, full, colorful illustration, including abstract words. Abstract meanings use a meaningful situation or object metaphor (e.g. partially filled glass, helpful gesture for goodwill); never leave the image blank.
+- A/B: image above word on cards. C and D/E: all vocabulary images on the left, same bounding area and alignment. D/E: six words per page, consistent text columns and row height.
+- Use the same source asset for the same sense across levels, study pages, speaking tasks and homework; distinguish genuinely different senses visually.
+- Use one coherent art direction for the entire weekly pack: outline weight, color palette, proportions, shading, background and character design. Choose a character only when it clarifies meaning; use object-only art where clearer. Unit-specific art decisions belong in the weekly plan, not universal rules.
+- MUST keep every illustration uncropped and undistorted. Preserve aspect ratio. Use contain-fit, not cover-fit; no stretching. Leave a visible white margin around the full subject, props, movement marks and labels. Grid extraction must follow actual artwork boundaries, not blindly divide a sheet if artwork crosses cells.
+- No neighboring image fragments, clipped faces, limbs, food or objects, awkward scary poses, unintended visual noise or confusing duplicate scenes. Regenerate or manually re-extract bad assets rather than simply shrinking a cropped image.
+- Use legible print-resolution source images. Aim for 300 effective ppi; flag lower-resolution assets for visual inspection, particularly enlarged cards. A low-res source cannot be made high-res merely by upscaling.
+- MUST inspect each original asset and each placed illustration in the final PDF at actual intended print size (and zoomed-in for crop artifacts). Image-count checks alone do not establish visual quality.
+
+## 6. Typography & page design
+
+- See [WORKSHEET_DESIGN_SYSTEM.md](WORKSHEET_DESIGN_SYSTEM.md) for layout tokens and print reference. The current mandatory homework label AND title are red; this supersedes older briefs that colored only the category.
+- Retain the approved monochrome worksheet layout with color illustrations. `CLASSWORK` is black; `HOMEWORK` label and homework title are red (reference #C22126). Creative/role-play materials and newspaper position blocks may use restrained color.
+- Use a single approved font family/system with consistent weights and semantic sizes. Same semantic role within the same level/template = same font size, color and weight. Headings, instructions, Korean glosses, vocabulary words, question text and answer text can have distinct intentional styles; do not mix sizes randomly within a word bank, question list, card set or matching choices.
+- Use a documented style-token table per template. Suggested starting values, subject to approved reference: title 24 pt, body/questions 14–15 pt, instructions 12–13 pt, footer 10 pt; A/B picture-card words approximately 24–26 pt. If the reference uses a different approved size, retain it consistently. Do not auto-shrink long vocabulary labels: wrap or redesign the layout.
+- Word banks must use one font size, uniform spacing and a single clean background. If needed, use multiple lines with enough vertical padding. No pasted-looking white overlay, clipping, overflow or line collision.
+- Keep large child-friendly writing areas. Match answer-line length to expected response; use wider columns and multi-line spaces when needed. Do not place the response line across the question text. Ensure a long word fits at realistic handwriting size.
+- Keep headings and instructions connected to content. No unexplained empty areas, redundant labels, inconsistent margins, or awkward page breaks. Deliberate duplex blanks are exempt.
+- Preserve standard approved Name/Date treatment unless explicitly asked to change it. No unrequested decorative redesign.
+
+## 7. Activity variety & speaking
+
+- Preserve independent dimensions: English skill level A–E, cognitive challenge (Basic/Standard/Advanced/Extension), and developmental appropriateness (Preschool/Lower Elementary/Upper Elementary). Never infantilize an older beginner. Support C.4/C.8 scaffolding, multi-level and multi-session selection, and intentional review. Choose main activities independently from English level. Module IDs are stable across packs; page numbers are not IDs.
+Each level's exercise types must cover different learning operations, not simply duplicate the same task under a different title. An exercise is not “new” solely because the layout or instructions differ.
+
+| Level | Suitable classwork and homework formats (select purposefully) |
+|---|---|
+| A/B | Picture-to-word matching, picture choice, listen & identify, good/bad behavior classification, short supported sentence completion, first-letter/word-copy practice, draw & say, simple dialogue |
+| C | Meaning-to-word recall, sentence gap-fill, definition/meaning distinction, book comprehension, retelling, Hot Seat, grammar/POS, guided opinion |
+| D/E | Context clues, synonym/related-word distinctions, word forms/POS, editing, sentence transformation, analytical comprehension, evidence-based writing, structured argument |
+
+- MUST document the objective and question type for each page. Include at least four distinct task types across classwork/homework per level and four distinct substantive homework page purposes. Repetition is allowed only when it serves a deliberate spaced-practice or increased-complexity purpose.
+- Speaking Cards are NOT mandatory. Keep only when they serve a concrete interactive purpose: shuffled prompts, turn-taking, a short dialogue, role assignment, picture-based question, or situational challenge. If they repeat the existing vocabulary cards and oral prompts, remove them. Do not print extra flashcards by default.
+- Speaking prompts must match the level and actual activity materials. A/B uses short reusable expressions; C adds complete sentences and follow-ups; D/E adds contextual challenges and reasoning.
+- The teacher should be able to use the activity directly with the student; no unrelated or redundant prep steps.
+
+### 7.1 Required activity catalog
+
+Use [MASTER_ACTIVITY_LIBRARY.md](MASTER_ACTIVITY_LIBRARY.md) for the original ClassDesk skill-level activity types, Worksheet(HM) family codes, and proposed extensions. Use both taxonomies; broad A-codes are not substitutes for distinct detailed exercises. Use [BOOK_REPORT_ACTIVITY_LIBRARY.md](BOOK_REPORT_ACTIVITY_LIBRARY.md) for independent reading extensions.
+
+### 7.2 Mandatory weekly variety and selection workflow
+
+- MUST consult the Activity Library and Page Index before planning every weekly pack. The registry is a pool to choose from, not a requirement to cram all codes into every week. Use original examples where useful; make original book- and level-aligned tasks.
+- MUST create an exercise plan for all areas: vocabulary, spelling/phonics where appropriate, grammar, reading, critical thinking, speaking, writing, shared activity, and homework. Map these to ClassDesk modules VOC, SPL, GRM, RDG, CT, SPK, WRT, ACT, EXT, HW, TEST as applicable. Module IDs and activity-type IDs serve different purposes.
+- Each exercise or separately identifiable section must record its A-code (or new approved code), skill/module, level, classwork/homework status, target words or language, cognitive operation, and optional source example ID. Include I-code if adapting a proposed extension. A page can contain multiple codes; count distinct task operations, not decorative/layout changes.
+- MUST plan variety across both classwork and homework: recognition/recall, comprehension, contextual application, and productive language. Keep the earlier minimum of four distinct task types and four distinct homework-page purposes per level; target at least six distinct A-codes per level across the weekly pack when appropriate. This target is a proposed operational guardrail, not an original source count or an inflexible quota; record pedagogically justified exceptions. Do not force irrelevant phonics, math or sequencing into a book unit merely to meet a quota.
+- Homework MUST not be four copies of classroom exercises. Each of at least four substantive pages has a distinct purpose, and homework should progress from independent recall to application and language production. Repeat only with a documented retrieval or transfer purpose. Select age-appropriate tasks and make home speaking independently usable with optional caregiver prompts.
+- Speaking MUST offer meaningful language output, not only repeated word labels: A/B supported picture talk, riddles, Q&A, TPR, short exchanges; C follow-up questions, Hot Seat, information gap, retelling, choices and reasons; D/E interviews, perspective, evidence, decision-making, negotiation and persuasive speaking. Choose tasks appropriate to each unit, not all at once. Keep cutout Speaking Cards only if their interactive purpose is distinct from vocabulary cards and other materials.
+- Vary task types across weeks as well as within a pack. Review the previous 2–4 available packs and rotate underused suitable types (especially A16, A18, A19, A25–A29, A33, A36). Do not prohibit useful recurring routines, spaced retrieval or the established level structure. Avoid defaulting to only A01/A02/A03; the original audit found these were already the most common types.
+- Verify each selected activity against book structure, student ability, learning goal, clear instructions, sufficient handwriting space, vocabulary sense/POS, unique answer where expected, and accurate language/facts. The source workbook's Quality Check sheet must be consulted when reusing its examples. No copying known source errors.
+- Before release, report a per-level matrix of exercise codes and names for CLASSWORK and HOMEWORK, the four or more homework page purposes, speaking output, repeats and justification, and source example IDs when used. Missing plan, insufficient diversity, redundant exercises, or unverified use of the registry blocks release.
+
+#### Example selection matrix for planning (not a claim that current PDFs implement it)
+
+| Area | A/B | C | D/E |
+|---|---|---|---|
+| Vocabulary | A03 picture matching; A05 label/recall; A04 simple guessing | A04 clues; A06 classify; A02 contextual gaps | A35 word relationships; A18 error correction; A17 word forms in sentences |
+| Reading | A01 picture choice; A14 good/bad or true/false | A13 comprehension; A16 evidence or cause/effect | A16 evidence; A36 perspective; A33 compare and organize |
+| Speaking | A21 short Q&A; A28 picture talk; A29 listen & act | A25 choose and explain; A27 information gap; A26 follow-up dialogue | A20 persuasion; A27 interview; A25 defend decisions |
+| Homework (4+ pages) | A03 recognition; A07 supported spelling; A21 patterns; A12/A28 draw and say | A04/A05 independent recall; A02 contextual use; A18 editing; A17 original sentences | A35 context/relations; A06/A17 POS and forms; A18 sentence editing; A20 evidence-based response |
+
+## 8. Homework — minimum four substantive pages per level
+
+- MUST provide at least 4 genuine homework pages per A/B, C, D/E. Blank backs, covers, cutouts, answer keys, and duplicate pages do not count.
+- Homework label AND homework title must be red consistently. Keep all homework pages grouped at the end of the relevant level unless the user specifies otherwise.
+- Each page has a distinct purpose and is independently usable at home. Reuse taught words; do not introduce unscaffolded required vocabulary.
+- A/B example: picture recognition/matching; supported spelling or word copying; simple sentence patterns; picture-based manners/speaking task. A may answer orally with a caregiver; B may write.
+- C example: vocabulary recall; sentence completion; grammar/word form or word choice; original sentences/short guided opinion.
+- D/E example: context meaning; synonym/POS/word forms; sentence editing or transformation; evidence-based writing/argumentation.
+- More pages must not mean more dense exercises. Maintain sufficient handwriting space.
+
+## 9. Newspaper
+
+- Teacher's physical newspaper is for display only; student PDF MUST be self-contained with level-appropriate adapted reading, vocabulary and answer spaces. Attribute title, edition, date and page range. Preserve each original speaker's position and reasoning. No unsupported quotations or claims.
+- C = Guided Discussion; D/E = Structured Debate. Use the same selected article, different language load and reasoning demands.
+- When two positions exist, use adjacent columns with clearly labeled headings; group the speakers under their actual position. Pale green and pale red are preferred; text labels ensure the distinction survives grayscale printing. Never imply one side is objectively correct by color alone.
+- C: identify opinions, give preference and 1–2 reasons. D/E: compare claims, evidence, counterargument, response and conclusion; provide writing spaces. Do not require students to possess the original newspaper.
+
+## 10. Shared role-play / creative activity
+
+- Keep shared printable activity separate from the learning worksheets. Adjust spoken language by level, not duplicate identical props.
+- Match speaking scripts, instructions, physical materials, parent notes and actual role-play flow. Check physical cutout dimensions and writing spaces at 100% print scale. Unit-specific exceptions belong in the weekly plan.
+
+## 11. Duplex printing and cut-out pages
+
+- Every cut-out sheet (stickers, speaking cards if retained, order/bill slips, activity pieces) MUST have a genuinely blank reverse when printed duplex. Insert a completely blank PDF page immediately after it; no footer, header, watermark or “BLANK PAGE” text on that reverse.
+- A cut-out sheet must start on a recto (odd physical page within its print segment). If it would start on a verso, insert a blank before it or adjust the segment. The following blank verso must remain attached in the export.
+- Apply parity per independently printed level or activity segment, not merely global page number. Recalculate print ranges after insertion. When a combined PDF is printed continuously, verify global parity too or provide explicit independent print ranges.
+- Exception: two-sided functional items, such as a foldable menu, intentionally have content on both sides. Do not insert a blank between those sides. Separate orientation/duplex print jobs or give precise ranges and flip-edge instructions.
+- Do not count blank pages as substantive classwork or homework. Blank pages must render visually white and have no visible text or artwork.
+
+
+## 12. Official version and release
+
+Follow [WORKSHEET_QA_CHECKLIST.md](WORKSHEET_QA_CHECKLIST.md) and [AI_OPERATING_MODEL.md](AI_OPERATING_MODEL.md). Numeric release thresholds are stored in `curriculum/worksheet-rules.json`; the narrative rules explain their meaning. Change them together via PR. Current status: proposed v1.0 until owner-approved merge into main. Do not treat a draft or a prior chat as current policy.
