@@ -174,6 +174,24 @@ These are proposed formats from the `New Ideas` sheet, not claims of existing wo
 | I10 | One Story, Many Perspectives | 유치~초등 고학년 | 쓰기 | 관점 전환 · 문화·철학적 질문 | 원어 그림책 또는 각색한 호접몽 등을 함께 읽고 인물의 관점으로 그림/말풍선/짧은 글 작성. 열린 질문으로 마무리. |
 
 
+## Activity crosswalk (v1.0 proposed)
+
+The authoritative mappings are the `primaryFamily` and `alternativeFamilies` fields in [activity-registry.json](../../curriculum/activity-registry.json). All 82 recovered detailed activities and all 10 proposed extensions have a primary HM family and optional conditional alternatives. This is a new pedagogical mapping, not a claim that HM assigned these codes originally. The 37 HM families remain available, including those with no matching recovered detail.
+
+| Detail ID | Activity | Primary family | Conditional alternative |
+|---|---|---|---|
+| VOC-05 | Context Clues | A35 | A16 when evidence is explicitly required |
+| VOC-06 | Synonyms | A35 | — |
+| VOC-07 | Antonyms | A35 | — |
+| SPL-02 | Unscramble | A08 | A07 when spelling is the focus |
+| GRM-04 | Sentence Scramble | A08 | A17 when producing sentences |
+| RDG-03 | Story Sequencing | A08 | A13 when comprehension is assessed |
+| RDG-08 | Cause-and-Effect Chain | A16 | A08 or A33 depending on the response |
+| SPK-03 | Interview | A27 | A21 for scaffolded Q&A |
+| SPK-12 | Debate | A20 | A25 for decision-based debate |
+
+For each exercise record its stable detail or idea ID as `type` and one actual applicable HM `family`. If using an HM family directly because no specific detail is appropriate, use that A-code as `type` and `family`. Alternative mappings are candidates, not automatically counted as extra activities. Use family tags for breadth analysis and detailed IDs for task rotation; review actual cognitive operations so different labels for the same task do not inflate variety. The crosswalk does not assign fixed age, difficulty, homework status or book type.
+
 ## Integration and maintenance
 
 - Preserve each original detail entry even when it maps to the same broad family (e.g., Synonyms and Antonyms -> A35). Exact duplicates across skills share a learning operation but retain skill tags. Use one canonical activity ID per skill/detail pair, as generated in `curriculum/activity-registry.json`; use the applicable family codes to describe format, not to replace detail. Multiple family codes may apply. 
