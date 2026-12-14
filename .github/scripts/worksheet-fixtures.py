@@ -102,8 +102,13 @@ class Pack:
         if label:
             hw = label == "HOMEWORK"
             red_label = (hw and not self.is_("homework-label-black") and not (first and self.black_label)) or (not hw and self.is_("classwork-label-red"))
-            if not (first and (self.is_("homework-label-missing") or self.is_("homework-word-only-in-sentence"))):
+            if not (first and (self.is_("homework-label-missing") or self.is_("homework-word-only-in-sentence") or self.is_("homework-word-bold-in-sentence"))):
                 self.text(pg, (50, 60), label, 13 if first and self.is_("label-size-varies") else 12, bold=True, color=RED if red_label else BLACK)
+            if first and self.is_("homework-word-bold-in-sentence"):     # the same, with the word set in bold
+                x = 50
+                for part, bold in (("Please finish this ", False), ("HOMEWORK", True), (" page at home.", False)):
+                    self.text(pg, (x, 60), part, 12, bold=bold, color=RED)
+                    x += fitz.get_text_length(part, fontname="hebo" if bold else "helv", fontsize=12)
             if first and self.is_("homework-word-only-in-sentence"):     # the word is on the page, the label is not
                 self.text(pg, (50, 60), "Please finish this HOMEWORK page at home.", 12, bold=True, color=RED)
         if title:

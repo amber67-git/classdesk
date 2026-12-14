@@ -271,9 +271,11 @@ def check_pdf(rep, root, f, pages, manifest, state):
                 style = (family(s["font"]), s["size"], s["color"])
                 if not any(style[0] == t[0] and abs(style[1] - t[1]) <= ART["fontSizeTolerancePt"] and near(style[2], t[2]) for t in tokens):
                     odd.setdefault((s["font"], round(s["size"], 1), "#%06X" % s["color"]), s["text"].strip()[:30])
-                # A label is a piece of text that is the label word alone, or the label word opening
-                # its line ("HOMEWORK  Title"). The same word further inside a sentence is not a label.
-                is_label = {key: s["text"].strip() == word or (s is spans[0] and label_at[key].match(s["text"].lstrip()) is not None)
+                # A label stands at the start of its line ("HOMEWORK", "HOMEWORK  Title") or alone at its
+                # end ("Title        HOMEWORK"). The same word inside a sentence is not a label, also
+                # when it is set in another weight and so arrives as a piece of text of its own.
+                is_label = {key: (s is spans[0] and label_at[key].match(s["text"].lstrip()) is not None)
+                                 or (s is spans[-1] and s["text"].strip() == word and line_text.endswith(title + " " + norm(word)) and bool(title))
                             for key, word in labels.items()}
                 for key in labels:
                     if is_label[key]:
@@ -518,7 +520,9 @@ def main():
             levels = manifest.get("levels", {})
             inputs |= {(root / str(w.get("asset"))).resolve() for d in (levels.values() if isinstance(levels, dict) else []) if isinstance(d, dict)
                        for w in d.get("coreWords", []) if isinstance(w, dict)}
-        if target in inputs or (target.exists() and target.suffix.lower() != ".json"):
+        # samefile also catches a second name for the same file (a hard link), which resolve() does not.
+        same = target.exists() and any(p.exists() and target.samefile(p) for p in inputs)
+        if target in inputs or same or (target.exists() and target.suffix.lower() != ".json"):
             print(f"REFUSED: --json {a.json} would overwrite an input or an existing non-report file; choose another path")
             return 2
     try:

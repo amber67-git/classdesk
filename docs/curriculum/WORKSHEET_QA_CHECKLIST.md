@@ -80,7 +80,7 @@ Limits of the measurements, stated so they are not over-read:
 
 - A picture whose own file is already cropped is caught only when artwork reaches the edge of the image (`IMG-01/asset-edge`). A neighbouring fragment that floats inside the white margin is not measurable and stays with the reviewer.
 - `IMG-01/clipped-or-covered` compares what the page shows with the embedded picture. It is not measured for rotated or inline pictures; those are flagged instead.
-- A label is the word `HOMEWORK` or `CLASSWORK` standing alone or opening its line. The same word inside a sentence is ordinary text: it neither satisfies nor breaks a label rule.
+- A label is the word `HOMEWORK` or `CLASSWORK` at the start of its line, or alone at the end of the title line. The same word inside a sentence is ordinary text, also when it is bold: it neither satisfies nor breaks a label rule. A sentence that begins with the label word is read as a label.
 - A page saved turned (a landscape page stored upright with a rotation) is measured in its stored space, so text and picture bounds are still checked; only the clipped-or-covered picture comparison is skipped there and flagged.
 - Typography is compared with the style tokens the pack declares. Whether those tokens are the right ones for the approved reference is a human decision.
 - Question and answer agreement is checked against the answer data in the manifest: membership, uniqueness, printed on the stated page, answer not shown. Whether the recorded answer is *correct* is not something a file can tell.

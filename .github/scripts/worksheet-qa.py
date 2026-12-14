@@ -436,6 +436,24 @@ def self_test():
         c=copy.deepcopy(m)
         change(c)
         assert validate(c), "negative fixture unexpectedly passed"
+    # The rules below must be the ones that object, not some other rule that happens to fail too.
+    other = name.replace("Test", "Other")
+    for change, message in (
+            (lambda x:x["files"][0].update(name=name.replace("Worksheet","Roleplay")) or x["printSegments"][0].update(file=name.replace("Worksheet","Roleplay")),
+             "exactly one file must end in _Worksheet.pdf"),
+            (lambda x:x["files"].append({"name":other,"sha256":"c"*64,"pages":1}) or x["printSegments"].append({"file":other,"pages":[{"kind":"normal"}]}),
+             "exactly one file must end in _Worksheet.pdf"),
+            (lambda x:x["printSegments"][0]["pages"][2].update(allow=["HW-02/homework-label-color"],allowReason=None), "page exception without allowReason"),
+            (lambda x:x["printSegments"][0]["pages"][2].update(allow=["HW-02/homework-label-color"],allowReason=7), "page exception without allowReason"),
+            (lambda x:x["printSegments"][0]["pages"][2].update(allow=["HW-02/homework-label-color"],allowReason="  "), "page exception without allowReason"),
+            (lambda x:x["printSegments"][0]["pages"][2].update(allow="HW-02/homework-label-color",allowReason="owner accepted"), "page exception without allowReason"),
+            (lambda x:x["levels"]["C"]["homework"].append({"page":3,"purpose":"extra"}), "C: homework page listed twice"),
+            (lambda x:x["levels"]["C"]["tasks"][0].update(file=name,page=2), "C: task page is not a content page of its file"),
+            (lambda x:x["levels"]["C"]["tasks"][0].update(file="2026_DEC_03_Test_Roleplay.pdf"), "C: task page is not a content page of its file"),
+            (lambda x:x["levels"]["AB"]["homework"][0].update(page=2), "AB: homework page is not a content page of the worksheet file")):
+        c = copy.deepcopy(m)
+        change(c)
+        assert message in validate(c), (message, validate(c))
     assert validate([]) and validate({})
     c = copy.deepcopy(m)
     c["printSegments"][0]["pages"][2] = {"kind":"normal","allow":["HW-02/homework-label-color"],"allowReason":"owner accepted"}

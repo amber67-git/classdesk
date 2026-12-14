@@ -57,6 +57,7 @@ FAULTS = {
     "task-page-missing": "MANIFEST: AB: task page is not a content page of its file",
     "homework-task-in-other-file": "VAR-01/homework-page-without-task",
     "homework-word-only-in-sentence": "HW-02/homework-label-missing",
+    "homework-word-bold-in-sentence": "HW-02/homework-label-missing",
     "text-outside-page": "TYPO-01/text-off-page",
     "picture-reused-other-spelling": "VOC-02/asset-reused",
     "answer-not-taught": "VOC-03/answer-not-taught",
@@ -152,6 +153,15 @@ def main():
         out = subprocess.run(cli + [str(good / "manifest.json"), "--dir", str(good), "--json", str(good / "manifest.json")], capture_output=True, text=True)
         if out.returncode != 2 or (good / "manifest.json").read_bytes() != before:
             problems.append("command line: --json pointed at the manifest was not refused\n" + out.stdout[-600:] + out.stderr[-600:])
+        try:                                    # the same file under a second name (a hard link)
+            (good / "second-name.json").hardlink_to(good / "manifest.json")
+        except (OSError, AttributeError):
+            pass
+        else:
+            out = subprocess.run(cli + [str(good / "manifest.json"), "--dir", str(good), "--json", str(good / "second-name.json")], capture_output=True, text=True)
+            if out.returncode != 2 or (good / "manifest.json").read_bytes() != before:
+                problems.append("command line: --json pointed at a hard link of the manifest was not refused\n" + out.stdout[-600:] + out.stderr[-600:])
+            (good / "second-name.json").unlink()
         faulty = len(jobs) - len(fixtures.UNITS)
         print(f"{faulty - missed} of {faulty} faulty packs gave the expected result "
               f"({len(FAULTS)} kinds of fault must fail with a named code, {len(FLAGS)} warning signs must be flagged without failing; {len(fixtures.UNITS)} units)")
