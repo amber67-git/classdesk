@@ -459,14 +459,17 @@ def self_test():
                                "primaryFamily": family, "alternativeFamilies": [], "paragraph": True})
     assert not registry_errors(grown), registry_errors(grown)
     assert not stability_errors(REG, grown), "adding entries must not look like a change to existing IDs"
+    # Values made from the live entry itself, so they differ from it whatever it is called or filed under.
+    renamed = REG["detail"][0]["name"] + " (renamed)"
+    moved = next(x["skill"] for k in SKILLED for x in grown[k] + [{"skill": "synthetic-other-skill"}] if x["skill"] != REG["detail"][0]["skill"])
     for breakage in (lambda r: r["detail"].pop(0),                                   # an ID disappears
-                     lambda r: r["detail"][0].update(name="Renamed"),                # an ID changes meaning
-                     lambda r: r["detail"][0].update(skill=REG["detail"][-1]["skill"])):
+                     lambda r: r["detail"][0].update(name=renamed),                  # an ID changes meaning
+                     lambda r: r["detail"][0].update(skill=moved)):
         c = copy.deepcopy(grown)
         breakage(c)
         assert stability_errors(REG, c), "a changed ID was not noticed"
     c = copy.deepcopy(grown)
-    c["detail"][0].update(name="Renamed", formerNames=[*REG["detail"][0].get("formerNames", []), REG["detail"][0]["name"]])
+    c["detail"][0].update(name=renamed, formerNames=[*REG["detail"][0].get("formerNames", []), REG["detail"][0]["name"]])
     c["detail"][1]["status"] = "retired"
     assert not stability_errors(REG, c) and not registry_errors(c)
     for breakage in (lambda r: r["ideas"].append(dict(r["ideas"][0])),               # same ID twice

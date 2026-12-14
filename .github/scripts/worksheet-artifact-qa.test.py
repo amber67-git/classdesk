@@ -327,6 +327,15 @@ def main():
         repeats = {x["where"] for x in rep.review if x["code"] == "VAR-01/repeats-previous-pack"}
         if rep.fail or len(gaps) != 1 or not gaps[0].endswith("· C") or repeats != {"AB", "DE"}:
             problems.append(f"earlier packs · one level empty: not comparable at {gaps}, repeats at {sorted(repeats)}, failures {reported(rep)}")
+        # Exercises recorded without their family: the types are still compared, the missing family comparison is named.
+        bare = json.loads(json.dumps(families_only))
+        for t in bare["levels"]["C"]["tasks"]:
+            del t["family"]
+        rep = artifact.run(wolf, good, previous=[bare])
+        gaps = [x["where"] for x in rep.review if x["code"] == "VAR-01/previous-pack-not-comparable"]
+        repeats = {x["where"] for x in rep.review if x["code"] == "VAR-01/repeats-previous-pack"}
+        if rep.fail or len(gaps) != 1 or not gaps[0].endswith("· C") or repeats != {"AB", "DE"}:
+            problems.append(f"earlier packs · families missing in one level: not comparable at {gaps}, repeats at {sorted(repeats)}, failures {reported(rep)}")
         out = subprocess.run(cli + [str(good / "manifest.json"), "--dir", str(good), "--previous", str(base / "float" / "clean" / "manifest.json")], capture_output=True, text=True)
         if out.returncode != 0 or "REVIEW  VAR-01/repeats-previous-pack" not in out.stdout or "EVIDENCE  HWS-01  automated: NOT CHECKED  ·  person: PASS" not in out.stdout:
             problems.append("command line: --previous did not flag a repeated plan\n" + out.stdout[-900:] + out.stderr[-600:])

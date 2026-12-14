@@ -609,9 +609,12 @@ def check_extra_assets(rep, root, manifest, state, cache):
 
 def compare_previous(rep, manifest, previous):
     """Variety and template against earlier packs. Flags only: repeating on purpose is allowed, silently is not."""
-    def kinds(m, level, key):
+    def rows(m, level):
         tasks = m.get("levels", {}).get(level, {}).get("tasks", []) if isinstance(m.get("levels"), dict) else []
-        return {t.get(key) for t in tasks if isinstance(t, dict) and t.get(key)}
+        return [t for t in tasks if isinstance(t, dict)]
+
+    def kinds(m, level, key):
+        return {t.get(key) for t in rows(m, level) if t.get(key)}
 
     def tokens(m):
         return {str(t.get("role", "")).strip().casefold(): (family(str(t.get("font", ""))), t.get("size"), str(t.get("color", "")).upper())
@@ -630,6 +633,9 @@ def compare_previous(rep, manifest, previous):
                 rep.r("VAR-01/previous-pack-not-comparable", f"{label} · {level}", "this earlier manifest records no exercises for this level, so the level was not compared with it")
             elif kinds(manifest, level, "type") and kinds(manifest, level, "type") == kinds(old, level, "type"):
                 rep.r("VAR-01/repeats-previous-pack", level, f"exactly the same exercise types as {label}")
+            elif any(t.get("type") and not t.get("family") for t in rows(old, level)):
+                # The types differ, and the families cannot be compared: say so instead of finding no repeat.
+                rep.r("VAR-01/previous-pack-not-comparable", f"{label} · {level}", "this earlier manifest records exercises without their family for this level, so only the exercise types were compared")
             elif kinds(manifest, level, "family") and kinds(manifest, level, "family") == kinds(old, level, "family"):
                 rep.r("VAR-01/repeats-previous-pack", level, f"exactly the same Worksheet(HM) families as {label}, with other detailed activities")
         now, then = tokens(manifest), tokens(old)
