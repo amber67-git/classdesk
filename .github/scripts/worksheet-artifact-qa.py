@@ -70,14 +70,16 @@ HUMAN = [
     ("RP-01", "Order and bill wording and arithmetic agree; stickers fit at 100% print scale."),
     ("REG-01", "Approved pages and assets that should be unchanged are unchanged."),
 ]
-# Checks with a measured part. For the others the files can show nothing, so the automated column says NOT CHECKED.
+# Checks with a measured part. For the others the files can show nothing, so the automated column says NOT CHECKED
+# (TPL-01 and SRC-01 are measured only when earlier manifests or an approved branch are given).
 AUTOMATED = ("VOC-01", "VOC-02", "VOC-03", "HW-01", "HW-02", "TYPO-01", "HDR-01", "IMG-01", "AST-01", "MODE-01", "CUT-01", "VAR-01", "PDF-01", "PDF-02")
 
 
 class Report:
     def __init__(self):
         self.fail, self.review, self.info, self.evidence = [], [], [], []
-        self.measured = False
+        self.checked = set()        # checks whose measurements ran on every page; nothing else may be shown as PASS
+        self.incomplete = False     # a page could not be read, so no page-level check covered the whole pack
 
     def f(self, code, where, msg):
         self.fail.append({"code": code, "where": where, "message": msg})
@@ -250,6 +252,7 @@ def check_pdf(rep, root, f, pages, manifest, state):
             drawings = page.get_drawings()
         except Exception as e:
             rep.f("PDF-01/render", where, f"page cannot be rendered ({type(e).__name__})")
+            rep.incomplete = True               # none of this page's checks ran
             continue
         for box, spans in found:
             if not paper.intersects(box):
@@ -275,42 +278,49 @@ def check_pdf(rep, root, f, pages, manifest, state):
         digests.setdefault((level, digest), n)
         digests.setdefault(digest, n)
         raw = " ".join(s["text"] for _, spans in lines for s in spans)
-        turned, mode = page.rotation != 0, decl.get("mode", "standard")
-        if turned:
-            state["turned"].add((name, n))
+        mode = decl.get("mode", "standard")
+        # Positions are judged as the reader sees the page. A page saved turned keeps its text and
+        # pictures in the stored space; this turns a box or a point into the page as displayed.
+        turn, view = page.rotation_matrix, page.rect
 
-        # Weekly topic header: the smallest line in the top band that carries the topic. On a page saved
-        # turned the band is not where the reader sees it, so there only presence is checked.
-        band = paper.height * head["topBandShare"]
-        in_band = [x for x in lines if turned or x[0].y1 <= band]
+        def shown(box):
+            return fitz.Rect(box) * turn
+
+        def at(span):
+            return fitz.Point(span["origin"]) * turn
+
+        # Weekly topic header: the smallest line in the top band that carries the topic.
+        band = view.height * head["topBandShare"]
+        in_band = [x for x in lines if shown(x[0]).y1 <= band]
         header = min((x for x in in_band if topic and has_word(norm(" ".join(s["text"] for s in x[1])), topic)),
                      key=lambda x: (min(s["size"] for s in x[1]), x[0].y0), default=None)
         learning = kind == "normal" and purpose in head["requiredOnPurposes"]
         if learning:
             if header is None:
                 bad("HDR-01/topic-missing", f"the weekly topic “{manifest.get('topic')}” is not in the header band of this learning page")
-            elif not turned:
+            else:
                 first = header[1][0]
-                state["headers"].append((bad, (round(paper.width), round(paper.height)), (family(first["font"]), round(first["size"], 1)), (first["origin"][0], first["origin"][1])))
+                state["headers"].append((bad, (round(view.width), round(view.height)), (family(first["font"]), round(first["size"], 1)), tuple(at(first))))
             fields = {k: [s for box, spans in in_band for s in spans if field_at[k].search(s["text"])] for k in field_at}
             if not fields["name"] or not fields["date"]:
                 rep.r("HDR-01/name-date-missing", where, "no Name and Date fields found in the header band; confirm the page follows the template")
-            elif not turned:
+            else:
                 a, b = fields["name"][0], fields["date"][0]
-                middle = (min(a["bbox"][0], b["bbox"][0]) + max(a["bbox"][2], b["bbox"][2])) / 2
-                if abs(a["origin"][1] - b["origin"][1]) > ART["headerPositionTolerancePt"]:
+                middle = (min(shown(a["bbox"]).x0, shown(b["bbox"]).x0) + max(shown(a["bbox"]).x1, shown(b["bbox"]).x1)) / 2
+                if abs(at(a).y - at(b).y) > ART["headerPositionTolerancePt"]:
                     bad("HDR-01/name-date-line", "Name and Date are on two different lines")
-                elif middle <= paper.width / 2:
+                elif middle <= view.width / 2:
                     bad("HDR-01/name-date-line", "the Name and Date line is not at the upper right")
         elif purpose in head["reviewOnPurposes"] and not any(topic and has_word(norm(" ".join(s["text"] for s in spans)), topic) for _, spans in lines):
-            rep.r("HDR-01/topic-not-on-activity-page", where, "activity page does not carry the weekly topic; correct only for a standalone prop or booklet panel")
+            # Also a page whose purpose was left out ("other"): without this it would pass unseen.
+            rep.r("HDR-01/topic-not-on-activity-page", where, f"{purpose} page does not carry the weekly topic; correct only for a standalone prop or booklet panel")
 
         # The header repeats the topic on every page, and the topic is often a taught word (Wolf): the
         # page text used for word and answer checks leaves the header line out.
         body = [x for x in lines if x is not header]
         text = norm(" ".join(s["text"] for _, spans in body for s in spans))
         state["text"][(name, n)] = text
-        state["spans"][(name, n)] = [(norm(s["text"]), fitz.Rect(s["bbox"])) for _, spans in body for s in spans]
+        state["spans"][(name, n)] = [(norm(s["text"]), shown(s["bbox"])) for _, spans in body for s in spans]
 
         # Design mode: a standard learning page is black-and-white apart from pictures and the homework red.
         if mode == "standard":
@@ -321,8 +331,10 @@ def check_pdf(rep, root, f, pages, manifest, state):
             loud = next(((c, what) for c, what in inks if not plain(c)), None)
             if loud:
                 bad("MODE-01/color-on-standard-page", "%s is #%02X%02X%02X on a standard learning page; only pictures and the homework red may be coloured" % (loud[1], *loud[0]))
-        elif mode == "activity" and learning:
-            rep.r("MODE-01/activity-mode-on-learning-page", where, f"a {purpose} page is declared full-colour activity material; confirm it is not a standard learning page")
+        elif learning:
+            # Colour is not measured on these pages, so the declaration itself goes to a person.
+            rep.r("MODE-01/non-standard-mode-on-learning-page", where, f"a {purpose} page is declared {mode} material, so its colours were not measured; "
+                  + ("confirm the only colour is the pale position blocks" if mode == "newspaper" else "confirm it is not a standard learning page"))
         if "\x00" in raw or "\ufffd" in raw:
             bad("PDF-01/missing-glyph", "text contains a character its font cannot draw (prints as an empty box)")
         for font in page.get_fonts(full=True):
@@ -428,11 +440,11 @@ def check_pdf(rep, root, f, pages, manifest, state):
                 bad("PDF-01/image-broken", f"embedded picture cannot be decoded ({type(e).__name__})")
                 continue
             prints.append(mark)
-            placed.append((mark, box))
+            placed.append((mark, shown(box)))
             if abs(b) < 1e-3 and abs(c) < 1e-3 and a > 0 and d > 0 and page.rotation == 0:
-                shown = page.get_pixmap(clip=box, dpi=72, colorspace=fitz.csGRAY)
-                shown = Image.frombytes("L", (shown.width, shown.height), shown.samples).resize((64, 64), Image.LANCZOS)
-                diff = ImageChops.difference(shown, thumb)
+                seen = page.get_pixmap(clip=box, dpi=72, colorspace=fitz.csGRAY)
+                seen = Image.frombytes("L", (seen.width, seen.height), seen.samples).resize((64, 64), Image.LANCZOS)
+                diff = ImageChops.difference(seen, thumb)
                 if sum(1 for p in diff.getdata() if p > 60) / 4096 > ART["hiddenImageShare"]:
                     bad("IMG-01/clipped-or-covered", "part of a picture is hidden: clipped by a frame or covered by another object")
             else:
@@ -481,7 +493,7 @@ def check_levels(rep, root, manifest, layout, state):
                 rep.f("VOC-02/too-few-illustrations", where, f"{len(placed)} pictures for {len(words)} words")
             # The study layout of a level is fixed: picture above the word (A/B) or to its left (C, D/E).
             rule, tol, shown = RULES["vocabularyStudyLayout"][level], ART["layoutTolerancePt"], []
-            for w in words if (main, n) not in state["turned"] else []:
+            for w in words:
                 mark = prints.get(norm(w))
                 pic = next((box for m, box in state["placed"].get((main, n), []) if mark and same_picture(mark, m)), None)
                 names = [box for t, box in state["spans"].get((main, n), []) if has_word(t, w)]
@@ -558,9 +570,9 @@ def check_levels(rep, root, manifest, layout, state):
         if by_purpose["homework"] and by_purpose["homework"] <= by_purpose["classwork"]:
             rep.r("VAR-01/homework-repeats-classwork", level, "every homework exercise type is also a classwork type; confirm homework is not a copy of classwork")
         state["types"][level] = {k: sorted(v) for k, v in by_purpose.items()}
-        used_families = {t["family"] for t in d["tasks"]}
-        if len(used_families) < RULES["targetDistinctFamilies"]:
-            rep.r("VAR-01/below-family-target", level, f"{len(used_families)} Worksheet(HM) families are used; the flexible target is {RULES['targetDistinctFamilies']}")
+        used_families = qa.distinct_families(d["tasks"])
+        if used_families < RULES["targetDistinctFamilies"]:
+            rep.r("VAR-01/below-family-target", level, f"{used_families} Worksheet(HM) families are used; the flexible target is {RULES['targetDistinctFamilies']}")
         by_name = collections.defaultdict(set)
         for t in d["tasks"]:
             if t["type"] in qa.LIVE.name:
@@ -599,17 +611,28 @@ def compare_previous(rep, manifest, previous):
     def tokens(m):
         return {str(t.get("role", "")).strip().casefold(): (family(str(t.get("font", ""))), t.get("size"), str(t.get("color", "")).upper())
                 for t in m.get("styleTokens", []) if isinstance(t, dict)}
+    compared = []
     for i, old in enumerate(previous, 1):
         label = qa.worksheet_file(old) or f"earlier manifest {i}"
+        if not any(kinds(old, level, "type") for level in RULES["levels"]):
+            # An empty or foreign JSON file is not an earlier pack: say so instead of comparing nothing in silence.
+            rep.r("VAR-01/previous-pack-not-comparable", label, "this earlier manifest records no exercises, so nothing was compared with it")
+            continue
+        compared.append(label)
         for level in RULES["levels"]:
             if kinds(manifest, level, "type") and kinds(manifest, level, "type") == kinds(old, level, "type"):
                 rep.r("VAR-01/repeats-previous-pack", level, f"exactly the same exercise types as {label}")
             elif kinds(manifest, level, "family") and kinds(manifest, level, "family") == kinds(old, level, "family"):
                 rep.r("VAR-01/repeats-previous-pack", level, f"exactly the same Worksheet(HM) families as {label}, with other detailed activities")
         now, then = tokens(manifest), tokens(old)
+        if set(now) & set(then):
+            rep.checked.add("TPL-01")           # text roles were really compared with an earlier pack
         for role in sorted(set(now) & set(then)):
             if now[role] != then[role]:
                 rep.r("TPL-01/token-changed", "manifest", f"text role “{role}” is {now[role][0]} {now[role][1]} pt {now[role][2]} here and {then[role][0]} {then[role][1]} pt {then[role][2]} in {label}")
+    named = manifest.get("variety", {}).get("previousPacks", []) if isinstance(manifest.get("variety"), dict) else []
+    rep.info.append(f"earlier packs · compared with {len(compared)} manifest(s): {', '.join(compared) or 'none'} · the manifest names {len(named)}: {', '.join(named) or 'none'}"
+                    " · whether these are the same packs is for a person to confirm")
 
 
 def check_headers(state):
@@ -628,17 +651,17 @@ def check_headers(state):
                 bad("HDR-01/topic-inconsistent", f"topic header starts at {at[0]:.0f}, {at[1]:.0f} pt; on the other pages it starts at {x:.0f}, {y:.0f} pt")
 
 
-def evidence(rep, manifest, measured, approved_ref):
-    """One line per check: what the files showed, and what a person recorded. Neither replaces the other."""
+def evidence(rep, manifest):
+    """One line per check: what the files showed, and what a person recorded. Neither replaces the other.
+    A failure or a flag is shown first; PASS is shown only for a check whose measurements all ran."""
     reviews = manifest.get("reviews", {}) if isinstance(manifest, dict) and isinstance(manifest.get("reviews"), dict) else {}
     for rid in RULES["requiredReviewIds"]:
-        can = rid in AUTOMATED or (rid == "SRC-01" and bool(approved_ref))
         if any(x["code"].startswith(rid + "/") for x in rep.fail):
             auto = "FAIL"
         elif any(x["code"].startswith(rid + "/") for x in rep.review):
             auto = "FLAGGED"
         else:
-            auto = "PASS" if can and measured else "NOT CHECKED"
+            auto = "PASS" if rid in rep.checked else "NOT CHECKED"
         status = reviews.get(rid, {}).get("status") if isinstance(reviews.get(rid), dict) else None
         rep.evidence.append({"id": rid, "automated": auto, "person": status if status in RULES["reviewStatuses"] else "NOT CHECKED"})
 
@@ -650,7 +673,8 @@ def measure(path):
     left = top = right = bottom = None
     top_lines = []
     for n, page in enumerate(doc, 1):
-        paper = fitz.Rect(0, 0, page.cropbox.width, page.cropbox.height)
+        # Everything is reported as the reader sees the page, so a page saved turned measures the same.
+        paper, turn = page.rect, page.rotation_matrix
         sizes[(round(page.rect.width, 1), round(page.rect.height, 1))] += 1
         boxes = []
         for b in page.get_text("dict")["blocks"]:
@@ -659,23 +683,24 @@ def measure(path):
                 spans = [s for s in l["spans"] if s["text"].strip()]
                 if not spans:
                     continue
-                boxes.append(fitz.Rect(l["bbox"]))
+                box = fitz.Rect(l["bbox"]) * turn
+                boxes.append(box)
                 for s in spans:
                     key = (re.sub(r"^[A-Z]{6}\+", "", s["font"]), round(s["size"], 1), "#%06X" % s["color"])
                     e = styles.setdefault(key, {"characters": 0, "pages": set(), "sample": s["text"].strip()[:40]})
                     e["characters"] += len(s["text"].strip())
                     e["pages"].add(n)
-                y = spans[0]["origin"][1]
+                x, y = fitz.Point(spans[0]["origin"]) * turn
                 if last is not None and 2 < y - last < 80:
                     pitches[(round(spans[0]["size"], 1), round((y - last) * 2) / 2)] += 1
                 last = y
-                if n == 1 and l["bbox"][3] <= paper.height * RULES["topicHeader"]["topBandShare"]:
-                    top_lines.append({"text": " ".join(s["text"].strip() for s in spans)[:60], "x": round(spans[0]["origin"][0], 1), "baseline": round(y, 1), "size": round(spans[0]["size"], 1)})
+                if n == 1 and box.y1 <= paper.height * RULES["topicHeader"]["topBandShare"]:
+                    top_lines.append({"text": " ".join(s["text"].strip() for s in spans)[:60], "x": round(x, 1), "baseline": round(y, 1), "size": round(spans[0]["size"], 1)})
         for im in page.get_image_info():
-            r = fitz.Rect(im["bbox"])
+            r = fitz.Rect(im["bbox"]) * turn
             boxes.append(r)
             pictures[(round(r.width), round(r.height))] += 1
-        if boxes and page.rotation == 0:
+        if boxes:
             l, t, r, b = min(x.x0 for x in boxes), min(x.y0 for x in boxes), paper.width - max(x.x1 for x in boxes), paper.height - max(x.y1 for x in boxes)
             left, top, right, bottom = (v if old is None else min(old, v) for old, v in zip((left, top, right, bottom), (l, t, r, b)))
     ordered = sorted(styles.items(), key=lambda kv: -kv[1]["characters"])
@@ -697,13 +722,14 @@ def run(manifest, root, approved_ref=None, previous=None):
     try:
         return measure_pack(rep, manifest, root, approved_ref, previous)
     finally:
-        evidence(rep, manifest, rep.measured, approved_ref)
+        evidence(rep, manifest)
 
 
 def measure_pack(rep, manifest, root, approved_ref, previous):
     if approved_ref and isinstance(manifest, dict):
         for e in qa.policy_commit_errors(manifest.get("policyCommit"), approved_ref):
             rep.f("SRC-01/policy-commit", "manifest", e)
+        rep.checked.add("SRC-01")
     structural = qa.validate(manifest)
     for e in structural:
         rep.f("MANIFEST", "manifest", e)
@@ -717,7 +743,7 @@ def measure_pack(rep, manifest, root, approved_ref, previous):
         return rep
     if not manifest.get("styleTokens"):
         rep.f("TYPO-01/style-token", "manifest", "styleTokens missing: declare the font, size and colour of every text role")
-    state = {"text": {}, "images": {}, "placed": {}, "spans": {}, "turned": set(), "headers": [], "marks": [], "types": {}}
+    state = {"text": {}, "images": {}, "placed": {}, "spans": {}, "headers": [], "marks": [], "types": {}}
     opened = {f["name"]: check_pdf(rep, root, f, layout.get(f["name"], []), manifest, state) for f in manifest["files"]}
     declared = {f["name"] for f in manifest["files"]}
     for extra in sorted(p.name for p in root.glob("*.pdf") if p.name not in declared):
@@ -726,7 +752,8 @@ def measure_pack(rep, manifest, root, approved_ref, previous):
     if all(opened.values()):
         cache = check_levels(rep, root, manifest, layout, state)
         check_extra_assets(rep, root, manifest, state, cache)
-        rep.measured = True
+        if not rep.incomplete:
+            rep.checked |= set(AUTOMATED)
     if previous:
         compare_previous(rep, manifest, previous)
     else:
@@ -779,6 +806,8 @@ def main():
             levels = manifest.get("levels", {})
             inputs |= {(root / str(w.get("asset"))).resolve() for d in (levels.values() if isinstance(levels, dict) else []) if isinstance(d, dict)
                        for w in d.get("coreWords", []) if isinstance(w, dict)}
+            extras = manifest.get("extraAssets")
+            inputs |= {(root / str(x.get("asset"))).resolve() for x in (extras if isinstance(extras, list) else []) if isinstance(x, dict)}
         # samefile also catches a second name for the same file (a hard link), which resolve() does not.
         same = target.exists() and any(p.exists() and target.samefile(p) for p in inputs)
         if target in inputs or same or (target.exists() and target.suffix.lower() != ".json"):

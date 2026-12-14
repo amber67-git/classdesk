@@ -104,8 +104,13 @@ FAULTS = {
     "color-on-standard-page": "MODE-01/color-on-standard-page",
     "extra-asset-missing": "AST-01/asset-missing",
     "extra-asset-not-placed": "AST-01/asset-not-placed",
+    # A page saved turned a quarter is judged as the reader sees it, like any other page.
+    "turned-vocabulary-picture-right": "VOC-01/study-layout",
+    "turned-topic-moved": "HDR-01/topic-inconsistent",
+    "turned-name-date-left": "HDR-01/name-date-line",
 }
-ONLY = {"menu-split": {"restaurant"}, "homework-task-in-other-file": {"restaurant"}}
+# The restaurant pack already has a page without the topic (its menu), so a second one proves nothing there.
+ONLY = {"menu-split": {"restaurant"}, "homework-task-in-other-file": {"restaurant"}, "page-purpose-left-out": {"wolf", "float"}}
 # Warning signs: the pack must NOT fail, and the named line must be handed to a person.
 FLAGS = {
     "picture-low-resolution": "IMG-01/low-ppi",
@@ -116,9 +121,13 @@ FLAGS = {
     "undeclared-picture": "AST-01/undeclared-picture",
     "five-families": "VAR-01/below-family-target",
     "same-name-pair": "VAR-01/same-name-two-skills",
+    "page-purpose-left-out": "HDR-01/topic-not-on-activity-page",
+    "newspaper-mode-page": "MODE-01/non-standard-mode-on-learning-page",
 }
-# Variants that are not faults: the pack must come out exactly like the clean pack.
-MUST_PASS = ["korean-meaning-lines"]
+if fixtures.SAME_NAME is None:                  # the registry no longer has one name under two skills: nothing to warn about
+    del FLAGS["same-name-pair"]
+# Variants that are not faults: the pack must come out like the clean pack, plus the flags named here.
+MUST_PASS = {"korean-meaning-lines": set(), "vocabulary-page-saved-turned": {"IMG-01/rotated"}}
 # The Float or Sink pack has a cut-out sheet in its second level, on an even page of the whole file.
 # The restaurant menu is a role-play prop without the weekly topic: correct, and confirmed by a person.
 CLEAN_FLAGS = {"wolf": set(), "float": {"CUT-01/global-parity"}, "restaurant": {"HDR-01/topic-not-on-activity-page"}}
@@ -135,8 +144,9 @@ def one(job):
     rep = artifact.run(fixtures.build(folder, unit, fault, REVIEWS), folder)
     fails, flags = reported(rep), {x["code"] for x in rep.review}
     if fault in MUST_PASS:
+        want = CLEAN_FLAGS[unit] | MUST_PASS[fault]
         return [f"{unit} · {fault}: {x['code']} {x['where']}: {x['message']}" for x in rep.fail] + (
-            [] if flags == CLEAN_FLAGS[unit] else [f"{unit} · {fault}: flagged {sorted(flags)}, expected {sorted(CLEAN_FLAGS[unit])}"])
+            [] if flags == want else [f"{unit} · {fault}: flagged {sorted(flags)}, expected {sorted(want)}"])
     if fault is None:
         pages = sum(f["pages"] for f in json.loads((folder / "manifest.json").read_text())["files"])
         print(f"{unit}: clean pack, {pages} pages — {len(rep.fail)} failures, {len(rep.review)} flagged for review", flush=True)
@@ -184,12 +194,39 @@ def main():
             if out.returncode != 2 or (good / "manifest.json").read_bytes() != before:
                 problems.append("command line: --json pointed at a hard link of the manifest was not refused\n" + out.stdout[-600:] + out.stderr[-600:])
             (good / "second-name.json").unlink()
+        wolf = json.loads((good / "manifest.json").read_text())
+        extra = good / wolf["extraAssets"][0]["asset"]         # a picture outside the word lists is an input too
+        before = extra.read_bytes()
+        try:
+            (good / "second-name.json").hardlink_to(extra)
+        except (OSError, AttributeError):
+            pass
+        else:
+            out = subprocess.run(cli + [str(good / "manifest.json"), "--dir", str(good), "--json", str(good / "second-name.json")], capture_output=True, text=True)
+            if out.returncode != 2 or extra.read_bytes() != before:
+                problems.append("command line: --json pointed at a hard link of an extra picture was not refused\n" + out.stdout[-600:] + out.stderr[-600:])
+            (good / "second-name.json").unlink()
 
         # Evidence: every check gets one line with what the files showed and what a person recorded.
-        wolf = json.loads((good / "manifest.json").read_text())
         shown = {e["id"]: (e["automated"], e["person"]) for e in artifact.run(wolf, good).evidence}
-        if list(shown) != artifact.RULES["requiredReviewIds"] or shown["HDR-01"] != ("PASS", "PASS") or shown["HWS-01"] != ("NOT CHECKED", "PASS"):
+        if (list(shown) != artifact.RULES["requiredReviewIds"] or shown["HDR-01"] != ("PASS", "PASS") or shown["HWS-01"] != ("NOT CHECKED", "PASS")
+                or shown["TPL-01"][0] != "NOT CHECKED" or shown["SRC-01"][0] != "NOT CHECKED"):
             problems.append(f"evidence: clean pack gave {shown}")
+        # A page that cannot be read: nothing measured on pages may be shown as PASS for the pack.
+        real = artifact.fitz.Page.get_bboxlog
+
+        def unreadable(page, *a, **k):
+            if page.number == 0:
+                raise RuntimeError("synthetic: page cannot be read")
+            return real(page, *a, **k)
+        artifact.fitz.Page.get_bboxlog = unreadable
+        try:
+            rep = artifact.run(wolf, good)
+        finally:
+            artifact.fitz.Page.get_bboxlog = real
+        shown = {e["id"]: e["automated"] for e in rep.evidence}
+        if "PDF-01/render" not in reported(rep) or shown["PDF-01"] != "FAIL" or "PASS" in shown.values():
+            problems.append(f"evidence: with an unreadable page the pack gave {sorted(reported(rep))} {shown}")
         # A review nobody recorded keeps the pack NOT READY, and the files are measured all the same.
         open_review = json.loads(json.dumps(wolf))
         open_review["reviews"]["HWS-01"]["status"] = "NOT CHECKED"
@@ -215,6 +252,13 @@ def main():
             lines = {x["code"]: x["message"] for x in rep.review}
             if rep.fail or expect not in lines or absent in lines or phrase not in lines[expect]:
                 problems.append(f"earlier packs · {label}: failures {reported(rep)}, flags {lines}")
+        # The template line says PASS only after text roles were really compared, and an empty file is not an earlier pack.
+        for label, previous, want in (("same roles", [earlier], "PASS"), ("changed role", [other], "FLAGGED"), ("empty file", [{}], "NOT CHECKED")):
+            rep = artifact.run(wolf, good, previous=previous)
+            got = next(e["automated"] for e in rep.evidence if e["id"] == "TPL-01")
+            empty = "VAR-01/previous-pack-not-comparable" in {x["code"] for x in rep.review}
+            if rep.fail or got != want or empty != (label == "empty file") or not any("compared with %d manifest(s)" % (0 if empty else 1) in x for x in rep.info):
+                problems.append(f"earlier packs · {label}: template evidence {got}, expected {want}; failures {reported(rep)}; flags {sorted(x['code'] for x in rep.review)}")
         out = subprocess.run(cli + [str(good / "manifest.json"), "--dir", str(good), "--previous", str(base / "float" / "clean" / "manifest.json")], capture_output=True, text=True)
         if out.returncode != 0 or "REVIEW  VAR-01/repeats-previous-pack" not in out.stdout or "EVIDENCE  HWS-01  automated: NOT CHECKED  ·  person: PASS" not in out.stdout:
             problems.append("command line: --previous did not flag a repeated plan\n" + out.stdout[-900:] + out.stderr[-600:])
@@ -235,14 +279,40 @@ def main():
                 problems.append(f"--measure: read {sorted(measured)}, the pack declares {sorted(declared)}")
         except (ValueError, KeyError) as e:
             problems.append(f"--measure: no usable output ({type(e).__name__})\n" + out.stdout[-600:] + out.stderr[-600:])
+        # A page saved turned measures like the same page saved upright: header band, margins, picture sizes.
+        sides = []
+        turned_doc = artifact.fitz.open(base / "wolf" / "vocabulary-page-saved-turned" / wolf["files"][0]["name"])
+        n = next((i for i, pg in enumerate(turned_doc) if pg.rotation), None)
+        if n is None:
+            problems.append("--measure: the turned variant has no turned page")
+        for variant in ("clean", "vocabulary-page-saved-turned") if n is not None else ():
+            folder = base / "wolf" / variant
+            doc = artifact.fitz.open(folder / wolf["files"][0]["name"])
+            doc.select([n])                     # the same page of both packs, alone in a file
+            doc.save(folder / "one-page.pdf")
+            sides.append((n, artifact.measure(folder / "one-page.pdf")))
+            (folder / "one-page.pdf").unlink()
+        if len(sides) == 2:
+            def near(a, b):
+                if isinstance(a, dict) and isinstance(b, dict):
+                    return a.keys() == b.keys() and all(near(a[k], b[k]) for k in a)
+                if isinstance(a, list) and isinstance(b, list):
+                    return len(a) == len(b) and all(near(x, y) for x, y in zip(a, b))
+                if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+                    return abs(a - b) <= 1
+                return a == b
+            keys = ("pageSizesPt", "smallestMarginsPt", "pictureSizesPt", "firstPageHeaderBand")
+            upright, turned = ({k: m[k] for k in keys} for _, m in sides)
+            if not upright["firstPageHeaderBand"] or not near(upright, turned):
+                problems.append(f"--measure: a turned page measured differently\n  upright {upright}\n  turned  {turned}")
         broken = base / "wolf" / "not-a-pdf"
         out = subprocess.run(cli + ["--measure", str(next(broken.glob("*.pdf")))], capture_output=True, text=True)
         if out.returncode != 1 or "CANNOT MEASURE" not in out.stdout:
             problems.append("--measure: a file that is not a PDF was not refused\n" + out.stdout[-600:] + out.stderr[-600:])
-        faulty = len(jobs) - len(fixtures.UNITS) * (1 + len(MUST_PASS))
+        faulty = sum(1 for j in jobs if j[2] and j[2] not in MUST_PASS)
         print(f"{faulty - missed} of {faulty} faulty packs gave the expected result "
               f"({len(FAULTS)} kinds of fault must fail with a named code, {len(FLAGS)} warning signs must be flagged without failing; {len(fixtures.UNITS)} units)")
-        print(f"{len(MUST_PASS)} variant(s) that must pass like the clean pack (Korean text in an embedded font), checked on every unit")
+        print(f"{len(MUST_PASS)} variant(s) that must pass like the clean pack (Korean text in an embedded font; a page saved turned), checked on every unit")
         if problems:
             print("\n".join(problems))
             return 1

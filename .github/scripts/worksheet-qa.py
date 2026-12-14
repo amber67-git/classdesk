@@ -38,7 +38,9 @@ class Index:
 
     def __init__(self, reg):
         self.families = {x["id"] for x in active("family", reg)}
-        self.crosswalk = {x["id"]: {x["primaryFamily"], *x["alternativeFamilies"]} for k in MAPPED for x in active(k, reg)}
+        # A missing field is reported by registry_errors; it must not stop this file from loading.
+        self.crosswalk = {x["id"]: {x.get("primaryFamily"), *(x.get("alternativeFamilies") if isinstance(x.get("alternativeFamilies"), list) else [])}
+                          for k in MAPPED for x in active(k, reg)}
         self.name = {x["id"]: x["name"].strip().casefold() for k in MAPPED for x in active(k, reg)}
         self.paragraph = {x["id"] for k in MAPPED for x in active(k, reg) if x.get("paragraph") is True}
 
@@ -59,12 +61,37 @@ def distinct_tasks(tasks, idx=LIVE):
 
     A broad family code adds nothing on top of a detailed activity recorded under that family,
     and two detailed activities with the same name under the same family (the same operation
-    filed under two skills, such as RDG-07 and CT-07 "Cause and Effect") count once.
+    filed under two skills, such as RDG-07 and CT-07 "Cause and Effect") count once. One
+    activity recorded twice counts once too, also when the two records carry different family
+    tags: an alternative tag is not a second exercise.
     """
     valid = [t for t in tasks if task_family_valid(t, idx)]
-    detailed = {(idx.name[t["type"]], t["family"]) for t in valid if t["type"] in idx.crosswalk}
+    tags = {}                                   # detailed activity → every family it was recorded under
+    for t in valid:
+        if t["type"] in idx.crosswalk:
+            tags.setdefault(t["type"], set()).add(t["family"])
+    groups = []                                 # activities of one name that share a family are one operation
+    for typ, fams in sorted(tags.items()):
+        same = [g for g in groups if g[0] == idx.name[typ] and g[1] & fams]
+        for g in same:
+            groups.remove(g)
+        groups.append((idx.name[typ], fams.union(*(g[1] for g in same))))
     broad = {t["type"] for t in valid if t["type"] in idx.families}
-    return len(detailed) + len(broad - {family for _, family in detailed})
+    return len(groups) + len(broad - set().union(*tags.values()))
+
+
+def distinct_families(tasks, idx=LIVE):
+    """Number of Worksheet(HM) families a level really uses. One activity stands for one family:
+    recording it again under an alternative family tag does not add a family."""
+    options = {}
+    for t in tasks:
+        if task_family_valid(t, idx):
+            options.setdefault(t["type"], set()).add(t["family"])
+    taken = set()
+    for fams in sorted(options.values(), key=lambda f: (len(f), sorted(f))):      # activities with one tag choose first
+        free = sorted(fams - taken)
+        taken.add(free[0] if free else sorted(fams)[0])
+    return len(taken)
 
 
 def registry_errors(reg=None):
@@ -149,20 +176,25 @@ def stability_errors(old, new=None):
 POLICY_PATHS = ("curriculum", "docs/curriculum", "AGENTS.md")       # everything that states a rule
 
 
-def policy_commit_errors(sha, ref="origin/main"):
+def policy_commit_errors(sha, ref="origin/main", root=None):
     """A manifest names the commit whose rules it followed. That commit must be approved policy
     (part of main, not a branch or an open PR) and its rules must be the ones this check runs with."""
     def git(*a):
-        return subprocess.run(["git", *a], cwd=ROOT, capture_output=True)
+        return subprocess.run(["git", *a], cwd=root or ROOT, capture_output=True)
     if not re.fullmatch(r"[0-9a-f]{40}", str(sha)) or git("cat-file", "-e", sha + "^{commit}").returncode:
         return [f"policy commit {str(sha)[:12]} is not in this checkout: fetch main first, then record its full SHA"]
     errors = []
     if git("merge-base", "--is-ancestor", sha, ref).returncode:
         errors.append(f"policy commit {sha[:12]} is not part of {ref}: a branch or an open PR is not approved policy")
-    for f in git("diff", "--name-only", sha, "--", *POLICY_PATHS).stdout.decode().split("\n"):
+    changed = git("diff", "--name-only", sha, "--", *POLICY_PATHS)
+    extra = git("ls-files", "--others", "--exclude-standard", "--", *POLICY_PATHS)
+    if changed.returncode or extra.returncode:
+        # No answer is not "no difference": a damaged checkout must not pass as matching policy.
+        return errors + [f"the rule files could not be compared with policy commit {sha[:12]}: git failed in this checkout"]
+    for f in changed.stdout.decode().split("\n"):
         if f:
             errors.append(f"{f} differs between policy commit {sha[:12]} and this checkout: re-validate against the current rules")
-    for f in git("ls-files", "--others", "--exclude-standard", "--", *POLICY_PATHS).stdout.decode().split("\n"):
+    for f in extra.stdout.decode().split("\n"):
         if f:
             errors.append(f"{f} is in this checkout but not in policy commit {sha[:12]}")
     return errors
@@ -293,11 +325,23 @@ def validate(m):
         # Blank backs and cut-out sheets are never homework or exercise pages.
         pages = layout.get(file)
         return pages is not None and isinstance(n, int) and not isinstance(n, bool) and 0 < n <= len(pages) and pages[n - 1].get("kind") == "normal"
+
+    def of_level(file, n, level):
+        # A page that says whose it is cannot serve another level. A page for several levels lists them in `levels`.
+        if not content(file, n):
+            return True                         # reported as not a content page
+        page = layout[file][n - 1]
+        owners = page["levels"] if isinstance(page.get("levels"), list) else [page["level"]] if "level" in page else None
+        return owners is None or level in owners
+    for pages in layout.values():
+        for page in pages:
+            check(page.get("level") is None or page["level"] in RULES["levels"], "unknown page level")
+            check(page.get("levels") is None or (isinstance(page["levels"], list) and bool(page["levels"]) and set(page["levels"]) <= set(RULES["levels"])), "unknown page level")
     check(isinstance(m.get("topic"), str) and m["topic"].strip() != "", "weekly topic missing")
     variety = m.get("variety") if isinstance(m.get("variety"), dict) else {}
     earlier = variety.get("previousPacks")
     check(isinstance(earlier, list) and all(isinstance(p, str) and p.strip() for p in earlier)
-          and (len(earlier) >= RULES["minPreviousPacksReviewed"] or (isinstance(variety.get("note"), str) and variety["note"].strip() != "")),
+          and (len({" ".join(p.split()).casefold() for p in earlier}) >= RULES["minPreviousPacksReviewed"] or (isinstance(variety.get("note"), str) and variety["note"].strip() != "")),
           "variety review: name the earlier packs that were compared, or say why fewer exist")
     tokens = m.get("styleTokens", [])
     check(isinstance(tokens, list) and all(isinstance(t, dict) and isinstance(t.get("role"), str) and t["role"].strip() for t in tokens)
@@ -322,12 +366,14 @@ def validate(m):
         check(all(task_family_valid(t) and t.get("purpose", "").strip() and isinstance(t.get("page"), int) and t["page"] > 0 for t in tasks), level + ": task declarations")
         check(distinct_tasks(tasks) >= RULES["minDistinctTaskTypes"], level + ": task diversity")
         # Several detailed activities of one family are one kind of exercise for this minimum.
-        check(len({t.get("family") for t in tasks if task_family_valid(t)}) >= RULES["minDistinctFamilies"], level + ": family diversity")
+        check(distinct_families(tasks) >= RULES["minDistinctFamilies"], level + ": family diversity")
         paragraph_assigned = paragraph_assigned or any(t.get("type") in LIVE.paragraph for t in tasks)
         listed = [p.get("page") for p in hw]
         check(len(listed) == len(set(listed)), level + ": homework page listed twice")
         check(all(content(main, n) for n in listed), level + ": homework page is not a content page of the worksheet file")
         check(all(content(t.get("file", main), t.get("page")) for t in tasks), level + ": task page is not a content page of its file")
+        check(all(of_level(main, n, level) for n in listed), level + ": homework page belongs to another level")
+        check(all(of_level(t.get("file", main), t.get("page"), level) for t in tasks), level + ": task page belongs to another level")
     files = m.get("files", [])
     check(bool(files), "no files")
     filemap = {f.get("name"): f.get("pages") for f in files}
@@ -393,7 +439,7 @@ def self_test():
     grown = copy.deepcopy(REG)
     nxt = {k: max(int(re.search(r"\d+$", x["id"]).group()) for x in REG[k]) + 1 for k in ("family", "ideas", "bookReport")}
     skill = REG["detail"][0]["skill"]
-    family = REG["family"][0]["id"]
+    family = active("family")[0]["id"]          # not a fixed ID: any family may be retired one day
     grown["family"].append({"id": f"A{nxt['family']:02d}", "name": "Synthetic family", "ko": "가상"})
     grown["ideas"].append({"id": f"I{nxt['ideas']:02d}", "name": "Synthetic idea", "primaryFamily": family, "alternativeFamilies": []})
     grown["bookReport"].append({"id": f"BR-{nxt['bookReport']:02d}", "name": "Synthetic report", "primaryFamily": None})
@@ -410,7 +456,7 @@ def self_test():
         breakage(c)
         assert stability_errors(REG, c), "a changed ID was not noticed"
     c = copy.deepcopy(grown)
-    c["detail"][0].update(name="Renamed", formerNames=[REG["detail"][0]["name"]])
+    c["detail"][0].update(name="Renamed", formerNames=[*REG["detail"][0].get("formerNames", []), REG["detail"][0]["name"]])
     c["detail"][1]["status"] = "retired"
     assert not stability_errors(REG, c) and not registry_errors(c)
     for breakage in (lambda r: r["ideas"].append(dict(r["ideas"][0])),               # same ID twice
@@ -442,6 +488,12 @@ def self_test():
     assert distinct_tasks([t("VOC-01", "A01"), t("CT-01", "A01")], toy) == 1        # same operation under two skills
     assert distinct_tasks([t("VOC-01", "A02"), t("CT-01", "A01")], toy) == 2        # same name, different format
     assert distinct_tasks([t("VOC-01", "A01"), t("VOC-01", "A01")], toy) == 1
+    assert distinct_tasks([t("VOC-01", "A01"), t("VOC-01", "A02")], toy) == 1       # one activity under two family tags
+    assert distinct_tasks([t("VOC-01", "A01"), t("VOC-01", "A02"), t("VOC-02", "A01")], toy) == 2
+    assert distinct_families([t("VOC-01", "A01"), t("VOC-01", "A02")], toy) == 1    # an alternative tag is not a second family
+    assert distinct_families([t("VOC-01", "A01"), t("VOC-01", "A02"), t("VOC-02", "A01")], toy) == 2
+    assert distinct_families([t("VOC-01", "A02"), t("CT-01", "A01"), t("A02", "A02")], toy) == 2
+    assert Index({"family": [{"id": "A01", "name": "one"}], "detail": [{"id": "VOC-01", "skill": "VOC", "name": "No list"}], "ideas": []}).crosswalk == {"VOC-01": {None}}
     assert distinct_tasks([t("VOC-01", "A01"), t("A02", "A02")], toy) == 2
     assert task_family_valid(t("VOC-01", "A02"), toy) and not task_family_valid(t("VOC-01", "A03"), toy)
     assert not task_family_valid(t("VOC-03", "A01"), toy) and not task_family_valid(t("A03", "A03"), toy), "retired IDs are not accepted"
@@ -514,14 +566,19 @@ def self_test():
             (lambda x:x.update(topic="  "), "weekly topic missing"),
             (lambda x:x.pop("variety"), "variety review: name the earlier packs that were compared, or say why fewer exist"),
             (lambda x:x["variety"].update(previousPacks=["2026_DEC_01_Two"]), "variety review: name the earlier packs that were compared, or say why fewer exist"),
+            (lambda x:x["variety"].update(previousPacks=["2026_DEC_01_Two", " 2026_dec_01_two "]), "variety review: name the earlier packs that were compared, or say why fewer exist"),
+            (lambda x:x["printSegments"][0]["pages"].__setitem__(2, {"kind":"normal","level":"C"}), "AB: task page belongs to another level"),
+            (lambda x:x["printSegments"][0]["pages"].__setitem__(2, {"kind":"normal","level":"C"}), "DE: homework page belongs to another level"),
+            (lambda x:x["printSegments"][0]["pages"].__setitem__(2, {"kind":"normal","level":"Z"}), "unknown page level"),
+            (lambda x:x["printSegments"][0]["pages"].__setitem__(2, {"kind":"normal","levels":[]}), "unknown page level"),
             (lambda x:x["printSegments"][0]["pages"][2].update(mode="rainbow"), "unknown design mode"),
             (lambda x:x.update(styleTokens=[{"role":"body","font":"F","size":14,"color":"#000000"},{"role":"Body","font":"F","size":12,"color":"#000000"}]), "style tokens: one entry per role"),
             (lambda x:x.update(extraAssets=[{"id":"prop-1","asset":"art/prop.png","purpose":"roleplay-prop","pages":[{"page":2}]}]), "extra asset declaration"),   # a blank back
             (lambda x:x.update(extraAssets=[{"id":"prop-1","asset":"art/prop.png","purpose":"decoration","pages":[{"page":3}]}]), "extra asset declaration"),
             (lambda x:x.update(extraAssets=[{"id":"prop-1","asset":"art/prop.png","purpose":"roleplay-prop","pages":[{"page":3}]}]*2), "extra asset ID repeated"),
             (lambda x:[t.update(type=fams[0],family=fams[0]) for t in x["levels"]["C"]["tasks"][1:]], "C: family diversity"),
-            (lambda x:x["levels"]["DE"]["tasks"].append({"page":3,"type":sorted(LIVE.paragraph)[0],"family":next(iter(sorted(CROSSWALK[sorted(LIVE.paragraph)[0]]))),"purpose":"p"}) or x["reviews"]["PARA-01"].update(status="NA"),
-             "PARA-01: a paragraph-writing task is assigned, so its review cannot be NA")):
+            *([(lambda x:x["levels"]["DE"]["tasks"].append({"page":3,"type":sorted(LIVE.paragraph)[0],"family":next(iter(sorted(CROSSWALK[sorted(LIVE.paragraph)[0]]))),"purpose":"p"}) or x["reviews"]["PARA-01"].update(status="NA"),
+             "PARA-01: a paragraph-writing task is assigned, so its review cannot be NA")] if LIVE.paragraph else [])):
         c = copy.deepcopy(m)
         change(c)
         assert message in validate(c), (message, validate(c))
@@ -532,7 +589,7 @@ def self_test():
     c = copy.deepcopy(m)                        # all of these are accepted
     c["variety"] = {"previousPacks": [], "note": "first pack of the course: nothing earlier to compare"}
     c["reviews"]["PARA-01"]["status"] = "NA"
-    c["printSegments"][0]["pages"][2] = {"kind":"normal","mode":"activity"}
+    c["printSegments"][0]["pages"][2] = {"kind":"normal","mode":"activity","levels":["AB","C","DE"]}       # one page shared by the levels
     c["extraAssets"] = [{"id":"prop-1","asset":"art/prop.png","purpose":"roleplay-prop","pages":[{"page":3}]}]
     assert not validate(c), validate(c)
     # Six detailed activities of one family are one kind of exercise: they cannot fill the minimum alone.
@@ -541,6 +598,15 @@ def self_test():
         c = copy.deepcopy(m)
         c["levels"]["C"]["tasks"] = [{"page":i+3,"type":t_,"family":next(x["primaryFamily"] for x in active("detail") if x["id"] == t_),"purpose":str(i)} for i, t_ in enumerate(one_family[:4])]
         assert "C: family diversity" in validate(c) and "C: task diversity" not in validate(c), validate(c)
+    many = max(CROSSWALK, key=lambda i: len(CROSSWALK[i]))
+    if len(CROSSWALK[many]) > 1:
+        c = copy.deepcopy(m)
+        keep = c["levels"]["C"]["tasks"][: RULES["minDistinctFamilies"] - 2]
+        spare = sorted(CROSSWALK[many] - {t_["family"] for t_ in keep})
+        if len(spare) > 1:                      # counted by tag this would reach the minimum; counted by activity it does not
+            c["levels"]["C"]["tasks"] = keep + [{"page":3,"type":many,"family":f,"purpose":f} for f in spare[:2]]
+            assert len({t_["family"] for t_ in c["levels"]["C"]["tasks"]}) == RULES["minDistinctFamilies"]
+            assert "C: family diversity" in validate(c), validate(c)
     for breakage in (lambda r: r["detail"][0].update(formerNames="Old name"),
                      lambda r: r["detail"][0].update(primaryFamily=r["family"][-1]["id"]) or r["family"][-1].update(status="retired")):
         c = copy.deepcopy(grown)
@@ -550,6 +616,19 @@ def self_test():
     older["detail"][0]["formerNames"] = ["First name"]
     assert stability_errors(older, REG), "dropping an earlier name was not noticed"
     assert policy_commit_errors("a" * 40, "HEAD") and policy_commit_errors("not a sha", "HEAD")
+    # A checkout git cannot read must not pass as "no difference from policy".
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        def git(*a):
+            return subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false", *a], cwd=tmp, capture_output=True, text=True)
+        (Path(tmp) / "curriculum").mkdir()
+        (Path(tmp) / "curriculum" / "worksheet-rules.json").write_text("{}\n", encoding="utf-8")
+        if git("init", "-q").returncode == 0 and git("add", "-A").returncode == 0 and git("commit", "-q", "-m", "synthetic").returncode == 0:
+            made = git("rev-parse", "HEAD").stdout.strip()
+            assert not policy_commit_errors(made, "HEAD", root=tmp), policy_commit_errors(made, "HEAD", root=tmp)
+            (Path(tmp) / ".git" / "index").write_bytes(b"not an index")
+            damaged = policy_commit_errors(made, "HEAD", root=tmp)
+            assert len(damaged) == 1 and "could not be compared" in damaged[0], damaged
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True)
     clean = subprocess.run(["git", "status", "--porcelain", "--", *POLICY_PATHS], cwd=ROOT, capture_output=True, text=True)
     if head.returncode == 0 and clean.returncode == 0 and not clean.stdout.strip():

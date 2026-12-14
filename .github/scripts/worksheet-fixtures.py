@@ -29,6 +29,24 @@ TOPICS = {"wolf": "Wolf", "float": "Float or Sink", "restaurant": "At the Restau
 LEVELS = {"AB": 6, "C": 10, "DE": 12}
 ORANGE, BLUE = (0.95, 0.55, 0.1), (0.1, 0.3, 0.9)
 NAME_DATE = "Name: ____________    Date: ____________"
+PALE = (0.85, 0.92, 1.0)
+TURNED = ("vocabulary-page-saved-turned", "turned-vocabulary-picture-right", "turned-topic-moved", "turned-name-date-left")
+
+
+def same_name_pair():
+    """Two active activities that carry one name under two skills, taken from the registry as it is
+    now, so that retiring or renaming one of them does not break the test that needs such a pair."""
+    registry = json.loads((Path(__file__).resolve().parents[2] / "curriculum/activity-registry.json").read_text(encoding="utf-8"))
+    seen = {}
+    for x in registry.get("detail", []):
+        if x.get("status") != "retired":
+            first = seen.setdefault(x["name"].strip().casefold(), x)
+            if first is not x and first["skill"] != x["skill"]:
+                return [(first["id"], first["primaryFamily"]), (x["id"], x["primaryFamily"])]
+    return None
+
+
+SAME_NAME = same_name_pair()
 KOREAN = {"role": "meaning in Korean", "font": "Droid Sans Fallback Regular", "size": 12, "color": "#000000"}
 TOKENS = [{"role": r, "font": f, "size": s, "color": c} for r, f, s, c in (
     ("topic header", "NimbusSans-Regular", 10, "#000000"),
@@ -96,6 +114,8 @@ class Pack:
             decl["title"] = title
         if kind.startswith("menu"):             # a role-play prop: full colour is allowed, and it carries no page header
             decl["mode"] = "activity"
+        if purpose == "left out":               # the manifest does not say what the page is for
+            del decl["purpose"]
         self.segments[-1]["pages"].append(decl)
         self.n = sum(len(s["pages"]) for s in self.segments if s["file"] == file)      # page number as planned
         if kind == "blank":
@@ -109,15 +129,17 @@ class Pack:
         if label and self.is_("homework-label-on-classwork") and purpose == "classwork":
             label = "HOMEWORK"
         # The header every student page shares: the weekly topic, small, and Name / Date on one line at the upper right.
-        if not kind.startswith("menu") and not (first and self.is_("topic-missing")):
-            moved, bigger = first and self.is_("topic-moved"), first and self.is_("topic-size-varies")
+        on_turned = stored_upright and purpose == "vocabulary"
+        if not kind.startswith("menu") and purpose != "left out" and not (first and self.is_("topic-missing")):
+            moved, bigger = (first and self.is_("topic-moved")) or (on_turned and self.is_("turned-topic-moved")), first and self.is_("topic-size-varies")
             self.text(pg, (50, 48 if moved else 40), self.topic, 11 if bigger else 10)
         if purpose in ("vocabulary", "classwork", "homework") and not (first and self.is_("name-date-missing")):
             if first and self.is_("name-date-two-lines"):
                 self.text(pg, (300, 60), "Name: ____________", 12)
                 self.text(pg, (300, 78), "Date: ____________", 12)
             else:
-                self.text(pg, (135 if first and self.is_("name-date-left") else 300, 60), NAME_DATE, 12)
+                left = (first and self.is_("name-date-left")) or (on_turned and self.is_("turned-name-date-left"))
+                self.text(pg, (135 if left else 300, 60), NAME_DATE, 12)
         if label:
             hw = label == "HOMEWORK"
             red_label = (hw and not self.is_("homework-label-black") and not (first and self.black_label)) or (not hw and self.is_("classwork-label-red"))
@@ -138,13 +160,16 @@ class Pack:
 
     def text(self, pg, at, s, size=14, bold=False, color=BLACK, font=None):
         font = font or ("helv" if self.is_("font-not-embedded") and size == 14 else ("Fb" if bold else "Fr"))
-        if self.turned is pg:                   # the place as seen on the landscape page → the stored upright space
-            pg.insert_text((at[1], A4[1] - at[0]), s, fontname=font, fontsize=size, color=color, rotate=90)
+        if self.turned is pg:                   # the place as seen by the reader → the stored space of a page saved turned
+            pg.insert_text((at[1], pg.rect.height - at[0]), s, fontname=font, fontsize=size, color=color, rotate=90)
         else:
             pg.insert_text(at, s, fontname=font, fontsize=size, color=color)
 
     def image(self, pg, rect, word, level):
         path = self.folder / self.art / (word + ".png")
+        if self.turned is pg:                   # the same place, in the stored space of a page saved turned
+            pg.insert_image(fitz.Rect(rect.y0, pg.rect.height - rect.x1, rect.y1, pg.rect.height - rect.x0), filename=str(path), rotate=90)
+            return
         if self.is_("picture-stretched") and word == self.words[0]:
             rect = fitz.Rect(rect.x0, rect.y0, rect.x1 + rect.width * 0.5, rect.y1)
             pg.insert_image(rect, filename=str(path), keep_proportion=False)
@@ -158,7 +183,8 @@ class Pack:
     # ---- pages -----------------------------------------------------------------------
     def vocabulary(self, file, level, words, n, total):
         title = "Vocabulary" + (f" {n}/{total}" if total > 1 else "")
-        pg = self.page(file, purpose="vocabulary", level=level, title=title, label="CLASSWORK")
+        # Some programs save a page turned a quarter and mark it "show upright": the reader sees the same page.
+        pg = self.page(file, purpose="vocabulary", level=level, title=title, label="CLASSWORK", stored_upright=level == "C" and self.fault in TURNED)
         printed = [w for w in words if not (self.is_("word-missing-on-page") and level == "DE" and w == words[-1])]
         if level == "AB":
             for i, w in enumerate(words):
@@ -173,7 +199,7 @@ class Pack:
             side = 54 if level == "C" else 90
             for i, w in enumerate(words):
                 y = 130 + i * step
-                x = 440 if self.is_("vocabulary-picture-right") and level == "C" and i == 0 else 50
+                x = 440 if (self.is_("vocabulary-picture-right") or self.is_("turned-vocabulary-picture-right")) and level == "C" and i == 0 else 50
                 self.image(pg, fitz.Rect(x, y, x + side, y + side), w, level)
                 if w in printed:
                     self.text(pg, (160, y + 22), w, 14, bold=True)
@@ -189,6 +215,9 @@ class Pack:
         self.homework_started = self.homework_started or hw
         pg = self.page(file, purpose=purpose, level=level, title=title, label="HOMEWORK" if hw else "CLASSWORK", first=first)
         page = self.n
+        if not hw and kind == "VOC-03" and self.is_("newspaper-mode-page"):      # declared a newspaper page, with a pale block
+            self.segments[-1]["pages"][-1]["mode"] = "newspaper"
+            pg.draw_rect(fitz.Rect(50, 640, 300, 700), color=None, fill=PALE)
         if not hw and kind == "VOC-03":         # a sentence that names the other label is not a label
             self.text(pg, (50, 600), "Then finish the HOMEWORK pages at home.", 12)
         typ, fam, bank, items, open_ended = kind, None, None, [], False
@@ -229,7 +258,7 @@ class Pack:
                 self.text(pg, (50, 200 + i * 60), prompt, 14)
                 items.append({"prompt": prompt, "answer": w})
         else:                                   # speaking and writing pages have no single answer
-            fam = {"SPK-01": "A21", "WRT-02": "A17", "A12": "A12", "SPK-08": "A22", "WRT-03": "A19"}[kind]
+            fam = {"SPK-01": "A21", "WRT-02": "A17", "A12": "A12", **dict(SAME_NAME or [])}[kind]
             open_ended = True
             group = "" if self.is_("same-page-two-levels") else f"Set {level}. "
             self.text(pg, (50, 180), group + (note or "Talk or write about the picture words. Use your own ideas."), 12)
@@ -272,7 +301,8 @@ class Pack:
         return task
 
     def cards(self, file, level, title):
-        pg = self.page(file, kind="cutout", purpose="activity", level=level, title=title)
+        left_out = self.is_("page-purpose-left-out") and level == "AB"
+        pg = self.page(file, kind="cutout", purpose="left out" if left_out else "activity", level=level, title=title)
         for i in range(8):
             x, y = 50 + (i % 2) * 250, 140 + (i // 2) * 160
             pg.draw_rect(fitz.Rect(x, y, x + 230, y + 140), color=BLACK, width=1, dashes="[4 3] 0")
@@ -313,8 +343,8 @@ class Pack:
                     self.segments[-1]["pages"].append({"kind": "blank"})
             tasks.append(self.exercise(ws, level, words, "classwork", "Ask and Answer", "SPK-01"))
             if self.is_("same-name-pair"):          # one activity name filed under two skills
-                tasks.append(self.exercise(ws, level, words, "classwork", "Retell the Story", "SPK-08", "Tell the story again in your own words."))
-                tasks.append(self.exercise(ws, level, words, "classwork", "Write the Story Again", "WRT-03", "Write the story again in your own words."))
+                tasks.append(self.exercise(ws, level, words, "classwork", "Same Name One", SAME_NAME[0][0], "Do the activity in the first way."))
+                tasks.append(self.exercise(ws, level, words, "classwork", "Same Name Two", SAME_NAME[1][0], "Do the activity in the second way."))
             plan = [("Remember the Words", "WRT-01"), ("Missing Letters", "SPL-01"), ("Unscramble", "SPL-02"), ("My Sentences", "WRT-02")]
             if self.is_("three-homework-pages"):
                 plan = plan[:3]
