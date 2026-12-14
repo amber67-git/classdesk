@@ -1,5 +1,15 @@
 {
   "version": "1.0",
+  "idPolicy": "IDs are permanent. Add a new entry with the next free number in its collection; never renumber, reuse or delete an ID. Withdraw an entry with \"status\": \"retired\"; when a name is corrected, keep the old one in \"formerNames\". Entry counts are not rules: tests check the shape of the registry, not its size.",
+  "skills": {
+    "VOC": "Vocabulary",
+    "SPL": "Spelling",
+    "GRM": "Grammar",
+    "RDG": "Reading",
+    "SPK": "Speaking",
+    "WRT": "Writing",
+    "CT": "Critical Thinking"
+  },
   "detail": [
     {
       "id": "VOC-01",
@@ -980,10 +990,128 @@
       ]
     }
   ],
-  "sourceStatus": "Original 82 detailed entries, 37 audit families, 10 proposed ideas; earlier Weekly Learning Pack v2 not fully recovered",
+  "bookReport": [
+    {
+      "id": "BR-01",
+      "name": "About the Book",
+      "primaryFamily": null
+    },
+    {
+      "id": "BR-02",
+      "name": "Character Stars",
+      "primaryFamily": null
+    },
+    {
+      "id": "BR-03",
+      "name": "Character Chart",
+      "primaryFamily": null
+    },
+    {
+      "id": "BR-04",
+      "name": "Favorite Part",
+      "primaryFamily": null
+    },
+    {
+      "id": "BR-05",
+      "name": "Story Beginning",
+      "primaryFamily": null
+    },
+    {
+      "id": "BR-06",
+      "name": "Story Map",
+      "primaryFamily": null
+    },
+    {
+      "id": "BR-07",
+      "name": "Setting",
+      "primaryFamily": null
+    },
+    {
+      "id": "BR-08",
+      "name": "ABC Order",
+      "primaryFamily": null
+    },
+    {
+      "id": "BR-09",
+      "name": "New Words",
+      "primaryFamily": null
+    },
+    {
+      "id": "BR-10",
+      "name": "Fantastic Adjectives",
+      "primaryFamily": null
+    },
+    {
+      "id": "BR-11",
+      "name": "Super Sentence",
+      "primaryFamily": null
+    },
+    {
+      "id": "BR-12",
+      "name": "Book Award",
+      "primaryFamily": null
+    },
+    {
+      "id": "BR-13",
+      "name": "Ask the Author",
+      "primaryFamily": null
+    },
+    {
+      "id": "BR-14",
+      "name": "Design a New Cover",
+      "primaryFamily": null
+    },
+    {
+      "id": "BR-15",
+      "name": "Describe the Main Character",
+      "primaryFamily": null
+    },
+    {
+      "id": "BR-16",
+      "name": "Advice for a Character",
+      "primaryFamily": null
+    },
+    {
+      "id": "BR-17",
+      "name": "Friends with a Character",
+      "primaryFamily": null
+    },
+    {
+      "id": "BR-18",
+      "name": "Problem and Solution",
+      "primaryFamily": null
+    },
+    {
+      "id": "BR-19",
+      "name": "Cause and Effect",
+      "primaryFamily": null
+    },
+    {
+      "id": "BR-20",
+      "name": "A New Ending",
+      "primaryFamily": null
+    },
+    {
+      "id": "BR-21",
+      "name": "Story Pyramid",
+      "primaryFamily": null
+    },
+    {
+      "id": "BR-22",
+      "name": "Summary",
+      "primaryFamily": null
+    },
+    {
+      "id": "BR-23",
+      "name": "Personal Connection",
+      "primaryFamily": null
+    }
+  ],
+  "sourceStatus": "Original detailed entries, audit families and proposed ideas as recovered; Book Report activity names from the December modular design catalog; earlier Weekly Learning Pack v2 not fully recovered",
   "crosswalk": {
     "status": "proposed pedagogical crosswalk; not an original HM source classification",
     "semantics": "primaryFamily is the default suggested format; alternativeFamilies are conditional on the actual exercise implementation, not automatically assigned or counted. Explicitly select one applicable family per exercise and use extra tags only for genuine additional operations. Preserve stable detail IDs; families without detail entries remain valid HM formats.",
-    "version": "1.0"
+    "version": "1.0",
+    "bookReport": "Book Report entries have stable IDs but no family mapping yet (primaryFamily is null). They are a separate opt-in module and are not accepted as weekly-pack task types until the owner approves a mapping."
   }
 }

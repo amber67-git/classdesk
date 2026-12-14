@@ -194,6 +194,8 @@ For each exercise record its stable detail or idea ID as `type` and one actual a
 
 ## Integration and maintenance
 
+- Adding a type: append it to its collection in `curriculum/activity-registry.json` with the next free number (a new skill needs a new entry under `skills` and a matching section in this file), then add the same name to this file. Never renumber, reuse or delete an ID. Withdraw a type with `"status": "retired"`; correct a name by keeping the old one in `formerNames`. CI compares the registry with `main` and with this file, and checks its shape, not its size, so adding a type does not break a test.
+
 - Preserve each original detail entry even when it maps to the same broad family (e.g., Synonyms and Antonyms -> A35). Exact duplicates across skills share a learning operation but retain skill tags. Use one canonical activity ID per skill/detail pair, as generated in `curriculum/activity-registry.json`; use the applicable family codes to describe format, not to replace detail. Multiple family codes may apply. 
 - Classwork, homework, assessment, review, study and activity are purposes, not activity types. Select by level, English skill, cognitive challenge, developmental appropriateness, materials, output and purpose.
 - Review previous 2–4 available packs. Document choices, underused suitable alternatives, deliberate repetitions, and which speaking tasks create genuine information exchange or productive language. Do not repeat recognition-only items in four homework pages.

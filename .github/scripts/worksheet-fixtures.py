@@ -1,0 +1,356 @@
+"""Build synthetic worksheet packs for the regression test.
+
+Nothing here comes from a real pack. The three packs borrow only the unit names (Wolf, Float or
+Sink, At the Restaurant) and their level structure; the words are everyday words chosen for the
+test, the pictures are generated shapes, the sentences are placeholders, and the year 2000 dates
+are deliberately not real curriculum weeks. Every page says so in its footer.
+
+`build(folder, unit, fault)` writes the PDFs, the illustration files and manifest.json. A fault
+name makes one specific thing wrong, so the test can prove the checker notices it.
+"""
+import hashlib
+import json
+import math
+import random
+from pathlib import Path
+
+import fitz
+from PIL import Image, ImageDraw
+
+A4 = (595.28, 841.89)
+BLACK, RED = (0, 0, 0), (0xC2 / 255, 0x21 / 255, 0x26 / 255)
+FOOTER = "SYNTHETIC TEST PAGE - not a real worksheet"
+UNITS = {
+    "wolf": ("2000_JAN_01_Wolf", ["wolf", "pack", "howl", "fur", "den", "paw", "hunt", "forest", "moon", "tail", "cub", "snow"]),
+    "float": ("2000_JAN_02_Float_or_Sink", ["float", "sink", "water", "boat", "rock", "cork", "heavy", "light", "coin", "leaf", "sponge", "metal"]),
+    "restaurant": ("2000_JAN_03_At_the_Restaurant", ["menu", "order", "waiter", "table", "fork", "spoon", "plate", "drink", "soup", "bill", "chef", "napkin"]),
+}
+LEVELS = {"AB": 6, "C": 10, "DE": 12}
+TOKENS = [{"role": r, "font": f, "size": s, "color": c} for r, f, s, c in (
+    ("classwork label", "NimbusSans-Bold", 12, "#000000"), ("homework label", "NimbusSans-Bold", 12, "#C22126"),
+    ("title", "NimbusSans-Bold", 24, "#000000"), ("homework title", "NimbusSans-Bold", 24, "#C22126"),
+    ("body", "NimbusSans-Regular", 14, "#000000"), ("word", "NimbusSans-Bold", 14, "#000000"),
+    ("instruction", "NimbusSans-Regular", 12, "#000000"), ("footer", "NimbusSans-Regular", 10, "#000000"))]
+
+
+def picture(path, word, fault=None):
+    """A distinct coloured shape per word, with a white margin; large enough to print at 300 ppi."""
+    rnd = random.Random(word)
+    size = 300 if fault == "small" else 640
+    img = Image.new("RGB", (size, size), "white")
+    if fault != "blank":
+        draw = ImageDraw.Draw(img)
+        reach = size / 2 if fault == "cropped" else size * 0.38
+        corners = rnd.randint(3, 8)
+        pts = [(size / 2 + math.cos(2 * math.pi * i / corners) * reach * rnd.uniform(0.45, 1),
+                size / 2 + math.sin(2 * math.pi * i / corners) * reach * rnd.uniform(0.45, 1)) for i in range(corners)]
+        draw.polygon(pts, fill=tuple(rnd.randint(30, 200) for _ in range(3)), outline=(20, 20, 20))
+        x, y, r = (rnd.uniform(0.25, 0.75) * size for _ in range(2)), None, rnd.uniform(0.05, 0.11) * size
+        x, y = x
+        draw.ellipse((x - r, y - r, x + r, y + r), fill=tuple(rnd.randint(60, 230) for _ in range(3)))
+        if fault == "cropped":
+            draw.rectangle((0, size * 0.3, size * 0.1, size * 0.7), fill=(40, 40, 40))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(path)
+
+
+class Pack:
+    def __init__(self, folder, unit, fault):
+        self.folder, self.fault = Path(folder), fault
+        self.stem, self.words = UNITS[unit]
+        self.unit = unit
+        self.art = self.stem + "_Illustration_Pack"
+        self.docs, self.segments, self.levels = {}, [], {}
+
+    def is_(self, name):
+        return self.fault == name
+
+    # ---- drawing helpers -------------------------------------------------------------
+    def page(self, file, kind="normal", purpose="other", level=None, title=None, landscape=False, label=None, first=False):
+        doc = self.docs.setdefault(file, fitz.open())
+        w, h = (A4[1], A4[0]) if landscape else A4
+        if self.is_("letter-size") and purpose == "classwork":
+            w, h = 612, 792
+        pg = doc.new_page(width=w, height=h)
+        pg.insert_font(fontname="Fr", fontbuffer=fitz.Font("helv").buffer)
+        pg.insert_font(fontname="Fb", fontbuffer=fitz.Font("hebo").buffer)
+        decl = {"kind": kind, "purpose": purpose}
+        if level:
+            decl["level"] = level
+        if landscape:
+            decl["orientation"] = "landscape"
+        if title:
+            decl["title"] = title
+        self.segments[-1]["pages"].append(decl)
+        self.n = sum(len(s["pages"]) for s in self.segments if s["file"] == file)      # page number as planned
+        if kind == "blank":
+            if self.is_("blank-has-footer"):
+                self.text(pg, (50, h - 30), FOOTER, 10)
+            if self.is_("blank-has-hairline"):
+                pg.draw_line((50, 400), (545, 400), color=(0.6, 0.6, 0.6), width=0.4)
+            if self.is_("blank-has-white-text"):
+                self.text(pg, (50, 400), "BLANK PAGE", 10, color=(1, 1, 1))
+            return pg
+        if label and self.is_("homework-label-on-classwork") and purpose == "classwork":
+            label = "HOMEWORK"
+        if label:
+            hw = label == "HOMEWORK"
+            red_label = (hw and not self.is_("homework-label-black") and not (first and self.black_label)) or (not hw and self.is_("classwork-label-red"))
+            if not (first and self.is_("homework-label-missing")):
+                self.text(pg, (50, 60), label, 13 if first and self.is_("label-size-varies") else 12, bold=True, color=RED if red_label else BLACK)
+        if title:
+            shown = title + " (v2)" if first and self.is_("homework-title-changed") else title
+            self.text(pg, (50, 100), shown, 24, bold=True, color=RED if purpose == "homework" and not self.is_("homework-title-black") else BLACK)
+        self.text(pg, (50, h - 30), FOOTER, 10)
+        return pg
+
+    def text(self, pg, at, s, size=14, bold=False, color=BLACK):
+        font = "helv" if self.is_("font-not-embedded") and size == 14 else ("Fb" if bold else "Fr")
+        pg.insert_text(at, s, fontname=font, fontsize=size, color=color)
+
+    def image(self, pg, rect, word, level):
+        path = self.folder / self.art / (word + ".png")
+        if self.is_("picture-stretched") and word == self.words[0]:
+            rect = fitz.Rect(rect.x0, rect.y0, rect.x1 + rect.width * 0.5, rect.y1)
+            pg.insert_image(rect, filename=str(path), keep_proportion=False)
+        elif self.is_("picture-off-page") and word == self.words[0]:
+            pg.insert_image(fitz.Rect(-40, rect.y0, -40 + rect.width, rect.y1), filename=str(path))
+        elif not (self.is_("picture-missing-on-page") and word == self.words[1]):
+            pg.insert_image(rect, filename=str(path))
+        if self.is_("picture-covered") and word == self.words[0]:
+            pg.draw_rect(fitz.Rect(rect.x0, rect.y0, rect.x0 + rect.width * 0.6, rect.y1), color=None, fill=(1, 1, 1))
+
+    # ---- pages -----------------------------------------------------------------------
+    def vocabulary(self, file, level, words, n, total):
+        title = "Vocabulary" + (f" {n}/{total}" if total > 1 else "")
+        pg = self.page(file, purpose="vocabulary", level=level, title=title, label="CLASSWORK")
+        printed = [w for w in words if not (self.is_("word-missing-on-page") and level == "DE" and w == words[-1])]
+        if level == "AB":
+            for i, w in enumerate(words):
+                x, y = 60 + (i % 2) * 250, 140 + (i // 2) * 210
+                self.image(pg, fitz.Rect(x, y, x + 150, y + 150), w, level)
+                if w in printed:
+                    self.text(pg, (x + 20, y + (80 if self.is_("text-on-picture") and i == 0 else 178)), w, 14, bold=True)
+        else:
+            step = 62 if level == "C" else 100
+            side = 54 if level == "C" else 90
+            for i, w in enumerate(words):
+                y = 130 + i * step
+                self.image(pg, fitz.Rect(50, y, 50 + side, y + side), w, level)
+                if w in printed:
+                    self.text(pg, (160, y + 22), w, 14, bold=True)
+                self.text(pg, (160, y + 42), "placeholder 뜻" if self.is_("missing-glyph") and i == 0 else f"placeholder meaning line {i + 1}", 12)
+
+    def exercise(self, file, level, words, purpose, title, kind, note=None):
+        """One exercise page. Returns the task record with its answer data."""
+        hw = purpose == "homework"
+        first = hw and not self.homework_started
+        self.homework_started = self.homework_started or hw
+        pg = self.page(file, purpose=purpose, level=level, title=title, label="HOMEWORK" if hw else "CLASSWORK", first=first)
+        page = self.n
+        self.text(pg, (50, 135), "Name: ____________    Date: ____________", 12)
+        typ, fam, bank, items, open_ended = kind, None, None, [], False
+        some = words[-5:]                       # each level practises its own words
+        if kind in ("VOC-03", "WRT-01"):
+            fam = "A03" if kind == "VOC-03" else "A02"
+            bank = list(some)
+            printed_bank = bank + ["zebra"] if self.is_("word-bank-untaught") and hw else bank
+            if self.is_("word-bank-untaught") and hw:
+                bank = printed_bank
+            if self.is_("word-bank-duplicate") and hw:
+                bank = bank + bank[:1]
+            if self.is_("word-bank-not-printed") and hw:
+                bank = bank + words[:1]
+            pg.draw_rect(fitz.Rect(45, 160, 550, 195), color=BLACK, width=1)
+            line = "   ".join(printed_bank)
+            if self.is_("box-overflow") and hw:
+                line = "   ".join(printed_bank * 3)
+            self.text(pg, (55, 183), line, 14)
+            for i, w in enumerate(some):
+                prompt = f"{i + 1}. It has {len(w)} letters and begins with {w[0]}: ____________"
+                if kind == "WRT-01":
+                    prompt = f"{i + 1}. Write the word that ends with {w[-1]} ({len(w)} letters): ____________"
+                if self.is_("answer-in-prompt") and hw and i == 0:
+                    prompt = f"{i + 1}. Write the word {w} here: ____________"
+                self.text(pg, (50, 240 + i * 60), prompt, 14)
+                items.append({"prompt": prompt, "answer": w})
+        elif kind == "SPL-01":
+            fam = "A07"
+            for i, w in enumerate(some):
+                prompt = f"{i + 1}. Fill in the missing letters: " + " ".join("_" if c in "aeiou" else c for c in w)
+                self.text(pg, (50, 200 + i * 60), prompt, 14)
+                items.append({"prompt": prompt, "answer": w})
+        elif kind == "SPL-02":
+            fam = "A08"
+            for i, w in enumerate(some):
+                prompt = f"{i + 1}. Unscramble: " + " ".join(reversed(w)) + "  ____________"
+                self.text(pg, (50, 200 + i * 60), prompt, 14)
+                items.append({"prompt": prompt, "answer": w})
+        else:                                   # speaking and writing pages have no single answer
+            fam = {"SPK-01": "A21", "WRT-02": "A17", "A12": "A12"}[kind]
+            open_ended = True
+            group = "" if self.is_("same-page-two-levels") else f"Set {level}. "
+            self.text(pg, (50, 180), group + (note or "Talk or write about the picture words. Use your own ideas."), 12)
+            for i in range(6):
+                pg.draw_line((50, 260 + i * 70), (545, 260 + i * 70), color=BLACK, width=0.7)
+        if first:
+            if self.is_("text-off-page"):
+                self.text(pg, (430, 560), "this sentence is far too long for the page", 14)
+            if self.is_("text-overlap"):
+                self.text(pg, (50, 246), "1. A second line printed on top of the first one", 14)
+            if self.is_("font-shrunk"):
+                self.text(pg, (50, 640), "label squeezed into a smaller size", 8)
+            if self.is_("text-covered"):
+                pg.draw_rect(fitz.Rect(45, 225, 400, 250), color=None, fill=(1, 1, 1))
+            if self.is_("text-near-edge"):
+                self.text(pg, (6, 700), "note in the margin", 10)
+        task = {"page": page, "type": typ, "family": fam, "purpose": title}
+        if kind == "SPL-01":
+            task["answersAreCoreWords"] = True
+            if self.is_("answer-not-taught"):
+                items[0]["answer"] = "zebra"
+        if kind == "VOC-03":
+            task["oneToOne"] = True
+            if self.is_("answer-repeated"):
+                items[1]["answer"] = items[0]["answer"]
+        if open_ended:
+            task["openEnded"] = True
+        else:
+            task["items"] = items
+            if bank is not None:
+                task["wordBank"] = bank
+        return task
+
+    def cards(self, file, level, title):
+        pg = self.page(file, kind="cutout", purpose="activity", level=level, title=title)
+        for i in range(8):
+            x, y = 50 + (i % 2) * 250, 140 + (i // 2) * 160
+            pg.draw_rect(fitz.Rect(x, y, x + 230, y + 140), color=BLACK, width=1, dashes="[4 3] 0")
+            self.text(pg, (x + 20, y + 75), f"Card {i + 1}: placeholder prompt", 12)
+
+    # ---- the pack --------------------------------------------------------------------
+    def build(self):
+        ws = self.stem + "_Worksheet.pdf"
+        faults = {"blank": "picture-blank", "cropped": "picture-cropped", "small": "picture-low-resolution"}
+        for i, w in enumerate(self.words):
+            picture(self.folder / self.art / (w + ".png"), w, next((k for k, v in faults.items() if self.is_(v)), None) if i == 0 else None)
+        self.black_label = self.is_("exception-recorded") or self.is_("exception-without-reason")
+        for level, count in LEVELS.items():
+            words = self.words[:count]
+            if self.is_("five-words") and level == "AB":
+                words = words[:5]
+            self.segments.append({"file": ws, "label": {"AB": "A/B", "C": "C", "DE": "D/E"}[level], "pages": []})
+            groups = [words] if level != "DE" else [words[:6], words[6:]]
+            if self.is_("de-split-7-5") and level == "DE":
+                groups = [words[:7], words[7:]]
+            self.homework_started = False
+            cut = level == "AB" or (level == "C" and self.unit == "float")
+            # One vocabulary page and one exercise come first, so the cut-out sheet is the third
+            # page of its segment: an odd page. The fault adds a page in front of it.
+            pad = cut and self.is_("cutout-on-even")
+            for n, g in enumerate(groups, 1):
+                self.vocabulary(ws, level, g, n, len(groups))
+            tasks = [self.exercise(ws, level, words, "classwork", "Match the Meaning", "VOC-03")]
+            if pad:
+                tasks.append(self.exercise(ws, level, words, "classwork", "Draw and Say", "A12", "Draw one word. Say what it is."))
+            if cut:
+                self.cards(ws, level, "Speaking Cards")
+                if not self.is_("blank-back-missing"):
+                    self.page(ws, kind="blank")
+                else:                               # the export lost the blank page; the manifest still lists it
+                    self.segments[-1]["pages"].append({"kind": "blank"})
+            tasks.append(self.exercise(ws, level, words, "classwork", "Ask and Answer", "SPK-01"))
+            plan = [("Remember the Words", "WRT-01"), ("Missing Letters", "SPL-01"), ("Unscramble", "SPL-02"), ("My Sentences", "WRT-02")]
+            if self.is_("three-homework-pages"):
+                plan = plan[:3]
+            if self.is_("three-task-types"):
+                plan = [("Remember the Words", "VOC-03"), ("Remember Again", "VOC-03"), ("Talk at Home", "SPK-01"), ("Talk Again", "SPK-01")]
+            homework = []
+            for title, kind in plan:
+                if self.is_("homework-duplicate") and title == "Unscramble":
+                    title, kind = "Missing Letters", "SPL-01"
+                t = self.exercise(ws, level, words, "homework", title, kind)
+                tasks.append(t)
+                homework.append({"page": t["page"], "purpose": title if not self.is_("homework-duplicate") else title + str(t["page"])})
+            if self.is_("answer-outside-bank"):
+                next(t for t in tasks if "wordBank" in t)["items"][0]["answer"] = self.words[-1] if level != "DE" else "zebra"
+            if self.is_("prompt-not-printed"):
+                next(t for t in tasks if "items" in t)["items"][0]["prompt"] = "1. A question that was edited after the answer data was written"
+            if self.is_("task-without-answer-data"):
+                del next(t for t in tasks if "items" in t)["items"]
+            if self.is_("homework-page-without-task"):
+                tasks.pop()
+            if self.is_("task-page-missing"):
+                tasks[0]["file"] = self.stem + "_Teacher_Guide.pdf"
+            if self.is_("vocabulary-page-unmarked"):
+                self.segments[-1]["pages"][0]["purpose"] = "other"
+            marked = [p for p in self.segments[-1]["pages"] if p.get("purpose") == "homework"]
+            if self.is_("homework-page-not-marked"):
+                marked[0]["purpose"] = "classwork"
+            if self.is_("exception-recorded") or self.is_("exception-without-reason"):
+                marked[0]["allow"] = ["HW-02/homework-label-color"]
+            if self.is_("exception-recorded"):
+                marked[0]["allowReason"] = "synthetic: owner accepted a black label on this page"
+            assets = {w: f"{self.art}/{w}.png" for w in words}
+            if self.is_("picture-reused"):
+                assets[words[1]] = assets[words[0]]
+            self.levels[level] = {"coreWords": [{"word": w, "asset": assets[w]} for w in words],
+                                  "vocabularyPages": groups, "homework": homework, "tasks": tasks}
+        files = [ws]
+        if self.unit == "restaurant":
+            rp = self.stem + "_Roleplay.pdf"
+            files.append(rp)
+            self.segments.append({"file": rp, "label": "Role-play", "pages": []})
+            for kind, title in (("menu-front", "Menu - outside"), ("menu-back", "Menu - inside")):
+                pg = self.page(rp, kind=kind, purpose="activity", title=title, landscape=True)
+                for i in range(5):
+                    self.text(pg, (60, 170 + i * 50), f"Placeholder dish {i + 1} ........ {i + 2}.00", 14)
+                if kind == "menu-front" and self.is_("menu-split"):
+                    self.page(rp, kind="blank")
+            self.cards(rp, None, "Order and Bill")
+            self.page(rp, kind="blank")
+        return files
+
+    def write(self):
+        files = self.build()
+        first = self.folder / self.art / (self.words[0] + ".png")     # faults that happen to a file after the export
+        if self.is_("picture-file-missing"):
+            first.unlink()
+        if self.is_("picture-broken"):
+            first.write_bytes(first.read_bytes()[:400])
+        manifest = {"policyVersion": "1.0", "policyCommit": "a" * 40, "styleTokens": TOKENS, "levels": self.levels,
+                    "files": [], "printSegments": self.segments,
+                    "reviews": {}}
+        for name in files:
+            out_name = name.replace("_JAN_", "_jan_") if self.is_("bad-file-name") else name
+            for s in self.segments:
+                if s["file"] == name:
+                    s["file"] = out_name
+            path = self.folder / out_name
+            if self.is_("content-page-empty") and name == files[0]:
+                self.docs[name].delete_page(1)
+                self.docs[name].new_page(pno=1, width=A4[0], height=A4[1])
+            self.docs[name].save(path, garbage=3, deflate=True)
+            declared = sum(len(s["pages"]) for s in self.segments if s["file"] == out_name)
+            if self.is_("pdf-tail-cut") and name == files[0]:
+                path.write_bytes(path.read_bytes()[:-300])
+            if self.is_("not-a-pdf") and name == files[0]:
+                path.write_bytes(b"This file was saved from the wrong program.\n" * 40)
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            if self.is_("file-changed-after-manifest") and name == files[0]:
+                path.write_bytes(path.read_bytes() + b"\n% edited after the manifest was written\n%%EOF\n")
+            manifest["files"].append({"name": out_name, "sha256": digest, "pages": declared})
+        if self.is_("pdf-file-missing"):
+            (self.folder / files[0]).unlink()
+        if self.is_("undeclared-pdf"):
+            (self.folder / (self.stem + "_Teacher_Guide.pdf")).write_bytes((self.folder / files[0]).read_bytes())
+        return manifest
+
+
+def build(folder, unit, fault=None, reviews=None):
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    manifest = Pack(folder, unit, fault).write()
+    manifest["reviews"] = reviews or {}
+    (folder / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
+    return manifest

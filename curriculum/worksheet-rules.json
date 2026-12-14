@@ -44,5 +44,29 @@
     "RP-01",
     "REG-01"
   ],
-  "filenamePattern": "^\\d{4}_(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)_0[1-6]_[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*_(Worksheet|Roleplay|Teacher_Guide)\\.pdf$"
+  "filenamePattern": "^\\d{4}_(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)_0[1-6]_[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*_(Worksheet|Roleplay|Teacher_Guide)\\.pdf$",
+  "labels": {
+    "homework": "HOMEWORK",
+    "classwork": "CLASSWORK"
+  },
+  "artifact": {
+    "note": "Measuring tolerances for worksheet-artifact-qa.py. They say how exactly a file is measured, not what a worksheet should teach; the teaching rules are the values above and the narrative documents.",
+    "pageSizePt": [
+      595.28,
+      841.89
+    ],
+    "pageSizeTolerancePt": 1.5,
+    "colorTolerance": 6,
+    "fontSizeTolerancePt": 0.3,
+    "imageAspectTolerance": 0.02,
+    "reviewBelowPpi": 300,
+    "reviewEdgeMarginPt": 14,
+    "blankWhiteLevel": 250,
+    "textOverlapShare": 0.25,
+    "textOnImageShare": 0.2,
+    "boxOverflowShare": 0.15,
+    "hiddenImageShare": 0.05,
+    "assetEdgeShare": 0.01,
+    "assetMatchDistance": 6
+  }
 }
