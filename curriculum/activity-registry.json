@@ -1,0 +1,645 @@
+{
+  "version": "1.0",
+  "detail": [
+    {
+      "id": "VOC-01",
+      "skill": "VOC",
+      "name": "Picture Matching"
+    },
+    {
+      "id": "VOC-02",
+      "skill": "VOC",
+      "name": "Word Sorting"
+    },
+    {
+      "id": "VOC-03",
+      "skill": "VOC",
+      "name": "Definition Matching"
+    },
+    {
+      "id": "VOC-04",
+      "skill": "VOC",
+      "name": "Meaning Selection"
+    },
+    {
+      "id": "VOC-05",
+      "skill": "VOC",
+      "name": "Context Clues"
+    },
+    {
+      "id": "VOC-06",
+      "skill": "VOC",
+      "name": "Synonyms"
+    },
+    {
+      "id": "VOC-07",
+      "skill": "VOC",
+      "name": "Antonyms"
+    },
+    {
+      "id": "VOC-08",
+      "skill": "VOC",
+      "name": "Parts of Speech"
+    },
+    {
+      "id": "VOC-09",
+      "skill": "VOC",
+      "name": "Word Families"
+    },
+    {
+      "id": "VOC-10",
+      "skill": "VOC",
+      "name": "Multiple Meanings"
+    },
+    {
+      "id": "VOC-11",
+      "skill": "VOC",
+      "name": "Odd One Out"
+    },
+    {
+      "id": "VOC-12",
+      "skill": "VOC",
+      "name": "Categorization"
+    },
+    {
+      "id": "VOC-13",
+      "skill": "VOC",
+      "name": "Label the Diagram"
+    },
+    {
+      "id": "SPL-01",
+      "skill": "SPL",
+      "name": "Missing Letters"
+    },
+    {
+      "id": "SPL-02",
+      "skill": "SPL",
+      "name": "Unscramble"
+    },
+    {
+      "id": "SPL-03",
+      "skill": "SPL",
+      "name": "Correct Spelling"
+    },
+    {
+      "id": "SPL-04",
+      "skill": "SPL",
+      "name": "First Letter"
+    },
+    {
+      "id": "SPL-05",
+      "skill": "SPL",
+      "name": "Look & Write"
+    },
+    {
+      "id": "SPL-06",
+      "skill": "SPL",
+      "name": "Picture Dictation"
+    },
+    {
+      "id": "SPL-07",
+      "skill": "SPL",
+      "name": "Word Building"
+    },
+    {
+      "id": "SPL-08",
+      "skill": "SPL",
+      "name": "Spelling Test"
+    },
+    {
+      "id": "GRM-01",
+      "skill": "GRM",
+      "name": "Sentence or Fragment"
+    },
+    {
+      "id": "GRM-02",
+      "skill": "GRM",
+      "name": "Capitalization"
+    },
+    {
+      "id": "GRM-03",
+      "skill": "GRM",
+      "name": "Punctuation"
+    },
+    {
+      "id": "GRM-04",
+      "skill": "GRM",
+      "name": "Sentence Scramble"
+    },
+    {
+      "id": "GRM-05",
+      "skill": "GRM",
+      "name": "Subject and Verb"
+    },
+    {
+      "id": "GRM-06",
+      "skill": "GRM",
+      "name": "Nouns and Verbs"
+    },
+    {
+      "id": "GRM-07",
+      "skill": "GRM",
+      "name": "Adjectives"
+    },
+    {
+      "id": "GRM-08",
+      "skill": "GRM",
+      "name": "Prepositions"
+    },
+    {
+      "id": "GRM-09",
+      "skill": "GRM",
+      "name": "Question Formation"
+    },
+    {
+      "id": "GRM-10",
+      "skill": "GRM",
+      "name": "Comparative and Superlative"
+    },
+    {
+      "id": "GRM-11",
+      "skill": "GRM",
+      "name": "Past and Present Tense"
+    },
+    {
+      "id": "GRM-12",
+      "skill": "GRM",
+      "name": "Conjunctions"
+    },
+    {
+      "id": "RDG-01",
+      "skill": "RDG",
+      "name": "Multiple Choice"
+    },
+    {
+      "id": "RDG-02",
+      "skill": "RDG",
+      "name": "True or False"
+    },
+    {
+      "id": "RDG-03",
+      "skill": "RDG",
+      "name": "Story Sequencing"
+    },
+    {
+      "id": "RDG-04",
+      "skill": "RDG",
+      "name": "Main Idea"
+    },
+    {
+      "id": "RDG-05",
+      "skill": "RDG",
+      "name": "Supporting Details"
+    },
+    {
+      "id": "RDG-06",
+      "skill": "RDG",
+      "name": "Inference"
+    },
+    {
+      "id": "RDG-07",
+      "skill": "RDG",
+      "name": "Cause and Effect"
+    },
+    {
+      "id": "RDG-08",
+      "skill": "RDG",
+      "name": "Cause-and-Effect Chain"
+    },
+    {
+      "id": "RDG-09",
+      "skill": "RDG",
+      "name": "Problem and Solution"
+    },
+    {
+      "id": "RDG-10",
+      "skill": "RDG",
+      "name": "Best Summary"
+    },
+    {
+      "id": "RDG-11",
+      "skill": "RDG",
+      "name": "Compare and Contrast"
+    },
+    {
+      "id": "RDG-12",
+      "skill": "RDG",
+      "name": "Fact and Opinion"
+    },
+    {
+      "id": "RDG-13",
+      "skill": "RDG",
+      "name": "Text Evidence"
+    },
+    {
+      "id": "RDG-14",
+      "skill": "RDG",
+      "name": "Diagram Interpretation"
+    },
+    {
+      "id": "SPK-01",
+      "skill": "SPK",
+      "name": "Question and Answer"
+    },
+    {
+      "id": "SPK-02",
+      "skill": "SPK",
+      "name": "Role-play"
+    },
+    {
+      "id": "SPK-03",
+      "skill": "SPK",
+      "name": "Interview"
+    },
+    {
+      "id": "SPK-04",
+      "skill": "SPK",
+      "name": "Hot Seat"
+    },
+    {
+      "id": "SPK-05",
+      "skill": "SPK",
+      "name": "Picture Description"
+    },
+    {
+      "id": "SPK-06",
+      "skill": "SPK",
+      "name": "Prediction"
+    },
+    {
+      "id": "SPK-07",
+      "skill": "SPK",
+      "name": "Show & Tell"
+    },
+    {
+      "id": "SPK-08",
+      "skill": "SPK",
+      "name": "Story Retelling"
+    },
+    {
+      "id": "SPK-09",
+      "skill": "SPK",
+      "name": "Science Talk"
+    },
+    {
+      "id": "SPK-10",
+      "skill": "SPK",
+      "name": "Discussion"
+    },
+    {
+      "id": "SPK-11",
+      "skill": "SPK",
+      "name": "Presentation"
+    },
+    {
+      "id": "SPK-12",
+      "skill": "SPK",
+      "name": "Debate"
+    },
+    {
+      "id": "WRT-01",
+      "skill": "WRT",
+      "name": "Sentence Completion"
+    },
+    {
+      "id": "WRT-02",
+      "skill": "WRT",
+      "name": "Guided Writing"
+    },
+    {
+      "id": "WRT-03",
+      "skill": "WRT",
+      "name": "Story Retelling"
+    },
+    {
+      "id": "WRT-04",
+      "skill": "WRT",
+      "name": "Summary"
+    },
+    {
+      "id": "WRT-05",
+      "skill": "WRT",
+      "name": "Personal Response"
+    },
+    {
+      "id": "WRT-06",
+      "skill": "WRT",
+      "name": "Letter Writing"
+    },
+    {
+      "id": "WRT-07",
+      "skill": "WRT",
+      "name": "Advice Letter"
+    },
+    {
+      "id": "WRT-08",
+      "skill": "WRT",
+      "name": "Opinion Writing"
+    },
+    {
+      "id": "WRT-09",
+      "skill": "WRT",
+      "name": "Creative Writing"
+    },
+    {
+      "id": "WRT-10",
+      "skill": "WRT",
+      "name": "Science Report"
+    },
+    {
+      "id": "WRT-11",
+      "skill": "WRT",
+      "name": "Evidence-based Writing"
+    },
+    {
+      "id": "CT-01",
+      "skill": "CT",
+      "name": "Prediction"
+    },
+    {
+      "id": "CT-02",
+      "skill": "CT",
+      "name": "Comparison"
+    },
+    {
+      "id": "CT-03",
+      "skill": "CT",
+      "name": "Classification"
+    },
+    {
+      "id": "CT-04",
+      "skill": "CT",
+      "name": "Hypothesis"
+    },
+    {
+      "id": "CT-05",
+      "skill": "CT",
+      "name": "Observation"
+    },
+    {
+      "id": "CT-06",
+      "skill": "CT",
+      "name": "Logical Reasoning"
+    },
+    {
+      "id": "CT-07",
+      "skill": "CT",
+      "name": "Cause and Effect"
+    },
+    {
+      "id": "CT-08",
+      "skill": "CT",
+      "name": "Problem Solving"
+    },
+    {
+      "id": "CT-09",
+      "skill": "CT",
+      "name": "Decision Making"
+    },
+    {
+      "id": "CT-10",
+      "skill": "CT",
+      "name": "Evaluation"
+    },
+    {
+      "id": "CT-11",
+      "skill": "CT",
+      "name": "Redesign"
+    },
+    {
+      "id": "CT-12",
+      "skill": "CT",
+      "name": "Reflection"
+    }
+  ],
+  "family": [
+    {
+      "id": "A01",
+      "name": "Multiple Choice / Picture Quiz",
+      "ko": "객관식·선택"
+    },
+    {
+      "id": "A02",
+      "name": "Fill in the Blank / Cloze",
+      "ko": "빈칸 채우기"
+    },
+    {
+      "id": "A03",
+      "name": "Matching",
+      "ko": "짝 맞추기"
+    },
+    {
+      "id": "A04",
+      "name": "Riddles / Guessing",
+      "ko": "수수께끼·추론 퀴즈"
+    },
+    {
+      "id": "A05",
+      "name": "Label / Recall",
+      "ko": "단어·그림 라벨링"
+    },
+    {
+      "id": "A06",
+      "name": "Sort / Classify",
+      "ko": "분류·범주화"
+    },
+    {
+      "id": "A07",
+      "name": "Spelling / Letter Completion",
+      "ko": "철자·글자 채우기"
+    },
+    {
+      "id": "A08",
+      "name": "Sequencing / Unscramble",
+      "ko": "순서·배열"
+    },
+    {
+      "id": "A09",
+      "name": "Tracing / Copying",
+      "ko": "따라 쓰기·필사"
+    },
+    {
+      "id": "A10",
+      "name": "I Spy / Word Search",
+      "ko": "그림·낱말 탐색"
+    },
+    {
+      "id": "A11",
+      "name": "Cut / Paste / Manipulate",
+      "ko": "오려 붙이기·조작"
+    },
+    {
+      "id": "A12",
+      "name": "Draw / Color / Design",
+      "ko": "그림·색칠·디자인"
+    },
+    {
+      "id": "A13",
+      "name": "Reading Comprehension",
+      "ko": "읽기 이해"
+    },
+    {
+      "id": "A14",
+      "name": "True or False",
+      "ko": "참·거짓 판단"
+    },
+    {
+      "id": "A15",
+      "name": "Story / Fluency Reading",
+      "ko": "읽기 유창성·이야기"
+    },
+    {
+      "id": "A16",
+      "name": "Evidence / Cause & Effect",
+      "ko": "근거 찾기·인과"
+    },
+    {
+      "id": "A17",
+      "name": "Sentence Production",
+      "ko": "문장 만들기·전환"
+    },
+    {
+      "id": "A18",
+      "name": "Error Correction",
+      "ko": "오류 수정"
+    },
+    {
+      "id": "A19",
+      "name": "Creative Storytelling",
+      "ko": "이야기·창작"
+    },
+    {
+      "id": "A20",
+      "name": "Opinion / Persuasive Writing",
+      "ko": "의견·설득·글쓰기"
+    },
+    {
+      "id": "A21",
+      "name": "Q&A / Sentence Frames",
+      "ko": "말하기 문답·패턴"
+    },
+    {
+      "id": "A22",
+      "name": "Speaking Cards / Presentation",
+      "ko": "말하기 카드·발표"
+    },
+    {
+      "id": "A23",
+      "name": "Timed Retrieval",
+      "ko": "속도 게임"
+    },
+    {
+      "id": "A24",
+      "name": "Board Games",
+      "ko": "보드게임"
+    },
+    {
+      "id": "A25",
+      "name": "Would You Rather / Decision",
+      "ko": "선택·의사결정"
+    },
+    {
+      "id": "A26",
+      "name": "Role Play / Dialogue",
+      "ko": "역할극·대화"
+    },
+    {
+      "id": "A27",
+      "name": "Information Gap / Interview",
+      "ko": "정보차·인터뷰"
+    },
+    {
+      "id": "A28",
+      "name": "Describe / Picture Talk",
+      "ko": "묘사·그림 설명"
+    },
+    {
+      "id": "A29",
+      "name": "TPR / Action",
+      "ko": "몸으로 하는 영어"
+    },
+    {
+      "id": "A30",
+      "name": "Phonological Skills",
+      "ko": "음운·발음"
+    },
+    {
+      "id": "A31",
+      "name": "Reference / Word Bank",
+      "ko": "참고 자료·포스터"
+    },
+    {
+      "id": "A32",
+      "name": "Review / Self-assessment",
+      "ko": "자기 점검·평가"
+    },
+    {
+      "id": "A33",
+      "name": "Record / Organize",
+      "ko": "자료·표·기록"
+    },
+    {
+      "id": "A34",
+      "name": "Math Integration",
+      "ko": "수학 통합"
+    },
+    {
+      "id": "A35",
+      "name": "Context / Word Relationships",
+      "ko": "문맥·의미 관계"
+    },
+    {
+      "id": "A36",
+      "name": "Moral / Perspective",
+      "ko": "교훈·관점"
+    },
+    {
+      "id": "A37",
+      "name": "Translation",
+      "ko": "번역"
+    }
+  ],
+  "ideas": [
+    {
+      "id": "I01",
+      "name": "Sound Switch Lab"
+    },
+    {
+      "id": "I02",
+      "name": "Listen, Build & Check"
+    },
+    {
+      "id": "I03",
+      "name": "Read Like a Detective"
+    },
+    {
+      "id": "I04",
+      "name": "Two Sources, One Question"
+    },
+    {
+      "id": "I05",
+      "name": "Ask, Listen & Retell"
+    },
+    {
+      "id": "I06",
+      "name": "Design & Defend"
+    },
+    {
+      "id": "I07",
+      "name": "The Great Train Race – My Science Log"
+    },
+    {
+      "id": "I08",
+      "name": "Write It, Then Try It"
+    },
+    {
+      "id": "I09",
+      "name": "My Writing Makeover"
+    },
+    {
+      "id": "I10",
+      "name": "One Story, Many Perspectives"
+    }
+  ],
+  "sourceStatus": "Original 82 detailed entries, 37 audit families, 10 proposed ideas; earlier Weekly Learning Pack v2 not fully recovered"
+}
