@@ -4,412 +4,706 @@
     {
       "id": "VOC-01",
       "skill": "VOC",
-      "name": "Picture Matching"
+      "name": "Picture Matching",
+      "primaryFamily": "A03",
+      "alternativeFamilies": []
     },
     {
       "id": "VOC-02",
       "skill": "VOC",
-      "name": "Word Sorting"
+      "name": "Word Sorting",
+      "primaryFamily": "A06",
+      "alternativeFamilies": []
     },
     {
       "id": "VOC-03",
       "skill": "VOC",
-      "name": "Definition Matching"
+      "name": "Definition Matching",
+      "primaryFamily": "A03",
+      "alternativeFamilies": [
+        "A35"
+      ]
     },
     {
       "id": "VOC-04",
       "skill": "VOC",
-      "name": "Meaning Selection"
+      "name": "Meaning Selection",
+      "primaryFamily": "A01",
+      "alternativeFamilies": [
+        "A35"
+      ]
     },
     {
       "id": "VOC-05",
       "skill": "VOC",
-      "name": "Context Clues"
+      "name": "Context Clues",
+      "primaryFamily": "A35",
+      "alternativeFamilies": [
+        "A16"
+      ]
     },
     {
       "id": "VOC-06",
       "skill": "VOC",
-      "name": "Synonyms"
+      "name": "Synonyms",
+      "primaryFamily": "A35",
+      "alternativeFamilies": []
     },
     {
       "id": "VOC-07",
       "skill": "VOC",
-      "name": "Antonyms"
+      "name": "Antonyms",
+      "primaryFamily": "A35",
+      "alternativeFamilies": []
     },
     {
       "id": "VOC-08",
       "skill": "VOC",
-      "name": "Parts of Speech"
+      "name": "Parts of Speech",
+      "primaryFamily": "A06",
+      "alternativeFamilies": [
+        "A35"
+      ]
     },
     {
       "id": "VOC-09",
       "skill": "VOC",
-      "name": "Word Families"
+      "name": "Word Families",
+      "primaryFamily": "A35",
+      "alternativeFamilies": [
+        "A17"
+      ]
     },
     {
       "id": "VOC-10",
       "skill": "VOC",
-      "name": "Multiple Meanings"
+      "name": "Multiple Meanings",
+      "primaryFamily": "A35",
+      "alternativeFamilies": []
     },
     {
       "id": "VOC-11",
       "skill": "VOC",
-      "name": "Odd One Out"
+      "name": "Odd One Out",
+      "primaryFamily": "A06",
+      "alternativeFamilies": []
     },
     {
       "id": "VOC-12",
       "skill": "VOC",
-      "name": "Categorization"
+      "name": "Categorization",
+      "primaryFamily": "A06",
+      "alternativeFamilies": []
     },
     {
       "id": "VOC-13",
       "skill": "VOC",
-      "name": "Label the Diagram"
+      "name": "Label the Diagram",
+      "primaryFamily": "A05",
+      "alternativeFamilies": [
+        "A33"
+      ]
     },
     {
       "id": "SPL-01",
       "skill": "SPL",
-      "name": "Missing Letters"
+      "name": "Missing Letters",
+      "primaryFamily": "A07",
+      "alternativeFamilies": []
     },
     {
       "id": "SPL-02",
       "skill": "SPL",
-      "name": "Unscramble"
+      "name": "Unscramble",
+      "primaryFamily": "A08",
+      "alternativeFamilies": [
+        "A07"
+      ]
     },
     {
       "id": "SPL-03",
       "skill": "SPL",
-      "name": "Correct Spelling"
+      "name": "Correct Spelling",
+      "primaryFamily": "A07",
+      "alternativeFamilies": [
+        "A01"
+      ]
     },
     {
       "id": "SPL-04",
       "skill": "SPL",
-      "name": "First Letter"
+      "name": "First Letter",
+      "primaryFamily": "A07",
+      "alternativeFamilies": [
+        "A30"
+      ]
     },
     {
       "id": "SPL-05",
       "skill": "SPL",
-      "name": "Look & Write"
+      "name": "Look & Write",
+      "primaryFamily": "A05",
+      "alternativeFamilies": [
+        "A07"
+      ]
     },
     {
       "id": "SPL-06",
       "skill": "SPL",
-      "name": "Picture Dictation"
+      "name": "Picture Dictation",
+      "primaryFamily": "A07",
+      "alternativeFamilies": [
+        "A05"
+      ]
     },
     {
       "id": "SPL-07",
       "skill": "SPL",
-      "name": "Word Building"
+      "name": "Word Building",
+      "primaryFamily": "A07",
+      "alternativeFamilies": [
+        "A11",
+        "A30"
+      ]
     },
     {
       "id": "SPL-08",
       "skill": "SPL",
-      "name": "Spelling Test"
+      "name": "Spelling Test",
+      "primaryFamily": "A07",
+      "alternativeFamilies": [
+        "A32"
+      ]
     },
     {
       "id": "GRM-01",
       "skill": "GRM",
-      "name": "Sentence or Fragment"
+      "name": "Sentence or Fragment",
+      "primaryFamily": "A06",
+      "alternativeFamilies": [
+        "A14"
+      ]
     },
     {
       "id": "GRM-02",
       "skill": "GRM",
-      "name": "Capitalization"
+      "name": "Capitalization",
+      "primaryFamily": "A18",
+      "alternativeFamilies": [
+        "A17"
+      ]
     },
     {
       "id": "GRM-03",
       "skill": "GRM",
-      "name": "Punctuation"
+      "name": "Punctuation",
+      "primaryFamily": "A18",
+      "alternativeFamilies": [
+        "A17"
+      ]
     },
     {
       "id": "GRM-04",
       "skill": "GRM",
-      "name": "Sentence Scramble"
+      "name": "Sentence Scramble",
+      "primaryFamily": "A08",
+      "alternativeFamilies": [
+        "A17"
+      ]
     },
     {
       "id": "GRM-05",
       "skill": "GRM",
-      "name": "Subject and Verb"
+      "name": "Subject and Verb",
+      "primaryFamily": "A06",
+      "alternativeFamilies": [
+        "A17"
+      ]
     },
     {
       "id": "GRM-06",
       "skill": "GRM",
-      "name": "Nouns and Verbs"
+      "name": "Nouns and Verbs",
+      "primaryFamily": "A06",
+      "alternativeFamilies": [
+        "A17"
+      ]
     },
     {
       "id": "GRM-07",
       "skill": "GRM",
-      "name": "Adjectives"
+      "name": "Adjectives",
+      "primaryFamily": "A17",
+      "alternativeFamilies": [
+        "A06"
+      ]
     },
     {
       "id": "GRM-08",
       "skill": "GRM",
-      "name": "Prepositions"
+      "name": "Prepositions",
+      "primaryFamily": "A17",
+      "alternativeFamilies": [
+        "A02"
+      ]
     },
     {
       "id": "GRM-09",
       "skill": "GRM",
-      "name": "Question Formation"
+      "name": "Question Formation",
+      "primaryFamily": "A17",
+      "alternativeFamilies": [
+        "A21"
+      ]
     },
     {
       "id": "GRM-10",
       "skill": "GRM",
-      "name": "Comparative and Superlative"
+      "name": "Comparative and Superlative",
+      "primaryFamily": "A17",
+      "alternativeFamilies": [
+        "A02"
+      ]
     },
     {
       "id": "GRM-11",
       "skill": "GRM",
-      "name": "Past and Present Tense"
+      "name": "Past and Present Tense",
+      "primaryFamily": "A17",
+      "alternativeFamilies": [
+        "A02"
+      ]
     },
     {
       "id": "GRM-12",
       "skill": "GRM",
-      "name": "Conjunctions"
+      "name": "Conjunctions",
+      "primaryFamily": "A17",
+      "alternativeFamilies": [
+        "A02"
+      ]
     },
     {
       "id": "RDG-01",
       "skill": "RDG",
-      "name": "Multiple Choice"
+      "name": "Multiple Choice",
+      "primaryFamily": "A01",
+      "alternativeFamilies": [
+        "A13"
+      ]
     },
     {
       "id": "RDG-02",
       "skill": "RDG",
-      "name": "True or False"
+      "name": "True or False",
+      "primaryFamily": "A14",
+      "alternativeFamilies": [
+        "A13"
+      ]
     },
     {
       "id": "RDG-03",
       "skill": "RDG",
-      "name": "Story Sequencing"
+      "name": "Story Sequencing",
+      "primaryFamily": "A08",
+      "alternativeFamilies": [
+        "A13"
+      ]
     },
     {
       "id": "RDG-04",
       "skill": "RDG",
-      "name": "Main Idea"
+      "name": "Main Idea",
+      "primaryFamily": "A13",
+      "alternativeFamilies": []
     },
     {
       "id": "RDG-05",
       "skill": "RDG",
-      "name": "Supporting Details"
+      "name": "Supporting Details",
+      "primaryFamily": "A13",
+      "alternativeFamilies": []
     },
     {
       "id": "RDG-06",
       "skill": "RDG",
-      "name": "Inference"
+      "name": "Inference",
+      "primaryFamily": "A16",
+      "alternativeFamilies": [
+        "A13"
+      ]
     },
     {
       "id": "RDG-07",
       "skill": "RDG",
-      "name": "Cause and Effect"
+      "name": "Cause and Effect",
+      "primaryFamily": "A16",
+      "alternativeFamilies": [
+        "A13"
+      ]
     },
     {
       "id": "RDG-08",
       "skill": "RDG",
-      "name": "Cause-and-Effect Chain"
+      "name": "Cause-and-Effect Chain",
+      "primaryFamily": "A16",
+      "alternativeFamilies": [
+        "A08",
+        "A33"
+      ]
     },
     {
       "id": "RDG-09",
       "skill": "RDG",
-      "name": "Problem and Solution"
+      "name": "Problem and Solution",
+      "primaryFamily": "A13",
+      "alternativeFamilies": [
+        "A16",
+        "A25"
+      ]
     },
     {
       "id": "RDG-10",
       "skill": "RDG",
-      "name": "Best Summary"
+      "name": "Best Summary",
+      "primaryFamily": "A13",
+      "alternativeFamilies": [
+        "A01"
+      ]
     },
     {
       "id": "RDG-11",
       "skill": "RDG",
-      "name": "Compare and Contrast"
+      "name": "Compare and Contrast",
+      "primaryFamily": "A13",
+      "alternativeFamilies": [
+        "A33"
+      ]
     },
     {
       "id": "RDG-12",
       "skill": "RDG",
-      "name": "Fact and Opinion"
+      "name": "Fact and Opinion",
+      "primaryFamily": "A13",
+      "alternativeFamilies": [
+        "A06"
+      ]
     },
     {
       "id": "RDG-13",
       "skill": "RDG",
-      "name": "Text Evidence"
+      "name": "Text Evidence",
+      "primaryFamily": "A16",
+      "alternativeFamilies": [
+        "A13"
+      ]
     },
     {
       "id": "RDG-14",
       "skill": "RDG",
-      "name": "Diagram Interpretation"
+      "name": "Diagram Interpretation",
+      "primaryFamily": "A13",
+      "alternativeFamilies": [
+        "A33"
+      ]
     },
     {
       "id": "SPK-01",
       "skill": "SPK",
-      "name": "Question and Answer"
+      "name": "Question and Answer",
+      "primaryFamily": "A21",
+      "alternativeFamilies": []
     },
     {
       "id": "SPK-02",
       "skill": "SPK",
-      "name": "Role-play"
+      "name": "Role-play",
+      "primaryFamily": "A26",
+      "alternativeFamilies": []
     },
     {
       "id": "SPK-03",
       "skill": "SPK",
-      "name": "Interview"
+      "name": "Interview",
+      "primaryFamily": "A27",
+      "alternativeFamilies": [
+        "A21"
+      ]
     },
     {
       "id": "SPK-04",
       "skill": "SPK",
-      "name": "Hot Seat"
+      "name": "Hot Seat",
+      "primaryFamily": "A21",
+      "alternativeFamilies": [
+        "A27"
+      ]
     },
     {
       "id": "SPK-05",
       "skill": "SPK",
-      "name": "Picture Description"
+      "name": "Picture Description",
+      "primaryFamily": "A28",
+      "alternativeFamilies": []
     },
     {
       "id": "SPK-06",
       "skill": "SPK",
-      "name": "Prediction"
+      "name": "Prediction",
+      "primaryFamily": "A21",
+      "alternativeFamilies": [
+        "A16"
+      ]
     },
     {
       "id": "SPK-07",
       "skill": "SPK",
-      "name": "Show & Tell"
+      "name": "Show & Tell",
+      "primaryFamily": "A22",
+      "alternativeFamilies": [
+        "A28"
+      ]
     },
     {
       "id": "SPK-08",
       "skill": "SPK",
-      "name": "Story Retelling"
+      "name": "Story Retelling",
+      "primaryFamily": "A22",
+      "alternativeFamilies": [
+        "A19"
+      ]
     },
     {
       "id": "SPK-09",
       "skill": "SPK",
-      "name": "Science Talk"
+      "name": "Science Talk",
+      "primaryFamily": "A21",
+      "alternativeFamilies": [
+        "A16",
+        "A28"
+      ]
     },
     {
       "id": "SPK-10",
       "skill": "SPK",
-      "name": "Discussion"
+      "name": "Discussion",
+      "primaryFamily": "A21",
+      "alternativeFamilies": [
+        "A25"
+      ]
     },
     {
       "id": "SPK-11",
       "skill": "SPK",
-      "name": "Presentation"
+      "name": "Presentation",
+      "primaryFamily": "A22",
+      "alternativeFamilies": []
     },
     {
       "id": "SPK-12",
       "skill": "SPK",
-      "name": "Debate"
+      "name": "Debate",
+      "primaryFamily": "A20",
+      "alternativeFamilies": [
+        "A25"
+      ]
     },
     {
       "id": "WRT-01",
       "skill": "WRT",
-      "name": "Sentence Completion"
+      "name": "Sentence Completion",
+      "primaryFamily": "A02",
+      "alternativeFamilies": [
+        "A17"
+      ]
     },
     {
       "id": "WRT-02",
       "skill": "WRT",
-      "name": "Guided Writing"
+      "name": "Guided Writing",
+      "primaryFamily": "A17",
+      "alternativeFamilies": [
+        "A20"
+      ]
     },
     {
       "id": "WRT-03",
       "skill": "WRT",
-      "name": "Story Retelling"
+      "name": "Story Retelling",
+      "primaryFamily": "A19",
+      "alternativeFamilies": [
+        "A17"
+      ]
     },
     {
       "id": "WRT-04",
       "skill": "WRT",
-      "name": "Summary"
+      "name": "Summary",
+      "primaryFamily": "A17",
+      "alternativeFamilies": [
+        "A13"
+      ]
     },
     {
       "id": "WRT-05",
       "skill": "WRT",
-      "name": "Personal Response"
+      "name": "Personal Response",
+      "primaryFamily": "A20",
+      "alternativeFamilies": [
+        "A17"
+      ]
     },
     {
       "id": "WRT-06",
       "skill": "WRT",
-      "name": "Letter Writing"
+      "name": "Letter Writing",
+      "primaryFamily": "A17",
+      "alternativeFamilies": []
     },
     {
       "id": "WRT-07",
       "skill": "WRT",
-      "name": "Advice Letter"
+      "name": "Advice Letter",
+      "primaryFamily": "A17",
+      "alternativeFamilies": [
+        "A20",
+        "A36"
+      ]
     },
     {
       "id": "WRT-08",
       "skill": "WRT",
-      "name": "Opinion Writing"
+      "name": "Opinion Writing",
+      "primaryFamily": "A20",
+      "alternativeFamilies": []
     },
     {
       "id": "WRT-09",
       "skill": "WRT",
-      "name": "Creative Writing"
+      "name": "Creative Writing",
+      "primaryFamily": "A19",
+      "alternativeFamilies": []
     },
     {
       "id": "WRT-10",
       "skill": "WRT",
-      "name": "Science Report"
+      "name": "Science Report",
+      "primaryFamily": "A33",
+      "alternativeFamilies": [
+        "A16",
+        "A17"
+      ]
     },
     {
       "id": "WRT-11",
       "skill": "WRT",
-      "name": "Evidence-based Writing"
+      "name": "Evidence-based Writing",
+      "primaryFamily": "A20",
+      "alternativeFamilies": [
+        "A16"
+      ]
     },
     {
       "id": "CT-01",
       "skill": "CT",
-      "name": "Prediction"
+      "name": "Prediction",
+      "primaryFamily": "A16",
+      "alternativeFamilies": [
+        "A21"
+      ]
     },
     {
       "id": "CT-02",
       "skill": "CT",
-      "name": "Comparison"
+      "name": "Comparison",
+      "primaryFamily": "A33",
+      "alternativeFamilies": [
+        "A13"
+      ]
     },
     {
       "id": "CT-03",
       "skill": "CT",
-      "name": "Classification"
+      "name": "Classification",
+      "primaryFamily": "A06",
+      "alternativeFamilies": []
     },
     {
       "id": "CT-04",
       "skill": "CT",
-      "name": "Hypothesis"
+      "name": "Hypothesis",
+      "primaryFamily": "A16",
+      "alternativeFamilies": [
+        "A33"
+      ]
     },
     {
       "id": "CT-05",
       "skill": "CT",
-      "name": "Observation"
+      "name": "Observation",
+      "primaryFamily": "A33",
+      "alternativeFamilies": [
+        "A28"
+      ]
     },
     {
       "id": "CT-06",
       "skill": "CT",
-      "name": "Logical Reasoning"
+      "name": "Logical Reasoning",
+      "primaryFamily": "A16",
+      "alternativeFamilies": [
+        "A25"
+      ]
     },
     {
       "id": "CT-07",
       "skill": "CT",
-      "name": "Cause and Effect"
+      "name": "Cause and Effect",
+      "primaryFamily": "A16",
+      "alternativeFamilies": []
     },
     {
       "id": "CT-08",
       "skill": "CT",
-      "name": "Problem Solving"
+      "name": "Problem Solving",
+      "primaryFamily": "A25",
+      "alternativeFamilies": [
+        "A16"
+      ]
     },
     {
       "id": "CT-09",
       "skill": "CT",
-      "name": "Decision Making"
+      "name": "Decision Making",
+      "primaryFamily": "A25",
+      "alternativeFamilies": []
     },
     {
       "id": "CT-10",
       "skill": "CT",
-      "name": "Evaluation"
+      "name": "Evaluation",
+      "primaryFamily": "A25",
+      "alternativeFamilies": [
+        "A32"
+      ]
     },
     {
       "id": "CT-11",
       "skill": "CT",
-      "name": "Redesign"
+      "name": "Redesign",
+      "primaryFamily": "A12",
+      "alternativeFamilies": [
+        "A25"
+      ]
     },
     {
       "id": "CT-12",
       "skill": "CT",
-      "name": "Reflection"
+      "name": "Reflection",
+      "primaryFamily": "A32",
+      "alternativeFamilies": [
+        "A20"
+      ]
     }
   ],
   "family": [
@@ -602,44 +896,94 @@
   "ideas": [
     {
       "id": "I01",
-      "name": "Sound Switch Lab"
+      "name": "Sound Switch Lab",
+      "primaryFamily": "A30",
+      "alternativeFamilies": [
+        "A11"
+      ]
     },
     {
       "id": "I02",
-      "name": "Listen, Build & Check"
+      "name": "Listen, Build & Check",
+      "primaryFamily": "A27",
+      "alternativeFamilies": [
+        "A29"
+      ]
     },
     {
       "id": "I03",
-      "name": "Read Like a Detective"
+      "name": "Read Like a Detective",
+      "primaryFamily": "A16",
+      "alternativeFamilies": [
+        "A13"
+      ]
     },
     {
       "id": "I04",
-      "name": "Two Sources, One Question"
+      "name": "Two Sources, One Question",
+      "primaryFamily": "A13",
+      "alternativeFamilies": [
+        "A16",
+        "A33"
+      ]
     },
     {
       "id": "I05",
-      "name": "Ask, Listen & Retell"
+      "name": "Ask, Listen & Retell",
+      "primaryFamily": "A27",
+      "alternativeFamilies": [
+        "A21",
+        "A22"
+      ]
     },
     {
       "id": "I06",
-      "name": "Design & Defend"
+      "name": "Design & Defend",
+      "primaryFamily": "A25",
+      "alternativeFamilies": [
+        "A20",
+        "A12"
+      ]
     },
     {
       "id": "I07",
-      "name": "The Great Train Race – My Science Log"
+      "name": "The Great Train Race – My Science Log",
+      "primaryFamily": "A33",
+      "alternativeFamilies": [
+        "A16",
+        "A34"
+      ]
     },
     {
       "id": "I08",
-      "name": "Write It, Then Try It"
+      "name": "Write It, Then Try It",
+      "primaryFamily": "A17",
+      "alternativeFamilies": [
+        "A29"
+      ]
     },
     {
       "id": "I09",
-      "name": "My Writing Makeover"
+      "name": "My Writing Makeover",
+      "primaryFamily": "A18",
+      "alternativeFamilies": [
+        "A17"
+      ]
     },
     {
       "id": "I10",
-      "name": "One Story, Many Perspectives"
+      "name": "One Story, Many Perspectives",
+      "primaryFamily": "A36",
+      "alternativeFamilies": [
+        "A19",
+        "A20"
+      ]
     }
   ],
-  "sourceStatus": "Original 82 detailed entries, 37 audit families, 10 proposed ideas; earlier Weekly Learning Pack v2 not fully recovered"
+  "sourceStatus": "Original 82 detailed entries, 37 audit families, 10 proposed ideas; earlier Weekly Learning Pack v2 not fully recovered",
+  "crosswalk": {
+    "status": "proposed pedagogical crosswalk; not an original HM source classification",
+    "semantics": "primaryFamily is the default suggested format; alternativeFamilies are conditional on the actual exercise implementation, not automatically assigned or counted. Explicitly select one applicable family per exercise and use extra tags only for genuine additional operations. Preserve stable detail IDs; families without detail entries remain valid HM formats.",
+    "version": "1.0"
+  }
 }
