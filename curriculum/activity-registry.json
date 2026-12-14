@@ -990,128 +990,294 @@
       ]
     }
   ],
+  "expansion": [
+    {
+      "id": "WRT-12",
+      "skill": "WRT",
+      "name": "Draw, Label and Tell",
+      "levels": [
+        "AB"
+      ],
+      "primaryFamily": "A12",
+      "alternativeFamilies": [
+        "A05",
+        "A28"
+      ],
+      "paragraph": true,
+      "added": "2026-12-15"
+    },
+    {
+      "id": "WRT-13",
+      "skill": "WRT",
+      "name": "Guided Paragraph",
+      "levels": [
+        "C"
+      ],
+      "primaryFamily": "A17",
+      "alternativeFamilies": [
+        "A20"
+      ],
+      "paragraph": true,
+      "added": "2026-12-15"
+    },
+    {
+      "id": "WRT-14",
+      "skill": "WRT",
+      "name": "Paragraph Ordering",
+      "levels": [
+        "C"
+      ],
+      "primaryFamily": "A08",
+      "alternativeFamilies": [
+        "A13"
+      ],
+      "paragraph": true,
+      "added": "2026-12-15"
+    },
+    {
+      "id": "WRT-15",
+      "skill": "WRT",
+      "name": "Paragraph Frame",
+      "levels": [
+        "C"
+      ],
+      "primaryFamily": "A02",
+      "alternativeFamilies": [
+        "A17"
+      ],
+      "paragraph": true,
+      "added": "2026-12-15"
+    },
+    {
+      "id": "WRT-16",
+      "skill": "WRT",
+      "name": "Paragraph Planning",
+      "levels": [
+        "DE"
+      ],
+      "primaryFamily": "A33",
+      "alternativeFamilies": [
+        "A20"
+      ],
+      "paragraph": true,
+      "added": "2026-12-15"
+    },
+    {
+      "id": "WRT-17",
+      "skill": "WRT",
+      "name": "Paragraph Drafting",
+      "levels": [
+        "DE"
+      ],
+      "primaryFamily": "A17",
+      "alternativeFamilies": [
+        "A19",
+        "A20"
+      ],
+      "paragraph": true,
+      "added": "2026-12-15"
+    },
+    {
+      "id": "WRT-18",
+      "skill": "WRT",
+      "name": "Multi-paragraph Writing",
+      "levels": [
+        "DE"
+      ],
+      "primaryFamily": "A17",
+      "alternativeFamilies": [
+        "A19",
+        "A20"
+      ],
+      "paragraph": true,
+      "added": "2026-12-15"
+    }
+  ],
+  "expansionNote": "Owner-approved additions made after the recovered catalog (owner clarification on PR #92, 2026-12-15 KST): level-appropriate paragraph writing. The names are the maintainer's wording of the owner's list and the family mappings are proposed, like the rest of the crosswalk. Existing entries cover the other parts of that list and were not duplicated: RDG-04 Main Idea, WRT-01 Sentence Completion, WRT-02 Guided Writing, WRT-11 Evidence-based Writing, I09 My Writing Makeover (plan, draft, revise, edit).",
   "bookReport": [
     {
       "id": "BR-01",
       "name": "About the Book",
-      "primaryFamily": null
+      "primaryFamily": null,
+      "proposedFamily": "A33",
+      "proposedAlternatives": []
     },
     {
       "id": "BR-02",
       "name": "Character Stars",
-      "primaryFamily": null
+      "primaryFamily": null,
+      "proposedFamily": null,
+      "proposedAlternatives": []
     },
     {
       "id": "BR-03",
       "name": "Character Chart",
-      "primaryFamily": null
+      "primaryFamily": null,
+      "proposedFamily": "A33",
+      "proposedAlternatives": []
     },
     {
       "id": "BR-04",
       "name": "Favorite Part",
-      "primaryFamily": null
+      "primaryFamily": null,
+      "proposedFamily": "A20",
+      "proposedAlternatives": [
+        "A12"
+      ]
     },
     {
       "id": "BR-05",
       "name": "Story Beginning",
-      "primaryFamily": null
+      "primaryFamily": null,
+      "proposedFamily": null,
+      "proposedAlternatives": []
     },
     {
       "id": "BR-06",
       "name": "Story Map",
-      "primaryFamily": null
+      "primaryFamily": null,
+      "proposedFamily": "A33",
+      "proposedAlternatives": []
     },
     {
       "id": "BR-07",
       "name": "Setting",
-      "primaryFamily": null
+      "primaryFamily": null,
+      "proposedFamily": "A28",
+      "proposedAlternatives": []
     },
     {
       "id": "BR-08",
       "name": "ABC Order",
-      "primaryFamily": null
+      "primaryFamily": null,
+      "proposedFamily": "A08",
+      "proposedAlternatives": []
     },
     {
       "id": "BR-09",
       "name": "New Words",
-      "primaryFamily": null
+      "primaryFamily": null,
+      "proposedFamily": "A05",
+      "proposedAlternatives": []
     },
     {
       "id": "BR-10",
       "name": "Fantastic Adjectives",
-      "primaryFamily": null
+      "primaryFamily": null,
+      "proposedFamily": "A17",
+      "proposedAlternatives": [
+        "A28"
+      ]
     },
     {
       "id": "BR-11",
       "name": "Super Sentence",
-      "primaryFamily": null
+      "primaryFamily": null,
+      "proposedFamily": "A17",
+      "proposedAlternatives": []
     },
     {
       "id": "BR-12",
       "name": "Book Award",
-      "primaryFamily": null
+      "primaryFamily": null,
+      "proposedFamily": "A20",
+      "proposedAlternatives": []
     },
     {
       "id": "BR-13",
       "name": "Ask the Author",
-      "primaryFamily": null
+      "primaryFamily": null,
+      "proposedFamily": "A17",
+      "proposedAlternatives": [
+        "A21"
+      ]
     },
     {
       "id": "BR-14",
       "name": "Design a New Cover",
-      "primaryFamily": null
+      "primaryFamily": null,
+      "proposedFamily": "A12",
+      "proposedAlternatives": []
     },
     {
       "id": "BR-15",
       "name": "Describe the Main Character",
-      "primaryFamily": null
+      "primaryFamily": null,
+      "proposedFamily": "A28",
+      "proposedAlternatives": []
     },
     {
       "id": "BR-16",
       "name": "Advice for a Character",
-      "primaryFamily": null
+      "primaryFamily": null,
+      "proposedFamily": "A17",
+      "proposedAlternatives": [
+        "A36"
+      ]
     },
     {
       "id": "BR-17",
       "name": "Friends with a Character",
-      "primaryFamily": null
+      "primaryFamily": null,
+      "proposedFamily": "A20",
+      "proposedAlternatives": [
+        "A36"
+      ]
     },
     {
       "id": "BR-18",
       "name": "Problem and Solution",
-      "primaryFamily": null
+      "primaryFamily": null,
+      "proposedFamily": "A13",
+      "proposedAlternatives": [
+        "A16"
+      ]
     },
     {
       "id": "BR-19",
       "name": "Cause and Effect",
-      "primaryFamily": null
+      "primaryFamily": null,
+      "proposedFamily": "A16",
+      "proposedAlternatives": [
+        "A13"
+      ]
     },
     {
       "id": "BR-20",
       "name": "A New Ending",
-      "primaryFamily": null
+      "primaryFamily": null,
+      "proposedFamily": "A19",
+      "proposedAlternatives": []
     },
     {
       "id": "BR-21",
       "name": "Story Pyramid",
-      "primaryFamily": null
+      "primaryFamily": null,
+      "proposedFamily": "A33",
+      "proposedAlternatives": []
     },
     {
       "id": "BR-22",
       "name": "Summary",
-      "primaryFamily": null
+      "primaryFamily": null,
+      "proposedFamily": "A17",
+      "proposedAlternatives": [
+        "A13"
+      ]
     },
     {
       "id": "BR-23",
       "name": "Personal Connection",
-      "primaryFamily": null
+      "primaryFamily": null,
+      "proposedFamily": "A20",
+      "proposedAlternatives": []
     }
   ],
-  "sourceStatus": "Original detailed entries, audit families and proposed ideas as recovered; Book Report activity names from the December modular design catalog; earlier Weekly Learning Pack v2 not fully recovered",
+  "sourceStatus": "Original detailed entries, audit families and proposed ideas as recovered; Book Report activity names from the December modular design catalog; earlier Weekly Learning Pack v2 not fully recovered; expansion entries added on the owner's decision and kept apart from the recovered detail entries",
   "crosswalk": {
     "status": "proposed pedagogical crosswalk; not an original HM source classification",
     "semantics": "primaryFamily is the default suggested format; alternativeFamilies are conditional on the actual exercise implementation, not automatically assigned or counted. Explicitly select one applicable family per exercise and use extra tags only for genuine additional operations. Preserve stable detail IDs; families without detail entries remain valid HM formats.",
     "version": "1.0",
-    "bookReport": "Book Report entries have stable IDs but no family mapping yet (primaryFamily is null). They are a separate opt-in module and are not accepted as weekly-pack task types until the owner approves a mapping."
+    "bookReport": "Book Report entries have stable IDs but no approved family mapping (primaryFamily is null). proposedFamily and proposedAlternatives are the maintainer's suggestion for owner review, given only where the activity name settles the operation; they are not used by any check. Book Report is a separate opt-in module and is not accepted as a weekly-pack task type until the owner approves a mapping."
   }
 }

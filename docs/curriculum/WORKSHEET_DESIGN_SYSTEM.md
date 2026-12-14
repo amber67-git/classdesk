@@ -19,4 +19,21 @@ The design rules are written once, in [WORKSHEET_CORE_PRINCIPLES.md](WORKSHEET_C
 
 ## Style tokens
 
-Core Principles §6 asks for a documented style-token table per template. Each pack records its table in the manifest (`styleTokens`: role, font, size, colour) and `worksheet-artifact-qa.py` compares every piece of text in the real PDF with it. No universal token table has been approved yet: the sizes in §6 are starting values "subject to approved reference". When the owner approves a table taken from the Wolf reference, record it here and nowhere else.
+Core Principles §6 asks for explicit tokens per template. Each pack records its table in the manifest (`styleTokens`: one entry per role with font, size and colour) and `worksheet-artifact-qa.py` compares every piece of text in the real PDF with it.
+
+**Status of the values: PROPOSED, not measured.** The owner-approved Wolf reference PDF was not accessible to the review that wrote this section, so nothing below is a measurement. The sizes are the starting values Core Principles §6 already names; every other token is still open. They become the template only when the owner approves values measured from the reference.
+
+| Token | Proposed value | Source |
+|---|---|---|
+| Title | 24 pt | §6 starting value |
+| Body and question text | 14–15 pt | §6 starting value |
+| Instructions | 12–13 pt | §6 starting value |
+| Footer | 10 pt | §6 starting value |
+| A/B picture-card word | 24–26 pt | §6 starting value |
+| Font family and weights | to be measured | approved reference |
+| Line height, paragraph spacing | to be measured | approved reference |
+| Page margins | to be measured | approved reference |
+| Question, card and answer-line spacing | to be measured | approved reference |
+| Position of the weekly topic header and of the Name/Date line | to be measured | approved reference |
+
+To measure a reference privately, run `python .github/scripts/worksheet-artifact-qa.py --measure REFERENCE.pdf`. It prints every font, size and colour the file uses with a sample of the text, the smallest margins, the most common distances between lines, the picture sizes, and where the header lines of the first page sit. Run it where the reference is; do not commit the reference or the output. Record the approved table here and nowhere else.

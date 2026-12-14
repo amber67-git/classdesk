@@ -92,6 +92,18 @@ FAULTS = {
     "content-page-empty": "PDF-01/empty-page",
     "pdf-file-missing": "PDF-02/file-missing",
     "exception-without-reason": "MANIFEST: page exception without allowReason",
+    "topic-not-declared": "MANIFEST: weekly topic missing",
+    "topic-missing": "HDR-01/topic-missing",
+    "topic-size-varies": "HDR-01/topic-inconsistent",
+    "topic-moved": "HDR-01/topic-inconsistent",
+    "name-date-two-lines": "HDR-01/name-date-line",
+    "name-date-left": "HDR-01/name-date-line",
+    "vocabulary-word-above-picture": "VOC-01/study-layout",
+    "vocabulary-picture-right": "VOC-01/study-layout",
+    "vocabulary-picture-size-varies": "VOC-01/study-layout",
+    "color-on-standard-page": "MODE-01/color-on-standard-page",
+    "extra-asset-missing": "AST-01/asset-missing",
+    "extra-asset-not-placed": "AST-01/asset-not-placed",
 }
 ONLY = {"menu-split": {"restaurant"}, "homework-task-in-other-file": {"restaurant"}}
 # Warning signs: the pack must NOT fail, and the named line must be handed to a person.
@@ -100,9 +112,16 @@ FLAGS = {
     "same-page-two-levels": "LVL-01/same-page-in-two-levels",
     "text-near-edge": "TYPO-01/text-near-edge",
     "exception-recorded": "HW-02/homework-label-color",
+    "name-date-missing": "HDR-01/name-date-missing",
+    "undeclared-picture": "AST-01/undeclared-picture",
+    "five-families": "VAR-01/below-family-target",
+    "same-name-pair": "VAR-01/same-name-two-skills",
 }
+# Variants that are not faults: the pack must come out exactly like the clean pack.
+MUST_PASS = ["korean-meaning-lines"]
 # The Float or Sink pack has a cut-out sheet in its second level, on an even page of the whole file.
-CLEAN_FLAGS = {"wolf": set(), "float": {"CUT-01/global-parity"}, "restaurant": set()}
+# The restaurant menu is a role-play prop without the weekly topic: correct, and confirmed by a person.
+CLEAN_FLAGS = {"wolf": set(), "float": {"CUT-01/global-parity"}, "restaurant": {"HDR-01/topic-not-on-activity-page"}}
 
 
 def reported(rep):
@@ -115,6 +134,9 @@ def one(job):
     folder = Path(base) / unit / (fault or "clean")
     rep = artifact.run(fixtures.build(folder, unit, fault, REVIEWS), folder)
     fails, flags = reported(rep), {x["code"] for x in rep.review}
+    if fault in MUST_PASS:
+        return [f"{unit} · {fault}: {x['code']} {x['where']}: {x['message']}" for x in rep.fail] + (
+            [] if flags == CLEAN_FLAGS[unit] else [f"{unit} · {fault}: flagged {sorted(flags)}, expected {sorted(CLEAN_FLAGS[unit])}"])
     if fault is None:
         pages = sum(f["pages"] for f in json.loads((folder / "manifest.json").read_text())["files"])
         print(f"{unit}: clean pack, {pages} pages — {len(rep.fail)} failures, {len(rep.review)} flagged for review", flush=True)
@@ -131,14 +153,14 @@ def main():
     keep = Path(sys.argv[2]) if len(sys.argv) == 3 and sys.argv[1] == "--keep" else None
     with tempfile.TemporaryDirectory() as tmp:
         base = keep or Path(tmp)
-        jobs = [(str(base), unit, fault) for unit in fixtures.UNITS for fault in [None, *FAULTS, *FLAGS] if unit in ONLY.get(fault, fixtures.UNITS)]
+        jobs = [(str(base), unit, fault) for unit in fixtures.UNITS for fault in [None, *FAULTS, *FLAGS, *MUST_PASS] if unit in ONLY.get(fault, fixtures.UNITS)]
         try:                                    # the packs are independent, so build and check them side by side
             with multiprocessing.get_context("fork").Pool() as pool:
                 results = pool.map(one, jobs)
         except (ValueError, OSError):
             results = [one(j) for j in jobs]
         problems = [line for r in results for line in r]
-        missed = sum(1 for j, r in zip(jobs, results) if j[2] and r)
+        missed = sum(1 for j, r in zip(jobs, results) if j[2] and j[2] not in MUST_PASS and r)
         # The command line is what people run: its exit code and report file must agree with the library.
         cli = [sys.executable, str(HERE / "worksheet-artifact-qa.py")]
         good, bad = base / "wolf" / "clean", base / "wolf" / "homework-label-black"
@@ -162,9 +184,65 @@ def main():
             if out.returncode != 2 or (good / "manifest.json").read_bytes() != before:
                 problems.append("command line: --json pointed at a hard link of the manifest was not refused\n" + out.stdout[-600:] + out.stderr[-600:])
             (good / "second-name.json").unlink()
-        faulty = len(jobs) - len(fixtures.UNITS)
+
+        # Evidence: every check gets one line with what the files showed and what a person recorded.
+        wolf = json.loads((good / "manifest.json").read_text())
+        shown = {e["id"]: (e["automated"], e["person"]) for e in artifact.run(wolf, good).evidence}
+        if list(shown) != artifact.RULES["requiredReviewIds"] or shown["HDR-01"] != ("PASS", "PASS") or shown["HWS-01"] != ("NOT CHECKED", "PASS"):
+            problems.append(f"evidence: clean pack gave {shown}")
+        # A review nobody recorded keeps the pack NOT READY, and the files are measured all the same.
+        open_review = json.loads(json.dumps(wolf))
+        open_review["reviews"]["HWS-01"]["status"] = "NOT CHECKED"
+        rep = artifact.run(open_review, good)
+        shown = {e["id"]: (e["automated"], e["person"]) for e in rep.evidence}
+        if [x["message"] for x in rep.fail] != ["HWS-01: status"] or shown["HWS-01"] != ("NOT CHECKED", "NOT CHECKED") or shown["PDF-01"] != ("PASS", "PASS"):
+            problems.append(f"evidence: an unrecorded review gave {rep.fail} {shown}")
+
+        # Earlier packs: repeating a plan or changing a text role is handed to a person, never failed.
+        earlier = json.loads((base / "float" / "clean" / "manifest.json").read_text())
+        other = json.loads(json.dumps(earlier))
+        for d in other["levels"].values():
+            d["tasks"].pop()                                        # a different set of exercise types and families
+        next(t for t in other["styleTokens"] if t["role"] == "title")["size"] = 26
+        families_only = json.loads(json.dumps(earlier))
+        for d in families_only["levels"].values():
+            next(t for t in d["tasks"] if t["type"] == "WRT-02")["type"] = "GRM-07"       # another activity of the same family
+        for label, previous, expect, absent, phrase in (
+                ("same plan", [earlier], "VAR-01/repeats-previous-pack", "TPL-01/token-changed", "same exercise types"),
+                ("same families", [families_only], "VAR-01/repeats-previous-pack", "TPL-01/token-changed", "same Worksheet(HM) families"),
+                ("other plan, other title size", [other], "TPL-01/token-changed", "VAR-01/repeats-previous-pack", "26 pt")):
+            rep = artifact.run(wolf, good, previous=previous)
+            lines = {x["code"]: x["message"] for x in rep.review}
+            if rep.fail or expect not in lines or absent in lines or phrase not in lines[expect]:
+                problems.append(f"earlier packs · {label}: failures {reported(rep)}, flags {lines}")
+        out = subprocess.run(cli + [str(good / "manifest.json"), "--dir", str(good), "--previous", str(base / "float" / "clean" / "manifest.json")], capture_output=True, text=True)
+        if out.returncode != 0 or "REVIEW  VAR-01/repeats-previous-pack" not in out.stdout or "EVIDENCE  HWS-01  automated: NOT CHECKED  ·  person: PASS" not in out.stdout:
+            problems.append("command line: --previous did not flag a repeated plan\n" + out.stdout[-900:] + out.stderr[-600:])
+
+        kept = (base / "float" / "clean" / "manifest.json").read_bytes()       # the report must not replace an earlier manifest either
+        out = subprocess.run(cli + [str(good / "manifest.json"), "--dir", str(good), "--previous", str(base / "float" / "clean" / "manifest.json"),
+                                    "--json", str(base / "float" / "clean" / "manifest.json")], capture_output=True, text=True)
+        if out.returncode != 2 or (base / "float" / "clean" / "manifest.json").read_bytes() != kept:
+            problems.append("command line: --json pointed at an earlier manifest was not refused\n" + out.stdout[-600:] + out.stderr[-600:])
+
+        # --measure reads a template back out of a PDF: for a clean pack that is exactly the declared tokens.
+        out = subprocess.run(cli + ["--measure", str(good / wolf["files"][0]["name"])], capture_output=True, text=True)
+        try:
+            found = json.loads(out.stdout)
+            measured = {(t["font"], t["size"], t["color"]) for t in found["proposedStyleTokens"]}
+            declared = {(t["font"], float(t["size"]), t["color"]) for t in fixtures.TOKENS}
+            if out.returncode != 0 or measured != declared or found["pages"] != wolf["files"][0]["pages"] or any(t["role"] for t in found["proposedStyleTokens"]):
+                problems.append(f"--measure: read {sorted(measured)}, the pack declares {sorted(declared)}")
+        except (ValueError, KeyError) as e:
+            problems.append(f"--measure: no usable output ({type(e).__name__})\n" + out.stdout[-600:] + out.stderr[-600:])
+        broken = base / "wolf" / "not-a-pdf"
+        out = subprocess.run(cli + ["--measure", str(next(broken.glob("*.pdf")))], capture_output=True, text=True)
+        if out.returncode != 1 or "CANNOT MEASURE" not in out.stdout:
+            problems.append("--measure: a file that is not a PDF was not refused\n" + out.stdout[-600:] + out.stderr[-600:])
+        faulty = len(jobs) - len(fixtures.UNITS) * (1 + len(MUST_PASS))
         print(f"{faulty - missed} of {faulty} faulty packs gave the expected result "
               f"({len(FAULTS)} kinds of fault must fail with a named code, {len(FLAGS)} warning signs must be flagged without failing; {len(fixtures.UNITS)} units)")
+        print(f"{len(MUST_PASS)} variant(s) that must pass like the clean pack (Korean text in an embedded font), checked on every unit")
         if problems:
             print("\n".join(problems))
             return 1

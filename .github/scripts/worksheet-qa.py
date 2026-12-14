@@ -20,8 +20,11 @@ RULES = json.loads((ROOT / "curriculum/worksheet-rules.json").read_text(encoding
 REG = json.loads((ROOT / "curriculum/activity-registry.json").read_text(encoding="utf-8"))
 
 # One ID shape per collection. A new entry takes the next free number; an ID is never reused.
-COLLECTIONS = {"detail": r"[A-Z]{2,4}-\d{2,}", "family": r"A\d{2,}", "ideas": r"I\d{2,}", "bookReport": r"BR-\d{2,}"}
-MAPPED = ("detail", "ideas")            # collections whose entries must carry a family mapping
+# "expansion" holds what the owner added after the recovered catalog; it shares the skill-number
+# sequence of "detail" (WRT-11 is recovered, WRT-12 is an addition), so no ID can exist in both.
+COLLECTIONS = {"detail": r"[A-Z]{2,4}-\d{2,}", "family": r"A\d{2,}", "ideas": r"I\d{2,}", "expansion": r"[A-Z]{2,4}-\d{2,}", "bookReport": r"BR-\d{2,}"}
+MAPPED = ("detail", "ideas", "expansion")       # collections whose entries must carry a family mapping
+SKILLED = ("detail", "expansion")               # collections whose IDs start with a skill code
 PAGE_KINDS = {"normal", "cutout", "blank", "menu-front", "menu-back"}
 PAGE_PURPOSES = {"vocabulary", "classwork", "homework", "activity", "other"}
 
@@ -37,6 +40,7 @@ class Index:
         self.families = {x["id"] for x in active("family", reg)}
         self.crosswalk = {x["id"]: {x["primaryFamily"], *x["alternativeFamilies"]} for k in MAPPED for x in active(k, reg)}
         self.name = {x["id"]: x["name"].strip().casefold() for k in MAPPED for x in active(k, reg)}
+        self.paragraph = {x["id"] for k in MAPPED for x in active(k, reg) if x.get("paragraph") is True}
 
 
 LIVE = Index(REG)
@@ -97,7 +101,16 @@ def registry_errors(reg=None):
             former = x.get("formerNames", [])
             if not isinstance(former, list) or not all(isinstance(n, str) and n.strip() for n in former):
                 errors.append(i + ": formerNames must be a list of names")
-            if k == "detail":
+            if k == "expansion":
+                if not isinstance(x.get("levels"), list) or not x["levels"] or not set(x["levels"]) <= set(RULES["levels"]):
+                    errors.append(i + ": levels must name the levels the activity is meant for")
+                if any(d.get("skill") == x.get("skill") and str(d.get("name", "")).strip().casefold() == name.strip().casefold() for d in reg.get("detail", [])):
+                    errors.append(f"{i}: name {name!r} already exists among the recovered {x.get('skill')} activities")
+            if k == "bookReport" and (x.get("proposedFamily") is not None or x.get("proposedAlternatives")):
+                suggested = [x.get("proposedFamily"), *x.get("proposedAlternatives", [])]
+                if len(suggested) != len(set(suggested)) or not set(suggested) <= families:
+                    errors.append(i + ": proposed family mapping must use existing family IDs once each")
+            if k in SKILLED:
                 if x.get("skill") not in skills:
                     errors.append(f"{i}: skill {x.get('skill')!r} is not listed under skills")
                 if i.split("-")[0] != x.get("skill") or i.startswith("BR-"):
@@ -185,6 +198,11 @@ def docs_sync_errors():
             x = by_id[r[0]]
             if r[1] != x["name"] or r[2] != x["primaryFamily"] or not set(re.findall(r"A\d{2,}", r[3])) <= set(x["alternativeFamilies"]):
                 errors.append(f"MASTER_ACTIVITY_LIBRARY.md: the crosswalk row for {r[0]} differs from the registry")
+    added = re.search(r"^## Owner-approved additions\s*\n(.*?)(?=^## )", lib, re.M | re.S)
+    table = [[c.strip() for c in line.strip().strip("|").split("|")] for line in (added.group(1) if added else "").splitlines() if line.startswith("|")]
+    want = [[x["id"], x["name"], ", ".join(x["levels"]), x["primaryFamily"], ", ".join(x["alternativeFamilies"]) or "—"] for x in REG["expansion"]]
+    if [r for r in table if re.fullmatch(COLLECTIONS["expansion"], r[0])] != want:
+        errors.append("MASTER_ACTIVITY_LIBRARY.md: the owner-approved additions table differs from the registry")
     book = (docs / "BOOK_REPORT_ACTIVITY_LIBRARY.md").read_text(encoding="utf-8")
     if bullets(book, "Activity Examples") != [x["name"] for x in REG["bookReport"]]:
         errors.append("BOOK_REPORT_ACTIVITY_LIBRARY.md: the activity list differs from the registry")
@@ -203,6 +221,10 @@ def docs_sync_errors():
     m = re.search(r"at least (\w+) distinct task types across classwork/homework per level and (\w+) distinct substantive homework page purposes", core)
     if not m or [number.get(w, w) for w in m.groups()] != [RULES["minDistinctTaskTypes"], RULES["minHomeworkPurposes"]]:
         errors.append("WORKSHEET_CORE_PRINCIPLES.md: minimum task types or homework purposes differ from worksheet-rules.json")
+    m = re.search(r"at least (\w+) different Worksheet\(HM\) family codes per level", core)
+    t = re.search(r"target at least (\w+) distinct A-codes per level", core)
+    if not m or not t or [number.get(m.group(1)), number.get(t.group(1))] != [RULES["minDistinctFamilies"], RULES["targetDistinctFamilies"]]:
+        errors.append("WORKSHEET_CORE_PRINCIPLES.md: minimum or target number of families differs from worksheet-rules.json")
     for name, text in (("WORKSHEET_CORE_PRINCIPLES.md", core),
                        ("WORKSHEET_DESIGN_SYSTEM.md", (docs / "WORKSHEET_DESIGN_SYSTEM.md").read_text(encoding="utf-8"))):
         if {c.upper() for c in re.findall(r"reference (#[0-9A-Fa-f]{6})", text)} - {RULES["homeworkColor"].upper()}:
@@ -271,6 +293,17 @@ def validate(m):
         # Blank backs and cut-out sheets are never homework or exercise pages.
         pages = layout.get(file)
         return pages is not None and isinstance(n, int) and not isinstance(n, bool) and 0 < n <= len(pages) and pages[n - 1].get("kind") == "normal"
+    check(isinstance(m.get("topic"), str) and m["topic"].strip() != "", "weekly topic missing")
+    variety = m.get("variety") if isinstance(m.get("variety"), dict) else {}
+    earlier = variety.get("previousPacks")
+    check(isinstance(earlier, list) and all(isinstance(p, str) and p.strip() for p in earlier)
+          and (len(earlier) >= RULES["minPreviousPacksReviewed"] or (isinstance(variety.get("note"), str) and variety["note"].strip() != "")),
+          "variety review: name the earlier packs that were compared, or say why fewer exist")
+    tokens = m.get("styleTokens", [])
+    check(isinstance(tokens, list) and all(isinstance(t, dict) and isinstance(t.get("role"), str) and t["role"].strip() for t in tokens)
+          and len({t["role"].strip().casefold() for t in tokens if isinstance(t, dict) and isinstance(t.get("role"), str)}) == len(tokens),
+          "style tokens: one entry per role")
+    paragraph_assigned = False
     for level, rule in RULES["levels"].items():
         d = m.get("levels", {}).get(level, {})
         words = d.get("coreWords", [])
@@ -288,6 +321,9 @@ def validate(m):
         tasks = d.get("tasks", [])
         check(all(task_family_valid(t) and t.get("purpose", "").strip() and isinstance(t.get("page"), int) and t["page"] > 0 for t in tasks), level + ": task declarations")
         check(distinct_tasks(tasks) >= RULES["minDistinctTaskTypes"], level + ": task diversity")
+        # Several detailed activities of one family are one kind of exercise for this minimum.
+        check(len({t.get("family") for t in tasks if task_family_valid(t)}) >= RULES["minDistinctFamilies"], level + ": family diversity")
+        paragraph_assigned = paragraph_assigned or any(t.get("type") in LIVE.paragraph for t in tasks)
         listed = [p.get("page") for p in hw]
         check(len(listed) == len(set(listed)), level + ": homework page listed twice")
         check(all(content(main, n) for n in listed), level + ": homework page is not a content page of the worksheet file")
@@ -312,6 +348,7 @@ def validate(m):
         for i, kind in enumerate(kinds):
             check(kind in PAGE_KINDS, "unknown page kind")
             check(pages[i].get("purpose", "other") in PAGE_PURPOSES, "unknown page purpose")
+            check(pages[i].get("mode", "standard") in RULES["designModes"], "unknown design mode")
             # An exception to a measured check is a decision: it must say which check and why.
             allow = pages[i].get("allow", [])
             reason = pages[i].get("allowReason")
@@ -324,9 +361,24 @@ def validate(m):
             if kind == "menu-back":
                 check(i > 0 and kinds[i-1] == "menu-front", "orphan menu back")
     check(counts == filemap, "segment page totals")
+    extra = m.get("extraAssets", [])
+    check(isinstance(extra, list), "extraAssets must be a list")
+    seen = []
+    for a in extra if isinstance(extra, list) else []:
+        def placed(p):
+            pages = layout.get(p.get("file", main)) if isinstance(p, dict) else None
+            n = p.get("page") if isinstance(p, dict) else None
+            return pages is not None and isinstance(n, int) and not isinstance(n, bool) and 0 < n <= len(pages) and pages[n - 1].get("kind") != "blank"
+        check(isinstance(a, dict) and isinstance(a.get("id"), str) and a["id"].strip() != "" and isinstance(a.get("asset"), str) and a["asset"].strip() != ""
+              and a.get("purpose") in RULES["assetPurposes"] and isinstance(a.get("pages"), list) and bool(a["pages"]) and all(placed(p) for p in a["pages"]),
+              "extra asset declaration")
+        seen.append(a.get("id") if isinstance(a, dict) else None)
+    check(len(seen) == len(set(seen)), "extra asset ID repeated")
     for rid in RULES["requiredReviewIds"]:
         r = m.get("reviews", {}).get(rid, {})
         check(r.get("status") == "PASS" or (rid in RULES["conditionalReviewIds"] and r.get("status") == "NA"), rid + ": status")
+        if rid == "PARA-01" and paragraph_assigned:
+            check(r.get("status") == "PASS", "PARA-01: a paragraph-writing task is assigned, so its review cannot be NA")
         check(isinstance(r.get("evidence"), str) and bool(r["evidence"].strip()), rid + ": evidence missing")
     return errors
 
@@ -339,14 +391,16 @@ def self_test():
 
     # The registry checks must not depend on how many entries exist: grow a copy and re-check it.
     grown = copy.deepcopy(REG)
-    nxt = {k: max(int(re.search(r"\d+$", x["id"]).group()) for x in REG[k]) + 1 for k in COLLECTIONS}
+    nxt = {k: max(int(re.search(r"\d+$", x["id"]).group()) for x in REG[k]) + 1 for k in ("family", "ideas", "bookReport")}
     skill = REG["detail"][0]["skill"]
     family = REG["family"][0]["id"]
     grown["family"].append({"id": f"A{nxt['family']:02d}", "name": "Synthetic family", "ko": "가상"})
     grown["ideas"].append({"id": f"I{nxt['ideas']:02d}", "name": "Synthetic idea", "primaryFamily": family, "alternativeFamilies": []})
     grown["bookReport"].append({"id": f"BR-{nxt['bookReport']:02d}", "name": "Synthetic report", "primaryFamily": None})
-    grown["detail"].append({"id": f"{skill}-{1 + max(int(x['id'].split('-')[1]) for x in REG['detail'] if x['skill'] == skill):02d}",
-                            "skill": skill, "name": "Synthetic activity", "primaryFamily": family, "alternativeFamilies": []})
+    free = 1 + max(int(x["id"].split("-")[1]) for k in SKILLED for x in REG[k] if x["skill"] == skill)
+    grown["detail"].append({"id": f"{skill}-{free:02d}", "skill": skill, "name": "Synthetic activity", "primaryFamily": family, "alternativeFamilies": []})
+    grown["expansion"].append({"id": f"{skill}-{free + 1:02d}", "skill": skill, "name": "Synthetic addition", "levels": ["C"],
+                               "primaryFamily": family, "alternativeFamilies": [], "paragraph": True})
     assert not registry_errors(grown), registry_errors(grown)
     assert not stability_errors(REG, grown), "adding entries must not look like a change to existing IDs"
     for breakage in (lambda r: r["detail"].pop(0),                                   # an ID disappears
@@ -365,6 +419,10 @@ def self_test():
                      lambda r: r["detail"][0].update(alternativeFamilies=[r["detail"][0]["primaryFamily"]]),
                      lambda r: r["detail"][0].update(id="XX-01"),                    # prefix is not the skill
                      lambda r: r["bookReport"][0].update(id="VOC-99"),
+                     lambda r: r["bookReport"][0].update(proposedFamily="A999"),
+                     lambda r: r["expansion"][0].update(id=r["detail"][0]["id"]),           # an addition may not take a recovered ID
+                     lambda r: r["expansion"][0].update(name=next(d["name"] for d in r["detail"] if d["skill"] == r["expansion"][0]["skill"])),
+                     lambda r: r["expansion"][0].update(levels=["Z"]),
                      lambda r: r["family"][0].update(name=" ")):
         c = copy.deepcopy(grown)
         breakage(c)
@@ -396,7 +454,8 @@ def self_test():
 
     name = "2026_DEC_03_Test_Worksheet.pdf"
     pages = [{"kind":"cutout"},{"kind":"blank"}] + [{"kind":"normal"}]*4
-    m = {"policyVersion": RULES["version"], "policyCommit": "a"*40, "levels": {},
+    m = {"policyVersion": RULES["version"], "policyCommit": "a"*40, "levels": {}, "topic": "Test",
+         "variety": {"previousPacks": ["2026_NOV_04_One", "2026_DEC_01_Two"]},
          "files": [{"name":name,"sha256":"b"*64,"pages":len(pages)}],
          "printSegments":[{"file":name,"pages":pages}],
          "reviews":{x:{"status":"PASS","evidence":"synthetic fixture only"} for x in RULES["requiredReviewIds"]}}
@@ -450,7 +509,19 @@ def self_test():
             (lambda x:x["levels"]["C"]["homework"].append({"page":3,"purpose":"extra"}), "C: homework page listed twice"),
             (lambda x:x["levels"]["C"]["tasks"][0].update(file=name,page=2), "C: task page is not a content page of its file"),
             (lambda x:x["levels"]["C"]["tasks"][0].update(file="2026_DEC_03_Test_Roleplay.pdf"), "C: task page is not a content page of its file"),
-            (lambda x:x["levels"]["AB"]["homework"][0].update(page=2), "AB: homework page is not a content page of the worksheet file")):
+            (lambda x:x["levels"]["AB"]["homework"][0].update(page=2), "AB: homework page is not a content page of the worksheet file"),
+            (lambda x:x.pop("topic"), "weekly topic missing"),
+            (lambda x:x.update(topic="  "), "weekly topic missing"),
+            (lambda x:x.pop("variety"), "variety review: name the earlier packs that were compared, or say why fewer exist"),
+            (lambda x:x["variety"].update(previousPacks=["2026_DEC_01_Two"]), "variety review: name the earlier packs that were compared, or say why fewer exist"),
+            (lambda x:x["printSegments"][0]["pages"][2].update(mode="rainbow"), "unknown design mode"),
+            (lambda x:x.update(styleTokens=[{"role":"body","font":"F","size":14,"color":"#000000"},{"role":"Body","font":"F","size":12,"color":"#000000"}]), "style tokens: one entry per role"),
+            (lambda x:x.update(extraAssets=[{"id":"prop-1","asset":"art/prop.png","purpose":"roleplay-prop","pages":[{"page":2}]}]), "extra asset declaration"),   # a blank back
+            (lambda x:x.update(extraAssets=[{"id":"prop-1","asset":"art/prop.png","purpose":"decoration","pages":[{"page":3}]}]), "extra asset declaration"),
+            (lambda x:x.update(extraAssets=[{"id":"prop-1","asset":"art/prop.png","purpose":"roleplay-prop","pages":[{"page":3}]}]*2), "extra asset ID repeated"),
+            (lambda x:[t.update(type=fams[0],family=fams[0]) for t in x["levels"]["C"]["tasks"][1:]], "C: family diversity"),
+            (lambda x:x["levels"]["DE"]["tasks"].append({"page":3,"type":sorted(LIVE.paragraph)[0],"family":next(iter(sorted(CROSSWALK[sorted(LIVE.paragraph)[0]]))),"purpose":"p"}) or x["reviews"]["PARA-01"].update(status="NA"),
+             "PARA-01: a paragraph-writing task is assigned, so its review cannot be NA")):
         c = copy.deepcopy(m)
         change(c)
         assert message in validate(c), (message, validate(c))
@@ -458,6 +529,18 @@ def self_test():
     c = copy.deepcopy(m)
     c["printSegments"][0]["pages"][2] = {"kind":"normal","allow":["HW-02/homework-label-color"],"allowReason":"owner accepted"}
     assert not validate(c), validate(c)
+    c = copy.deepcopy(m)                        # all of these are accepted
+    c["variety"] = {"previousPacks": [], "note": "first pack of the course: nothing earlier to compare"}
+    c["reviews"]["PARA-01"]["status"] = "NA"
+    c["printSegments"][0]["pages"][2] = {"kind":"normal","mode":"activity"}
+    c["extraAssets"] = [{"id":"prop-1","asset":"art/prop.png","purpose":"roleplay-prop","pages":[{"page":3}]}]
+    assert not validate(c), validate(c)
+    # Six detailed activities of one family are one kind of exercise: they cannot fill the minimum alone.
+    one_family = [x["id"] for x in active("detail") if x["primaryFamily"] == max(FAMILIES, key=lambda f: sum(1 for y in active("detail") if y["primaryFamily"] == f))]
+    if len(one_family) >= RULES["minDistinctFamilies"]:
+        c = copy.deepcopy(m)
+        c["levels"]["C"]["tasks"] = [{"page":i+3,"type":t_,"family":next(x["primaryFamily"] for x in active("detail") if x["id"] == t_),"purpose":str(i)} for i, t_ in enumerate(one_family[:4])]
+        assert "C: family diversity" in validate(c) and "C: task diversity" not in validate(c), validate(c)
     for breakage in (lambda r: r["detail"][0].update(formerNames="Old name"),
                      lambda r: r["detail"][0].update(primaryFamily=r["family"][-1]["id"]) or r["family"][-1].update(status="retired")):
         c = copy.deepcopy(grown)
@@ -491,6 +574,7 @@ if __name__ == "__main__":
         elif sys.argv[1] == "--inventory":
             for k in COLLECTIONS:
                 print(f"{k}: {len(active(k))} active, {len(REG.get(k, [])) - len(active(k))} retired")
+            print("bookReport with a proposed family (owner review pending):", sum(1 for x in active("bookReport") if x.get("proposedFamily")))
         else:
             errors = validate(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")))
             if errors:

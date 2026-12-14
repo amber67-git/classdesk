@@ -16,7 +16,8 @@ Read AGENTS.md and the linked curriculum documents at the same approved main com
 
     python3 .github/scripts/worksheet-qa.py --self-test
     python3 .github/scripts/worksheet-qa.py manifest.json
-    python  .github/scripts/worksheet-artifact-qa.py manifest.json --dir PACK_FOLDER --json report.json --approved-ref origin/main
+    python  .github/scripts/worksheet-artifact-qa.py manifest.json --dir PACK_FOLDER --json report.json --approved-ref origin/main --previous EARLIER_1.json EARLIER_2.json
+    python  .github/scripts/worksheet-artifact-qa.py --measure REFERENCE.pdf
 
 1. `--self-test` checks the registry, the documents and synthetic manifests. Standard library only.
 2. `worksheet-qa.py manifest.json` checks what a manifest *declares*. It opens no PDF.
@@ -24,23 +25,29 @@ Read AGENTS.md and the linked curriculum documents at the same approved main com
 
 Run check 3 privately. Real packs, source scans, answer data, manifests of real packs and the report file must not be committed: the repository is public. CI runs check 3 only on packs that `worksheet-fixtures.py` builds from generated shapes and placeholder text.
 
-The result lines are FAIL, REVIEW and HUMAN; `docs/curriculum/WORKSHEET_QA_CHECKLIST.md` lists every code and what stays with a person. A run without FAIL is not release approval.
+`--previous` takes the manifests of the earlier packs (two to four) and flags a level that repeats the same exercise types or the same families, and a text role whose font, size or colour changed. `--measure` opens one PDF and prints what it finds: fonts, sizes and colours with a sample, the smallest margins, the usual distance between lines, picture sizes, and the header lines of the first page. Run it on the owner-approved reference to fill in the style tokens; its output quotes text from that file, so it stays private too.
+
+The result lines are FAIL, REVIEW, HUMAN and EVIDENCE; `docs/curriculum/WORKSHEET_QA_CHECKLIST.md` lists every code and what stays with a person. A run without FAIL is not release approval.
 
 ## Manifest
 
-`policyVersion`, `policyCommit` (40-character SHA of the approved main commit whose rules were followed), `levels`, `files`, `printSegments`, `reviews`, and for check 3 `styleTokens`.
+`policyVersion`, `policyCommit` (40-character SHA of the approved main commit whose rules were followed), `topic`, `variety`, `levels`, `files`, `printSegments`, `reviews`, optional `extraAssets`, and for check 3 `styleTokens`.
+
+- `topic`: the weekly topic exactly as the page header prints it.
+- `variety` {previousPacks: [names of the two to four earlier packs that were compared], note}: with fewer than two names, `note` says why (for example the first packs of a new student).
 
 - `levels` (AB / C / DE): `coreWords` [{word, asset}], `vocabularyPages` [list of word arrays], `tasks` [{type, family, purpose, page}], `homework` [{page, purpose}], optional `extensionWords`.
 - `files` [{name, sha256, pages}]. Exactly one name ends in `_Worksheet.pdf`.
 - `printSegments` [{file, label, pages: [{kind}]}]. The segments of a file follow one another, so they give every physical page of the file in order. Each segment is printed on its own. Page kinds: normal, cutout, blank, menu-front, menu-back.
-- `reviews` {checkId: {status, evidence}}. Reviews require evidence; conditional NEWS-01 / RP-01 / REG-01 may be NA with justification; the others require PASS.
+- `reviews` {checkId: {status, evidence}}. Status is PASS, FAIL, NOT CHECKED or NA. Reviews require evidence; conditional NEWS-01 / RP-01 / REG-01 / PARA-01 may be NA with justification (PARA-01 not when a paragraph-writing task is assigned); the others require PASS. A review that is not PASS keeps the pack NOT READY, and the files are still measured so the report is complete.
 - Page numbers are 1-based positions in the worksheet file (a task may name another file with `file`). A homework or task page must be a `normal` page of its file: blank backs and cut-out sheets never count. A homework page is listed once, and needs a task recorded for that page of the worksheet file.
 
 Check 3 needs the manifest to say what each page is, so it can look for it in the file:
 
-- on each page of `printSegments`: `level` (AB / C / DE), `purpose` (vocabulary, classwork, homework, activity, other), `title` (required on homework pages: the checker looks for this text in red), `orientation: "landscape"` where it applies. The vocabulary pages of a level, in order, are its `vocabularyPages`.
+- on each page of `printSegments`: `level` (AB / C / DE), `purpose` (vocabulary, classwork, homework, activity, other), `title` (required on homework pages: the checker looks for this text in red), `orientation: "landscape"` where it applies, and `mode` (standard, activity, newspaper; standard when left out). The vocabulary pages of a level, in order, are its `vocabularyPages`.
 - `coreWords[].asset`: path of the illustration file, relative to the pack folder.
-- `styleTokens` [{role, font, size, color}]: every font, size and colour the pack uses, as Core Principles §6 requires per template.
+- `styleTokens` [{role, font, size, color}]: every font, size and colour the pack uses, one entry per role, as Core Principles §6 requires per template.
+- `extraAssets` [{id, asset, purpose, pages: [{file, page}]}]: every planned picture that is not a core-word illustration. `purpose` is one of the values in `worksheet-rules.json` (`assetPurposes`); `file` may be left out for the worksheet file.
 - on each task: `items` [{prompt, answer}] and, where the page has one, `wordBank`; `oneToOne: true` when each answer is used once; `answersAreCoreWords: true` when a task without a word bank must be answered with taught words; `openEnded: true` for speaking and free writing, which have no single answer.
 - a page may carry `allow: ["CODE"]` with `allowReason` to record an owner-approved exception to one measured check on that page. The line is then reported as REVIEW with the reason.
 
@@ -48,7 +55,9 @@ Check 3 needs the manifest to say what each page is, so it can look for it in th
 
 IDs are permanent: add with the next free number, never renumber, reuse or delete. Withdraw with `"status": "retired"`; keep a corrected name's old form in `formerNames`. Tests check the shape of the registry (ID format, uniqueness across collections, valid family references), compare it with `main` (`--check-stability`), and compare it with the documents. No test fixes the number of entries, so a new type is one appended entry plus the matching line in the document.
 
-Crosswalk: each detail/idea has a primaryFamily and optional alternativeFamilies. Set task.family to one of these based on the actual activity; for a family-only task, family equals type. Counting is by learning operation: a family-only label adds nothing when a selected detail already represents that family, and two detail IDs with the same name under the same family (the same operation filed under two skills) count once. Human review still checks whether distinct IDs actually represent distinct learning operations. The original HM classifications are preserved; the proposed mappings require educational review. Book Report IDs (`BR-…`) have no family mapping yet and are not accepted as weekly-pack task types.
+The registry keeps four kinds of activity apart: `detail` (the recovered catalog), `ideas` (proposals), `expansion` (activities the owner approved after the recovery, with the levels they are meant for and the date added) and `bookReport`. A new owner-approved activity goes into `expansion` with the next free number of its skill prefix; `detail` only changes when more of the original catalog is recovered.
+
+Crosswalk: each detail, idea or expansion entry has a primaryFamily and optional alternativeFamilies. Set task.family to one of these based on the actual activity; for a family-only task, family equals type. Counting is by learning operation: a family-only label adds nothing when a selected detail already represents that family, and two detail IDs with the same name under the same family (the same operation filed under two skills) count once. Human review still checks whether distinct IDs actually represent distinct learning operations. The original HM classifications are preserved; the proposed mappings require educational review. A level needs at least four distinct exercises and at least four distinct declared families; six families is a target that is flagged, not failed. Book Report IDs (`BR-…`) carry a `proposedFamily` for the owner to review; until it is accepted they have no `primaryFamily` and are not accepted as weekly-pack task types.
 
 ## Differences from the ClassDesk app that the owner has not decided
 
@@ -64,4 +73,4 @@ The app's weekly print pack (`ClassDesk weekly pack 1`) and this manifest are se
 
 ## CI
 
-`.github/workflows/worksheet-qa.yml` runs the self-test, compares activity IDs with `main`, and runs the synthetic regression packs: three clean packs that must pass, and the same packs with one deliberate fault at a time, each of which must be reported under its expected code. Existing app CI (`validate.yml`) is separate and unchanged. Still to do with owner approval: run check 3 on the real packs in a private workspace, and decide whether these checks become required status checks.
+`.github/workflows/worksheet-qa.yml` runs the self-test, compares activity IDs with `main`, and runs the synthetic regression packs: three clean packs that must pass, the same packs with Korean text in an embedded font that must pass too, and the same packs with one deliberate fault at a time, each of which must be reported under its expected code. Existing app CI (`validate.yml`) is separate and unchanged. Still to do with owner approval: run check 3 on the real packs in a private workspace, and decide whether these checks become required status checks.

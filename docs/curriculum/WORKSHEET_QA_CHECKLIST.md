@@ -13,13 +13,19 @@ Before calling any PDF “final”, complete ALL applicable checks. `FAIL` or `N
 | VOC-02 | Every core word has a valid illustration; reuse by sense | Manifest + asset existence + rendered visual review |
 | VOC-03 | Every exercise word bank and internal answer map match taught words/senses | Automated set/count checks + manual grammar/meaning check |
 | LVL-01 | Difficulty visibly increases A/B → C → D/E | Curriculum review |
+| PARA-01 | When paragraph writing is assigned: organization fits the level (Core §7.3) | Writing review of the page and a sample answer; NA only when no paragraph task is assigned |
 | HW-01 | ≥4 substantive homework pages per level; varied purposes | Automated page manifest count + human review |
 | HW-02 | Red homework labels/titles, black classwork | PDF text-span/color checks |
 | TYPO-01 | Semantic text sizes and fonts consistent; no overlap or overflow | Style token checks + extracted text bounds + rendered inspection |
+| HWS-01 | Writing room fits answer length and realistic child handwriting at print size | Full-size visual review; record the print scale assumed |
+| TPL-01 | Every text role keeps the template's size, spacing and position, week to week; nothing shrunk to fit | Style tokens measured from the approved reference + comparison with earlier packs + visual review |
+| HDR-01 | Weekly topic header on every learning page, same style and place; Name and Date on one line at the upper right | PDF text position checks + visual review |
 | IMG-01 | All final illustrations complete, no neighboring fragments, no stretched aspect ratios | Asset geometry checks + full-size visual review of every placement |
+| AST-01 | Illustration plan made before layout and complete; extra assets declared with stable IDs and placed where planned | Manifest asset plan + file and placement checks + coverage review |
+| MODE-01 | Standard learning pages black-and-white apart from pictures and homework red; full colour only on activity material | PDF colour checks per declared page mode + visual review |
 | CUT-01 | Cut-out recto and blank verso; functional duplex menu intact | Automated page sequence, blank detection + print layout review |
 | ACT-01 | No duplicated common activities; speaking cards justified | Content review |
-| VAR-01 | Worksheet(HM) registry consulted; exercise codes mapped to all applicable areas and varied classwork/homework; speaking has genuine output | Plan/manifest, source example IDs, per-level diversity and repeat review |
+| VAR-01 | Variety at both levels: Worksheet(HM) families and detailed activity IDs; earlier packs compared; speaking has genuine output | Manifest counts per level, comparison with the earlier packs' manifests, repeat review |
 | NEWS-01 | Opposing speakers grouped correctly; source and writing spaces present | Content + layout review |
 | RP-01 | Integrated Order & Bill terminology and arithmetic consistent; sticker fit | Text/geometry checks + role-play walkthrough |
 | PDF-01 | Files open, correct A4 sizes/orientations, render every page, no missing glyphs, clipped text or broken pages | Automated PDF parser/renderer + visual review |
@@ -39,7 +45,17 @@ Cut-out pages / blank backs / duplex menu pairs:
 Exercise types by level (CLASSWORK / HOMEWORK A-codes and names):
 Worksheet(HM) registry consulted / source example IDs:
 Distinct task count, homework page purposes, speaking output and repeat justifications:
+Earlier packs compared (names) and what repeats on purpose:
 Automated checks: PASS / FAIL (attach log)
+Evidence per check — automated: PASS / FAIL / FLAGGED / NOT CHECKED · person: PASS / FAIL / NOT CHECKED / NA
+  Template consistency (TPL-01, HDR-01):
+  Handwriting space (HWS-01), print scale assumed:
+  Paragraph structure (PARA-01), when assigned:
+  Variety, family level and detailed level (VAR-01):
+  Asset coverage (AST-01):
+  No crop or distortion (IMG-01):
+  Design mode (MODE-01):
+Style tokens: measured from (reference file) / proposed, not measured
 Rendered pages reviewed: n / total
 Illustration placements reviewed: n / total
 Content review: PASS / FAIL / NOT CHECKED
@@ -59,17 +75,23 @@ Release status: READY / NOT READY
 | ID | FAIL (measured) | REVIEW (flagged for a person) | HUMAN (always a person) |
 |---|---|---|---|
 | SRC-01 | `SRC-01/policy-commit` | — | Every book word and question is in the real book text |
-| VOC-01 | manifest word counts 6 / 10 / 12; `VOC-01/vocabulary-pages` `VOC-01/word-missing-on-page` | `VOC-01/word-on-other-page` | Words are distinct in meaning; near-synonyms not counted twice |
+| VOC-01 | manifest word counts 6 / 10 / 12; `VOC-01/vocabulary-pages` `VOC-01/word-missing-on-page` `VOC-01/study-layout` | `VOC-01/word-on-other-page` | Words are distinct in meaning; near-synonyms not counted twice |
 | VOC-02 | `VOC-02/asset-missing` `VOC-02/asset-broken` `VOC-02/asset-blank` `VOC-02/asset-reused` `VOC-02/asset-not-placed` `VOC-02/too-few-illustrations` | `VOC-02/asset-differs-across-levels` | The picture shows the taught sense and is clear at print size |
 | VOC-03 | `VOC-03/answer-data-missing` `VOC-03/task-page-missing` `VOC-03/word-bank-duplicate` `VOC-03/word-bank-outside-taught-words` `VOC-03/word-bank-not-on-page` `VOC-03/prompt-not-on-page` `VOC-03/answer-not-in-word-bank` `VOC-03/answer-not-taught` `VOC-03/answer-shown-in-prompt` `VOC-03/answer-repeated` | — | One defensible answer; sense and part of speech match; no language or fact error |
 | LVL-01 | — | `LVL-01/same-page-in-two-levels` | Difficulty rises A/B → C → D/E and suits the learner's age |
+| PARA-01 | manifest: review cannot be NA when a paragraph task is assigned | — | Organization fits the level and the kind of writing |
 | HW-01 | manifest count of homework pages and purposes; `HW-01/duplicate-page` `HW-01/page-map-mismatch` | — | Each page is substantive, usable at home, not a copy of classwork |
 | HW-02 | `HW-02/homework-label-missing` `HW-02/homework-label-color` `HW-02/homework-label-unexpected` `HW-02/homework-title-missing` `HW-02/homework-title-color` `HW-02/classwork-label-color` `HW-02/classwork-label-unexpected` | — | — |
-| TYPO-01 | `TYPO-01/style-token` `TYPO-01/label-inconsistent` `TYPO-01/text-off-page` `TYPO-01/text-overlap` `TYPO-01/text-on-image` `TYPO-01/box-overflow` `TYPO-01/text-covered` | `TYPO-01/text-near-edge` `TYPO-01/mixed-sizes-in-line` | Writing room, answer-line length, page balance and page breaks |
+| TYPO-01 | `TYPO-01/style-token` `TYPO-01/label-inconsistent` `TYPO-01/text-off-page` `TYPO-01/text-overlap` `TYPO-01/text-on-image` `TYPO-01/box-overflow` `TYPO-01/text-covered` | `TYPO-01/text-near-edge` `TYPO-01/mixed-sizes-in-line` | Page balance and page breaks; nothing squeezed to fit |
+| HWS-01 | — | — | Writing room for the expected answer and a child's handwriting |
+| TPL-01 | — | `TPL-01/token-changed` | Sizes, spacing and positions are those of the approved template |
+| HDR-01 | `HDR-01/topic-missing` `HDR-01/topic-inconsistent` `HDR-01/name-date-line` | `HDR-01/topic-not-on-activity-page` `HDR-01/name-date-missing` | Header is small and unobtrusive |
 | IMG-01 | `IMG-01/asset-edge` `IMG-01/aspect` `IMG-01/off-page` `IMG-01/clipped-or-covered` | `IMG-01/low-ppi` `IMG-01/rotated` `IMG-01/inline-image` | Neighbouring fragments, clipped faces or limbs, confusing scenes, one art direction |
+| AST-01 | `AST-01/asset-missing` `AST-01/asset-broken` `AST-01/asset-blank` `AST-01/asset-not-placed` | `AST-01/undeclared-picture` | The plan covers what the pack teaches; nothing decorative or unsuitable |
+| MODE-01 | `MODE-01/color-on-standard-page` | `MODE-01/activity-mode-on-learning-page` | Colour serves the activity |
 | CUT-01 | manifest page order (cut-out on an odd page of its segment, blank back, menu pair); `CUT-01/blank-not-blank` | `CUT-01/global-parity` | A printed duplex proof |
 | ACT-01 | — | — | No duplicated common activity; speaking cards justified |
-| VAR-01 | manifest count of distinct exercise types; `VAR-01/homework-page-without-task` | `VAR-01/homework-repeats-classwork` | Different IDs really are different learning operations |
+| VAR-01 | manifest count of distinct exercise types and of distinct families; `VAR-01/homework-page-without-task` | `VAR-01/homework-repeats-classwork` `VAR-01/below-family-target` `VAR-01/repeats-previous-pack` `VAR-01/same-name-two-skills` | Different IDs really are different learning operations |
 | NEWS-01 | — | — | Speakers under their real position; source attributed |
 | RP-01 | — | — | Order and bill wording and arithmetic; sticker fit at 100% |
 | PDF-01 | `PDF-01/open` `PDF-01/damaged` `PDF-01/page-size` `PDF-01/render` `PDF-01/empty-page` `PDF-01/missing-glyph` `PDF-01/font-not-embedded` `PDF-01/image-broken` | — | — |
@@ -82,10 +104,16 @@ Limits of the measurements, stated so they are not over-read:
 - `IMG-01/clipped-or-covered` compares what the page shows with the embedded picture. It is not measured for rotated or inline pictures; those are flagged instead.
 - A label is the word `HOMEWORK` or `CLASSWORK` at the start of its line, or alone at the end of the title line. The same word inside a sentence is ordinary text, also when it is bold: it neither satisfies nor breaks a label rule. A sentence that begins with the label word is read as a label.
 - A page saved turned (a landscape page stored upright with a rotation) is measured in its stored space, so text and picture bounds are still checked; only the clipped-or-covered picture comparison is skipped there and flagged.
-- Typography is compared with the style tokens the pack declares. Whether those tokens are the right ones for the approved reference is a human decision.
+- Typography is compared with the style tokens the pack declares. Whether those tokens are the right ones for the approved reference is a human decision. `--measure REFERENCE.pdf` reads the fonts, sizes, colours, margins and line distances out of a reference file, so the tokens can be measured; until that has been done on the owner-approved reference they are proposed values.
+- The topic header is the smallest line in the top band of the page that contains the manifest's `topic`. Its font, size and starting point are compared across pages of the same paper format; its colour is not. On a page saved turned only its presence is checked. Name and Date are recognized as the field words followed by a colon or a rule; a template that prints them another way is flagged, not failed.
+- The study layout check finds each core word nearest to its own picture and compares the two positions, and compares picture sizes on the page. It does not judge card borders, spacing or how the page looks.
+- The colour check reads the colour of text, lines and shapes. Pictures are never measured for colour, so a picture that is itself a coloured page design is not caught.
+- A picture is "undeclared" when it matches no illustration file the manifest names. Decorative lines and shapes drawn by the layout are not pictures and are not listed.
+- Comparison with earlier packs happens only when their manifests are passed with `--previous`; otherwise the run says that it was not compared, and the manifest's own list of earlier packs is a declaration.
+- An EVIDENCE line shows `automated` and `person` side by side for each check. `automated: PASS` covers the measured part of that check only; `NOT CHECKED` there means no file measurement exists for it. A person's PASS never turns a measured FAIL into a pass, and the other way round.
 - Question and answer agreement is checked against the answer data in the manifest: membership, uniqueness, printed on the stated page, answer not shown. Whether the recorded answer is *correct* is not something a file can tell.
 - A page-level exception (`allow` with `allowReason` in the manifest) turns one named FAIL on one page into a REVIEW line that quotes the reason. It is the record of an owner-approved weekly exception, not a way to silence a check.
 
 ## Implementation boundary
 
-Automated rules verify manifest structure, core counts, per-level homework and task diversity, asset links and PDF-level checks where supplied. Semantic correctness, all crop fragments, visual balance, activity purpose and source fidelity require review. Required checks cannot be marked PASS without evidence. The public repository CI tests the validator with synthetic fixtures; private teaching packs must be validated separately in an authorized workspace. Do not treat a synthetic test PASS as a real pack release.
+Automated rules verify manifest structure, core counts, per-level homework, task and family diversity, the asset plan, the header, the study layout, the page colour mode and PDF-level checks where supplied. Semantic correctness, all crop fragments, visual balance, activity purpose and source fidelity require review. Required checks cannot be marked PASS without evidence. The public repository CI tests the validator with synthetic fixtures; private teaching packs must be validated separately in an authorized workspace. Do not treat a synthetic test PASS as a real pack release.

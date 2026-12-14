@@ -25,8 +25,13 @@ UNITS = {
     "float": ("2000_JAN_02_Float_or_Sink", ["float", "sink", "water", "boat", "rock", "cork", "heavy", "light", "coin", "leaf", "sponge", "metal"]),
     "restaurant": ("2000_JAN_03_At_the_Restaurant", ["menu", "order", "waiter", "table", "fork", "spoon", "plate", "drink", "soup", "bill", "chef", "napkin"]),
 }
+TOPICS = {"wolf": "Wolf", "float": "Float or Sink", "restaurant": "At the Restaurant"}
 LEVELS = {"AB": 6, "C": 10, "DE": 12}
+ORANGE, BLUE = (0.95, 0.55, 0.1), (0.1, 0.3, 0.9)
+NAME_DATE = "Name: ____________    Date: ____________"
+KOREAN = {"role": "meaning in Korean", "font": "Droid Sans Fallback Regular", "size": 12, "color": "#000000"}
 TOKENS = [{"role": r, "font": f, "size": s, "color": c} for r, f, s, c in (
+    ("topic header", "NimbusSans-Regular", 10, "#000000"),
     ("classwork label", "NimbusSans-Bold", 12, "#000000"), ("homework label", "NimbusSans-Bold", 12, "#C22126"),
     ("title", "NimbusSans-Bold", 24, "#000000"), ("homework title", "NimbusSans-Bold", 24, "#C22126"),
     ("body", "NimbusSans-Regular", 14, "#000000"), ("word", "NimbusSans-Bold", 14, "#000000"),
@@ -58,7 +63,7 @@ class Pack:
     def __init__(self, folder, unit, fault):
         self.folder, self.fault = Path(folder), fault
         self.stem, self.words = UNITS[unit]
-        self.unit = unit
+        self.unit, self.topic = unit, TOPICS[unit]
         self.art = self.stem + "_Illustration_Pack"
         self.docs, self.segments, self.levels = {}, [], {}
         self.turned, self.rotate = None, []
@@ -80,6 +85,8 @@ class Pack:
             self.rotate.append((file, pg.number))
         pg.insert_font(fontname="Fr", fontbuffer=fitz.Font("helv").buffer)
         pg.insert_font(fontname="Fb", fontbuffer=fitz.Font("hebo").buffer)
+        if self.is_("korean-meaning-lines"):
+            pg.insert_font(fontname="Fk", fontbuffer=fitz.Font("korea").buffer)
         decl = {"kind": kind, "purpose": purpose}
         if level:
             decl["level"] = level
@@ -87,6 +94,8 @@ class Pack:
             decl["orientation"] = "landscape"
         if title:
             decl["title"] = title
+        if kind.startswith("menu"):             # a role-play prop: full colour is allowed, and it carries no page header
+            decl["mode"] = "activity"
         self.segments[-1]["pages"].append(decl)
         self.n = sum(len(s["pages"]) for s in self.segments if s["file"] == file)      # page number as planned
         if kind == "blank":
@@ -99,6 +108,16 @@ class Pack:
             return pg
         if label and self.is_("homework-label-on-classwork") and purpose == "classwork":
             label = "HOMEWORK"
+        # The header every student page shares: the weekly topic, small, and Name / Date on one line at the upper right.
+        if not kind.startswith("menu") and not (first and self.is_("topic-missing")):
+            moved, bigger = first and self.is_("topic-moved"), first and self.is_("topic-size-varies")
+            self.text(pg, (50, 48 if moved else 40), self.topic, 11 if bigger else 10)
+        if purpose in ("vocabulary", "classwork", "homework") and not (first and self.is_("name-date-missing")):
+            if first and self.is_("name-date-two-lines"):
+                self.text(pg, (300, 60), "Name: ____________", 12)
+                self.text(pg, (300, 78), "Date: ____________", 12)
+            else:
+                self.text(pg, (135 if first and self.is_("name-date-left") else 300, 60), NAME_DATE, 12)
         if label:
             hw = label == "HOMEWORK"
             red_label = (hw and not self.is_("homework-label-black") and not (first and self.black_label)) or (not hw and self.is_("classwork-label-red"))
@@ -117,8 +136,8 @@ class Pack:
         self.text(pg, (50, h - 30), FOOTER, 10)
         return pg
 
-    def text(self, pg, at, s, size=14, bold=False, color=BLACK):
-        font = "helv" if self.is_("font-not-embedded") and size == 14 else ("Fb" if bold else "Fr")
+    def text(self, pg, at, s, size=14, bold=False, color=BLACK, font=None):
+        font = font or ("helv" if self.is_("font-not-embedded") and size == 14 else ("Fb" if bold else "Fr"))
         if self.turned is pg:                   # the place as seen on the landscape page → the stored upright space
             pg.insert_text((at[1], A4[1] - at[0]), s, fontname=font, fontsize=size, color=color, rotate=90)
         else:
@@ -144,18 +163,24 @@ class Pack:
         if level == "AB":
             for i, w in enumerate(words):
                 x, y = 60 + (i % 2) * 250, 140 + (i // 2) * 210
-                self.image(pg, fitz.Rect(x, y, x + 150, y + 150), w, level)
+                side = 120 if self.is_("vocabulary-picture-size-varies") and i == 0 else 150
+                self.image(pg, fitz.Rect(x, y, x + side, y + side), w, level)
                 if w in printed:
-                    self.text(pg, (x + 20, y + (80 if self.is_("text-on-picture") and i == 0 else 178)), w, 14, bold=True)
+                    above = self.is_("vocabulary-word-above-picture") and i == 0
+                    self.text(pg, (x + 20, y - 8 if above else y + (80 if self.is_("text-on-picture") and i == 0 else 178)), w, 14, bold=True)
         else:
             step = 62 if level == "C" else 100
             side = 54 if level == "C" else 90
             for i, w in enumerate(words):
                 y = 130 + i * step
-                self.image(pg, fitz.Rect(50, y, 50 + side, y + side), w, level)
+                x = 440 if self.is_("vocabulary-picture-right") and level == "C" and i == 0 else 50
+                self.image(pg, fitz.Rect(x, y, x + side, y + side), w, level)
                 if w in printed:
                     self.text(pg, (160, y + 22), w, 14, bold=True)
-                self.text(pg, (160, y + 42), "placeholder 뜻" if self.is_("missing-glyph") and i == 0 else f"placeholder meaning line {i + 1}", 12)
+                if self.is_("korean-meaning-lines"):        # real Korean text in a font that has the letters: must pass
+                    self.text(pg, (160, y + 42), f"가상 뜻풀이 {i + 1}", 12, font="Fk")
+                else:
+                    self.text(pg, (160, y + 42), "placeholder 뜻" if self.is_("missing-glyph") and i == 0 else f"placeholder meaning line {i + 1}", 12)
 
     def exercise(self, file, level, words, purpose, title, kind, note=None):
         """One exercise page. Returns the task record with its answer data."""
@@ -164,7 +189,6 @@ class Pack:
         self.homework_started = self.homework_started or hw
         pg = self.page(file, purpose=purpose, level=level, title=title, label="HOMEWORK" if hw else "CLASSWORK", first=first)
         page = self.n
-        self.text(pg, (50, 135), "Name: ____________    Date: ____________", 12)
         if not hw and kind == "VOC-03":         # a sentence that names the other label is not a label
             self.text(pg, (50, 600), "Then finish the HOMEWORK pages at home.", 12)
         typ, fam, bank, items, open_ended = kind, None, None, [], False
@@ -205,12 +229,16 @@ class Pack:
                 self.text(pg, (50, 200 + i * 60), prompt, 14)
                 items.append({"prompt": prompt, "answer": w})
         else:                                   # speaking and writing pages have no single answer
-            fam = {"SPK-01": "A21", "WRT-02": "A17", "A12": "A12"}[kind]
+            fam = {"SPK-01": "A21", "WRT-02": "A17", "A12": "A12", "SPK-08": "A22", "WRT-03": "A19"}[kind]
             open_ended = True
             group = "" if self.is_("same-page-two-levels") else f"Set {level}. "
             self.text(pg, (50, 180), group + (note or "Talk or write about the picture words. Use your own ideas."), 12)
             for i in range(6):
                 pg.draw_line((50, 260 + i * 70), (545, 260 + i * 70), color=BLACK, width=0.7)
+            if kind == "SPK-01" and not hw:     # a planned picture beyond the core words: a speaking prompt
+                self.prompt_pages.append(page)
+                if not self.is_("extra-asset-not-placed"):
+                    pg.insert_image(fitz.Rect(430, 640, 530, 740), filename=str(self.folder / self.art / "extra_talk_prompt.png"))
         if first:
             if self.is_("text-off-page"):
                 self.text(pg, (430, 560), "this sentence is far too long for the page", 14)
@@ -224,6 +252,8 @@ class Pack:
                 pg.draw_rect(fitz.Rect(45, 225, 400, 250), color=None, fill=(1, 1, 1))
             if self.is_("text-near-edge"):
                 self.text(pg, (6, 700), "note in the margin", 10)
+            if self.is_("color-on-standard-page"):
+                pg.draw_line((50, 725), (545, 725), color=BLUE, width=2)
         task = {"page": page, "type": typ, "family": fam, "purpose": title}
         if kind == "SPL-01":
             task["answersAreCoreWords"] = True
@@ -254,6 +284,8 @@ class Pack:
         faults = {"blank": "picture-blank", "cropped": "picture-cropped", "small": "picture-low-resolution"}
         for i, w in enumerate(self.words):
             picture(self.folder / self.art / (w + ".png"), w, next((k for k, v in faults.items() if self.is_(v)), None) if i == 0 else None)
+        picture(self.folder / self.art / "extra_talk_prompt.png", "extra talk prompt")
+        self.prompt_pages = []
         self.black_label = self.is_("exception-recorded") or self.is_("exception-without-reason")
         for level, count in LEVELS.items():
             words = self.words[:count]
@@ -280,9 +312,14 @@ class Pack:
                 else:                               # the export lost the blank page; the manifest still lists it
                     self.segments[-1]["pages"].append({"kind": "blank"})
             tasks.append(self.exercise(ws, level, words, "classwork", "Ask and Answer", "SPK-01"))
+            if self.is_("same-name-pair"):          # one activity name filed under two skills
+                tasks.append(self.exercise(ws, level, words, "classwork", "Retell the Story", "SPK-08", "Tell the story again in your own words."))
+                tasks.append(self.exercise(ws, level, words, "classwork", "Write the Story Again", "WRT-03", "Write the story again in your own words."))
             plan = [("Remember the Words", "WRT-01"), ("Missing Letters", "SPL-01"), ("Unscramble", "SPL-02"), ("My Sentences", "WRT-02")]
             if self.is_("three-homework-pages"):
                 plan = plan[:3]
+            if self.is_("five-families"):
+                plan[3] = ("Remember Again", "WRT-01")
             if self.is_("three-task-types"):
                 plan = [("Remember the Words", "VOC-03"), ("Remember Again", "VOC-03"), ("Talk at Home", "SPK-01"), ("Talk Again", "SPK-01")]
             homework = []
@@ -330,6 +367,8 @@ class Pack:
                     self.text(self.page(rp, title=f"Role-play notes {i + 1}"), (50, 180), "Placeholder notes for the role-play.", 14)
             for kind, title in (("menu-front", "Menu - outside"), ("menu-back", "Menu - inside")):
                 pg = self.page(rp, kind=kind, purpose="activity", title=title, landscape=True, stored_upright=kind == "menu-back")
+                if kind == "menu-front":            # colour is allowed on activity material
+                    pg.draw_line((60, 130), (780, 130), color=ORANGE, width=3)
                 for i in range(5):
                     self.text(pg, (60, 170 + i * 50), f"Placeholder dish {i + 1} ........ {i + 2}.00", 14)
                 if kind == "menu-front" and self.is_("menu-split"):
@@ -345,9 +384,19 @@ class Pack:
             first.unlink()
         if self.is_("picture-broken"):
             first.write_bytes(first.read_bytes()[:400])
-        manifest = {"policyVersion": "1.0", "policyCommit": "a" * 40, "styleTokens": TOKENS, "levels": self.levels,
+        if self.is_("extra-asset-missing"):
+            (self.folder / self.art / "extra_talk_prompt.png").unlink()
+        manifest = {"policyVersion": "1.0", "policyCommit": "a" * 40, "topic": self.topic,
+                    "variety": {"previousPacks": ["synthetic earlier pack 1", "synthetic earlier pack 2"]},
+                    "styleTokens": TOKENS + [KOREAN] * self.is_("korean-meaning-lines"), "levels": self.levels,
+                    "extraAssets": [{"id": "X01", "asset": f"{self.art}/extra_talk_prompt.png", "purpose": "speaking-prompt",
+                                     "pages": [{"page": n} for n in self.prompt_pages]}],
                     "files": [], "printSegments": self.segments,
                     "reviews": {}}
+        if self.is_("undeclared-picture"):
+            del manifest["extraAssets"]
+        if self.is_("topic-not-declared"):
+            del manifest["topic"]
         for name in files:
             out_name = name.replace("_JAN_", "_jan_") if self.is_("bad-file-name") else name
             for s in self.segments:
@@ -360,6 +409,8 @@ class Pack:
             for file, i in self.rotate:
                 if file == name:
                     self.docs[name][i].set_rotation(90)
+            if self.is_("korean-meaning-lines"):
+                self.docs[name].subset_fonts()
             self.docs[name].save(path, garbage=3, deflate=True)
             declared = sum(len(s["pages"]) for s in self.segments if s["file"] == out_name)
             if self.is_("pdf-tail-cut") and name == files[0]:

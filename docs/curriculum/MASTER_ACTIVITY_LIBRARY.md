@@ -174,9 +174,27 @@ These are proposed formats from the `New Ideas` sheet, not claims of existing wo
 | I10 | One Story, Many Perspectives | 유치~초등 고학년 | 쓰기 | 관점 전환 · 문화·철학적 질문 | 원어 그림책 또는 각색한 호접몽 등을 함께 읽고 인물의 관점으로 그림/말풍선/짧은 글 작성. 열린 질문으로 마무리. |
 
 
+## Owner-approved additions
+
+Added on the owner's decision after the recovered catalog (owner clarification on PR #92, 2026-12-15 KST): level-appropriate paragraph writing, Core Principles §7.3. They are stored under `expansion` in the registry, apart from the recovered catalog, and continue the Writing numbers. The names are the maintainer's wording of the owner's list; the families are proposed mappings that need educational review, like the rest of the crosswalk.
+
+| ID | Activity | Levels | Primary family | Conditional alternative |
+|---|---|---|---|---|
+| WRT-12 | Draw, Label and Tell | AB | A12 | A05, A28 |
+| WRT-13 | Guided Paragraph | C | A17 | A20 |
+| WRT-14 | Paragraph Ordering | C | A08 | A13 |
+| WRT-15 | Paragraph Frame | C | A02 | A17 |
+| WRT-16 | Paragraph Planning | DE | A33 | A20 |
+| WRT-17 | Paragraph Drafting | DE | A17 | A19, A20 |
+| WRT-18 | Multi-paragraph Writing | DE | A17 | A19, A20 |
+
+Parts of the owner's list that an existing entry already covers were not duplicated: identifying the main idea (RDG-04), simple supported sentences (WRT-01, WRT-02), reasons, evidence and examples (WRT-11), and revision (I09). Guided Paragraph covers the topic sentence, supporting details and closing sentence; Paragraph Drafting covers transitions and the conclusion. A task that uses one of these IDs makes the paragraph review (PARA-01) mandatory for that pack.
+
+The larger Writing Activity Library expansion waits for the workbook indexes and sample pages the owner will supply. Nothing is added from them before they are inspected.
+
 ## Activity crosswalk (v1.0 proposed)
 
-The authoritative mappings are the `primaryFamily` and `alternativeFamilies` fields in [activity-registry.json](../../curriculum/activity-registry.json). All 82 recovered detailed activities and all 10 proposed extensions have a primary HM family and optional conditional alternatives. This is a new pedagogical mapping, not a claim that HM assigned these codes originally. The 37 HM families remain available, including those with no matching recovered detail.
+The authoritative mappings are the `primaryFamily` and `alternativeFamilies` fields in [activity-registry.json](../../curriculum/activity-registry.json). All 82 recovered detailed activities, all 10 proposed extensions and the owner-approved additions have a primary HM family and optional conditional alternatives. This is a new pedagogical mapping, not a claim that HM assigned these codes originally. The 37 HM families remain available, including those with no matching recovered detail.
 
 | Detail ID | Activity | Primary family | Conditional alternative |
 |---|---|---|---|
@@ -194,7 +212,7 @@ For each exercise record its stable detail or idea ID as `type` and one actual a
 
 ## Integration and maintenance
 
-- Adding a type: append it to its collection in `curriculum/activity-registry.json` with the next free number (a new skill needs a new entry under `skills` and a matching section in this file), then add the same name to this file. Never renumber, reuse or delete an ID. Withdraw a type with `"status": "retired"`; correct a name by keeping the old one in `formerNames`. CI compares the registry with `main` and with this file, and checks its shape, not its size, so adding a type does not break a test.
+- Adding a type: a recovered original goes to `detail`, an owner-approved new activity goes to `expansion` (both share one number sequence per skill). Append it to its collection in `curriculum/activity-registry.json` with the next free number (a new skill needs a new entry under `skills` and a matching section in this file), then add the same name to this file. Never renumber, reuse or delete an ID. Withdraw a type with `"status": "retired"`; correct a name by keeping the old one in `formerNames`. CI compares the registry with `main` and with this file, and checks its shape, not its size, so adding a type does not break a test.
 
 - Preserve each original detail entry even when it maps to the same broad family (e.g., Synonyms and Antonyms -> A35). Exact duplicates across skills share a learning operation but retain skill tags. Use one canonical activity ID per skill/detail pair, as generated in `curriculum/activity-registry.json`; use the applicable family codes to describe format, not to replace detail. Multiple family codes may apply. 
 - Classwork, homework, assessment, review, study and activity are purposes, not activity types. Select by level, English skill, cognitive challenge, developmental appropriateness, materials, output and purpose.

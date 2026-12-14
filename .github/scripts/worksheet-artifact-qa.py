@@ -1,6 +1,8 @@
 """Check the real PDF and image files of a worksheet pack against its manifest.
 
-    python3 .github/scripts/worksheet-artifact-qa.py MANIFEST.json --dir PACK_FOLDER [--json REPORT.json] [--approved-ref origin/main]
+    python3 .github/scripts/worksheet-artifact-qa.py MANIFEST.json --dir PACK_FOLDER [--json REPORT.json]
+            [--approved-ref origin/main] [--previous EARLIER_MANIFEST.json ...]
+    python3 .github/scripts/worksheet-artifact-qa.py --measure REFERENCE.pdf
 
 Needs PyMuPDF and Pillow. Run it privately on the real pack: packs, scans, answer data and the
 report it writes stay out of the public repository. CI runs it only on synthetic packs built by
@@ -11,8 +13,14 @@ Three kinds of result:
   REVIEW  the measurement is a warning sign only; a person has to look at the named page
   HUMAN   questions no measurement answers (meaning, teaching fit, what a picture shows)
 A run without FAIL is not a release: every REVIEW and HUMAN line still needs a recorded answer.
+The EVIDENCE lines put the two side by side for every check: what the files showed, and what a
+person recorded in the manifest.
+
+--measure reads the fonts, sizes, colours, margins and line distances out of one PDF. It is how
+the style tokens of an owner-approved reference are measured instead of guessed.
 """
 import argparse
+import collections
 import hashlib
 import importlib.util
 import io
@@ -47,8 +55,14 @@ HUMAN = [
     ("VOC-03", "Each question has one defensible answer; the taught sense and part of speech match; no language or fact error."),
     ("LVL-01", "Difficulty rises from A/B to C to D/E and suits the learner's age."),
     ("HW-01", "Each homework page is substantive, usable at home, and not a copy of classwork."),
-    ("TYPO-01", "Writing room, answer-line length, page balance and page breaks suit a child writing by hand."),
+    ("PARA-01", "Paragraph writing, when assigned, is organized for the level: A/B oral, drawn or labelled with supported sentences; C guided topic sentence, details and closing; D/E planned, drafted and revised."),
+    ("TYPO-01", "Page balance and page breaks are sound; nothing looks squeezed to fit."),
+    ("HWS-01", "Writing room fits the expected answer length and realistic child handwriting at the print size; question text is clear of the writing lines."),
+    ("TPL-01", "Every text role has the size, spacing and position of the owner-approved template, the same as in earlier weeks."),
+    ("HDR-01", "The topic header is small and unobtrusive and reads as this week's topic."),
     ("IMG-01", "No neighbouring fragments, clipped faces or limbs, confusing or frightening scenes; one art direction across the pack."),
+    ("AST-01", "The illustration plan was made before layout and covers everything the pack teaches; defective pictures were regenerated, not rescued by cropping."),
+    ("MODE-01", "Colour on activity material serves the activity; the standard learning pages were not made colourful to match."),
     ("CUT-01", "A printed duplex proof: cut-outs have a clean back and the menu folds the right way."),
     ("ACT-01", "No duplicated common activity; speaking cards kept only with a real interactive purpose."),
     ("VAR-01", "Different IDs really are different learning operations; speaking produces real language output."),
@@ -56,11 +70,14 @@ HUMAN = [
     ("RP-01", "Order and bill wording and arithmetic agree; stickers fit at 100% print scale."),
     ("REG-01", "Approved pages and assets that should be unchanged are unchanged."),
 ]
+# Checks with a measured part. For the others the files can show nothing, so the automated column says NOT CHECKED.
+AUTOMATED = ("VOC-01", "VOC-02", "VOC-03", "HW-01", "HW-02", "TYPO-01", "HDR-01", "IMG-01", "AST-01", "MODE-01", "CUT-01", "VAR-01", "PDF-01", "PDF-02")
 
 
 class Report:
     def __init__(self):
-        self.fail, self.review, self.info = [], [], []
+        self.fail, self.review, self.info, self.evidence = [], [], [], []
+        self.measured = False
 
     def f(self, code, where, msg):
         self.fail.append({"code": code, "where": where, "message": msg})
@@ -132,28 +149,33 @@ def embedded(doc, xref):
     return flat(Image.open(io.BytesIO(pix.tobytes("png"))))
 
 
-def check_asset(rep, root, level, word, cache):
+CORE_ASSET = ("VOC-02/asset-missing", "VOC-02/asset-broken", "VOC-02/asset-blank")
+EXTRA_ASSET = ("AST-01/asset-missing", "AST-01/asset-broken", "AST-01/asset-blank")
+
+
+def check_asset(rep, root, level, word, cache, codes=CORE_ASSET):
+    missing, broken, blank = codes
     rel = word.get("asset", "")
     where = f"{level} · {word.get('word')} · {rel}"
     path = (root / rel).resolve()
     if Path(rel).is_absolute() or root.resolve() not in path.parents:
-        return rep.f("VOC-02/asset-missing", where, "illustration must be a file inside the pack folder")
+        return rep.f(missing, where, "illustration must be a file inside the pack folder")
     if rel in cache:
         return cache[rel]
     cache[rel] = None
     if not path.is_file():
-        return rep.f("VOC-02/asset-missing", where, "illustration file not found")
+        return rep.f(missing, where, "illustration file not found")
     try:
         with Image.open(path) as probe:
             probe.verify()
         image = Image.open(path)
         image.load()
     except Exception as e:
-        return rep.f("VOC-02/asset-broken", where, f"illustration cannot be read ({type(e).__name__})")
+        return rep.f(broken, where, f"illustration cannot be read ({type(e).__name__})")
     rgba = image.convert("RGBA")
     solid = flat(rgba)
     if max(hi - lo for lo, hi in solid.getextrema()) < 12:
-        return rep.f("VOC-02/asset-blank", where, "illustration is a single flat colour")
+        return rep.f(blank, where, "illustration is a single flat colour")
     w, h = rgba.size
     border = [rgba.getpixel((x, y)) for x in range(w) for y in (0, h - 1)] + [rgba.getpixel((x, y)) for y in range(h) for x in (0, w - 1)]
     inked = sum(1 for r, g, b, a in border if a > 16 and min(r, g, b) < 235)
@@ -187,8 +209,11 @@ def check_pdf(rep, root, f, pages, manifest, state):
     if doc.page_count != f.get("pages") or doc.page_count != len(pages):
         return rep.f("PDF-02/page-count", name, f"PDF has {doc.page_count} pages; manifest says {f.get('pages')}")
 
-    labels = RULES["labels"]
+    labels = {k: RULES["labels"][k] for k in ("homework", "classwork")}
     label_at = {k: re.compile(r"(?<![A-Za-z])" + re.escape(v) + r"(?![A-Za-z])") for k, v in labels.items()}
+    # "Name: ____" or "Name ____" in the header; "Name the animals" is an instruction, not the field.
+    field_at = {k: re.compile(r"(?<![A-Za-z])" + re.escape(RULES["labels"][k]) + r"\s*[:_]") for k in ("name", "date")}
+    topic, head = norm(manifest.get("topic", "")), RULES["topicHeader"]
     tokens = [(family(t["font"]), float(t["size"]), t["color"]) for t in manifest.get("styleTokens", [])]
     label_styles = {k: set() for k in labels}
     digests, decoded = {}, {}        # decoded: one picture is usually placed on several pages
@@ -199,10 +224,11 @@ def check_pdf(rep, root, f, pages, manifest, state):
         kind, purpose, level = decl.get("kind"), decl.get("purpose", "other"), decl.get("level")
         allow = set(decl.get("allow", []))
 
-        def bad(code, msg):
+        def bad(code, msg, allow=allow, where=where, reason=decl.get("allowReason")):
             # A page-level exception recorded in the manifest turns a failure into a line a person must confirm.
+            # The page's own values are bound here, because the header comparison calls this after the loop.
             if code in allow:
-                rep.r(code, where, f"{msg} — exception in the manifest: {decl.get('allowReason')}")
+                rep.r(code, where, f"{msg} — exception in the manifest: {reason}")
             else:
                 rep.f(code, where, msg)
 
@@ -249,8 +275,54 @@ def check_pdf(rep, root, f, pages, manifest, state):
         digests.setdefault((level, digest), n)
         digests.setdefault(digest, n)
         raw = " ".join(s["text"] for _, spans in lines for s in spans)
-        text = norm(raw)
+        turned, mode = page.rotation != 0, decl.get("mode", "standard")
+        if turned:
+            state["turned"].add((name, n))
+
+        # Weekly topic header: the smallest line in the top band that carries the topic. On a page saved
+        # turned the band is not where the reader sees it, so there only presence is checked.
+        band = paper.height * head["topBandShare"]
+        in_band = [x for x in lines if turned or x[0].y1 <= band]
+        header = min((x for x in in_band if topic and has_word(norm(" ".join(s["text"] for s in x[1])), topic)),
+                     key=lambda x: (min(s["size"] for s in x[1]), x[0].y0), default=None)
+        learning = kind == "normal" and purpose in head["requiredOnPurposes"]
+        if learning:
+            if header is None:
+                bad("HDR-01/topic-missing", f"the weekly topic “{manifest.get('topic')}” is not in the header band of this learning page")
+            elif not turned:
+                first = header[1][0]
+                state["headers"].append((bad, (round(paper.width), round(paper.height)), (family(first["font"]), round(first["size"], 1)), (first["origin"][0], first["origin"][1])))
+            fields = {k: [s for box, spans in in_band for s in spans if field_at[k].search(s["text"])] for k in field_at}
+            if not fields["name"] or not fields["date"]:
+                rep.r("HDR-01/name-date-missing", where, "no Name and Date fields found in the header band; confirm the page follows the template")
+            elif not turned:
+                a, b = fields["name"][0], fields["date"][0]
+                middle = (min(a["bbox"][0], b["bbox"][0]) + max(a["bbox"][2], b["bbox"][2])) / 2
+                if abs(a["origin"][1] - b["origin"][1]) > ART["headerPositionTolerancePt"]:
+                    bad("HDR-01/name-date-line", "Name and Date are on two different lines")
+                elif middle <= paper.width / 2:
+                    bad("HDR-01/name-date-line", "the Name and Date line is not at the upper right")
+        elif purpose in head["reviewOnPurposes"] and not any(topic and has_word(norm(" ".join(s["text"] for s in spans)), topic) for _, spans in lines):
+            rep.r("HDR-01/topic-not-on-activity-page", where, "activity page does not carry the weekly topic; correct only for a standalone prop or booklet panel")
+
+        # The header repeats the topic on every page, and the topic is often a taught word (Wolf): the
+        # page text used for word and answer checks leaves the header line out.
+        body = [x for x in lines if x is not header]
+        text = norm(" ".join(s["text"] for _, spans in body for s in spans))
         state["text"][(name, n)] = text
+        state["spans"][(name, n)] = [(norm(s["text"]), fitz.Rect(s["bbox"])) for _, spans in body for s in spans]
+
+        # Design mode: a standard learning page is black-and-white apart from pictures and the homework red.
+        if mode == "standard":
+            def plain(c):
+                return max(c) - min(c) <= ART["greyTolerance"] or (purpose == "homework" and max(abs(x - y) for x, y in zip(c, rgb(RULES["homeworkColor"]))) <= ART["colorTolerance"])
+            inks = [(rgb(s["color"]), "text “%s”" % s["text"].strip()[:30]) for _, spans in lines for s in spans]
+            inks += [(tuple(round(v * 255) for v in c), "a line or shape") for d in drawings for c in (d.get("color"), d.get("fill")) if c is not None and len(c) == 3]
+            loud = next(((c, what) for c, what in inks if not plain(c)), None)
+            if loud:
+                bad("MODE-01/color-on-standard-page", "%s is #%02X%02X%02X on a standard learning page; only pictures and the homework red may be coloured" % (loud[1], *loud[0]))
+        elif mode == "activity" and learning:
+            rep.r("MODE-01/activity-mode-on-learning-page", where, f"a {purpose} page is declared full-colour activity material; confirm it is not a standard learning page")
         if "\x00" in raw or "\ufffd" in raw:
             bad("PDF-01/missing-glyph", "text contains a character its font cannot draw (prints as an empty box)")
         for font in page.get_fonts(full=True):
@@ -327,7 +399,7 @@ def check_pdf(rep, root, f, pages, manifest, state):
                 break
 
         # Pictures as placed on the page.
-        prints = []
+        prints, placed = [], []
         for im in images:
             box = fitz.Rect(im["bbox"])
             a, b, c, d = im["transform"][:4]
@@ -356,6 +428,7 @@ def check_pdf(rep, root, f, pages, manifest, state):
                 bad("PDF-01/image-broken", f"embedded picture cannot be decoded ({type(e).__name__})")
                 continue
             prints.append(mark)
+            placed.append((mark, box))
             if abs(b) < 1e-3 and abs(c) < 1e-3 and a > 0 and d > 0 and page.rotation == 0:
                 shown = page.get_pixmap(clip=box, dpi=72, colorspace=fitz.csGRAY)
                 shown = Image.frombytes("L", (shown.width, shown.height), shown.samples).resize((64, 64), Image.LANCZOS)
@@ -365,6 +438,7 @@ def check_pdf(rep, root, f, pages, manifest, state):
             else:
                 rep.r("IMG-01/rotated", where, "rotated picture or rotated page: cropping was not measured")
         state["images"][(name, n)] = prints
+        state["placed"][(name, n)] = placed
     for key, styles in label_styles.items():
         if len(styles) > 1:
             rep.f("TYPO-01/label-inconsistent", name, f"the {labels[key]} label is set in {len(styles)} different fonts or sizes")
@@ -405,6 +479,27 @@ def check_levels(rep, root, manifest, layout, state):
                     rep.f("VOC-02/asset-not-placed", where, f"the illustration of “{w}” is not on its vocabulary page")
             if len(placed) < len(words):
                 rep.f("VOC-02/too-few-illustrations", where, f"{len(placed)} pictures for {len(words)} words")
+            # The study layout of a level is fixed: picture above the word (A/B) or to its left (C, D/E).
+            rule, tol, shown = RULES["vocabularyStudyLayout"][level], ART["layoutTolerancePt"], []
+            for w in words if (main, n) not in state["turned"] else []:
+                mark = prints.get(norm(w))
+                pic = next((box for m, box in state["placed"].get((main, n), []) if mark and same_picture(mark, m)), None)
+                names = [box for t, box in state["spans"].get((main, n), []) if has_word(t, w)]
+                if pic is None or not names:
+                    continue                    # already reported as a missing picture or a missing word
+                shown.append(pic)
+                centre = lambda r: ((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2)
+                label = min(names, key=lambda r: math.dist(centre(r), centre(pic)))
+                if rule == "image-above-word":
+                    ok = label.y0 >= pic.y1 - tol and min(label.x1, pic.x1) > max(label.x0, pic.x0)
+                else:
+                    ok = label.x0 >= pic.x1 - tol and pic.y0 - tol <= centre(label)[1] <= pic.y1 + tol
+                if not ok:
+                    rep.f("VOC-01/study-layout", where, f"“{w}”: on a {level} vocabulary page the picture stands {'above' if rule == 'image-above-word' else 'to the left of'} its word")
+            if shown and (max(r.width for r in shown) - min(r.width for r in shown) > tol or max(r.height for r in shown) - min(r.height for r in shown) > tol):
+                rep.f("VOC-01/study-layout", where, "the pictures of one vocabulary page differ in size")
+            elif shown and rule != "image-above-word" and max(r.x0 for r in shown) - min(r.x0 for r in shown) > tol:
+                rep.f("VOC-01/study-layout", where, "the pictures of this vocabulary page are not in one column")
             others = [w for other in d["vocabularyPages"] if other is not words for w in other]
             extra = [w for w in others if has_word(text, w)]
             if extra:
@@ -463,32 +558,180 @@ def check_levels(rep, root, manifest, layout, state):
         if by_purpose["homework"] and by_purpose["homework"] <= by_purpose["classwork"]:
             rep.r("VAR-01/homework-repeats-classwork", level, "every homework exercise type is also a classwork type; confirm homework is not a copy of classwork")
         state["types"][level] = {k: sorted(v) for k, v in by_purpose.items()}
+        used_families = {t["family"] for t in d["tasks"]}
+        if len(used_families) < RULES["targetDistinctFamilies"]:
+            rep.r("VAR-01/below-family-target", level, f"{len(used_families)} Worksheet(HM) families are used; the flexible target is {RULES['targetDistinctFamilies']}")
+        by_name = collections.defaultdict(set)
+        for t in d["tasks"]:
+            if t["type"] in qa.LIVE.name:
+                by_name[qa.LIVE.name[t["type"]]].add(t["type"])
+        for ids in by_name.values():
+            if len(ids) > 1:
+                rep.r("VAR-01/same-name-two-skills", level, f"{' and '.join(sorted(ids))} carry the same activity name under two skills; confirm they are two different learning operations here")
+        state["marks"] += [m for m in prints.values() if m]
+    return assets
 
 
-def run(manifest, root, approved_ref=None):
+def check_extra_assets(rep, root, manifest, state, cache):
+    """Pictures beyond the core words: planned in the manifest, present as files, placed where the plan says."""
+    main, marks = qa.worksheet_file(manifest), state["marks"]
+    for a in manifest.get("extraAssets", []):
+        mark = check_asset(rep, root, a["id"], {"word": a["purpose"], "asset": a["asset"]}, cache, EXTRA_ASSET)
+        if not mark:
+            continue
+        marks.append(mark)
+        for p in a["pages"]:
+            file = p.get("file", main)
+            placed = state["placed"].get((file, p["page"]))
+            if placed is not None and not any(same_picture(mark, m) for m, _ in placed):
+                rep.f("AST-01/asset-not-placed", f"{file} p.{p['page']}", f"extra asset “{a['id']}” is not on the page the manifest names")
+    for (file, n), placed in sorted(state["placed"].items()):
+        if any(not any(same_picture(m, known) for known in marks) for m, _ in placed):
+            rep.r("AST-01/undeclared-picture", f"{file} p.{n}", "a picture on this page is neither a core-word illustration nor a declared extra asset")
+
+
+def compare_previous(rep, manifest, previous):
+    """Variety and template against earlier packs. Flags only: repeating on purpose is allowed, silently is not."""
+    def kinds(m, level, key):
+        tasks = m.get("levels", {}).get(level, {}).get("tasks", []) if isinstance(m.get("levels"), dict) else []
+        return {t.get(key) for t in tasks if isinstance(t, dict) and t.get(key)}
+
+    def tokens(m):
+        return {str(t.get("role", "")).strip().casefold(): (family(str(t.get("font", ""))), t.get("size"), str(t.get("color", "")).upper())
+                for t in m.get("styleTokens", []) if isinstance(t, dict)}
+    for i, old in enumerate(previous, 1):
+        label = qa.worksheet_file(old) or f"earlier manifest {i}"
+        for level in RULES["levels"]:
+            if kinds(manifest, level, "type") and kinds(manifest, level, "type") == kinds(old, level, "type"):
+                rep.r("VAR-01/repeats-previous-pack", level, f"exactly the same exercise types as {label}")
+            elif kinds(manifest, level, "family") and kinds(manifest, level, "family") == kinds(old, level, "family"):
+                rep.r("VAR-01/repeats-previous-pack", level, f"exactly the same Worksheet(HM) families as {label}, with other detailed activities")
+        now, then = tokens(manifest), tokens(old)
+        for role in sorted(set(now) & set(then)):
+            if now[role] != then[role]:
+                rep.r("TPL-01/token-changed", "manifest", f"text role “{role}” is {now[role][0]} {now[role][1]} pt {now[role][2]} here and {then[role][0]} {then[role][1]} pt {then[role][2]} in {label}")
+
+
+def check_headers(state):
+    """The topic header has one style and one place on every page of the same paper format."""
+    groups = collections.defaultdict(list)
+    for bad, paper, style, at in state["headers"]:
+        groups[paper].append((bad, style, at))
+    tol = ART["headerPositionTolerancePt"]
+    for rows in groups.values():
+        style = collections.Counter(r[1] for r in rows).most_common(1)[0][0]
+        x, y = (sorted(r[2][i] for r in rows)[len(rows) // 2] for i in (0, 1))
+        for bad, own, at in rows:
+            if own != style:
+                bad("HDR-01/topic-inconsistent", f"topic header is set in {own[0]} {own[1]} pt; the other pages use {style[0]} {style[1]} pt")
+            elif abs(at[0] - x) > tol or abs(at[1] - y) > tol:
+                bad("HDR-01/topic-inconsistent", f"topic header starts at {at[0]:.0f}, {at[1]:.0f} pt; on the other pages it starts at {x:.0f}, {y:.0f} pt")
+
+
+def evidence(rep, manifest, measured, approved_ref):
+    """One line per check: what the files showed, and what a person recorded. Neither replaces the other."""
+    reviews = manifest.get("reviews", {}) if isinstance(manifest, dict) and isinstance(manifest.get("reviews"), dict) else {}
+    for rid in RULES["requiredReviewIds"]:
+        can = rid in AUTOMATED or (rid == "SRC-01" and bool(approved_ref))
+        if any(x["code"].startswith(rid + "/") for x in rep.fail):
+            auto = "FAIL"
+        elif any(x["code"].startswith(rid + "/") for x in rep.review):
+            auto = "FLAGGED"
+        else:
+            auto = "PASS" if can and measured else "NOT CHECKED"
+        status = reviews.get(rid, {}).get("status") if isinstance(reviews.get(rid), dict) else None
+        rep.evidence.append({"id": rid, "automated": auto, "person": status if status in RULES["reviewStatuses"] else "NOT CHECKED"})
+
+
+def measure(path):
+    """Read the template values out of one PDF: what is there, not what should be there."""
+    doc = fitz.open(path)
+    styles, pitches, pictures, sizes = {}, collections.Counter(), collections.Counter(), collections.Counter()
+    left = top = right = bottom = None
+    top_lines = []
+    for n, page in enumerate(doc, 1):
+        paper = fitz.Rect(0, 0, page.cropbox.width, page.cropbox.height)
+        sizes[(round(page.rect.width, 1), round(page.rect.height, 1))] += 1
+        boxes = []
+        for b in page.get_text("dict")["blocks"]:
+            last = None
+            for l in b.get("lines", []):
+                spans = [s for s in l["spans"] if s["text"].strip()]
+                if not spans:
+                    continue
+                boxes.append(fitz.Rect(l["bbox"]))
+                for s in spans:
+                    key = (re.sub(r"^[A-Z]{6}\+", "", s["font"]), round(s["size"], 1), "#%06X" % s["color"])
+                    e = styles.setdefault(key, {"characters": 0, "pages": set(), "sample": s["text"].strip()[:40]})
+                    e["characters"] += len(s["text"].strip())
+                    e["pages"].add(n)
+                y = spans[0]["origin"][1]
+                if last is not None and 2 < y - last < 80:
+                    pitches[(round(spans[0]["size"], 1), round((y - last) * 2) / 2)] += 1
+                last = y
+                if n == 1 and l["bbox"][3] <= paper.height * RULES["topicHeader"]["topBandShare"]:
+                    top_lines.append({"text": " ".join(s["text"].strip() for s in spans)[:60], "x": round(spans[0]["origin"][0], 1), "baseline": round(y, 1), "size": round(spans[0]["size"], 1)})
+        for im in page.get_image_info():
+            r = fitz.Rect(im["bbox"])
+            boxes.append(r)
+            pictures[(round(r.width), round(r.height))] += 1
+        if boxes and page.rotation == 0:
+            l, t, r, b = min(x.x0 for x in boxes), min(x.y0 for x in boxes), paper.width - max(x.x1 for x in boxes), paper.height - max(x.y1 for x in boxes)
+            left, top, right, bottom = (v if old is None else min(old, v) for old, v in zip((left, top, right, bottom), (l, t, r, b)))
+    ordered = sorted(styles.items(), key=lambda kv: -kv[1]["characters"])
+    return {
+        "file": Path(path).name, "pages": doc.page_count,
+        "pageSizesPt": [{"width": w, "height": h, "pages": c} for (w, h), c in sizes.most_common()],
+        "styles": [{"font": f, "size": z, "color": c, "characters": e["characters"], "pages": len(e["pages"]), "sample": e["sample"]} for (f, z, c), e in ordered],
+        "smallestMarginsPt": None if left is None else {"left": round(left, 1), "top": round(top, 1), "right": round(right, 1), "bottom": round(bottom, 1)},
+        "lineDistancesPt": [{"size": z, "distance": d, "times": c} for (z, d), c in pitches.most_common(8)],
+        "pictureSizesPt": [{"width": w, "height": h, "times": c} for (w, h), c in pictures.most_common(8)],
+        "firstPageHeaderBand": top_lines,
+        "proposedStyleTokens": [{"role": "", "font": f, "size": z, "color": c} for (f, z, c), _ in ordered],
+    }
+
+
+def run(manifest, root, approved_ref=None, previous=None):
     rep = Report()
     root = Path(root)
+    try:
+        return measure_pack(rep, manifest, root, approved_ref, previous)
+    finally:
+        evidence(rep, manifest, rep.measured, approved_ref)
+
+
+def measure_pack(rep, manifest, root, approved_ref, previous):
     if approved_ref and isinstance(manifest, dict):
         for e in qa.policy_commit_errors(manifest.get("policyCommit"), approved_ref):
             rep.f("SRC-01/policy-commit", "manifest", e)
     structural = qa.validate(manifest)
     for e in structural:
         rep.f("MANIFEST", "manifest", e)
-    if structural:
-        return rep          # page numbers cannot be trusted; fix the manifest first
+    # A review that is not recorded as passed keeps the pack NOT READY, but the files can still be
+    # measured. Anything else wrong in the manifest means its page numbers cannot be trusted.
+    if any(not re.match(r"[A-Z]+-\d+: ", e) for e in structural):
+        return rep
     layout = qa.page_layout(manifest)
     if qa.worksheet_file(manifest) is None:
         rep.f("PDF-02/worksheet-file", "manifest", "exactly one file must end in _Worksheet.pdf")
         return rep
     if not manifest.get("styleTokens"):
         rep.f("TYPO-01/style-token", "manifest", "styleTokens missing: declare the font, size and colour of every text role")
-    state = {"text": {}, "images": {}, "homework_seen": set(), "title_seen": set(), "types": {}}
+    state = {"text": {}, "images": {}, "placed": {}, "spans": {}, "turned": set(), "headers": [], "marks": [], "types": {}}
     opened = {f["name"]: check_pdf(rep, root, f, layout.get(f["name"], []), manifest, state) for f in manifest["files"]}
     declared = {f["name"] for f in manifest["files"]}
     for extra in sorted(p.name for p in root.glob("*.pdf") if p.name not in declared):
         rep.f("PDF-02/undeclared-file", extra, "PDF in the pack folder is not listed in the manifest")
+    check_headers(state)
     if all(opened.values()):
-        check_levels(rep, root, manifest, layout, state)
+        cache = check_levels(rep, root, manifest, layout, state)
+        check_extra_assets(rep, root, manifest, state, cache)
+        rep.measured = True
+    if previous:
+        compare_previous(rep, manifest, previous)
+    else:
+        named = ", ".join(manifest.get("variety", {}).get("previousPacks", [])) or "none"
+        rep.info.append(f"earlier packs · not compared: no --previous manifest was given (the manifest names: {named})")
     start = {}
     for s in manifest["printSegments"]:
         first = start.get(s["file"], 0) + 1
@@ -496,25 +739,41 @@ def run(manifest, root, approved_ref=None):
         rep.info.append(f"print range · {s.get('label', 'segment')} · {s['file']} p.{first}–{start[s['file']]}")
     for level, types in state["types"].items():
         rep.info.append(f"exercise types · {level} · classwork {', '.join(types['classwork']) or '—'} · homework {', '.join(types['homework']) or '—'}")
+        rep.info.append(f"Worksheet(HM) families · {level} · {', '.join(sorted({t['family'] for t in manifest['levels'][level]['tasks']}))}")
     return rep
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("manifest")
-    ap.add_argument("--dir", required=True, help="folder that holds the PDFs and the illustration files")
+    ap.add_argument("manifest", nargs="?")
+    ap.add_argument("--dir", help="folder that holds the PDFs and the illustration files")
+    ap.add_argument("--previous", nargs="+", default=[], metavar="MANIFEST", help="manifests of the earlier packs to compare variety and style tokens with")
+    ap.add_argument("--measure", metavar="PDF", help="print the fonts, sizes, colours, margins and line distances found in one PDF, then stop")
     ap.add_argument("--json", help="write the full result here (keep it private)")
     ap.add_argument("--approved-ref", help="also require the manifest's policyCommit to be part of this branch, e.g. origin/main")
     a = ap.parse_args()
+    if a.measure:
+        try:
+            found = measure(a.measure)
+        except Exception as e:
+            print(f"CANNOT MEASURE {a.measure}: {type(e).__name__}")
+            return 1
+        print(json.dumps(found, ensure_ascii=False, indent=2))
+        return 0
+    if not a.manifest or not a.dir:
+        ap.error("a manifest and --dir are required (or use --measure PDF)")
     try:
         manifest = json.loads(Path(a.manifest).read_text(encoding="utf-8"))
+        previous = [json.loads(Path(p).read_text(encoding="utf-8")) for p in a.previous]
+        if not all(isinstance(p, dict) for p in previous):
+            raise ValueError("an earlier manifest is not a JSON object")
     except (OSError, ValueError) as e:
         print("INVALID MANIFEST:", e)
         return 1
     if a.json:
         # The report must never replace something it reports on: the manifest, a PDF or a picture.
         target, root = Path(a.json).resolve(), Path(a.dir).resolve()
-        inputs = {Path(a.manifest).resolve()}
+        inputs = {Path(a.manifest).resolve(), *(Path(x).resolve() for x in a.previous)}
         if isinstance(manifest, dict):
             inputs |= {(root / str(f.get("name"))).resolve() for f in manifest.get("files", []) if isinstance(f, dict)}
             levels = manifest.get("levels", {})
@@ -526,7 +785,7 @@ def main():
             print(f"REFUSED: --json {a.json} would overwrite an input or an existing non-report file; choose another path")
             return 2
     try:
-        rep = run(manifest, a.dir, a.approved_ref)
+        rep = run(manifest, a.dir, a.approved_ref, previous)
     except (KeyError, TypeError, AttributeError, ValueError) as e:
         print(f"INVALID MANIFEST: {type(e).__name__}: {e}")
         return 1
@@ -537,8 +796,10 @@ def main():
         print("INFO  " + line)
     for code, question in HUMAN:
         print(f"HUMAN  {code}  {question}")
+    for e in rep.evidence:
+        print(f"EVIDENCE  {e['id']}  automated: {e['automated']}  ·  person: {e['person']}")
     if a.json:
-        Path(a.json).write_text(json.dumps({"fail": rep.fail, "review": rep.review, "info": rep.info, "human": HUMAN}, ensure_ascii=False, indent=2), encoding="utf-8")
+        Path(a.json).write_text(json.dumps({"fail": rep.fail, "review": rep.review, "info": rep.info, "human": HUMAN, "evidence": rep.evidence}, ensure_ascii=False, indent=2), encoding="utf-8")
     if rep.fail:
         print(f"NOT READY — {len(rep.fail)} measured failure(s)")
         return 1

@@ -18,6 +18,9 @@
   "minHomeworkPages": 4,
   "minHomeworkPurposes": 4,
   "minDistinctTaskTypes": 4,
+  "minDistinctFamilies": 4,
+  "targetDistinctFamilies": 6,
+  "minPreviousPacksReviewed": 2,
   "homeworkColor": "#C22126",
   "classworkColor": "#000000",
   "requiredReviewIds": [
@@ -26,10 +29,16 @@
     "VOC-02",
     "VOC-03",
     "LVL-01",
+    "PARA-01",
     "HW-01",
     "HW-02",
     "TYPO-01",
+    "HWS-01",
+    "TPL-01",
+    "HDR-01",
     "IMG-01",
+    "AST-01",
+    "MODE-01",
     "CUT-01",
     "ACT-01",
     "VAR-01",
@@ -42,13 +51,52 @@
   "conditionalReviewIds": [
     "NEWS-01",
     "RP-01",
-    "REG-01"
+    "REG-01",
+    "PARA-01"
   ],
   "filenamePattern": "^[0-9]{4}_(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)_0[1-6]_[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*_(Worksheet|Roleplay|Teacher_Guide)\\.pdf$",
   "labels": {
     "homework": "HOMEWORK",
-    "classwork": "CLASSWORK"
+    "classwork": "CLASSWORK",
+    "name": "Name",
+    "date": "Date"
   },
+  "topicHeader": {
+    "requiredOnPurposes": [
+      "vocabulary",
+      "classwork",
+      "homework"
+    ],
+    "reviewOnPurposes": [
+      "activity"
+    ],
+    "topBandShare": 0.15
+  },
+  "vocabularyStudyLayout": {
+    "AB": "image-above-word",
+    "C": "image-left-of-word",
+    "DE": "image-left-of-word"
+  },
+  "designModes": [
+    "standard",
+    "activity",
+    "newspaper"
+  ],
+  "assetPurposes": [
+    "extra-vocabulary",
+    "action",
+    "situation",
+    "speaking-prompt",
+    "roleplay-prop",
+    "science",
+    "other"
+  ],
+  "reviewStatuses": [
+    "PASS",
+    "FAIL",
+    "NOT CHECKED",
+    "NA"
+  ],
   "artifact": {
     "note": "Measuring tolerances for worksheet-artifact-qa.py. They say how exactly a file is measured, not what a worksheet should teach; the teaching rules are the values above and the narrative documents.",
     "pageSizePt": [
@@ -67,6 +115,9 @@
     "boxOverflowShare": 0.15,
     "hiddenImageShare": 0.05,
     "assetEdgeShare": 0.01,
-    "assetMatchDistance": 6
+    "assetMatchDistance": 6,
+    "headerPositionTolerancePt": 2,
+    "layoutTolerancePt": 2,
+    "greyTolerance": 12
   }
 }
