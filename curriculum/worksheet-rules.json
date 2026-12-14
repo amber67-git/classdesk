@@ -1,0 +1,48 @@
+{
+  "version": "1.0",
+  "levels": {
+    "AB": {
+      "coreWords": 6,
+      "vocabularyPages": 1
+    },
+    "C": {
+      "coreWords": 10,
+      "vocabularyPages": 1
+    },
+    "DE": {
+      "coreWords": 12,
+      "vocabularyPages": 2,
+      "wordsPerVocabularyPage": 6
+    }
+  },
+  "minHomeworkPages": 4,
+  "minHomeworkPurposes": 4,
+  "minDistinctTaskTypes": 4,
+  "homeworkColor": "#C22126",
+  "classworkColor": "#000000",
+  "requiredReviewIds": [
+    "SRC-01",
+    "VOC-01",
+    "VOC-02",
+    "VOC-03",
+    "LVL-01",
+    "HW-01",
+    "HW-02",
+    "TYPO-01",
+    "IMG-01",
+    "CUT-01",
+    "ACT-01",
+    "VAR-01",
+    "NEWS-01",
+    "RP-01",
+    "PDF-01",
+    "PDF-02",
+    "REG-01"
+  ],
+  "conditionalReviewIds": [
+    "NEWS-01",
+    "RP-01",
+    "REG-01"
+  ],
+  "filenamePattern": "^\\d{4}_(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)_0[1-6]_[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*_(Worksheet|Roleplay|Teacher_Guide)\\.pdf$"
+}
