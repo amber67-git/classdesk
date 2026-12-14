@@ -238,7 +238,10 @@ test("home learning: an empty box is not stored and not counted, zero is; source
 test("0–3 on the goal: not observed is no row, not applicable is no score, the latest follows the lesson date",()=>{
   const f=fixture();
   const clean=r=>JSON.parse(JSON.stringify(f.flowRubricClean(r)));
-  assert.equal(f.flowRubricClean({scores:{speaking:"",grammar:null},noticed:["nope"],goal:"x"}),null);
+  assert.equal(f.flowRubricClean({scores:{speaking:"",grammar:null},noticed:["nope"],goal:" "}),null);
+  // v219: a goal typed with no score is kept (it used to be dropped without a word) and counts as no rating
+  assert.deepEqual(clean({scores:{speaking:"",grammar:null},noticed:["nope"],goal:"x"}),{goal:"x",scores:{},noticed:[]});
+  assert.equal(f.flowRubricStats([{date:"2026-12-08",time:"16:00",workflow:{rubric:{goal:"x",scores:{},noticed:[]}}}]).rated,0);
   assert.deepEqual(clean({scores:{speaking:"3",grammar:"na",writing:7,level:2},noticed:["transfer","transfer"],goal:" retell "}),{goal:"retell",scores:{speaking:3,grammar:"na"},noticed:["transfer"]});
   const st=JSON.parse(JSON.stringify(f.flowRubricStats([
     {date:"2026-12-08",time:"16:00",workflow:{rubric:{scores:{speaking:1,grammar:"na"},noticed:["prompt"]}}},
