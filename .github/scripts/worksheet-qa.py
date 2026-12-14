@@ -26,33 +26,40 @@ PAGE_KINDS = {"normal", "cutout", "blank", "menu-front", "menu-back"}
 PAGE_PURPOSES = {"vocabulary", "classwork", "homework", "activity", "other"}
 
 
-def active(k):
-    return [x for x in REG.get(k, []) if x.get("status") != "retired"]
+def active(k, reg=None):
+    return [x for x in (REG if reg is None else reg).get(k, []) if x.get("status") != "retired"]
 
 
-TYPES = {x["id"] for k in ("detail", "family", "ideas") for x in active(k)}
-FAMILIES = {x["id"] for x in active("family")}
-CROSSWALK = {x["id"]: {x["primaryFamily"], *x["alternativeFamilies"]} for k in MAPPED for x in active(k)}
-NAME = {x["id"]: x["name"].strip().casefold() for k in MAPPED for x in active(k)}
+class Index:
+    """The active part of a registry, as the task rules need it."""
+
+    def __init__(self, reg):
+        self.families = {x["id"] for x in active("family", reg)}
+        self.crosswalk = {x["id"]: {x["primaryFamily"], *x["alternativeFamilies"]} for k in MAPPED for x in active(k, reg)}
+        self.name = {x["id"]: x["name"].strip().casefold() for k in MAPPED for x in active(k, reg)}
 
 
-def task_family_valid(t):
+LIVE = Index(REG)
+FAMILIES, CROSSWALK = LIVE.families, LIVE.crosswalk
+
+
+def task_family_valid(t, idx=LIVE):
     typ, family = t.get("type"), t.get("family")
-    if typ in FAMILIES:
+    if typ in idx.families:
         return family == typ
-    return typ in CROSSWALK and family in CROSSWALK[typ]
+    return typ in idx.crosswalk and family in idx.crosswalk[typ]
 
 
-def distinct_tasks(tasks):
+def distinct_tasks(tasks, idx=LIVE):
     """Number of different learning operations, never the number of labels.
 
     A broad family code adds nothing on top of a detailed activity recorded under that family,
     and two detailed activities with the same name under the same family (the same operation
     filed under two skills, such as RDG-07 and CT-07 "Cause and Effect") count once.
     """
-    valid = [t for t in tasks if task_family_valid(t)]
-    detailed = {(NAME[t["type"]], t["family"]) for t in valid if t["type"] in CROSSWALK}
-    broad = {t["type"] for t in valid if t["type"] in FAMILIES}
+    valid = [t for t in tasks if task_family_valid(t, idx)]
+    detailed = {(idx.name[t["type"]], t["family"]) for t in valid if t["type"] in idx.crosswalk}
+    broad = {t["type"] for t in valid if t["type"] in idx.families}
     return len(detailed) + len(broad - {family for _, family in detailed})
 
 
@@ -61,6 +68,7 @@ def registry_errors(reg=None):
     reg = REG if reg is None else reg
     errors, seen = [], {}
     families = {x.get("id") for x in reg.get("family", []) if isinstance(x, dict)}
+    retired = {x.get("id") for x in reg.get("family", []) if isinstance(x, dict) and x.get("status") == "retired"}
     skills = reg.get("skills", {})
     for k, shape in COLLECTIONS.items():
         entries = reg.get(k)
@@ -86,6 +94,9 @@ def registry_errors(reg=None):
             names.add(key)
             if x.get("status", "active") not in ("active", "retired"):
                 errors.append(i + ": status must be active or retired")
+            former = x.get("formerNames", [])
+            if not isinstance(former, list) or not all(isinstance(n, str) and n.strip() for n in former):
+                errors.append(i + ": formerNames must be a list of names")
             if k == "detail":
                 if x.get("skill") not in skills:
                     errors.append(f"{i}: skill {x.get('skill')!r} is not listed under skills")
@@ -96,6 +107,8 @@ def registry_errors(reg=None):
                 codes = [x.get("primaryFamily"), *(alt if isinstance(alt, list) else [None])]
                 if not isinstance(alt, list) or len(codes) != len(set(codes)) or not set(codes) <= families:
                     errors.append(i + ": family mapping must use existing family IDs once each")
+                elif x.get("status") != "retired" and set(codes) & retired:
+                    errors.append(i + ": an active entry is mapped to a retired family")
     return errors
 
 
@@ -109,14 +122,18 @@ def stability_errors(old, new=None):
             cur = now.get(x["id"])
             if cur is None:
                 errors.append(f"{x['id']}: removed — mark it \"status\": \"retired\" instead of deleting it")
+            elif not isinstance(cur.get("formerNames", []), list):
+                errors.append(f"{x['id']}: formerNames must be a list of names")
             elif cur["name"] != x["name"] and x["name"] not in cur.get("formerNames", []):
                 errors.append(f"{x['id']}: renamed from {x['name']!r} without listing the old name in formerNames")
+            elif not set(x.get("formerNames", [])) <= set(cur.get("formerNames", [])):
+                errors.append(f"{x['id']}: an earlier name was dropped from formerNames")
             elif cur.get("skill") != x.get("skill"):
                 errors.append(f"{x['id']}: moved to another skill")
     return errors
 
 
-POLICY_FILES = ("curriculum/worksheet-rules.json", "curriculum/activity-registry.json")
+POLICY_PATHS = ("curriculum", "docs/curriculum", "AGENTS.md")       # everything that states a rule
 
 
 def policy_commit_errors(sha, ref="origin/main"):
@@ -129,10 +146,12 @@ def policy_commit_errors(sha, ref="origin/main"):
     errors = []
     if git("merge-base", "--is-ancestor", sha, ref).returncode:
         errors.append(f"policy commit {sha[:12]} is not part of {ref}: a branch or an open PR is not approved policy")
-    for f in POLICY_FILES:
-        old = git("show", f"{sha}:{f}")
-        if old.returncode or old.stdout != (ROOT / f).read_bytes():
+    for f in git("diff", "--name-only", sha, "--", *POLICY_PATHS).stdout.decode().split("\n"):
+        if f:
             errors.append(f"{f} differs between policy commit {sha[:12]} and this checkout: re-validate against the current rules")
+    for f in git("ls-files", "--others", "--exclude-standard", "--", *POLICY_PATHS).stdout.decode().split("\n"):
+        if f:
+            errors.append(f"{f} is in this checkout but not in policy commit {sha[:12]}")
     return errors
 
 
@@ -180,6 +199,10 @@ def docs_sync_errors():
     m = re.search(r"^\| Homework \| At least (\d+) ", core, re.M)
     if not m or int(m.group(1)) != RULES["minHomeworkPages"]:
         errors.append("WORKSHEET_CORE_PRINCIPLES.md: homework minimum differs from worksheet-rules.json")
+    number = {w: n for n, w in enumerate("one two three four five six seven eight nine ten eleven twelve".split(), 1)}
+    m = re.search(r"at least (\w+) distinct task types across classwork/homework per level and (\w+) distinct substantive homework page purposes", core)
+    if not m or [number.get(w, w) for w in m.groups()] != [RULES["minDistinctTaskTypes"], RULES["minHomeworkPurposes"]]:
+        errors.append("WORKSHEET_CORE_PRINCIPLES.md: minimum task types or homework purposes differ from worksheet-rules.json")
     for name, text in (("WORKSHEET_CORE_PRINCIPLES.md", core),
                        ("WORKSHEET_DESIGN_SYSTEM.md", (docs / "WORKSHEET_DESIGN_SYSTEM.md").read_text(encoding="utf-8"))):
         if {c.upper() for c in re.findall(r"reference (#[0-9A-Fa-f]{6})", text)} - {RULES["homeworkColor"].upper()}:
@@ -241,7 +264,13 @@ def validate(m):
     check(bool(re.fullmatch(r"[0-9a-f]{40}", str(m.get("policyCommit", "")))), "policy commit SHA")
     check(set(m.get("levels", {})) == set(RULES["levels"]), "level keys")
     layout = page_layout(m)
-    main = layout.get(worksheet_file(m), [])
+    main = worksheet_file(m)
+    check(main is not None, "exactly one file must end in _Worksheet.pdf")
+
+    def content(file, n):
+        # Blank backs and cut-out sheets are never homework or exercise pages.
+        pages = layout.get(file)
+        return pages is not None and isinstance(n, int) and not isinstance(n, bool) and 0 < n <= len(pages) and pages[n - 1].get("kind") == "normal"
     for level, rule in RULES["levels"].items():
         d = m.get("levels", {}).get(level, {})
         words = d.get("coreWords", [])
@@ -259,12 +288,10 @@ def validate(m):
         tasks = d.get("tasks", [])
         check(all(task_family_valid(t) and t.get("purpose", "").strip() and isinstance(t.get("page"), int) and t["page"] > 0 for t in tasks), level + ": task declarations")
         check(distinct_tasks(tasks) >= RULES["minDistinctTaskTypes"], level + ": task diversity")
-        if main:
-            # Blank backs and cut-out sheets are never homework or exercise pages.
-            def content(n):
-                return isinstance(n, int) and 0 < n <= len(main) and main[n - 1].get("kind") == "normal"
-            check(all(content(p.get("page")) for p in hw), level + ": homework page is not a content page of the worksheet file")
-            check(all(content(t.get("page")) for t in tasks if "file" not in t), level + ": task page is not a content page of the worksheet file")
+        listed = [p.get("page") for p in hw]
+        check(len(listed) == len(set(listed)), level + ": homework page listed twice")
+        check(all(content(main, n) for n in listed), level + ": homework page is not a content page of the worksheet file")
+        check(all(content(t.get("file", main), t.get("page")) for t in tasks), level + ": task page is not a content page of its file")
     files = m.get("files", [])
     check(bool(files), "no files")
     filemap = {f.get("name"): f.get("pages") for f in files}
@@ -287,7 +314,9 @@ def validate(m):
             check(pages[i].get("purpose", "other") in PAGE_PURPOSES, "unknown page purpose")
             # An exception to a measured check is a decision: it must say which check and why.
             allow = pages[i].get("allow", [])
-            check(isinstance(allow, list) and (not allow or str(pages[i].get("allowReason", "")).strip() != ""), "page exception without allowReason")
+            reason = pages[i].get("allowReason")
+            check(isinstance(allow, list) and all(isinstance(c, str) for c in allow)
+                  and (not allow or (isinstance(reason, str) and reason.strip() != "")), "page exception without allowReason")
             if kind == "cutout":
                 check(i % 2 == 0 and i+1 < len(kinds) and kinds[i+1] == "blank", "cutout requires recto and blank back")
             if kind == "menu-front":
@@ -341,14 +370,29 @@ def self_test():
         breakage(c)
         assert registry_errors(c), "a broken registry was accepted"
 
-    assert distinct_tasks([{"type":"VOC-06","family":"A35"},{"type":"A35","family":"A35"}]) == 1
-    assert distinct_tasks([{"type":"VOC-06","family":"A35"},{"type":"VOC-07","family":"A35"}]) == 2
-    assert distinct_tasks([{"type":"RDG-07","family":"A16"},{"type":"CT-07","family":"A16"}]) == 1
-    assert distinct_tasks([{"type":"SPK-08","family":"A22"},{"type":"WRT-03","family":"A19"}]) == 2
-    assert distinct_tasks([{"type":"VOC-06","family":"A35"},{"type":"VOC-06","family":"A35"}]) == 1
-    assert task_family_valid({"type":"SPL-02","family":"A07"})
-    assert not task_family_valid({"type":"SPL-02","family":"A37"})
-    assert not task_family_valid({"type":"BR-01","family":"A17"}), "Book Report IDs have no approved family mapping yet"
+    # Counting rules, on a small registry of their own: retiring a real ID must not break a test.
+    toy = Index({"family": [{"id": "A01", "name": "one"}, {"id": "A02", "name": "two"}, {"id": "A03", "name": "three", "status": "retired"}],
+                 "detail": [{"id": "VOC-01", "skill": "VOC", "name": "Same", "primaryFamily": "A01", "alternativeFamilies": ["A02"]},
+                            {"id": "CT-01", "skill": "CT", "name": "Same", "primaryFamily": "A01", "alternativeFamilies": []},
+                            {"id": "VOC-02", "skill": "VOC", "name": "Other", "primaryFamily": "A01", "alternativeFamilies": []},
+                            {"id": "VOC-03", "skill": "VOC", "name": "Gone", "primaryFamily": "A01", "alternativeFamilies": [], "status": "retired"}],
+                 "ideas": []})
+    def t(typ, fam):
+        return {"type": typ, "family": fam}
+    assert distinct_tasks([t("VOC-01", "A01"), t("A01", "A01")], toy) == 1          # broad label on top of its member
+    assert distinct_tasks([t("VOC-01", "A01"), t("VOC-02", "A01")], toy) == 2       # two operations, one family
+    assert distinct_tasks([t("VOC-01", "A01"), t("CT-01", "A01")], toy) == 1        # same operation under two skills
+    assert distinct_tasks([t("VOC-01", "A02"), t("CT-01", "A01")], toy) == 2        # same name, different format
+    assert distinct_tasks([t("VOC-01", "A01"), t("VOC-01", "A01")], toy) == 1
+    assert distinct_tasks([t("VOC-01", "A01"), t("A02", "A02")], toy) == 2
+    assert task_family_valid(t("VOC-01", "A02"), toy) and not task_family_valid(t("VOC-01", "A03"), toy)
+    assert not task_family_valid(t("VOC-03", "A01"), toy) and not task_family_valid(t("A03", "A03"), toy), "retired IDs are not accepted"
+    fams = sorted(FAMILIES)[:RULES["minDistinctTaskTypes"]]
+    assert len(fams) == RULES["minDistinctTaskTypes"], "the registry needs at least as many active families as the minimum task types"
+    detail = sorted(CROSSWALK)[0]
+    wrong = next(f for f in sorted(FAMILIES) if f not in CROSSWALK[detail])
+    assert not task_family_valid(t(REG["bookReport"][0]["id"], fams[0])), "Book Report IDs have no approved family mapping yet"
+    assert not re.fullmatch(RULES["filenamePattern"], "\uff12\uff10\uff12\uff16_DEC_03_Test_Worksheet.pdf"), "file names are ASCII"
 
     name = "2026_DEC_03_Test_Worksheet.pdf"
     pages = [{"kind":"cutout"},{"kind":"blank"}] + [{"kind":"normal"}]*4
@@ -362,7 +406,7 @@ def self_test():
         m["levels"][k]={"coreWords":[{"word":w,"asset":"synthetic-"+w} for w in words],
             "vocabularyPages":[words[i:i+per] for i in range(0, len(words), per)],
             "homework":[{"page":i+3,"purpose":str(i)} for i in range(4)],
-            "tasks":[{"page":i+3,"type":"A0"+str(i+1),"family":"A0"+str(i+1),"purpose":str(i)} for i in range(4)]}
+            "tasks":[{"page":i+3,"type":f,"family":f,"purpose":str(i)} for i, f in enumerate(fams)]}
     assert not validate(m), validate(m)
     for change in (lambda x:x["levels"]["AB"]["coreWords"].pop(),
                    lambda x:x["levels"]["C"]["homework"].pop(),
@@ -379,16 +423,34 @@ def self_test():
                    lambda x:x["reviews"]["IMG-01"].update(status="NOT CHECKED"),
                    lambda x:x["reviews"]["SRC-01"].update(evidence=""),
                    lambda x:x["levels"]["C"]["tasks"][0].update(type="unknown"),
-                   lambda x:x["levels"]["C"]["tasks"][0].update(family="A37"),
-                   lambda x:x["levels"]["C"]["tasks"][0].update(type="VOC-06",family="A01"),
-                   lambda x:x["levels"]["C"]["tasks"][0].update(type="A02",family="A02")):    # only three kinds left
+                   lambda x:x["levels"]["C"]["tasks"][0].update(family=fams[1]),
+                   lambda x:x["levels"]["C"]["tasks"][0].update(type=detail,family=wrong),
+                   lambda x:x["levels"]["C"]["tasks"][0].update(type=fams[1],family=fams[1]),     # only three kinds left
+                   lambda x:x["levels"]["C"]["tasks"][0].update(file=name,page=2),               # naming the file does not skip the page rule
+                   lambda x:x["levels"]["C"]["tasks"][0].update(file="2026_DEC_03_Test_Roleplay.pdf"),
+                   lambda x:x["levels"]["C"]["homework"].append({"page":3,"purpose":"extra"}),    # a second purpose on one page
+                   lambda x:x["levels"]["C"]["homework"].__setitem__(3, {"page":3,"purpose":"3"}),
+                   lambda x:x["files"][0].update(name=name.replace("Worksheet","Roleplay")) or x["printSegments"][0].update(file=name.replace("Worksheet","Roleplay")),
+                   lambda x:x["printSegments"][0]["pages"][2].update(allow=["HW-02/homework-label-color"],allowReason=None),
+                   lambda x:x["printSegments"][0]["pages"][2].update(allow=["HW-02/homework-label-color"],allowReason="  ")):
         c=copy.deepcopy(m)
         change(c)
         assert validate(c), "negative fixture unexpectedly passed"
     assert validate([]) and validate({})
+    c = copy.deepcopy(m)
+    c["printSegments"][0]["pages"][2] = {"kind":"normal","allow":["HW-02/homework-label-color"],"allowReason":"owner accepted"}
+    assert not validate(c), validate(c)
+    for breakage in (lambda r: r["detail"][0].update(formerNames="Old name"),
+                     lambda r: r["detail"][0].update(primaryFamily=r["family"][-1]["id"]) or r["family"][-1].update(status="retired")):
+        c = copy.deepcopy(grown)
+        breakage(c)
+        assert registry_errors(c), "a broken registry was accepted"
+    older = copy.deepcopy(REG)
+    older["detail"][0]["formerNames"] = ["First name"]
+    assert stability_errors(older, REG), "dropping an earlier name was not noticed"
     assert policy_commit_errors("a" * 40, "HEAD") and policy_commit_errors("not a sha", "HEAD")
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True)
-    clean = subprocess.run(["git", "status", "--porcelain", "--", *POLICY_FILES], cwd=ROOT, capture_output=True, text=True)
+    clean = subprocess.run(["git", "status", "--porcelain", "--", *POLICY_PATHS], cwd=ROOT, capture_output=True, text=True)
     if head.returncode == 0 and clean.returncode == 0 and not clean.stdout.strip():
         assert not policy_commit_errors(head.stdout.strip(), "HEAD"), policy_commit_errors(head.stdout.strip(), "HEAD")
     print("Registry, documents and synthetic manifests are consistent; no real worksheet was checked.")
@@ -398,7 +460,7 @@ if __name__ == "__main__":
     try:
         if len(sys.argv) in (3, 4) and sys.argv[1] == "--check-policy-commit":
             errors = policy_commit_errors(*sys.argv[2:])
-            print("\n".join(errors) if errors else "Policy commit is part of the approved branch and its rules match this checkout.")
+            print("\n".join(errors) if errors else "Policy commit is part of the approved branch; its rule files and documents match this checkout.")
             sys.exit(1 if errors else 0)
         if len(sys.argv) == 3 and sys.argv[1] == "--check-stability":
             errors = stability_errors(json.loads(Path(sys.argv[2]).read_text(encoding="utf-8")))

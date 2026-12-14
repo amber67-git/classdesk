@@ -1,6 +1,6 @@
 # ClassDesk — Master Activity Library
 
-Version 1.0 proposal. Source layers: original ClassDesk Modular Curriculum & Worksheet Design System (2026-12-06 KST discussion / recovered document), and Worksheet(HM) audit (2026-12-13). The detailed activities and broad audited families are deliberately different granularity; preserve both, not a fabricated total of unique types. Choose detailed activity IDs and applicable A/I family codes for each exercise. No compulsory use of all categories. Rotate by goal and actual assigned history; repeating a productive routine is allowed with a reason.
+Version 1.0 proposal. Source layers: original ClassDesk Modular Curriculum & Worksheet Design System (2026-12-06 KST discussion / recovered document), and Worksheet(HM) audit (2026-12-13). The detailed activities and broad audited families are deliberately different granularity; preserve both, not a fabricated total of unique types. For each exercise choose a detailed activity ID or an I-code as its type, and one applicable A-code as its family. No compulsory use of all categories. Rotate by goal and actual assigned history; repeating a productive routine is allowed with a reason.
 
 ## Original ClassDesk detailed catalog
 

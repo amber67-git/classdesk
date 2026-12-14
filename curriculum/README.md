@@ -20,7 +20,7 @@ Read AGENTS.md and the linked curriculum documents at the same approved main com
 
 1. `--self-test` checks the registry, the documents and synthetic manifests. Standard library only.
 2. `worksheet-qa.py manifest.json` checks what a manifest *declares*. It opens no PDF.
-3. `worksheet-artifact-qa.py` opens the real PDFs and illustration files and compares them with the manifest. It needs `PyMuPDF` and `Pillow` (versions pinned in `.github/workflows/worksheet-qa.yml`). `--approved-ref` also requires `policyCommit` to be part of that branch with the same rules as the checkout.
+3. `worksheet-artifact-qa.py` opens the real PDFs and illustration files and compares them with the manifest. It needs `PyMuPDF` and `Pillow` (versions pinned in `.github/workflows/worksheet-qa.yml`). `--approved-ref` also requires `policyCommit` to be part of that branch with the same rules and rule documents (`curriculum/`, `docs/curriculum/`, `AGENTS.md`) as the checkout. `--json` refuses a path that is the manifest, a file of the pack, or an existing file that is not a `.json` report.
 
 Run check 3 privately. Real packs, source scans, answer data, manifests of real packs and the report file must not be committed: the repository is public. CI runs check 3 only on packs that `worksheet-fixtures.py` builds from generated shapes and placeholder text.
 
@@ -34,7 +34,7 @@ The result lines are FAIL, REVIEW and HUMAN; `docs/curriculum/WORKSHEET_QA_CHECK
 - `files` [{name, sha256, pages}]. Exactly one name ends in `_Worksheet.pdf`.
 - `printSegments` [{file, label, pages: [{kind}]}]. The segments of a file follow one another, so they give every physical page of the file in order. Each segment is printed on its own. Page kinds: normal, cutout, blank, menu-front, menu-back.
 - `reviews` {checkId: {status, evidence}}. Reviews require evidence; conditional NEWS-01 / RP-01 / REG-01 may be NA with justification; the others require PASS.
-- Page numbers are 1-based positions in the worksheet file (a task may name another file with `file`). A homework or task page must be a `normal` page: blank backs and cut-out sheets never count.
+- Page numbers are 1-based positions in the worksheet file (a task may name another file with `file`). A homework or task page must be a `normal` page of its file: blank backs and cut-out sheets never count. A homework page is listed once, and needs a task recorded for that page of the worksheet file.
 
 Check 3 needs the manifest to say what each page is, so it can look for it in the file:
 

@@ -168,7 +168,10 @@ def check_pdf(rep, root, f, pages, manifest, state):
     path = root / name
     if not path.is_file():
         return rep.f("PDF-02/file-missing", name, "file not found in the pack folder")
-    data = path.read_bytes()
+    try:
+        data = path.read_bytes()
+    except OSError as e:
+        return rep.f("PDF-01/open", name, f"file cannot be read ({type(e).__name__})")
     if hashlib.sha256(data).hexdigest() != f.get("sha256"):
         rep.f("PDF-02/sha256", name, "file is not the one recorded in the manifest (SHA-256 differs)")
     try:
@@ -206,17 +209,25 @@ def check_pdf(rep, root, f, pages, manifest, state):
         want = (base_h, base_w) if decl.get("orientation") == "landscape" else (base_w, base_h)
         if max(abs(page.rect.width - want[0]), abs(page.rect.height - want[1])) > ART["pageSizeTolerancePt"]:
             bad("PDF-01/page-size", f"page is {page.rect.width:.0f}×{page.rect.height:.0f} pt, expected {want[0]:.0f}×{want[1]:.0f} (A4 {decl.get('orientation', 'portrait')})")
+        # Text, pictures and shapes are reported in the page's own unrotated space, so the paper
+        # they are compared with is the unrotated page too. page.rect is the page as it is viewed.
+        paper = fitz.Rect(0, 0, page.cropbox.width, page.cropbox.height)
         try:
             gray = page.get_pixmap(dpi=36, colorspace=fitz.csGRAY)
-            lines = [(fitz.Rect(l["bbox"]), [s for s in l["spans"] if s["text"].strip()])
-                     for b in page.get_text("dict", flags=fitz.TEXT_PRESERVE_LIGATURES | fitz.TEXT_PRESERVE_WHITESPACE)["blocks"]
+            # Unclipped: by default text that lies wholly outside the page is not returned at all.
+            found = [(fitz.Rect(l["bbox"]), [s for s in l["spans"] if s["text"].strip()])
+                     for b in page.get_text("dict", clip=fitz.INFINITE_RECT(), flags=fitz.TEXT_PRESERVE_LIGATURES | fitz.TEXT_PRESERVE_WHITESPACE)["blocks"]
                      for l in b.get("lines", []) if any(s["text"].strip() for s in l["spans"])]
+            lines = [x for x in found if paper.intersects(x[0])]
             log = page.get_bboxlog()
             images = page.get_image_info(xrefs=True)
             drawings = page.get_drawings()
         except Exception as e:
             rep.f("PDF-01/render", where, f"page cannot be rendered ({type(e).__name__})")
             continue
+        for box, spans in found:
+            if not paper.intersects(box):
+                bad("TYPO-01/text-off-page", "text lies outside the page: “%s”" % norm(" ".join(s["text"] for s in spans))[:40])
         white = min(gray.samples) >= ART["blankWhiteLevel"]
         if kind == "blank":
             # Blank means nothing a person could see or a printer could print: no text at all (not even
@@ -260,16 +271,20 @@ def check_pdf(rep, root, f, pages, manifest, state):
                 style = (family(s["font"]), s["size"], s["color"])
                 if not any(style[0] == t[0] and abs(style[1] - t[1]) <= ART["fontSizeTolerancePt"] and near(style[2], t[2]) for t in tokens):
                     odd.setdefault((s["font"], round(s["size"], 1), "#%06X" % s["color"]), s["text"].strip()[:30])
+                # A label is a piece of text that is the label word alone, or the label word opening
+                # its line ("HOMEWORK  Title"). The same word further inside a sentence is not a label.
+                is_label = {key: s["text"].strip() == word or (s is spans[0] and label_at[key].match(s["text"].lstrip()) is not None)
+                            for key, word in labels.items()}
                 for key in labels:
-                    if label_at[key].search(s["text"]):
+                    if is_label[key]:
                         label_styles[key].add((family(s["font"]), round(s["size"], 1)))
-                if label_at["homework"].search(s["text"]):
+                if is_label["homework"]:
                     has_label = True
                     if purpose != "homework":
                         bad("HW-02/homework-label-unexpected", "page carries the HOMEWORK label but is not declared homework")
                     elif not near(s["color"], RULES["homeworkColor"]):
                         bad("HW-02/homework-label-color", f"HOMEWORK label is #{s['color']:06X}, not {RULES['homeworkColor']}")
-                if label_at["classwork"].search(s["text"]):
+                if is_label["classwork"]:
                     if purpose == "homework":
                         bad("HW-02/classwork-label-unexpected", "homework page carries the CLASSWORK label")
                     if not near(s["color"], RULES["classworkColor"]):
@@ -279,9 +294,9 @@ def check_pdf(rep, root, f, pages, manifest, state):
                     has_title = True
                     if not near(s["color"], RULES["homeworkColor"]):
                         bad("HW-02/homework-title-color", f"homework title is #{s['color']:06X}, not {RULES['homeworkColor']}")
-            if not page.rect.contains(box + (0.5, 0.5, -0.5, -0.5)):
+            if not paper.contains(box + (0.5, 0.5, -0.5, -0.5)):
                 bad("TYPO-01/text-off-page", f"text runs off the page: “{line_text[:40]}”")
-            elif not (page.rect + (edge, edge, -edge, -edge)).contains(box):
+            elif not (paper + (edge, edge, -edge, -edge)).contains(box):
                 rep.r("TYPO-01/text-near-edge", where, f"text within {edge} pt of the paper edge; a printer may cut it: “{line_text[:40]}”")
         for (font, size, color), sample in odd.items():
             bad("TYPO-01/style-token", f"text in {font} {size} pt {color} matches no declared style token: “{sample}”")
@@ -318,7 +333,7 @@ def check_pdf(rep, root, f, pages, manifest, state):
             if min(sx, sy, im["width"], im["height"]) <= 0:
                 bad("PDF-01/image-broken", "picture has no size")
                 continue
-            if not page.rect.contains(box + (0.5, 0.5, -0.5, -0.5)):
+            if not paper.contains(box + (0.5, 0.5, -0.5, -0.5)):
                 bad("IMG-01/off-page", "picture runs off the page")
                 continue
             if abs((sx / sy) / (im["width"] / im["height"]) - 1) > ART["imageAspectTolerance"]:
@@ -339,14 +354,14 @@ def check_pdf(rep, root, f, pages, manifest, state):
                 bad("PDF-01/image-broken", f"embedded picture cannot be decoded ({type(e).__name__})")
                 continue
             prints.append(mark)
-            if abs(b) < 1e-3 and abs(c) < 1e-3 and a > 0 and d > 0:
+            if abs(b) < 1e-3 and abs(c) < 1e-3 and a > 0 and d > 0 and page.rotation == 0:
                 shown = page.get_pixmap(clip=box, dpi=72, colorspace=fitz.csGRAY)
                 shown = Image.frombytes("L", (shown.width, shown.height), shown.samples).resize((64, 64), Image.LANCZOS)
                 diff = ImageChops.difference(shown, thumb)
                 if sum(1 for p in diff.getdata() if p > 60) / 4096 > ART["hiddenImageShare"]:
                     bad("IMG-01/clipped-or-covered", "part of a picture is hidden: clipped by a frame or covered by another object")
             else:
-                rep.r("IMG-01/rotated", where, "rotated picture: cropping was not measured")
+                rep.r("IMG-01/rotated", where, "rotated picture or rotated page: cropping was not measured")
         state["images"][(name, n)] = prints
     for key, styles in label_styles.items():
         if len(styles) > 1:
@@ -365,9 +380,10 @@ def check_levels(rep, root, manifest, layout, state):
         used = {}
         for w in d["coreWords"]:
             prints[norm(w["word"])] = check_asset(rep, root, level, w, assets)
-            if w["asset"] in used:
-                rep.f("VOC-02/asset-reused", f"{level} · {w['word']}", f"same illustration file as “{used[w['asset']]}”")
-            used.setdefault(w["asset"], w["word"])
+            same = str((root / w["asset"]).resolve())          # art/x.png and art/./x.png are one file
+            if same in used:
+                rep.f("VOC-02/asset-reused", f"{level} · {w['word']}", f"same illustration file as “{used[same]}”")
+            used.setdefault(same, w["word"])
             if senses.setdefault(norm(w["word"]), w["asset"]) != w["asset"]:
                 rep.r("VOC-02/asset-differs-across-levels", f"{level} · {w['word']}", "the same word uses a different illustration in another level; correct only if the sense differs")
 
@@ -403,7 +419,7 @@ def check_levels(rep, root, manifest, layout, state):
         for t in d["tasks"]:
             file = t.get("file", main)
             where = f"{file} p.{t['page']} · {t['type']}"
-            covered.add(t["page"])
+            covered.add((file, t["page"]))
             decl = layout[file][t["page"] - 1] if file in layout and t["page"] <= len(layout[file]) else {}
             if decl.get("purpose") in by_purpose:
                 by_purpose[decl["purpose"]].add(t["type"])
@@ -440,7 +456,7 @@ def check_levels(rep, root, manifest, layout, state):
                     rep.f("VOC-03/answer-shown-in-prompt", where, f"the answer “{answer}” is printed inside its own question")
             if t.get("oneToOne") and len(set(answers)) != len(answers):
                 rep.f("VOC-03/answer-repeated", where, "a one-to-one task uses the same answer twice")
-        for n in sorted(marked - covered):
+        for n in sorted(n for n in marked if (main, n) not in covered):
             rep.f("VAR-01/homework-page-without-task", f"{main} p.{n}", "homework page has no task recorded, so its exercise type is unknown")
         if by_purpose["homework"] and by_purpose["homework"] <= by_purpose["classwork"]:
             rep.r("VAR-01/homework-repeats-classwork", level, "every homework exercise type is also a classwork type; confirm homework is not a copy of classwork")
@@ -493,6 +509,18 @@ def main():
     except (OSError, ValueError) as e:
         print("INVALID MANIFEST:", e)
         return 1
+    if a.json:
+        # The report must never replace something it reports on: the manifest, a PDF or a picture.
+        target, root = Path(a.json).resolve(), Path(a.dir).resolve()
+        inputs = {Path(a.manifest).resolve()}
+        if isinstance(manifest, dict):
+            inputs |= {(root / str(f.get("name"))).resolve() for f in manifest.get("files", []) if isinstance(f, dict)}
+            levels = manifest.get("levels", {})
+            inputs |= {(root / str(w.get("asset"))).resolve() for d in (levels.values() if isinstance(levels, dict) else []) if isinstance(d, dict)
+                       for w in d.get("coreWords", []) if isinstance(w, dict)}
+        if target in inputs or (target.exists() and target.suffix.lower() != ".json"):
+            print(f"REFUSED: --json {a.json} would overwrite an input or an existing non-report file; choose another path")
+            return 2
     try:
         rep = run(manifest, a.dir, a.approved_ref)
     except (KeyError, TypeError, AttributeError, ValueError) as e:

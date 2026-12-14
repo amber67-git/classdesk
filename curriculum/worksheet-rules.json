@@ -44,7 +44,7 @@
     "RP-01",
     "REG-01"
   ],
-  "filenamePattern": "^\\d{4}_(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)_0[1-6]_[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*_(Worksheet|Roleplay|Teacher_Guide)\\.pdf$",
+  "filenamePattern": "^[0-9]{4}_(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)_0[1-6]_[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*_(Worksheet|Roleplay|Teacher_Guide)\\.pdf$",
   "labels": {
     "homework": "HOMEWORK",
     "classwork": "CLASSWORK"

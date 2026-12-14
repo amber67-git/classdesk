@@ -54,7 +54,11 @@ FAULTS = {
     "blank-has-footer": "CUT-01/blank-not-blank",
     "blank-has-hairline": "CUT-01/blank-not-blank",
     "blank-has-white-text": "CUT-01/blank-not-blank",
-    "task-page-missing": "VOC-03/task-page-missing",
+    "task-page-missing": "MANIFEST: AB: task page is not a content page of its file",
+    "homework-task-in-other-file": "VAR-01/homework-page-without-task",
+    "homework-word-only-in-sentence": "HW-02/homework-label-missing",
+    "text-outside-page": "TYPO-01/text-off-page",
+    "picture-reused-other-spelling": "VOC-02/asset-reused",
     "answer-not-taught": "VOC-03/answer-not-taught",
     "vocabulary-page-unmarked": "VOC-01/vocabulary-pages",
     "blank-back-missing": "PDF-02/page-count",
@@ -88,7 +92,7 @@ FAULTS = {
     "pdf-file-missing": "PDF-02/file-missing",
     "exception-without-reason": "MANIFEST: page exception without allowReason",
 }
-ONLY = {"menu-split": {"restaurant"}}
+ONLY = {"menu-split": {"restaurant"}, "homework-task-in-other-file": {"restaurant"}}
 # Warning signs: the pack must NOT fail, and the named line must be handed to a person.
 FLAGS = {
     "picture-low-resolution": "IMG-01/low-ppi",
@@ -143,6 +147,11 @@ def main():
         out = subprocess.run(cli + [str(bad / "manifest.json"), "--dir", str(bad)], capture_output=True, text=True)
         if out.returncode != 1 or "NOT READY" not in out.stdout:
             problems.append("command line: faulty pack did not fail\n" + out.stdout[-600:] + out.stderr[-600:])
+        # A report file must never replace a file of the pack.
+        before = (good / "manifest.json").read_bytes()
+        out = subprocess.run(cli + [str(good / "manifest.json"), "--dir", str(good), "--json", str(good / "manifest.json")], capture_output=True, text=True)
+        if out.returncode != 2 or (good / "manifest.json").read_bytes() != before:
+            problems.append("command line: --json pointed at the manifest was not refused\n" + out.stdout[-600:] + out.stderr[-600:])
         faulty = len(jobs) - len(fixtures.UNITS)
         print(f"{faulty - missed} of {faulty} faulty packs gave the expected result "
               f"({len(FAULTS)} kinds of fault must fail with a named code, {len(FLAGS)} warning signs must be flagged without failing; {len(fixtures.UNITS)} units)")

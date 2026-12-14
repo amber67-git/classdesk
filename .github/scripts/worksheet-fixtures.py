@@ -61,17 +61,23 @@ class Pack:
         self.unit = unit
         self.art = self.stem + "_Illustration_Pack"
         self.docs, self.segments, self.levels = {}, [], {}
+        self.turned, self.rotate = None, []
 
     def is_(self, name):
         return self.fault == name
 
     # ---- drawing helpers -------------------------------------------------------------
-    def page(self, file, kind="normal", purpose="other", level=None, title=None, landscape=False, label=None, first=False):
+    def page(self, file, kind="normal", purpose="other", level=None, title=None, landscape=False, label=None, first=False, stored_upright=False):
         doc = self.docs.setdefault(file, fitz.open())
         w, h = (A4[1], A4[0]) if landscape else A4
         if self.is_("letter-size") and purpose == "classwork":
             w, h = 612, 792
-        pg = doc.new_page(width=w, height=h)
+        # Some programs save a landscape page as an upright page plus "turn it a quarter when shown".
+        # Such a page is drawn here in its stored, upright space and turned just before saving.
+        pg = doc.new_page(width=h, height=w) if stored_upright else doc.new_page(width=w, height=h)
+        self.turned = pg if stored_upright else None
+        if stored_upright:
+            self.rotate.append((file, pg.number))
         pg.insert_font(fontname="Fr", fontbuffer=fitz.Font("helv").buffer)
         pg.insert_font(fontname="Fb", fontbuffer=fitz.Font("hebo").buffer)
         decl = {"kind": kind, "purpose": purpose}
@@ -96,8 +102,10 @@ class Pack:
         if label:
             hw = label == "HOMEWORK"
             red_label = (hw and not self.is_("homework-label-black") and not (first and self.black_label)) or (not hw and self.is_("classwork-label-red"))
-            if not (first and self.is_("homework-label-missing")):
+            if not (first and (self.is_("homework-label-missing") or self.is_("homework-word-only-in-sentence"))):
                 self.text(pg, (50, 60), label, 13 if first and self.is_("label-size-varies") else 12, bold=True, color=RED if red_label else BLACK)
+            if first and self.is_("homework-word-only-in-sentence"):     # the word is on the page, the label is not
+                self.text(pg, (50, 60), "Please finish this HOMEWORK page at home.", 12, bold=True, color=RED)
         if title:
             shown = title + " (v2)" if first and self.is_("homework-title-changed") else title
             self.text(pg, (50, 100), shown, 24, bold=True, color=RED if purpose == "homework" and not self.is_("homework-title-black") else BLACK)
@@ -106,7 +114,10 @@ class Pack:
 
     def text(self, pg, at, s, size=14, bold=False, color=BLACK):
         font = "helv" if self.is_("font-not-embedded") and size == 14 else ("Fb" if bold else "Fr")
-        pg.insert_text(at, s, fontname=font, fontsize=size, color=color)
+        if self.turned is pg:                   # the place as seen on the landscape page → the stored upright space
+            pg.insert_text((at[1], A4[1] - at[0]), s, fontname=font, fontsize=size, color=color, rotate=90)
+        else:
+            pg.insert_text(at, s, fontname=font, fontsize=size, color=color)
 
     def image(self, pg, rect, word, level):
         path = self.folder / self.art / (word + ".png")
@@ -149,6 +160,8 @@ class Pack:
         pg = self.page(file, purpose=purpose, level=level, title=title, label="HOMEWORK" if hw else "CLASSWORK", first=first)
         page = self.n
         self.text(pg, (50, 135), "Name: ____________    Date: ____________", 12)
+        if not hw and kind == "VOC-03":         # a sentence that names the other label is not a label
+            self.text(pg, (50, 600), "Then finish the HOMEWORK pages at home.", 12)
         typ, fam, bank, items, open_ended = kind, None, None, [], False
         some = words[-5:]                       # each level practises its own words
         if kind in ("VOC-03", "WRT-01"):
@@ -196,6 +209,8 @@ class Pack:
         if first:
             if self.is_("text-off-page"):
                 self.text(pg, (430, 560), "this sentence is far too long for the page", 14)
+            if self.is_("text-outside-page"):
+                self.text(pg, (700, 560), "a line placed beside the paper", 14)
             if self.is_("text-overlap"):
                 self.text(pg, (50, 246), "1. A second line printed on top of the first one", 14)
             if self.is_("font-shrunk"):
@@ -282,6 +297,8 @@ class Pack:
                 tasks.pop()
             if self.is_("task-page-missing"):
                 tasks[0]["file"] = self.stem + "_Teacher_Guide.pdf"
+            if self.is_("homework-task-in-other-file") and level == "AB":
+                tasks[-1]["file"] = self.stem + "_Roleplay.pdf"      # same page number, but of the other PDF
             if self.is_("vocabulary-page-unmarked"):
                 self.segments[-1]["pages"][0]["purpose"] = "other"
             marked = [p for p in self.segments[-1]["pages"] if p.get("purpose") == "homework"]
@@ -294,6 +311,8 @@ class Pack:
             assets = {w: f"{self.art}/{w}.png" for w in words}
             if self.is_("picture-reused"):
                 assets[words[1]] = assets[words[0]]
+            if self.is_("picture-reused-other-spelling"):
+                assets[words[1]] = f"{self.art}/./{words[0]}.png"
             self.levels[level] = {"coreWords": [{"word": w, "asset": assets[w]} for w in words],
                                   "vocabularyPages": groups, "homework": homework, "tasks": tasks}
         files = [ws]
@@ -301,8 +320,11 @@ class Pack:
             rp = self.stem + "_Roleplay.pdf"
             files.append(rp)
             self.segments.append({"file": rp, "label": "Role-play", "pages": []})
+            if self.is_("homework-task-in-other-file"):
+                for i in range(10):
+                    self.text(self.page(rp, title=f"Role-play notes {i + 1}"), (50, 180), "Placeholder notes for the role-play.", 14)
             for kind, title in (("menu-front", "Menu - outside"), ("menu-back", "Menu - inside")):
-                pg = self.page(rp, kind=kind, purpose="activity", title=title, landscape=True)
+                pg = self.page(rp, kind=kind, purpose="activity", title=title, landscape=True, stored_upright=kind == "menu-back")
                 for i in range(5):
                     self.text(pg, (60, 170 + i * 50), f"Placeholder dish {i + 1} ........ {i + 2}.00", 14)
                 if kind == "menu-front" and self.is_("menu-split"):
@@ -330,6 +352,9 @@ class Pack:
             if self.is_("content-page-empty") and name == files[0]:
                 self.docs[name].delete_page(1)
                 self.docs[name].new_page(pno=1, width=A4[0], height=A4[1])
+            for file, i in self.rotate:
+                if file == name:
+                    self.docs[name][i].set_rotation(90)
             self.docs[name].save(path, garbage=3, deflate=True)
             declared = sum(len(s["pages"]) for s in self.segments if s["file"] == out_name)
             if self.is_("pdf-tail-cut") and name == files[0]:
