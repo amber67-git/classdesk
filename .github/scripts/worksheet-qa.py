@@ -459,12 +459,13 @@ def self_test():
                                "primaryFamily": family, "alternativeFamilies": [], "paragraph": True})
     assert not registry_errors(grown), registry_errors(grown)
     assert not stability_errors(REG, grown), "adding entries must not look like a change to existing IDs"
-    # Values made from the live entry itself, so they differ from it whatever it is called or filed under.
-    renamed = REG["detail"][0]["name"] + " (renamed)"
+    # Nothing here leans on what a live entry is called: the new name is one no entry has or ever had, and
+    # the rules about names and their history are tested further down on a registry of their own.
+    taken = {n for k in COLLECTIONS for x in grown.get(k, []) for n in (x.get("name"), *x.get("formerNames", []))}
+    renamed = next(n for n in (f"Synthetic new name {i}" for i in range(len(taken) + 1)) if n not in taken)
     moved = next(x["skill"] for k in SKILLED for x in grown[k] + [{"skill": "synthetic-other-skill"}] if x["skill"] != REG["detail"][0]["skill"])
     for breakage in (lambda r: r["detail"].pop(0),                                   # an ID disappears
-                     lambda r: r["detail"][0].update(name=renamed),                  # an ID changes meaning
-                     lambda r: r["detail"][0].update(skill=moved)):
+                     lambda r: r["detail"][0].update(skill=moved)):                  # an ID changes meaning
         c = copy.deepcopy(grown)
         breakage(c)
         assert stability_errors(REG, c), "a changed ID was not noticed"
