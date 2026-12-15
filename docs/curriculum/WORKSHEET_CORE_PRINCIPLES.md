@@ -21,6 +21,7 @@
 - `YYYY_MON_WW_Topic_Illustration_Pack` for the reusable illustration assets.
 - ASCII filenames; uppercase English three-letter month; two-digit week of the month; underscore separators. Use the agreed curriculum week, not ISO week number. Example: `2026_DEC_03_At_the_Restaurant_Worksheet.pdf`.
 - MUST provide exact page ranges for each level based on the final exported PDF, including inserted blank pages. Do not reuse stale ranges.
+- Content lifecycle suffix (owner clarification): user-facing managed PDF copies append exactly one current status before `.pdf`: `_Draft`, `_Under_Review`, `_Revised`, `_Verified`, or `_Publication_Ready`. Draft includes legacy/unreviewed files; Under_Review means review is in progress; Revised means corrections were made but release checks are not yet all passed; Verified requires completed educational and technical release checks on the exact file; Publication_Ready additionally requires confirmed copyright/licensing and external distribution conditions. Status transitions must reflect evidence, not merely renaming. Remove old status and incidental download-copy suffixes when assigning the new status; retain the base pack ID and document type. Until the validator and manifest naming contract are updated together, preserve canonical unsuffixed names in the private validation workspace and use the status suffix on delivery/library copies only. A status-suffixed copy must be byte-identical to the checked artifact when claiming verification.
 
 ## 3. Level framework
 
