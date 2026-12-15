@@ -58,6 +58,9 @@
     "PARA-01"
   ],
   "filenamePattern": "^[0-9]{4}_(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)_0[1-6]_[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*_(Worksheet|Roleplay|Teacher_Guide)\\.pdf$",
+  "approvedRefs": [
+    "origin/main"
+  ],
   "completePack": {
     "note": "Manifest schemaVersion 2: one PDF per topic (Core Principles §2.1). A candidate contract until the owner approves it on main. Schema 1, the split pack with filenamePattern above, stays readable and is never converted silently; a schema-1 result says nothing about a complete-pack export.",
     "filenamePattern": "^[0-9]{4}_(0[1-9]|1[0-2])_W0[1-5]_[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*_Complete_Pack_(Draft|Under_Review|Revised|Verified|Publication_Ready)\\.pdf$",
@@ -86,6 +89,30 @@
       "student": "student",
       "answer-key": "teacher",
       "activity": "student"
+    },
+    "fieldsRefusedInLegacy": {
+      "manifest": [
+        "pack",
+        "spreads"
+      ],
+      "segment": [
+        "section",
+        "bookmark",
+        "range",
+        "duplex"
+      ],
+      "level": [
+        "moduleId"
+      ],
+      "task": [
+        "languageTarget",
+        "cognitiveOperation",
+        "prerequisites",
+        "gradeSuitability"
+      ],
+      "coreWord": [
+        "assetId"
+      ]
     },
     "answerKeyPlacement": "after-level",
     "answerKeyPlacementNote": "Candidate default, to be reviewed by the owner before the merge: each level's Answer Key & Teaching Notes directly after that level's student segment. Any other place after the student segment is flagged for a person, not failed.",

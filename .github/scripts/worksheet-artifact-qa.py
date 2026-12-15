@@ -30,6 +30,7 @@ import json
 import math
 import os
 import re
+import secrets
 import sys
 from pathlib import Path
 
@@ -581,9 +582,11 @@ def check_pdf(rep, root, f, pages, manifest, state):
     return doc.page_count
 
 
-def key_levels(segment):
-    """The levels an answer-key segment covers: one, or several when the keys share a segment."""
-    return segment["levels"] if isinstance(segment.get("levels"), list) else [segment.get("level")]
+def key_levels(segment, page=None):
+    """The levels an answer-key page is the key of: its own when it names them (the manifest requires that
+    in a segment several levels share), else the one level of its segment."""
+    own = qa.page_levels(page) if page else []
+    return own or (segment["levels"] if isinstance(segment.get("levels"), list) else [segment.get("level")])
 
 
 def check_levels(rep, root, manifest, layout, state):
@@ -604,7 +607,8 @@ def check_levels(rep, root, manifest, layout, state):
             if senses.setdefault(norm(w["word"]), w["asset"]) != w["asset"]:
                 rep.r("VOC-02/asset-differs-across-levels", f"{level} · {w['word']}", "the same word uses a different illustration in another level; correct only if the sense differs")
 
-        vocab = [n for n, p in pages if p.get("purpose") == "vocabulary"]
+        # A blank page or a teacher page is never a vocabulary page: nothing on it could be compared with the words.
+        vocab = [n for n, p in pages if p.get("purpose") == "vocabulary" and p.get("kind") != "blank" and p.get("section") not in qa.TEACHER_SECTIONS]
         if len(vocab) != len(d["vocabularyPages"]):
             rep.f("VOC-01/vocabulary-pages", level, f"{len(vocab)} pages are marked vocabulary; the manifest lists {len(d['vocabularyPages'])} word groups")
         for n, words in zip(vocab, d["vocabularyPages"]):
@@ -656,7 +660,7 @@ def check_levels(rep, root, manifest, layout, state):
         key_text = None
         if qa.schema(manifest) == 2:
             key_text = " ".join(state["text"].get((main, n), "") for n, p in enumerate(layout.get(main, []), 1)
-                                if p.get("section") == "answer-key" and level in key_levels(manifest["printSegments"][p["segment"]]))
+                                if p.get("section") == "answer-key" and level in key_levels(manifest["printSegments"][p["segment"]], p))
         by_purpose = {"homework": set(), "classwork": set()}
         covered = set()
         for t in d["tasks"]:
@@ -755,13 +759,16 @@ def compare_template(rep, manifest):
     want, have = token_table(template.get("tokens")), token_table(manifest.get("styleTokens"))
     if template["status"] != "measured" or not want or not have:
         return
+    for role in sorted(set(want) - set(have)):
+        rep.r("TPL-01/template-role-not-declared", "manifest", f"text role “{role}” of the measured template is not declared by this pack, so nothing was compared with it; "
+              "confirm the pack has no such text, or declare the role")
     for role in sorted(have):
         if role not in want:
             rep.r("TPL-01/role-not-in-template", "manifest", f"text role “{role}” is not in the measured template, so it was not compared with it")
         elif have[role] != want[role]:
             rep.r("TPL-01/token-differs-from-template", "manifest", f"text role “{role}” is {have[role][0]} {have[role][1]} pt {have[role][2]} here; "
                   f"the measured template has {want[role][0]} {want[role][1]} pt {want[role][2]}")
-    rep.checked.add("TPL-01")                   # every declared text role was compared with the measured template
+    rep.checked.add("TPL-01")                   # compared in both directions; a role on one side only is flagged above
 
 
 def compare_previous(rep, manifest, previous):
@@ -888,7 +895,8 @@ def write_report(path, data):
     """Write the whole report beside its target, then put it in place in one step, so that a write that
     fails half-way leaves an earlier report at that path as it was. Returns what went wrong, or None."""
     target = Path(path)
-    tmp = target.with_name(f".{target.name}.{os.getpid()}.tmp")
+    # A short name of its own: a name built from the target's would be too long for a target near the limit.
+    tmp = target.with_name(f".report-{os.getpid()}-{secrets.token_hex(4)}.tmp")
     try:
         tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
         os.replace(tmp, target)
@@ -915,7 +923,7 @@ def lifecycle_claim(rep, manifest):
     if rep.fail:                                # a page that could not be measured is one of these
         why.append(f"{len(rep.fail)} failure(s) in this run")
     if rep.basis.get("kind") != "approved" or not rep.basis.get("verified"):
-        why.append("the run was not checked against the approved branch (--approved-ref)")
+        why.append(f"the run was not checked against the approved branch (--approved-ref {RULES['approvedRefs'][0]})")
     if why:
         rep.f("PDF-02/lifecycle-status-not-supported", "manifest", f"the pack is named {status}, but " + "; ".join(why))
 
@@ -934,6 +942,10 @@ def measure_pack(rep, manifest, root, approved_ref, previous, candidate_ref=None
     ref = candidate_ref or approved_ref
     if ref and isinstance(manifest, dict):
         errors = qa.policy_commit_errors(manifest.get("policyCommit"), ref, candidate=bool(candidate_ref))
+        if not candidate_ref and ref not in RULES["approvedRefs"]:
+            # Naming a branch "approved" on the command line does not make it the approved one.
+            errors.insert(0, f"--approved-ref takes the approved branch only ({' or '.join(RULES['approvedRefs'])}); {ref} is not it. "
+                             "A check with the rules of any other branch or commit is a pilot: use --candidate-ref")
         for e in errors:
             rep.f("SRC-01/policy-commit", "manifest", e)
         rep.basis = {"kind": "candidate" if candidate_ref else "approved", "ref": ref, "commit": qa.resolve_ref(ref),

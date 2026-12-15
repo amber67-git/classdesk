@@ -10,7 +10,9 @@ The same three units are then built as complete packs (schemaVersion 2: one PDF 
 Guide, the student pages and answer key of each level, and the shared activity material), clean and
 with the faults of that contract. The legacy split packs above stay as they were.
 """
+import contextlib
 import importlib.util
+import io
 import json
 import multiprocessing
 import shutil
@@ -179,6 +181,13 @@ CP_FAULTS = {
     "cp-facing-pair-wrong": "MANIFEST: facing pair: left is an even local page and right the next page of the same print segment, neither blank, with its purpose",
     "cp-two-files": "MANIFEST: complete pack: exactly one PDF",
     "cp-in-legacy-manifest": "MANIFEST: complete-pack fields in a legacy manifest: declare schemaVersion 2; nothing is converted silently",
+    "cp-menu-simplex": "MANIFEST: menu: its outside and inside are the two sides of one sheet, so its print segment cannot be simplex",
+    "cp-asset-two-spellings": "MANIFEST: asset IDs: every core-word illustration needs a stable assetId, one per file",
+    # an answer key is read for its own level, and a blank page is never a learning page
+    "cp-shared-key-page-without-level": "MANIFEST: answer key: in a segment shared by levels, every key page names its level",
+    "cp-key-page-for-other-level": "MANIFEST: answer key: a page is marked for a level its segment does not cover",
+    "cp-blank-teacher-page-as-vocabulary": "MANIFEST: teacher segment: every page carries the purpose of its section",
+    "cp-blank-page-as-vocabulary": "VOC-01/vocabulary-pages",
     # teacher-only pages stay out of the student ranges and out of the counts
     "cp-answer-page-in-student-range": "MANIFEST: teacher-only page inside a student print range",
     "cp-homework-on-teacher-page": "MANIFEST: teacher-only page counted as a student learning page",
@@ -202,6 +211,7 @@ CP_FLAGS = {
     "cp-keys-at-end": "PDF-02/answer-key-placement",
     "cp-print-table-stale": "PDF-02/print-table-range-not-found",
     "cp-answer-missing-on-key": "VOC-03/answer-not-on-answer-key",
+    "cp-shared-key-answer-missing": "VOC-03/answer-not-on-answer-key",      # the key of C, in the same segment, prints that answer: it is not the key of A/B
     "cp-teacher-page-not-marked": "PDF-02/teacher-page-not-marked",
 }
 # Faults of the split pack, built into a complete pack: the rules of the student pages are the same rules there.
@@ -451,9 +461,23 @@ def main():
                     or "PILOT ON CANDIDATE RULES: MEASURED CHECKS PASS" not in out.stdout or "EVIDENCE  SRC-01  automated: NOT CHECKED" not in out.stdout
                     or basis != {"kind": "candidate", "ref": "HEAD", "commit": head.stdout.strip(), "policyCommit": head.stdout.strip(), "verified": True}):
                 problems.append(f"command line: pilot on the candidate commit gave basis {basis}\n" + out.stdout[:600] + out.stderr[-300:])
+            # Naming another branch or commit "approved" does not make it the approved branch: the run fails its policy check.
             out = subprocess.run(cli + [str(pilot / "manifest.json"), "--dir", str(good), "--approved-ref", "HEAD"], capture_output=True, text=True)
-            if out.returncode != 0 or not out.stdout.startswith("BASIS  approved branch HEAD") or "PILOT" in out.stdout or "EVIDENCE  SRC-01  automated: PASS" not in out.stdout:
-                problems.append("command line: the same pack against an approved branch was not reported as such\n" + out.stdout[:600] + out.stderr[-300:])
+            if (out.returncode != 1 or "FAIL  SRC-01/policy-commit" not in out.stdout or "--approved-ref takes the approved branch only" not in out.stdout
+                    or "policy commit not verified" not in out.stdout or "EVIDENCE  SRC-01  automated: FAIL" not in out.stdout):
+                problems.append("command line: a commit named as the approved branch was accepted as approved policy\n" + out.stdout[:600] + out.stderr[-300:])
+            # The approved branch itself: here the commit of this checkout stands in for it, as the rules file would name it.
+            real_refs, real_argv, said = list(artifact.RULES["approvedRefs"]), sys.argv, io.StringIO()
+            artifact.RULES["approvedRefs"][:] = ["HEAD"]
+            sys.argv = [cli[-1], str(pilot / "manifest.json"), "--dir", str(good), "--approved-ref", "HEAD"]
+            try:
+                with contextlib.redirect_stdout(said):
+                    code = artifact.main()
+            finally:
+                artifact.RULES["approvedRefs"][:] = real_refs
+                sys.argv = real_argv
+            if code != 0 or not said.getvalue().startswith("BASIS  approved branch HEAD") or "PILOT" in said.getvalue() or "EVIDENCE  SRC-01  automated: PASS" not in said.getvalue():
+                problems.append("command line: the same pack against the approved branch was not reported as such\n" + said.getvalue()[:600])
         else:
             print("pilot on the candidate commit: not run here, the rule files or checkers of this checkout are not committed")
 
@@ -511,6 +535,10 @@ def main():
         if artifact.write_report(good / "report-2.json", {"synthetic": True}) or json.loads((good / "report-2.json").read_text()) != {"synthetic": True}:
             problems.append("report file: a normal write did not produce the report")
         (good / "report-2.json").unlink()
+        longest = good / ("r" * 250 + ".json")          # 255 bytes: the temporary file beside it must not need a longer name
+        if artifact.write_report(longest, {"synthetic": True}) or json.loads(longest.read_text()) != {"synthetic": True} or [p.name for p in good.iterdir() if p.name.endswith(".tmp")]:
+            problems.append("report file: a report with the longest possible file name was not written")
+        longest.unlink(missing_ok=True)
         out = subprocess.run(cli + [str(good / "manifest.json"), "--dir", str(good), "--json", str(good / "no-such-folder" / "report.json")], capture_output=True, text=True)
         if out.returncode != 2 or "REPORT NOT WRITTEN" not in out.stdout or "MEASURED CHECKS PASS" not in out.stdout or "Traceback" in out.stderr:
             problems.append("command line: a report that could not be written was not reported as such\n" + out.stdout[-400:] + out.stderr[-400:])
@@ -533,6 +561,35 @@ def main():
             if (gone in {i for i, _ in now.values()} | {f for _, f in now.values()} or not all(artifact.qa.task_family_valid(t, idx) for t in tasks)
                     or artifact.qa.distinct_families(tasks, idx) != len(now) or artifact.qa.distinct_tasks(tasks, idx) != len(now)):
                 problems.append(f"cast: with {gone} retired the packs would record {now}")
+
+        # Six roles that can be filled, though not by taking the first free activity each time: X1 would leave the last
+        # role empty (X2 shares its family, X3 its name). Without X2 no choice works, and only then the cast fails.
+        made = {"family": [{"id": f"F{i}"} for i in range(1, 8)],
+                "detail": [{"id": r, "primaryFamily": f"F{i}", "name": f"usual {i}", "skill": "s"} for i, r in enumerate(fixtures.ROLES[:4], 1)]
+                          + [{"id": "X1", "primaryFamily": "F5", "name": "Match", "skill": "a"}, {"id": "X2", "primaryFamily": "F5", "name": "Draw", "skill": "a"},
+                             {"id": "X3", "primaryFamily": "F6", "name": "Match", "skill": "b"}]}
+        try:
+            got = fixtures.cast(made)
+            if [got[r] for r in fixtures.ROLES[4:]] != [("X2", "F5"), ("X3", "F6")] or [got[r][0] for r in fixtures.ROLES[:4]] != list(fixtures.ROLES[:4]):
+                problems.append(f"cast: six roles that fit were filled as {got}")
+        except RuntimeError as e:
+            problems.append(f"cast: six roles that fit were not found ({e})")
+        try:
+            got = fixtures.cast({**made, "detail": [x for x in made["detail"] if x["id"] != "X2"]})
+            problems.append(f"cast: a registry in which no six activities fit was cast as {got}")
+        except RuntimeError:
+            pass
+        # A usual ID can itself stand in the way: with it, only four other activities fit; without it, six do.
+        blocked = {"family": made["family"],
+                   "detail": [{"id": fixtures.ROLES[0], "primaryFamily": "F1", "name": "Match", "skill": "s"}]
+                             + [{"id": f"Y{i}", "primaryFamily": f"F{i + 1}", "name": f"other {i}", "skill": "s"} for i in range(1, 5)]
+                             + [{"id": "Y5", "primaryFamily": "F1", "name": "other 5", "skill": "s"}, {"id": "Y6", "primaryFamily": "F6", "name": "Match", "skill": "b"}]}
+        try:
+            got = fixtures.cast(blocked)
+            if sorted(i for i, _ in got.values() if i.startswith("Y")) != [f"Y{i}" for i in range(1, 7)] or list(got)[:6] != list(fixtures.ROLES):
+                problems.append(f"cast: with a usual ID in the way the roles were filled as {got}")
+        except RuntimeError as e:
+            problems.append(f"cast: with a usual ID in the way no cast was found ({e})")
 
         # A page that cannot be read: nothing measured on pages may be shown as PASS for the pack.
         real = artifact.fitz.Page.get_bboxlog
@@ -582,11 +639,13 @@ def main():
         same = json.loads(json.dumps(fixtures.TOKENS))
         bigger = [dict(t, size=t["size"] + 1) if t["role"] == "body" else t for t in same]
         fewer = [t for t in same if t["role"] != "body"]
+        more = same + [{"role": "caption", "font": "NimbusSans-Regular", "size": 9, "color": "#000000"}]
         for state, tokens, label, previous, want, code in (
                 ("measured", same, "template matches", None, "PASS", None),
                 ("measured", same, "template matches, earlier pack too", [earlier], "PASS", None),
                 ("measured", bigger, "template has another body size, earlier pack agrees with this one", [earlier], "FLAGGED", "TPL-01/token-differs-from-template"),
                 ("measured", fewer, "a role the template does not have", None, "FLAGGED", "TPL-01/role-not-in-template"),
+                ("measured", more, "a role of the template the pack does not declare", None, "FLAGGED", "TPL-01/template-role-not-declared"),
                 ("measured", same, "template matches, earlier pack differs", [other], "FLAGGED", "TPL-01/token-changed"),
                 ("proposed", None, "same roles, tokens not measured", [earlier], "NOT CHECKED", None),
                 ("proposed", None, "changed role, tokens not measured", [other], "FLAGGED", "TPL-01/token-changed"),
@@ -615,7 +674,10 @@ def main():
         if rep.fail or len(gaps) != 1 or not gaps[0].endswith("· C") or repeats != {"AB", "DE"}:
             problems.append(f"earlier packs · one level empty: not comparable at {gaps}, repeats at {sorted(repeats)}, failures {reported(rep)}")
         # Exercises recorded without their family: the types are still compared, the missing family comparison is named.
-        bare = json.loads(json.dumps(families_only))
+        # Built from the earlier pack itself, not from a sibling activity the registry may not have: one exercise
+        # less in C makes its types differ, and the exercises that remain carry no family.
+        bare = json.loads(json.dumps(earlier))
+        bare["levels"]["C"]["tasks"].pop()
         for t in bare["levels"]["C"]["tasks"]:
             del t["family"]
         rep = artifact.run(wolf, good, previous=[bare])
@@ -715,7 +777,15 @@ def main():
                 fails, why = refusal(verified, candidate_ref="HEAD")
                 if fails != {"PDF-02/lifecycle-status-not-supported"} or "approved branch" not in why:
                     problems.append(f"lifecycle: a Verified pack on a candidate branch gave {sorted(fails)}: {why}")
-                fails, why = refusal(verified, approved_ref="HEAD")
+                fails, why = refusal(verified, approved_ref="HEAD")         # a commit named as approved is not the approved branch
+                if fails != {"SRC-01/policy-commit", "PDF-02/lifecycle-status-not-supported"} or "approved branch" not in why:
+                    problems.append(f"lifecycle: a Verified pack measured against a commit named as approved gave {sorted(fails)}: {why}")
+                real_refs = list(artifact.RULES["approvedRefs"])
+                artifact.RULES["approvedRefs"][:] = ["HEAD"]                # here the commit of this checkout stands in for the approved branch
+                try:
+                    fails, why = refusal(verified, approved_ref="HEAD")
+                finally:
+                    artifact.RULES["approvedRefs"][:] = real_refs
                 if fails:
                     problems.append(f"lifecycle: a Verified pack with evidence, a measured template and the approved branch still failed: {sorted(fails)}")
             # Publication_Ready also needs the rights of its distribution scope cleared.

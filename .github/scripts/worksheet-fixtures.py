@@ -73,12 +73,28 @@ def cast(registry=None):
         usual = next((x for x in live if x["id"] == role), None)
         if usual is not None and free(usual):
             give(role, usual)
-    for role in ROLES:
-        if role not in chosen:
-            stand_in = next((x for x in live if free(x)), None)
-            if stand_in is None:
-                raise RuntimeError("the registry has fewer than six active families with an active detailed activity: the synthetic packs cannot be built")
-            give(role, stand_in)
+    def fill(roles):
+        """Give each open role an activity, in registry order. Taking the first free one is not enough: it can
+        use up a family or a name that a later role needs, so a choice that leaves a role empty is taken back."""
+        if not roles:
+            return True
+        if len({x["primaryFamily"] for x in live if free(x)}) < len(roles):
+            return False
+        for x in live:
+            if free(x):
+                kept = dict(chosen), {k: set(v) for k, v in used.items()}
+                give(roles[0], x)
+                if fill(roles[1:]):
+                    return True
+                chosen.clear(), chosen.update(kept[0]), used.update(kept[1])
+        return False
+
+    if not fill([r for r in ROLES if r not in chosen]):
+        # The usual IDs themselves can stand in the way. Before giving up, look for any six that fit.
+        chosen.clear(), used.update(ids=set(), families=set(), names=set())
+        if not fill(list(ROLES)):
+            raise RuntimeError("the registry has fewer than six active families with an active detailed activity: the synthetic packs cannot be built")
+        chosen = {role: chosen[role] for role in ROLES}
     broad = next((f for f in [BROAD, *families] if f in families and f not in used["families"]), None)
     if broad is None:
         raise RuntimeError("the registry has no seventh active family: the synthetic packs cannot be built")
@@ -156,6 +172,8 @@ class Pack:
         self.unit, self.topic = unit, TOPICS[unit]
         self.art = self.stem + "_Illustration_Pack"
         self.docs, self.segments, self.levels = {}, [], {}
+        # All answer keys in one segment after the activity material, each page marked with its level.
+        self.keys_at_end = self.fault in ("cp-keys-at-end", "cp-shared-key-answer-missing", "cp-shared-key-page-without-level")
         self.turned, self.rotate, self.inline = None, [], []
 
     def is_(self, name):
@@ -191,7 +209,7 @@ class Pack:
         """Title and lines of the answer key of one level: every recorded answer, by page and exercise."""
         unmarked = level == "AB" and (self.is_("cp-teacher-page-not-marked") or self.is_("cp-key-copy-in-student-range"))
         # The answer left out of the A/B key is one that the key of C prints too: each key is read for its own level only.
-        drop = self.words[5] if level == "AB" and self.is_("cp-answer-missing-on-key") else None
+        drop = self.words[5] if level == "AB" and (self.is_("cp-answer-missing-on-key") or self.is_("cp-shared-key-answer-missing")) else None
         lines = [f"Level {LABEL[level]}. Synthetic placeholder notes for the teacher."]
         lines += [f"p.{t['page']} {t['purpose']}: " + ", ".join(it["answer"] for it in t["items"] if it["answer"] != drop) for t in tasks if "items" in t]
         return ("Solutions and Notes" if unmarked else KEY_TITLE), lines
@@ -201,8 +219,8 @@ class Pack:
         s = self.segment(file, " and ".join(LABEL[x] for x in levels) + " Answer Key", "key-" + "-".join(levels), "answer-key", levels[0] if len(levels) == 1 else None)
         if len(levels) > 1:
             s["levels"] = list(levels)
-        for level in levels:
-            self.answers(file, "answer-key", level, self.levels[level]["tasks"])
+        for level in levels:                    # in a shared segment the page says whose key it is
+            self.answers(file, "answer-key", level, self.levels[level]["tasks"], level=level if len(levels) > 1 else None)
 
     def answers(self, file, purpose, key_of, tasks, level=None):
         """One answer page. A teacher page may use colour: the rule for standard pages is not for it."""
@@ -553,7 +571,7 @@ class Pack:
                     t.update(id=f"IT-{self.unit}-{level}-{i:02d}", languageTarget="uses the taught words in short sentences", cognitiveOperation="recall and match")
                 if level == "AB" and self.is_("cp-key-copy-in-student-range"):      # the unlabelled key, once more among the student pages
                     self.answers(ws, "classwork", level, tasks, level=level)
-                if not self.is_("cp-keys-at-end") and not (level == "C" and self.is_("cp-answer-key-missing")):
+                if not self.keys_at_end and not (level == "C" and self.is_("cp-answer-key-missing")):
                     self.key(ws, [level])
         files = [ws]
         if self.unit == "restaurant":
@@ -595,7 +613,7 @@ class Pack:
             self.segment(ws, "Cards (copy for C)", "activity-cards-C", "activity")
             self.cards(ws, None, "Order and Bill" if self.unit == "restaurant" else "Speaking Cards")
             self.blank_back(ws)
-        if self.is_("cp-keys-at-end"):                  # all answer keys in one segment after the activity material
+        if self.keys_at_end:                            # all answer keys in one segment after the activity material
             self.key(ws, list(LEVELS))
         return files
 
@@ -668,6 +686,17 @@ class Pack:
             "cp-target-missing": lambda: ab["tasks"][0].pop("cognitiveOperation"),
             "cp-guide-not-first": lambda: m["printSegments"].append(m["printSegments"].pop(0)),
             "cp-in-legacy-manifest": lambda: m.pop("schemaVersion"),
+            "cp-shared-key-page-without-level": lambda: m["printSegments"][-1]["pages"][0].pop("level"),
+            "cp-key-page-for-other-level": lambda: seg["key-AB"]["pages"][0].update(level="C"),
+            # the key page is declared a blank page that is the A/B vocabulary page
+            "cp-blank-teacher-page-as-vocabulary": lambda: seg["key-AB"]["pages"].__setitem__(0, {"kind": "blank", "purpose": "vocabulary", "level": "AB"}),
+            "cp-menu-simplex": lambda: seg["activity-menu"].update(duplex="simplex"),
+            # one illustration file under two asset IDs: the second word points at the first word's picture, spelled another way
+            "cp-asset-two-spellings": lambda: [w.update(asset=str(Path(d["coreWords"][0]["asset"]).parent) + "/./" + Path(d["coreWords"][0]["asset"]).name)
+                                               for d in m["levels"].values() for w in d["coreWords"][1:2]],
+            # the blank back of the cards is declared the A/B vocabulary page, and the real one is no longer declared as such
+            "cp-blank-page-as-vocabulary": lambda: (seg["activity-cards"]["pages"][-1].update(purpose="vocabulary", level="AB"),
+                                                    next(p for p in seg["student-AB"]["pages"] if p.get("purpose") == "vocabulary").update(purpose="other")),
             "cp-two-files": lambda: m["files"].append({"name": m["files"][0]["name"].replace("_Complete_Pack_", "_Extra_Complete_Pack_"), "sha256": "c" * 64, "pages": 1}),
             # Not faults: the two targets are recorded apart, and "not assessed" is a valid answer.
             "cp-targets-differ": lambda: ab["tasks"][0].update(languageTarget="single words with picture support", cognitiveOperation="compare two cases and justify a choice",
