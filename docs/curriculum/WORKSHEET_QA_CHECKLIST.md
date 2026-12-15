@@ -29,7 +29,7 @@ Before calling any PDF “final”, complete ALL applicable checks. `FAIL` or `N
 | NEWS-01 | Opposing speakers grouped correctly; source and writing spaces present | Content + layout review |
 | RP-01 | Integrated Order & Bill terminology and arithmetic consistent; sticker fit | Text/geometry checks + role-play walkthrough |
 | PDF-01 | Files open, correct A4 sizes/orientations, render every page, no missing glyphs, clipped text or broken pages | Automated PDF parser/renderer + visual review |
-| PDF-02 | Final names, page counts, print ranges and exact files match delivery | Automated filename and page manifest checks |
+| PDF-02 | Final names, page counts, print ranges and exact files match delivery; declared facing-page pairs are visible together in the actual print segment | Automated filename and page manifest checks + manual two-page book-view review (Core §11.1) |
 | REG-01 | Approved unchanged pages/assets have not unexpectedly changed | Render comparison / checksum where appropriate |
 
 ### Release report template
@@ -40,6 +40,7 @@ Basis: approved main <SHA> / PILOT on candidate branch <name> <SHA> (not a relea
 Source/reference:
 PDF files + SHA-256:
 Page count + final print ranges:
+Facing-page plan: segment, local and final PDF left/right page numbers, linked content, purpose, exceptions, evidence of book-view or physical print proof:
 Core word counts: AB / C / DE
 Homework substantive page counts: AB / C / DE
 Cut-out pages / blank backs / duplex menu pairs:
@@ -59,6 +60,7 @@ Evidence per check — automated: PASS / FAIL / FLAGGED / NOT CHECKED · person:
   Asset coverage (AST-01):
   No crop or distortion (IMG-01):
   Design mode (MODE-01):
+  Facing-page learning flow and binding clearance (PDF-02, TPL-01, HWS-01, CUT-01):
 Style tokens: measured from (reference file) / proposed, not measured
 Rendered pages reviewed: n / total
 Illustration placements reviewed: n / total
@@ -125,6 +127,10 @@ Limits of the measurements, stated so they are not over-read:
 ## Restaurant pilot feedback: required semantic review
 
 In addition to the measured results above, the reviewer must explicitly assess the requirements in Core Principles §§4, 5 and 8 on the exact rendered pack. Record page/item, learning objective, expected response, issue and resolution privately. Check the illustration together with the printed prompt (agent/recipient, action, setting, source phase, intended behavior and possible competing interpretations); check synonym/antonym labels and core-concept deduplication; compare grammar exercises against the verified weekly level curriculum; verify English and Korean instructions request the same specific response and all ordinary homework leaves a visible answer. If a semantic check fails, correct the task or regenerate the image, preserve the layout, update the asset and answer data, rerender and re-review affected pages. Mark the corresponding existing review ID FAIL or NOT CHECKED until resolved. Geometry, word-bank membership or a declared manifest label alone cannot establish these outcomes. These are strengthened human-review requirements using the existing IDs, not claims that new automatic semantic checks have been implemented.
+
+## Facing-page review (Core §11.1)
+
+Review every independently printed segment using its actual orientation, binding and flip settings. For the standard portrait duplex left-bound segment, open the rendered first page alone, then inspect local even/next-odd pairs together. Confirm all planned simultaneous-reference pairs really face each other, the learning sequence is coherent, and inner margins leave the content and handwriting spaces accessible after binding. Do not treat a required blank back, a legitimate standalone task, or a functional two-sided prop as a failed preferred spread. Verify page numbers, all manifest mappings and cutout parity again after reordering. Record exceptions and whether the evidence is a rendered book view or an actual print proof. An unresolved declared facing-page dependency is a PDF-02 failure; layout or handwriting defects remain under TPL-01/HWS-01 and blank/cutout defects under CUT-01. This is a mandatory manual review under existing check IDs; the current automated checker does not validate facing-page dependencies or physical binding clearance.
 
 ## Implementation boundary
 
