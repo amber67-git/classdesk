@@ -12,6 +12,10 @@ Read AGENTS.md and the linked curriculum documents at the same approved main com
 | Result codes of the PDF check | `.github/scripts/worksheet-artifact-qa.py` | CI requires `WORKSHEET_QA_CHECKLIST.md` to explain exactly these codes |
 | App behaviour and app UI | `README.md`, `DESIGN.md` | Not governed by this folder |
 
+## Approved target vs current implementation
+
+The owner approved the integrated English-first delivery target in [Core §2.1](../docs/curriculum/WORKSHEET_CORE_PRINCIPLES.md) and the separate [content productization policy](../docs/curriculum/CONTENT_PRODUCTIZATION.md). This README still documents the legacy machine contract below. The maintainer must migrate the numeric-month/week filename pattern and status/edition handling, file and manifest schema, teacher/student page typing, integrated page mappings, print segments, answer isolation, artifact measurement and fixtures together. Test old and new migration cases, including teacher-only pages, mixed orientation, blank backs, and incorrect mappings. Run self-test, synthetic positive/negative tests and an actual private integrated-pack pilot before merge. Do not treat split-file validation as verification of a combined export.
+
 ## The three checks
 
     python3 .github/scripts/worksheet-qa.py --self-test
