@@ -35,6 +35,8 @@ The checker only reads the pack. Run it where the files already are: the owner's
 
 Write `manifest.json` in the format of [`curriculum/README.md`](../../curriculum/README.md), with `policyCommit` set to the candidate SHA of step 3. The manifest is where the pack says what each page is; the checker then looks for exactly that in the files. `sha256sum pack/*.pdf` gives the file hashes. Record the reviews a person has really made, with their evidence, and leave the others `NOT CHECKED`: the run still measures every file.
 
+Say which contract the pack follows. A complete pack (one PDF with the Teacher Guide, the level modules and the activity material) is described with `"schemaVersion": 2` and the fields under "Complete pack" in that README; split working files are described without it. Every run prints the contract in an `INFO  contract ·` line, and a split-pack run adds that it cannot certify a complete-pack export. Name a pilot file with a status its evidence supports — `Draft`, `Under_Review` or `Revised`; `Verified` is refused in a pilot, because a pilot is not a check against the approved branch.
+
 ## 5. Run
 
     python3 .github/scripts/worksheet-qa.py ~/classdesk-private/pilot-001/manifest.json
@@ -68,6 +70,7 @@ Only this summary. No page text, no answers, no file, no screenshot of a page.
 Pilot Test: 001 — At the Restaurant
 Basis: PILOT on candidate branch <name> at <CANDIDATE_SHA> — not a check against the approved main
 Checker: worksheet-qa.py and worksheet-artifact-qa.py at the same commit; PyMuPDF <version>, Pillow <version>
+Contract: complete pack (schemaVersion 2) / legacy split pack (schemaVersion 1)
 Files checked: <number of PDFs>, <total pages>; illustration files: <number>
 Earlier packs compared: <number> / none
 Measured: FAIL <number> — codes and page numbers

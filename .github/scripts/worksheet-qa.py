@@ -3,6 +3,9 @@
 Standard library only. This file never opens a PDF or an image: that is done by
 worksheet-artifact-qa.py, which reuses the rules and the manifest checks defined here.
 
+Two manifest contracts are read, chosen by `schemaVersion` and never converted into one another:
+1 (also when absent) is the legacy split pack, 2 the complete pack of Core Principles §2.1.
+
     python3 .github/scripts/worksheet-qa.py manifest.json        check one manifest (failures, and REVIEW lines for a person)
     python3 .github/scripts/worksheet-qa.py --self-test          registry, documents and synthetic manifests
     python3 .github/scripts/worksheet-qa.py --inventory          current number of entries per collection
@@ -27,6 +30,9 @@ MAPPED = ("detail", "ideas", "expansion")       # collections whose entries must
 SKILLED = ("detail", "expansion")               # collections whose IDs start with a skill code
 PAGE_KINDS = {"normal", "cutout", "blank", "menu-front", "menu-back"}
 PAGE_PURPOSES = {"vocabulary", "classwork", "homework", "activity", "other"}
+PACK = RULES["completePack"]                    # manifest schemaVersion 2: one PDF per topic (Core Principles §2.1)
+TEACHER_SECTIONS = {k for k, audience in PACK["sections"].items() if audience == "teacher"}     # their pages are never learning pages
+ID_SHAPE = r"[A-Za-z0-9][A-Za-z0-9._-]*"        # a stable ID: ASCII, no spaces, never a page number
 
 
 def active(k, reg=None):
@@ -313,6 +319,18 @@ def docs_sync_errors():
                        ("WORKSHEET_DESIGN_SYSTEM.md", (docs / "WORKSHEET_DESIGN_SYSTEM.md").read_text(encoding="utf-8"))):
         if {c.upper() for c in re.findall(r"reference (#[0-9A-Fa-f]{6})", text)} - {RULES["homeworkColor"].upper()}:
             errors.append(name + ": homework red differs from worksheet-rules.json")
+    # The complete pack: the lifecycle statuses and the name shape of Core §2 and §2.1 are the ones the rules file enforces.
+    listed = re.search(r"append exactly one current status before `\.pdf`: ([^.]+)\.", core)
+    if not listed or re.findall(r"`_(\w+)`", listed.group(1)) != PACK["lifecycleStatuses"]:
+        errors.append("WORKSHEET_CORE_PRINCIPLES.md: lifecycle statuses differ from completePack.lifecycleStatuses in worksheet-rules.json")
+    shape = re.search(r"`(YYYY_MM_Www_Topic_Complete_Pack_Status\.pdf)`", core)
+    if not shape or not all(re.fullmatch(PACK["filenamePattern"], shape.group(1).replace("YYYY", "2026").replace("MM", "12").replace("Www", "W03").replace("Status", x))
+                            for x in PACK["lifecycleStatuses"]):
+        errors.append("WORKSHEET_CORE_PRINCIPLES.md: the complete-pack name shape of §2.1 does not match completePack.filenamePattern")
+    readme = (ROOT / "curriculum/README.md").read_text(encoding="utf-8")
+    for word in [*PACK["sections"], *PACK["dependencyStatuses"], *PACK["duplexModes"], *PACK["editionKinds"]]:
+        if word not in readme:
+            errors.append(f"curriculum/README.md: the complete-pack manifest does not explain “{word}” of worksheet-rules.json")
     for example in re.findall(r"`(\d{4}_[A-Za-z0-9_]+\.pdf)`", core):
         if not re.fullmatch(RULES["filenamePattern"], example):
             errors.append(f"WORKSHEET_CORE_PRINCIPLES.md: example file name {example} does not match filenamePattern")
@@ -346,12 +364,37 @@ def private_material_errors():
             for f in tracked if f and not re.search(r"\.(md|json)$", f)]
 
 
+def schema(m):
+    """Which contract a manifest follows: 1 = the legacy split pack (also when the field is absent),
+    2 = the complete pack. Any other value is no contract at all. Nothing is ever converted from one to the other."""
+    v = m.get("schemaVersion", 1) if isinstance(m, dict) else None
+    return v if v in (1, 2) and not isinstance(v, bool) else None
+
+
+def contract(m):
+    """The contract a result was produced under, in words for the report."""
+    if schema(m) == 2:
+        return "complete pack (schemaVersion 2): the candidate contract of Core Principles §2.1, pending the owner's approval on main"
+    return "legacy split pack (schemaVersion 1): this result cannot certify a complete-pack export"
+
+
 def page_layout(m):
-    """Physical pages of each file, in order: the print segments of a file follow one another."""
+    """Physical pages of each file, in order: the print segments of a file follow one another.
+
+    In a complete pack a page belongs to its print segment: it takes the segment's section, and,
+    unless it says otherwise, the level of a student segment and the segment's orientation."""
     layout = {}
+    complete = schema(m) == 2
     for n, s in enumerate(m.get("printSegments", [])):
         for i, p in enumerate(s.get("pages", [])):
-            layout.setdefault(s.get("file"), []).append({**p, "segment": n, "indexInSegment": i})
+            row = {**p, "segment": n, "indexInSegment": i}
+            if complete:
+                row["section"] = s.get("section")
+                if s.get("section") == "student" and "level" not in p and "levels" not in p and isinstance(s.get("level"), str):
+                    row["level"] = s["level"]
+                if "orientation" not in p and isinstance(s.get("orientation"), str):
+                    row["orientation"] = s["orientation"]
+            layout.setdefault(s.get("file"), []).append(row)
     return layout
 
 
@@ -363,8 +406,166 @@ def page_levels(page):
 
 
 def worksheet_file(m):
+    """The PDF that holds the learning pages: the only file of a complete pack, the _Worksheet file of a split pack."""
+    if schema(m) == 2:
+        names = [f.get("name") for f in m.get("files", []) if isinstance(f, dict)]
+        return names[0] if len(names) == 1 and isinstance(names[0], str) and names[0] else None
     names = [f.get("name", "") for f in m.get("files", []) if str(f.get("name", "")).endswith("_Worksheet.pdf")]
     return names[0] if len(names) == 1 else None
+
+
+def complete_pack_errors(m, layout, main):
+    """Rules of the complete pack (schemaVersion 2) that the split pack does not have: identity and
+    lifecycle, the order and the ranges of the print segments, teacher-only pages, stable IDs,
+    learning targets that keep language and thinking apart, and facing pages."""
+    errors = []
+
+    def check(ok, msg):
+        if not ok and msg not in errors:
+            errors.append(msg)
+
+    def text(v):
+        return isinstance(v, str) and v.strip() != ""
+
+    def ident(v):
+        return isinstance(v, str) and re.fullmatch(ID_SHAPE, v) is not None
+
+    def whole(v):
+        return isinstance(v, int) and not isinstance(v, bool)
+
+    pack = m.get("pack") if isinstance(m.get("pack"), dict) else {}
+    check(ident(pack.get("id")), "pack id: a stable ASCII id is required")
+    edition = pack.get("edition") if isinstance(pack.get("edition"), dict) else {}
+    check(ident(edition.get("id")) and edition.get("kind") in PACK["editionKinds"] and text(edition.get("version")), "edition: id, kind and version")
+    check(pack.get("dependency") in PACK["dependencyStatuses"], "dependency status")
+    rights = pack.get("rights") if isinstance(pack.get("rights"), dict) else {}
+    check(set(rights) == set(PACK["rightsScopes"]) and all(v in PACK["rightsStatuses"] for v in rights.values()),
+          "rights: one status per scope; unknown is a status, cleared is a claim")
+    life = pack.get("lifecycle") if isinstance(pack.get("lifecycle"), dict) else {}
+    status = life.get("status")
+    check(status in PACK["lifecycleStatuses"], "lifecycle status")
+    files = [f for f in m.get("files", []) if isinstance(f, dict)]
+    named = re.fullmatch(PACK["filenamePattern"], str(main or ""))
+    if named and status in PACK["lifecycleStatuses"]:
+        check(named.group(2) == status, "lifecycle: the file name carries another status than pack.lifecycle.status")
+    # A status is a claim about evidence, never a way of naming a file.
+    proof = life.get("evidence") if isinstance(life.get("evidence"), dict) else {}
+    if status in PACK["verifiedStatuses"]:
+        check(RULES["templateTokens"]["status"] == "measured", "lifecycle: " + status + " needs the measured template; the style tokens are only proposed")
+        check(all(text(proof.get(k)) for k in PACK["verifiedEvidence"]), "lifecycle: " + status + " needs recorded evidence: " + ", ".join(PACK["verifiedEvidence"]))
+        check(len(files) == 1 and proof.get("artifactSha256") == files[0].get("sha256"), "lifecycle: the evidence names another file than the one in this manifest")
+    if status == PACK["verifiedStatuses"][-1]:
+        check(all(text(proof.get(k)) for k in PACK["publicationEvidence"]), "lifecycle: " + status + " needs recorded evidence: " + ", ".join(PACK["publicationEvidence"]))
+        check(pack.get("distributionScope") in PACK["rightsScopes"] and rights.get(pack.get("distributionScope")) == "cleared",
+              "lifecycle: " + status + " needs cleared rights for its distribution scope")
+
+    levels = list(RULES["levels"])
+    segments = [s for s in m.get("printSegments", []) if isinstance(s, dict)]
+    ids = [s.get("id") for s in segments]
+    check(all(ident(i) for i in ids) and len(set(ids)) == len(ids), "print segment IDs: every segment needs its own stable id")
+    first, order = 1, []
+    for s in segments:
+        section = s.get("section")
+        pages = [p for p in s.get("pages", []) if isinstance(p, dict)]
+        last = first + len(pages) - 1
+        check(section in PACK["sections"], "unknown section: a complete pack holds teacher-guide, student, answer-key and activity segments only")
+        check(s.get("range") == [first, last], "print segment range is stale: it differs from the pages the segment lists")
+        check(text(s.get("bookmark")), "bookmark: every print segment names its PDF bookmark")
+        check(s.get("orientation") in ("portrait", "landscape"), "print segment orientation")
+        check(s.get("duplex") in PACK["duplexModes"], "print segment duplex mode")
+        check(all(p.get("orientation", s.get("orientation")) == s.get("orientation") for p in pages), "mixed orientation in one print segment")
+        for p in pages:
+            purpose = p.get("purpose", "other")
+            if section in TEACHER_SECTIONS:
+                check(p.get("kind") == "blank" or purpose == section, "teacher segment: every page carries the purpose of its section")
+            else:
+                check(purpose not in TEACHER_SECTIONS, "teacher-only page inside a student print range")
+            if section == "student":
+                check(page_levels(p) in ([], [s.get("level")]), "student segment: a page is marked for another level than its segment")
+        covers = s["levels"] if section == "answer-key" and isinstance(s.get("levels"), list) else [s.get("level")]
+        if section in ("student", "answer-key"):
+            check(bool(covers) and all(x in levels for x in covers), "print segment level: a student or answer-key segment names its level")
+        else:
+            check("level" not in s and "levels" not in s, "print segment level: the teacher guide and the activity pack belong to no single level")
+        order.append((section, covers))
+        first = last + 1
+    sections = [section for section, _ in order]
+    check(sections[:1] == ["teacher-guide"] and sections.count("teacher-guide") == 1, "complete pack order: one General Teacher Guide, first")
+    check([c[0] for section, c in order if section == "student"] == levels, "complete pack order: one student segment per level, in the order " + ", ".join(levels))
+    check(sorted((x for section, c in order if section == "answer-key" for x in c), key=str) == sorted(levels),
+          "answer key: every level has exactly one teacher-only answer key segment")
+    for i, (section, covers) in enumerate(order):
+        if section == "answer-key":
+            check(all(("student", [x]) in order[:i] for x in covers), "answer key: it comes after the student segment of its level")
+        if section == "activity":
+            check("student" not in sections[i:], "complete pack order: the shared activity pack comes after the student segments")
+
+    file_pages = layout.get(main, [])
+
+    def teacher_page(n):
+        return whole(n) and 0 < n <= len(file_pages) and file_pages[n - 1].get("section") in TEACHER_SECTIONS
+
+    item_ids, module_ids, asset_ids = [], [], {}
+    coupled = "a language level is not a grade or an age: record age and grade suitability per task, with evidence"
+    for level in levels:
+        d = m.get("levels", {}).get(level, {}) if isinstance(m.get("levels"), dict) else {}
+        d = d if isinstance(d, dict) else {}
+        module_ids.append(d.get("moduleId"))
+        check(not set(d) & set(PACK["levelKeysRefused"]), coupled)
+        tasks = [t for t in d.get("tasks", []) if isinstance(t, dict)]
+        named_pages = [p.get("page") for p in d.get("homework", []) if isinstance(p, dict)] + [t.get("page") for t in tasks if t.get("file", main) == main]
+        check(not any(teacher_page(n) for n in named_pages), "teacher-only page counted as a student learning page")
+        for t in tasks:
+            item_ids.append(t.get("id"))
+            check(not set(t) & (set(PACK["levelKeysRefused"]) - {"age"}), coupled)
+            check(text(t.get("languageTarget")) and text(t.get("cognitiveOperation")),
+                  level + ": learning targets: every task records its language target and its cognitive operation, separately")
+            pre = t.get("prerequisites", [])
+            check(isinstance(pre, list) and all(text(x) for x in pre), level + ": conceptual prerequisites are a list of statements")
+            age = t.get("age", "unknown")
+            check(age == "unknown" or (isinstance(age, dict) and whole(age.get("min")) and whole(age.get("max")) and 0 < age["min"] <= age["max"] and text(age.get("evidence"))),
+                  level + ": age suitability is unknown, or a range of whole years with its evidence")
+            grade = t.get("gradeSuitability", "unknown")
+            check(grade == "unknown" or (isinstance(grade, list) and bool(grade) and all(
+                isinstance(g, dict) and text(g.get("jurisdiction")) and text(g.get("grades")) and text(g.get("evidence")) for g in grade)),
+                level + ": grade suitability is unknown, or names a jurisdiction, the grades and the evidence")
+        for w in d.get("coreWords", []):
+            if isinstance(w, dict):
+                asset_ids.setdefault(w.get("assetId"), set()).add(w.get("asset"))
+    check(all(ident(i) for i in item_ids) and len(set(item_ids)) == len(item_ids), "item IDs: every task needs its own stable id")
+    check(all(ident(i) for i in module_ids) and len(set(module_ids)) == len(module_ids), "module IDs: every level needs its own stable moduleId")
+    check(all(ident(i) for i in asset_ids) and all(len(v) == 1 for v in asset_ids.values())
+          and len({a for v in asset_ids.values() for a in v}) == len(asset_ids), "asset IDs: every core-word illustration needs a stable assetId, one per file")
+
+    spreads = m.get("spreads", [])
+    check(isinstance(spreads, list), "spreads must be a list")
+    by_id = {s.get("id"): s for s in segments}
+    for sp in spreads if isinstance(spreads, list) else []:
+        sp = sp if isinstance(sp, dict) else {}
+        pages = by_id.get(sp.get("segment"), {}).get("pages", [])
+        left, right = sp.get("left"), sp.get("right")
+        # Local page 1 of a print segment is a right-hand page on its own; 2-3, 4-5 … face each other.
+        check(whole(left) and whole(right) and left > 0 and left % 2 == 0 and right == left + 1 and right <= len(pages)
+              and all(isinstance(pages[x - 1], dict) and pages[x - 1].get("kind") != "blank" for x in (left, right)) and text(sp.get("purpose")),
+              "facing pair: left is an even local page and right the next page of the same print segment, neither blank, with its purpose")
+    return errors
+
+
+def pack_flags(m):
+    """Lines for a person about a complete pack: (code, where, message). Nothing here is a failure."""
+    flags = []
+    if schema(m) != 2:
+        return flags
+    segments = [s for s in m.get("printSegments", []) if isinstance(s, dict)]
+    for i, s in enumerate(segments):
+        if s.get("section") != "answer-key":
+            continue
+        before = segments[i - 1] if i else {}
+        covers = s["levels"] if isinstance(s.get("levels"), list) else [s.get("level")]
+        if before.get("section") != "student" or [before.get("level")] != covers:
+            flags.append(("PDF-02/answer-key-placement", str(s.get("id")), "this answer key does not directly follow the student segment of its level; "
+                          "after each level is the candidate default — confirm the arrangement with the owner"))
+    return flags
 
 
 def validate(m):
@@ -374,17 +575,20 @@ def validate(m):
             errors.append(msg)
     if not isinstance(m, dict):
         return ["manifest must be a JSON object"]
+    version = schema(m)
+    check(version is not None, "schemaVersion: 1 (legacy split pack, also when absent) or 2 (complete pack)")
     check(m.get("policyVersion") == RULES["version"], "policy version")
     check(bool(re.fullmatch(r"[0-9a-f]{40}", str(m.get("policyCommit", "")))), "policy commit SHA")
     check(set(m.get("levels", {})) == set(RULES["levels"]), "level keys")
     layout = page_layout(m)
     main = worksheet_file(m)
-    check(main is not None, "exactly one file must end in _Worksheet.pdf")
+    check(main is not None, "complete pack: exactly one PDF" if version == 2 else "exactly one file must end in _Worksheet.pdf")
 
     def content(file, n):
-        # Blank backs and cut-out sheets are never homework or exercise pages.
+        # Blank backs and cut-out sheets are never homework or exercise pages; neither is a teacher-only page.
         pages = layout.get(file)
-        return pages is not None and isinstance(n, int) and not isinstance(n, bool) and 0 < n <= len(pages) and pages[n - 1].get("kind") == "normal"
+        return (pages is not None and isinstance(n, int) and not isinstance(n, bool) and 0 < n <= len(pages) and pages[n - 1].get("kind") == "normal"
+                and pages[n - 1].get("section") not in TEACHER_SECTIONS)
 
     def of_level(file, n, level):
         # A task or homework page must say whose it is: a page marked for another level, or for none,
@@ -444,7 +648,7 @@ def validate(m):
     filemap = {f.get("name"): f.get("pages") for f in files}
     check(len(filemap) == len(files), "duplicate files")
     for f in files:
-        check(bool(re.fullmatch(RULES["filenamePattern"], str(f.get("name", "")))), "filename")
+        check(bool(re.fullmatch(PACK["filenamePattern"] if version == 2 else RULES["filenamePattern"], str(f.get("name", "")))), "filename")
         check(bool(re.fullmatch(r"[0-9a-f]{64}", str(f.get("sha256", "")))), "file hash declaration")
         check(isinstance(f.get("pages"), int) and f["pages"] > 0, "file page count")
     segments = m.get("printSegments", [])
@@ -458,7 +662,7 @@ def validate(m):
         kinds = [p.get("kind") for p in pages]
         for i, kind in enumerate(kinds):
             check(kind in PAGE_KINDS, "unknown page kind")
-            check(pages[i].get("purpose", "other") in PAGE_PURPOSES, "unknown page purpose")
+            check(pages[i].get("purpose", "other") in (PAGE_PURPOSES | TEACHER_SECTIONS if version == 2 else PAGE_PURPOSES), "unknown page purpose")
             check(pages[i].get("mode", "standard") in RULES["designModes"], "unknown design mode")
             # An exception to a measured check is a decision: it must say which check and why.
             allow = pages[i].get("allow", [])
@@ -485,6 +689,13 @@ def validate(m):
               "extra asset declaration")
         seen.append(a.get("id") if isinstance(a, dict) else None)
     check(len(seen) == len(set(seen)), "extra asset ID repeated")
+    if version == 2:
+        errors += [e for e in complete_pack_errors(m, layout, main) if e not in errors]
+    else:
+        # An old manifest is read as what it is. Fields of the new contract in it mean someone began a
+        # migration by hand: say so, rather than read half of each contract.
+        check(not any(k in m for k in ("pack", "spreads")) and not any(isinstance(s, dict) and "section" in s for s in segments),
+              "complete-pack fields in a legacy manifest: declare schemaVersion 2; nothing is converted silently")
     for rid in RULES["requiredReviewIds"]:
         r = m.get("reviews", {}).get(rid, {})
         check(r.get("status") == "PASS" or (rid in RULES["conditionalReviewIds"] and r.get("status") == "NA"), rid + ": status")
@@ -653,6 +864,33 @@ def self_test():
         c=copy.deepcopy(m)
         change(c)
         assert validate(c), "negative fixture unexpectedly passed"
+    # The basic rules of every manifest, each by its own message: none of them may be lost while the contract grows.
+    def menu(x, kinds):
+        x["printSegments"][0]["pages"] += [{"kind": k} for k in kinds]
+        x["files"][0]["pages"] += len(kinds)
+    for change, message in (
+            (lambda x: x.update(policyVersion="0.9"), "policy version"),
+            (lambda x: x.update(policyCommit="main"), "policy commit SHA"),
+            (lambda x: x["levels"].pop("C"), "level keys"),
+            (lambda x: x["levels"]["AB"]["vocabularyPages"].append([]), "AB: vocabulary page count"),
+            (lambda x: x["levels"]["AB"]["vocabularyPages"][0].pop(), "AB: vocabulary page mapping"),
+            (lambda x: [h.update(purpose="the same") for h in x["levels"]["AB"]["homework"]], "AB: homework purposes"),
+            (lambda x: x["levels"]["AB"]["tasks"][0].update(purpose=" "), "AB: task declarations"),
+            (lambda x: x["levels"]["AB"]["tasks"][0].update(page="3"), "AB: task declarations"),
+            (lambda x: x.update(files=[]), "no files"),
+            (lambda x: x["files"].append(dict(x["files"][0])), "duplicate files"),
+            (lambda x: x["files"][0].update(sha256="abc"), "file hash declaration"),
+            (lambda x: x["files"][0].update(pages=0), "file page count"),
+            (lambda x: x.update(printSegments=[]), "print segments missing"),
+            (lambda x: x["printSegments"][0].update(file=name.replace("Test", "Missing")), "invalid print segment"),
+            (lambda x: x["printSegments"][0]["pages"][2].update(kind="poster"), "unknown page kind"),
+            (lambda x: menu(x, ["menu-front", "blank"]), "menu pairing"),
+            (lambda x: menu(x, ["blank", "menu-back"]), "orphan menu back"),
+            (lambda x: x.update(extraAssets={}), "extraAssets must be a list")):
+        c = copy.deepcopy(m)
+        change(c)
+        assert message in validate(c), (message, validate(c))
+    assert (lambda c: menu(c, ["menu-front", "menu-back"]) or not validate(c))(copy.deepcopy(m)), "a menu pair on facing sides is valid"
     # The rules below must be the ones that object, not some other rule that happens to fail too.
     other = name.replace("Test", "Other")
     for change, message in (
@@ -698,6 +936,219 @@ def self_test():
         change(c)
         assert message in validate(c), (message, validate(c))
     assert validate([]) and validate({})
+
+    # ---- the complete pack (schemaVersion 2): one PDF, teacher guide first, a student segment and an answer key per level ----
+    assert schema(m) == 1 and schema({"schemaVersion": 2}) == 2 and schema({"schemaVersion": 3}) is None and schema({"schemaVersion": True}) is None
+    assert "cannot certify a complete-pack export" in contract(m)
+    legacy = copy.deepcopy(m)
+    legacy["schemaVersion"] = 1
+    assert not validate(legacy), validate(legacy)
+    mixed = "complete-pack fields in a legacy manifest: declare schemaVersion 2; nothing is converted silently"
+    for change, message in ((lambda x: x.update(pack={"id": "PK-1"}), mixed), (lambda x: x.update(spreads=[]), mixed),
+                            (lambda x: x["printSegments"][0].update(section="student"), mixed),
+                            (lambda x: x["printSegments"][0]["pages"][2].update(purpose="answer-key"), "unknown page purpose"),
+                            (lambda x: x.update(schemaVersion=3), "schemaVersion: 1 (legacy split pack, also when absent) or 2 (complete pack)"),
+                            (lambda x: x["files"][0].update(name="2026_12_W03_Test_Complete_Pack_Revised.pdf"), "filename")):
+        c = copy.deepcopy(m)
+        change(c)
+        assert message in validate(c), (message, validate(c))
+
+    cname = "2026_12_W03_Test_Complete_Pack_Revised.pdf"
+
+    def complete(key_at_end=False):
+        segs, levels = [], {}
+
+        def seg(sid, section, pages, **more):
+            first = sum(len(x["pages"]) for x in segs) + 1
+            segs.append({"id": sid, "file": cname, "section": section, "bookmark": sid, "orientation": "portrait", "duplex": "long-edge",
+                         "range": [first, first + len(pages) - 1], "pages": pages, **more})
+
+        seg("guide", "teacher-guide", [{"kind": "normal", "purpose": "teacher-guide"} for _ in range(2)])
+        for k, r in RULES["levels"].items():
+            start = sum(len(x["pages"]) for x in segs)
+            seg("student-" + k, "student", [{"kind": "normal"} for _ in range(6)], level=k)
+            if not key_at_end:
+                seg("key-" + k, "answer-key", [{"kind": "normal", "purpose": "answer-key"}], level=k)
+            words = ["word" + str(i) for i in range(r["coreWords"])]
+            per = r.get("wordsPerVocabularyPage", len(words))
+            levels[k] = {"moduleId": "MOD-" + k, "coreWords": [{"word": w, "asset": "synthetic-" + w, "assetId": "AS-" + w} for w in words],
+                         "vocabularyPages": [words[i:i + per] for i in range(0, len(words), per)],
+                         "homework": [{"page": start + 3 + i, "purpose": str(i)} for i in range(4)],
+                         "tasks": [{"id": f"IT-{k}-{i}", "page": start + 3 + i, "type": f, "family": f, "purpose": str(i),
+                                    "languageTarget": "names the taught words", "cognitiveOperation": "recall"} for i, f in enumerate(fams)]}
+        seg("activity", "activity", [{"kind": "cutout", "purpose": "activity"}, {"kind": "blank"}])
+        if key_at_end:
+            seg("keys", "answer-key", [{"kind": "normal", "purpose": "answer-key"} for _ in levels], levels=list(levels))
+        return {"schemaVersion": 2, "policyVersion": RULES["version"], "policyCommit": "a" * 40, "topic": "Test", "levels": levels,
+                "variety": {"previousPacks": ["2026_11_W04_One", "2026_12_W01_Two"]},
+                "pack": {"id": "PK-2026-12-W03-test", "edition": {"id": "ED-teaching", "kind": "teaching", "version": "1"}, "dependency": "BOOK_DEPENDENT",
+                         "rights": {k: "unknown" for k in PACK["rightsScopes"]}, "lifecycle": {"status": "Revised"}},
+                "files": [{"name": cname, "sha256": "b" * 64, "pages": sum(len(x["pages"]) for x in segs)}], "printSegments": segs,
+                "spreads": [{"segment": "student-AB", "left": 2, "right": 3, "purpose": "reference beside practice"}],
+                "reviews": {x: {"status": "PASS", "evidence": "synthetic fixture only"} for x in RULES["requiredReviewIds"]}}
+
+    cp = complete()
+    assert not validate(cp), validate(cp)
+    assert "candidate contract" in contract(cp) and not pack_flags(cp) and not pack_flags(m)
+    end = complete(key_at_end=True)             # all answer keys after the activity pack: valid, and handed to a person
+    assert not validate(end), validate(end)
+    assert [f[0] for f in pack_flags(end)] == ["PDF-02/answer-key-placement"], pack_flags(end)
+    seg_of = lambda x, sid: next(g for g in x["printSegments"] if g["id"] == sid)
+    task = lambda x: x["levels"]["AB"]["tasks"][0]
+
+    def rename(x, new):                         # the file and every segment that points at it
+        x["files"][0]["name"] = new
+        for g in x["printSegments"]:
+            g["file"] = new
+
+    coupled = "a language level is not a grade or an age: record age and grade suitability per task, with evidence"
+    order = "complete pack order: one student segment per level, in the order " + ", ".join(RULES["levels"])
+    facing = "facing pair: left is an even local page and right the next page of the same print segment, neither blank, with its purpose"
+    for change in (lambda x: task(x).update(age="unknown", gradeSuitability="unknown"),                 # not assessed is a valid answer
+                   lambda x: task(x).update(age={"min": 7, "max": 9, "evidence": "synthetic observation"}),
+                   lambda x: task(x).update(gradeSuitability=[{"jurisdiction": "KR", "grades": "1-2", "evidence": "synthetic review"}]),
+                   # simple English with demanding thinking, and the reverse: the two are recorded apart, so both are valid
+                   lambda x: task(x).update(languageTarget="single words with picture support", cognitiveOperation="compare two causes and justify a choice"),
+                   lambda x: task(x).update(languageTarget="extended argument with counterpoints", cognitiveOperation="recall", prerequisites=["knows what floating is"]),
+                   lambda x: x.pop("spreads")):
+        c = complete()
+        change(c)
+        assert not validate(c), validate(c)
+    for change, message in (
+            (lambda x: x.update(schemaVersion=3), "schemaVersion: 1 (legacy split pack, also when absent) or 2 (complete pack)"),
+            (lambda x: rename(x, cname.replace("_12_", "_13_")), "filename"),
+            (lambda x: rename(x, cname.replace("_12_", "_00_")), "filename"),
+            (lambda x: rename(x, cname.replace("W03", "W06")), "filename"),
+            (lambda x: rename(x, cname.replace("W03", "03")), "filename"),
+            (lambda x: rename(x, cname.replace("Revised", "Final")), "filename"),
+            (lambda x: rename(x, cname.replace("_Revised", "")), "filename"),
+            (lambda x: rename(x, cname.replace("_Revised", "_Revised_Verified")), "filename"),            # exactly one lifecycle suffix
+            (lambda x: rename(x, cname.replace("_12_", "_DEC_")), "filename"),                          # the month is a number
+            (lambda x: rename(x, cname.replace("Test", "Tést")), "filename"),                           # ASCII topic
+            (lambda x: rename(x, cname.replace("Revised", "Draft")), "lifecycle: the file name carries another status than pack.lifecycle.status"),
+            (lambda x: rename(x, name), "filename"),                                    # a split-pack name on a complete pack
+            (lambda x: x["files"].append({"name": cname.replace("Test", "Other"), "sha256": "c" * 64, "pages": 1}), "complete pack: exactly one PDF"),
+            (lambda x: x["pack"]["lifecycle"].update(status="Draft"), "lifecycle: the file name carries another status than pack.lifecycle.status"),
+            (lambda x: x["pack"]["lifecycle"].update(status="Final"), "lifecycle status"),
+            (lambda x: x["pack"].pop("id"), "pack id: a stable ASCII id is required"),
+            (lambda x: x["pack"].update(id="pack 1"), "pack id: a stable ASCII id is required"),
+            (lambda x: x.pop("pack"), "pack id: a stable ASCII id is required"),
+            (lambda x: x["pack"]["edition"].update(kind="pirate"), "edition: id, kind and version"),
+            (lambda x: x["pack"]["edition"].pop("version"), "edition: id, kind and version"),
+            (lambda x: x["pack"].update(dependency="FREE"), "dependency status"),
+            (lambda x: x["pack"]["rights"].pop("digital"), "rights: one status per scope; unknown is a status, cleared is a claim"),
+            (lambda x: x["pack"]["rights"].update(digital="probably fine"), "rights: one status per scope; unknown is a status, cleared is a claim"),
+            (lambda x: seg_of(x, "key-C").update(id="student-C"), "print segment IDs: every segment needs its own stable id"),
+            (lambda x: seg_of(x, "key-C").pop("id"), "print segment IDs: every segment needs its own stable id"),
+            (lambda x: seg_of(x, "student-C").update(range=[1, 6]), "print segment range is stale: it differs from the pages the segment lists"),
+            (lambda x: seg_of(x, "student-C").pop("range"), "print segment range is stale: it differs from the pages the segment lists"),
+            (lambda x: seg_of(x, "student-C").update(bookmark=" "), "bookmark: every print segment names its PDF bookmark"),
+            (lambda x: seg_of(x, "student-C").update(orientation="sideways"), "print segment orientation"),
+            (lambda x: seg_of(x, "student-C").update(duplex="booklet"), "print segment duplex mode"),
+            (lambda x: seg_of(x, "student-C")["pages"][1].update(orientation="landscape"), "mixed orientation in one print segment"),
+            (lambda x: seg_of(x, "student-C").update(section="parent-note"), "unknown section: a complete pack holds teacher-guide, student, answer-key and activity segments only"),
+            (lambda x: seg_of(x, "student-C")["pages"][5].update(purpose="answer-key"), "teacher-only page inside a student print range"),
+            (lambda x: seg_of(x, "activity")["pages"][0].update(purpose="teacher-guide"), "teacher-only page inside a student print range"),
+            (lambda x: seg_of(x, "key-C")["pages"][0].update(purpose="classwork"), "teacher segment: every page carries the purpose of its section"),
+            (lambda x: seg_of(x, "student-C")["pages"][1].update(level="AB"), "student segment: a page is marked for another level than its segment"),
+            (lambda x: seg_of(x, "student-C").pop("level"), "print segment level: a student or answer-key segment names its level"),
+            (lambda x: seg_of(x, "activity").update(level="AB"), "print segment level: the teacher guide and the activity pack belong to no single level"),
+            (lambda x: x["printSegments"].pop(0), "complete pack order: one General Teacher Guide, first"),
+            (lambda x: x["printSegments"].append(x["printSegments"].pop(0)), "complete pack order: one General Teacher Guide, first"),
+            (lambda x: x["printSegments"].insert(1, {**copy.deepcopy(x["printSegments"][0]), "id": "guide-2"}), "complete pack order: one General Teacher Guide, first"),
+            (lambda x: x["printSegments"].insert(1, x["printSegments"].pop(3)), order),                 # C before AB
+            (lambda x: x["printSegments"].remove(seg_of(x, "student-DE")), order),
+            (lambda x: x["printSegments"].remove(seg_of(x, "key-DE")), "answer key: every level has exactly one teacher-only answer key segment"),
+            (lambda x: x["printSegments"].append({**copy.deepcopy(seg_of(x, "key-DE")), "id": "key-DE-2"}), "answer key: every level has exactly one teacher-only answer key segment"),
+            (lambda x: x["printSegments"].insert(1, x["printSegments"].pop(2)), "answer key: it comes after the student segment of its level"),
+            (lambda x: x["printSegments"].insert(1, x["printSegments"].pop()), "complete pack order: the shared activity pack comes after the student segments"),
+            (lambda x: x["levels"]["AB"]["homework"][0].update(page=seg_of(x, "key-AB")["range"][0]), "teacher-only page counted as a student learning page"),
+            (lambda x: x["levels"]["AB"]["homework"][0].update(page=seg_of(x, "key-AB")["range"][0]), "AB: homework page is not a content page of the worksheet file"),
+            (lambda x: task(x).update(page=1), "teacher-only page counted as a student learning page"),     # a page of the teacher guide
+            (lambda x: task(x).update(page=seg_of(x, "student-C")["range"][0]), "AB: task page is not marked for this level"),
+            (lambda x: x["levels"]["AB"]["homework"][0].update(page=seg_of(x, "student-DE")["range"][1]), "AB: homework page is not marked for this level"),
+            (lambda x: task(x).update(id=x["levels"]["C"]["tasks"][0]["id"]), "item IDs: every task needs its own stable id"),
+            (lambda x: task(x).pop("id"), "item IDs: every task needs its own stable id"),
+            (lambda x: task(x).update(id=7), "item IDs: every task needs its own stable id"),
+            (lambda x: x["levels"]["C"].pop("moduleId"), "module IDs: every level needs its own stable moduleId"),
+            (lambda x: x["levels"]["C"].update(moduleId="MOD-AB"), "module IDs: every level needs its own stable moduleId"),
+            (lambda x: x["levels"]["C"]["coreWords"][0].pop("assetId"), "asset IDs: every core-word illustration needs a stable assetId, one per file"),
+            (lambda x: x["levels"]["C"]["coreWords"][0].update(assetId="AS-word1"), "asset IDs: every core-word illustration needs a stable assetId, one per file"),
+            (lambda x: x["levels"]["C"]["coreWords"][0].update(assetId="AS-other"), "asset IDs: every core-word illustration needs a stable assetId, one per file"),
+            (lambda x: x["levels"]["AB"].update(grade="Grade 1"), coupled),
+            (lambda x: x["levels"]["DE"].update(cefr="B1"), coupled),
+            (lambda x: x["levels"]["AB"].update(age={"min": 5, "max": 7}), coupled),
+            (lambda x: task(x).update(cefr="A1"), coupled),
+            (lambda x: task(x).update(gradeEquivalent="2"), coupled),
+            (lambda x: task(x).pop("cognitiveOperation"), "AB: learning targets: every task records its language target and its cognitive operation, separately"),
+            (lambda x: task(x).update(languageTarget=" "), "AB: learning targets: every task records its language target and its cognitive operation, separately"),
+            (lambda x: task(x).update(prerequisites="knows numbers"), "AB: conceptual prerequisites are a list of statements"),
+            (lambda x: task(x).update(age={"min": 9, "max": 7, "evidence": "e"}), "AB: age suitability is unknown, or a range of whole years with its evidence"),
+            (lambda x: task(x).update(age={"min": 7, "max": 9}), "AB: age suitability is unknown, or a range of whole years with its evidence"),
+            (lambda x: task(x).update(age="about 8"), "AB: age suitability is unknown, or a range of whole years with its evidence"),
+            (lambda x: task(x).update(gradeSuitability=[{"grades": "1-2", "evidence": "e"}]), "AB: grade suitability is unknown, or names a jurisdiction, the grades and the evidence"),
+            (lambda x: task(x).update(gradeSuitability=[{"jurisdiction": "KR", "grades": "1-2"}]), "AB: grade suitability is unknown, or names a jurisdiction, the grades and the evidence"),
+            (lambda x: task(x).update(gradeSuitability="Grade 2"), "AB: grade suitability is unknown, or names a jurisdiction, the grades and the evidence"),
+            (lambda x: x["spreads"][0].update(left=3, right=4), facing),                                # 3 is a right-hand page: 3-4 are front and back
+            (lambda x: x["spreads"][0].update(left=1, right=2), facing),
+            (lambda x: x["spreads"][0].update(right=4), facing),
+            (lambda x: x["spreads"][0].update(left=6, right=7), facing),                                # past the end of the segment
+            (lambda x: x["spreads"][0].update(segment="student-ZZ"), facing),
+            (lambda x: x["spreads"][0].pop("purpose"), facing),
+            (lambda x: x["spreads"][0].update(segment="activity", left=2, right=3), facing),
+            (lambda x: x.update(spreads={"left": 2}), "spreads must be a list"),
+            (lambda x: x["reviews"]["IMG-01"].update(status="NOT CHECKED"), "IMG-01: status"),          # the rules of the split pack still apply
+            (lambda x: x["levels"]["AB"]["coreWords"].pop(), "AB: core words"),
+            (lambda x: x["levels"]["C"]["homework"].pop(), "C: homework pages"),
+            (lambda x: seg_of(x, "activity")["pages"].pop(), "cutout requires recto and blank back")):
+        c = complete()
+        change(c)
+        assert message in validate(c), (message, validate(c))
+
+    # A lifecycle status is a claim about evidence. While the template is only proposed nothing can be Verified.
+    def promoted(status, **more):
+        c = complete()
+        c["files"][0]["name"] = cname.replace("Revised", status)
+        c["printSegments"] = [{**g, "file": c["files"][0]["name"]} for g in c["printSegments"]]
+        c["pack"]["lifecycle"] = {"status": status, "evidence": {"educationalReview": "synthetic", "technicalCheck": "synthetic", "artifactSha256": "b" * 64,
+                                                                    "rightsClearance": "synthetic", "distributionConditions": "synthetic"}}
+        c["pack"].update(more)
+        return c
+    kept = RULES["templateTokens"]
+    try:
+        for status in PACK["verifiedStatuses"]:
+            RULES["templateTokens"] = {"status": "proposed"}
+            assert f"lifecycle: {status} needs the measured template; the style tokens are only proposed" in validate(promoted(status))
+        RULES["templateTokens"] = {"status": "measured", "tokens": [{"role": "body", "font": "F", "size": 14, "color": "#000000"}]}
+        assert not validate(promoted("Verified")), validate(promoted("Verified"))
+        c = promoted("Verified")
+        c["pack"]["lifecycle"]["evidence"].pop("technicalCheck")
+        assert "lifecycle: Verified needs recorded evidence: " + ", ".join(PACK["verifiedEvidence"]) in validate(c), validate(c)
+        c = promoted("Verified")
+        c["pack"]["lifecycle"]["evidence"]["artifactSha256"] = "c" * 64             # the evidence was written for another export
+        assert "lifecycle: the evidence names another file than the one in this manifest" in validate(c), validate(c)
+        c = promoted("Verified")
+        c["pack"]["lifecycle"].pop("evidence")
+        assert "lifecycle: Verified needs recorded evidence: " + ", ".join(PACK["verifiedEvidence"]) in validate(c), validate(c)
+        rights = "lifecycle: Publication_Ready needs cleared rights for its distribution scope"
+        assert rights in validate(promoted("Publication_Ready")), "no distribution scope"
+        assert rights in validate(promoted("Publication_Ready", distributionScope="commercial")), "rights unknown"
+        cleared = {**{k: "unknown" for k in PACK["rightsScopes"]}, "commercial": "cleared"}
+        assert rights in validate(promoted("Publication_Ready", distributionScope="freePublic", rights=cleared)), "cleared for another scope"
+        assert not validate(promoted("Publication_Ready", distributionScope="commercial", rights=cleared)), validate(promoted("Publication_Ready", distributionScope="commercial", rights=cleared))
+        c = promoted("Publication_Ready", distributionScope="commercial", rights=cleared)
+        c["pack"]["lifecycle"]["evidence"].pop("rightsClearance")
+        assert "lifecycle: Publication_Ready needs recorded evidence: " + ", ".join(PACK["publicationEvidence"]) in validate(c), validate(c)
+    finally:
+        RULES["templateTokens"] = kept
+    assert set(PACK["proposedPublicAliases"]) == {"status", *RULES["levels"]} and PACK["proposedPublicAliases"]["status"] == "proposed", "public names are proposals, one per production tier"
+    assert set(PACK["verifiedStatuses"]) < set(PACK["lifecycleStatuses"]) and PACK["answerKeyPlacement"] == "after-level"
+    for good in ("2026_01_W01_A_Complete_Pack_Draft.pdf", "2026_12_W05_At_the_Restaurant_Complete_Pack_Publication_Ready.pdf", "2026_09_W02_Float_or_Sink_Complete_Pack_Under_Review.pdf"):
+        assert re.fullmatch(PACK["filenamePattern"], good), good
+    for bad in ("2026_DEC_W03_Test_Complete_Pack_Draft.pdf", "2026_12_W00_Test_Complete_Pack_Draft.pdf", "2026_12_W3_Test_Complete_Pack_Draft.pdf", "2026_12_W03_Complete_Pack_Draft.pdf",
+                "2026_12_W03_Test_Complete_Pack_draft.pdf", "2026_12_W03_Test_Complete_Pack_Draft_Verified.pdf", "2026_12_W03_Tést_Complete_Pack_Draft.pdf", "26_12_W03_Test_Complete_Pack_Draft.pdf",
+                "2026_12_W03_Test_Complete_Pack_Draft (1).pdf"):
+        assert not re.fullmatch(PACK["filenamePattern"], bad), bad
     c = copy.deepcopy(m)
     c["printSegments"][0]["pages"][2] = {"kind":"normal","levels":shared,"allow":["HW-02/homework-label-color"],"allowReason":"owner accepted"}
     assert not validate(c), validate(c)
@@ -841,8 +1292,9 @@ if __name__ == "__main__":
             if errors:
                 print("\n".join(errors))
                 sys.exit(1)
-            for code, where, message in family_flags(manifest):
+            for code, where, message in family_flags(manifest) + pack_flags(manifest):
                 print(f"REVIEW  {code}  {where}: {message}")
+            print("CONTRACT  " + contract(manifest))
             print("STRUCTURAL MANIFEST PASS — independent artifact QA required")
     except (ValueError, KeyError, TypeError, AttributeError, OSError) as e:
         print("INVALID MANIFEST:", e)

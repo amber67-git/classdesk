@@ -5,6 +5,10 @@
 Builds three clean packs (Wolf, Float or Sink, At the Restaurant) that must pass, then rebuilds
 each with one deliberate fault at a time. A fault counts as caught only when the checker reports
 the expected code, so a pack that fails for some unrelated reason does not hide a blind check.
+
+The same three units are then built as complete packs (schemaVersion 2: one PDF with the Teacher
+Guide, the student pages and answer key of each level, and the shared activity material), clean and
+with the faults of that contract. The legacy split packs above stay as they were.
 """
 import importlib.util
 import json
@@ -144,6 +148,77 @@ if fixtures.SIBLING is None:                    # no two activities share a fami
     del FLAGS["three-families"]
 # Variants that are not faults: the pack must come out like the clean pack, plus the flags named here.
 MUST_PASS = {"korean-meaning-lines": set(), "vocabulary-page-saved-turned": {"IMG-01/rotated"}, "name-date-drawn-rule": set()}
+
+# ---- the complete pack (schemaVersion 2) ---------------------------------------------------------
+NAME, COUPLED = "MANIFEST: filename", "MANIFEST: a language level is not a grade or an age: record age and grade suitability per task, with evidence"
+CP_FAULTS = {
+    # the file name: numeric month, week W01–W05 of the month, exactly one lifecycle status
+    "cp-bad-month": NAME, "cp-month-as-word": NAME, "cp-bad-week": NAME, "cp-week-without-w": NAME, "cp-bad-status": NAME, "cp-two-statuses": NAME,
+    "cp-no-status": NAME, "cp-split-name": NAME,
+    # a status is a claim about evidence
+    "cp-status-mismatch": "MANIFEST: lifecycle: the file name carries another status than pack.lifecycle.status",
+    "cp-verified-without-evidence": "MANIFEST: lifecycle: Verified needs recorded evidence: educationalReview, technicalCheck, artifactSha256",
+    "cp-verified-with-evidence": "MANIFEST: lifecycle: Verified needs the measured template; the style tokens are only proposed",
+    "cp-publication-without-rights": "MANIFEST: lifecycle: Publication_Ready needs cleared rights for its distribution scope",
+    # identity
+    "cp-pack-id-missing": "MANIFEST: pack id: a stable ASCII id is required",
+    "cp-edition-missing": "MANIFEST: edition: id, kind and version",
+    "cp-dependency-missing": "MANIFEST: dependency status",
+    "cp-rights-not-a-status": "MANIFEST: rights: one status per scope; unknown is a status, cleared is a claim",
+    "cp-duplicate-item-id": "MANIFEST: item IDs: every task needs its own stable id",
+    "cp-item-id-missing": "MANIFEST: item IDs: every task needs its own stable id",
+    "cp-duplicate-segment-id": "MANIFEST: print segment IDs: every segment needs its own stable id",
+    "cp-module-id-duplicate": "MANIFEST: module IDs: every level needs its own stable moduleId",
+    "cp-asset-id-missing": "MANIFEST: asset IDs: every core-word illustration needs a stable assetId, one per file",
+    # the page map
+    "cp-stale-range": "MANIFEST: print segment range is stale: it differs from the pages the segment lists",
+    "cp-bookmark-not-named": "MANIFEST: bookmark: every print segment names its PDF bookmark",
+    "cp-guide-not-first": "MANIFEST: complete pack order: one General Teacher Guide, first",
+    "cp-answer-key-missing": "MANIFEST: answer key: every level has exactly one teacher-only answer key segment",
+    "cp-mixed-orientation": "MANIFEST: mixed orientation in one print segment",
+    "cp-facing-pair-wrong": "MANIFEST: facing pair: left is an even local page and right the next page of the same print segment, neither blank, with its purpose",
+    "cp-two-files": "MANIFEST: complete pack: exactly one PDF",
+    "cp-in-legacy-manifest": "MANIFEST: complete-pack fields in a legacy manifest: declare schemaVersion 2; nothing is converted silently",
+    # teacher-only pages stay out of the student ranges and out of the counts
+    "cp-answer-page-in-student-range": "MANIFEST: teacher-only page inside a student print range",
+    "cp-homework-on-teacher-page": "MANIFEST: teacher-only page counted as a student learning page",
+    "cp-task-on-teacher-page": "MANIFEST: teacher-only page counted as a student learning page",
+    "cp-task-wrong-level": "MANIFEST: AB: task page is not marked for this level",
+    # language level, thinking, age and grade are four different things
+    "cp-grade-on-level": COUPLED, "cp-cefr-on-task": COUPLED,
+    "cp-grade-without-evidence": "MANIFEST: AB: grade suitability is unknown, or names a jurisdiction, the grades and the evidence",
+    "cp-age-without-evidence": "MANIFEST: AB: age suitability is unknown, or a range of whole years with its evidence",
+    "cp-target-missing": "MANIFEST: AB: learning targets: every task records its language target and its cognitive operation, separately",
+    # what only the file itself shows
+    "cp-bookmark-missing": "PDF-02/bookmark-missing",
+    "cp-bookmark-stale": "PDF-02/bookmark-stale",
+    "cp-teacher-label-on-student-page": "VOC-03/teacher-content-on-student-page",
+    "cp-key-copy-in-student-range": "VOC-03/teacher-content-on-student-page",
+    "cp-parent-note": "PDF-02/parent-note-in-pdf",
+    "cp-shared-prop-duplicated": "ACT-01/shared-page-duplicated",
+    "cp-portrait-page-in-landscape-range": "PDF-01/page-size",
+}
+CP_FLAGS = {
+    "cp-keys-at-end": "PDF-02/answer-key-placement",
+    "cp-print-table-stale": "PDF-02/print-table-range-not-found",
+    "cp-answer-missing-on-key": "VOC-03/answer-not-on-answer-key",
+    "cp-teacher-page-not-marked": "PDF-02/teacher-page-not-marked",
+}
+# Faults of the split pack, built into a complete pack: the rules of the student pages are the same rules there.
+CP_SPLIT = ("five-words", "three-homework-pages", "topic-missing", "name-date-missing", "homework-label-black", "homework-duplicate", "picture-missing-on-page",
+            "color-on-standard-page", "answer-in-prompt", "blank-has-footer", "blank-back-missing", "letter-size", "file-changed-after-manifest")
+CP_FAULTS.update({"cp+" + k: FAULTS[k] for k in CP_SPLIT})
+# "cp" is the clean complete pack. The others are not faults either: language target and thinking are recorded apart,
+# and "not assessed" is a valid answer for age and grade.
+# A second sheet of the same cards inside one print segment is not a copy made for another level: nothing is measured against it.
+CP_MUST_PASS = {"cp": set(), "cp-targets-differ": set(), "cp-age-grade-unknown": set(), "cp-age-grade-recorded": set(), "cp-card-sheet-twice-in-one-segment": set()}
+# No cut-out lies on an even page of a file that is printed as one job, so the Float or Sink flag of the split pack is not raised.
+CP_CLEAN_FLAGS = {"wolf": set(), "float": set(), "restaurant": {"HDR-01/topic-not-on-activity-page"}}
+CP_ONLY = {"restaurant"}                        # one unit carries the faults of the contract; the clean pack is built for all three
+FAULTS.update(CP_FAULTS)
+FLAGS.update(CP_FLAGS)
+MUST_PASS.update(CP_MUST_PASS)
+ONLY.update({k: CP_ONLY for k in [*CP_FAULTS, *CP_FLAGS] + [k for k in CP_MUST_PASS if k != "cp"]})
 # The Float or Sink pack has a cut-out sheet in its second level, on an even page of the whole file.
 # The restaurant menu is a role-play prop without the weekly topic: correct, and confirmed by a person.
 CLEAN_FLAGS = {"wolf": set(), "float": {"CUT-01/global-parity"}, "restaurant": {"HDR-01/topic-not-on-activity-page"}}
@@ -159,8 +234,11 @@ def one(job):
     folder = Path(base) / unit / (fault or "clean")
     rep = artifact.run(fixtures.build(folder, unit, fault, REVIEWS), folder)
     fails, flags = reported(rep), {x["code"] for x in rep.review}
+    if fault == "cp":
+        pages = sum(f["pages"] for f in json.loads((folder / "manifest.json").read_text())["files"])
+        print(f"{unit}: clean complete pack, {pages} pages — {len(rep.fail)} failures, {len(rep.review)} flagged for review", flush=True)
     if fault in MUST_PASS:
-        want = CLEAN_FLAGS[unit] | MUST_PASS[fault]
+        want = (CP_CLEAN_FLAGS if fault.startswith("cp") else CLEAN_FLAGS)[unit] | MUST_PASS[fault]
         return [f"{unit} · {fault}: {x['code']} {x['where']}: {x['message']}" for x in rep.fail] + (
             [] if flags == want else [f"{unit} · {fault}: flagged {sorted(flags)}, expected {sorted(want)}"])
     if fault is None:
@@ -595,10 +673,69 @@ def main():
         out = subprocess.run(cli + ["--measure", str(next(broken.glob("*.pdf")))], capture_output=True, text=True)
         if out.returncode != 1 or "CANNOT MEASURE" not in out.stdout:
             problems.append("--measure: a file that is not a PDF was not refused\n" + out.stdout[-600:] + out.stderr[-600:])
+        # ---- complete pack: what the report says, and what a lifecycle status may claim ----
+        whole = base / "restaurant" / "cp"
+        pack = json.loads((whole / "manifest.json").read_text())
+        out = subprocess.run(cli + [str(whole / "manifest.json"), "--dir", str(whole), "--json", str(whole / "report.json")], capture_output=True, text=True)
+        try:
+            written = json.loads((whole / "report.json").read_text()).get("contract", "")
+        except (OSError, ValueError):
+            written = ""
+        if (out.returncode != 0 or "INFO  contract · complete pack (schemaVersion 2)" not in out.stdout or "TEACHER ONLY" not in out.stdout
+                or "student print range" not in out.stdout or "complete pack" not in written):
+            problems.append("complete pack: the command line did not report the contract and the audience of each print range\n" + out.stdout[:900] + out.stderr[-300:])
+        out = subprocess.run(cli + [str(good / "manifest.json"), "--dir", str(good)], capture_output=True, text=True)
+        if "INFO  contract · legacy split pack (schemaVersion 1): this result cannot certify a complete-pack export" not in out.stdout:
+            problems.append("complete pack: a split-pack result did not say that it cannot certify a complete-pack export\n" + out.stdout[:600])
+        shown = {e["id"]: (e["automated"], e["person"]) for e in artifact.run(pack, whole).evidence}
+        if shown["PDF-02"] != ("PASS", "PASS") or shown["HDR-01"][0] != "FLAGGED" or shown["ACT-01"][0] != "NOT CHECKED" or shown["VOC-03"][0] != "PASS":
+            problems.append(f"complete pack: evidence of the clean pack gave {shown}")
+        # Verified is a claim about this exact file under the approved rules. With a measured template the manifest
+        # can carry the status; the run still refuses it when it was not checked against the approved branch, or
+        # when anything in the same run failed.
+        claimed = base / "restaurant" / "cp-verified-with-evidence"
+        verified = json.loads((claimed / "manifest.json").read_text())
+        status = artifact.RULES["templateTokens"]
+        was = dict(status)
+        status.update(status="measured", tokens=json.loads(json.dumps(fixtures.TOKENS)))
+        try:
+            def refusal(m, **basis):
+                rep = artifact.run(m, claimed, **basis)
+                return reported(rep), next((x["message"] for x in rep.fail if x["code"] == "PDF-02/lifecycle-status-not-supported"), "")
+            fails, why = refusal(verified)
+            if fails != {"PDF-02/lifecycle-status-not-supported"} or "approved branch" not in why or "failure(s)" in why:
+                problems.append(f"lifecycle: a Verified pack measured without the approved branch gave {sorted(fails)}: {why}")
+            other = json.loads(json.dumps(verified))
+            other["topic"] = "Another Topic"
+            fails, why = refusal(other)
+            if "HDR-01/topic-missing" not in fails or "failure(s) in this run" not in why:
+                problems.append(f"lifecycle: a Verified pack with a failing page gave {sorted(fails)}: {why}")
+            if head.returncode == 0 and dirty.returncode == 0 and not dirty.stdout.strip():
+                verified["policyCommit"] = head.stdout.strip()
+                fails, why = refusal(verified, candidate_ref="HEAD")
+                if fails != {"PDF-02/lifecycle-status-not-supported"} or "approved branch" not in why:
+                    problems.append(f"lifecycle: a Verified pack on a candidate branch gave {sorted(fails)}: {why}")
+                fails, why = refusal(verified, approved_ref="HEAD")
+                if fails:
+                    problems.append(f"lifecycle: a Verified pack with evidence, a measured template and the approved branch still failed: {sorted(fails)}")
+            # Publication_Ready also needs the rights of its distribution scope cleared.
+            ready = json.loads((base / "restaurant" / "cp-publication-without-rights" / "manifest.json").read_text())
+            if "lifecycle: Publication_Ready needs cleared rights for its distribution scope" not in artifact.qa.validate(ready):
+                problems.append("lifecycle: Publication_Ready without cleared rights passed the manifest rules with a measured template")
+            ready["pack"]["rights"]["freePublic"] = "cleared"
+            if [e for e in artifact.qa.validate(ready) if e.startswith("lifecycle")]:
+                problems.append(f"lifecycle: Publication_Ready with evidence and cleared rights was refused: {artifact.qa.validate(ready)}")
+        finally:
+            status.clear()
+            status.update(was)
         faulty = sum(1 for j in jobs if j[2] and j[2] not in MUST_PASS)
         print(f"{faulty - missed} of {faulty} faulty packs gave the expected result "
               f"({len(FAULTS)} kinds of fault must fail with a named code, {len(FLAGS)} warning signs must be flagged without failing; {len(fixtures.UNITS)} units)")
-        print(f"{len(MUST_PASS)} variant(s) that must pass like the clean pack (Korean text in an embedded font; a page saved turned; Name and Date with a drawn rule), checked on every unit")
+        print(f"of these, the complete pack (schemaVersion 2): {len(CP_FAULTS)} kinds of fault, {len(CP_FLAGS)} warning signs, built on {', '.join(sorted(CP_ONLY))}; "
+              f"the clean complete pack on every unit")
+        print(f"{len(MUST_PASS) - len(CP_MUST_PASS)} variant(s) of the split pack that must pass like the clean pack (Korean text in an embedded font; a page saved turned; "
+              f"Name and Date with a drawn rule), checked on every unit; {len(CP_MUST_PASS) - 1} of the complete pack (language and thinking targets that differ; "
+              f"age and grade not assessed; age and grade recorded with evidence; a card sheet twice in one print segment)")
         if problems:
             print("\n".join(problems))
             return 1

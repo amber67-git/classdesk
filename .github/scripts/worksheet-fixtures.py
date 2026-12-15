@@ -7,11 +7,18 @@ are deliberately not real curriculum weeks. Every page says so in its footer.
 
 `build(folder, unit, fault)` writes the PDFs, the illustration files and manifest.json. A fault
 name makes one specific thing wrong, so the test can prove the checker notices it.
+
+Two contracts are built. Without a prefix: the legacy split pack (one _Worksheet PDF, a role-play
+PDF for the restaurant). "cp": the complete pack of Core Principles §2.1 (schemaVersion 2) — one PDF
+with the Teacher Guide, the student pages of each level followed by its teacher-only answer key,
+and the shared activity material once. "cp-…" is one fault of the complete pack; "cp+…" is a fault
+of the split pack built into a complete pack, to prove the student-page checks still apply there.
 """
 import hashlib
 import json
 import math
 import random
+import re
 from pathlib import Path
 
 import fitz
@@ -27,6 +34,8 @@ UNITS = {
 }
 TOPICS = {"wolf": "Wolf", "float": "Float or Sink", "restaurant": "At the Restaurant"}
 LEVELS = {"AB": 6, "C": 10, "DE": 12}
+LABEL = {"AB": "A/B", "C": "C", "DE": "D/E"}
+KEY_TITLE = "Answer Key & Teaching Notes"
 ORANGE, BLUE = (0.95, 0.55, 0.1), (0.1, 0.3, 0.9)
 NAME_DATE = "Name: ____________    Date: ____________"
 PALE = (0.85, 0.92, 1.0)
@@ -138,8 +147,12 @@ def picture(path, word, fault=None):
 
 class Pack:
     def __init__(self, folder, unit, fault):
-        self.folder, self.fault = Path(folder), fault
+        self.folder = Path(folder)
+        self.complete = isinstance(fault, str) and fault.startswith("cp")
+        self.fault = None if fault == "cp" else fault[3:] if self.complete and fault.startswith("cp+") else fault
         self.stem, self.words = UNITS[unit]
+        year, _, week, *topic = self.stem.split("_")
+        self.cname = f"{year}_01_W{week}_{'_'.join(topic)}_Complete_Pack_Revised.pdf"       # the complete pack: numeric month, week of the month
         self.unit, self.topic = unit, TOPICS[unit]
         self.art = self.stem + "_Illustration_Pack"
         self.docs, self.segments, self.levels = {}, [], {}
@@ -147,6 +160,60 @@ class Pack:
 
     def is_(self, name):
         return self.fault == name
+
+    # ---- the complete pack ------------------------------------------------------------
+    def segment(self, file, label, sid, section, level=None, landscape=False, duplex="long-edge"):
+        """Start a print segment. The split pack records its file and label only; the complete pack also
+        its id, section, bookmark, orientation and duplex edge."""
+        s = {"file": file, "label": label, "pages": []}
+        if self.complete:
+            s.update(id=sid, section=section, bookmark=label, orientation="landscape" if landscape else "portrait", duplex=duplex)
+            if level:
+                s["level"] = level
+        self.segments.append(s)
+        return s
+
+    def teacher(self, file, purpose, title, lines, level=None):
+        """A teacher-only page: no weekly topic header and no Name and Date line."""
+        pg = self.docs.setdefault(file, fitz.open()).new_page(width=A4[0], height=A4[1])
+        self.turned = None
+        pg.insert_font(fontname="Fr", fontbuffer=fitz.Font("helv").buffer)
+        pg.insert_font(fontname="Fb", fontbuffer=fitz.Font("hebo").buffer)
+        self.segments[-1]["pages"].append({"kind": "normal", "purpose": purpose, **({"level": level} if level else {})})
+        self.n = sum(len(s["pages"]) for s in self.segments if s["file"] == file)
+        self.text(pg, (50, 100), title, 24, bold=True)
+        for i, line in enumerate(lines):
+            self.text(pg, (50, 150 + i * 22), line, 12)
+        self.text(pg, (50, A4[1] - 30), FOOTER, 10)
+        return pg
+
+    def key_page(self, level, tasks):
+        """Title and lines of the answer key of one level: every recorded answer, by page and exercise."""
+        unmarked = level == "AB" and (self.is_("cp-teacher-page-not-marked") or self.is_("cp-key-copy-in-student-range"))
+        # The answer left out of the A/B key is one that the key of C prints too: each key is read for its own level only.
+        drop = self.words[5] if level == "AB" and self.is_("cp-answer-missing-on-key") else None
+        lines = [f"Level {LABEL[level]}. Synthetic placeholder notes for the teacher."]
+        lines += [f"p.{t['page']} {t['purpose']}: " + ", ".join(it["answer"] for it in t["items"] if it["answer"] != drop) for t in tasks if "items" in t]
+        return ("Solutions and Notes" if unmarked else KEY_TITLE), lines
+
+    def key(self, file, levels):
+        """The teacher-only answer key segment: of one level, or shared by several with one page each."""
+        s = self.segment(file, " and ".join(LABEL[x] for x in levels) + " Answer Key", "key-" + "-".join(levels), "answer-key", levels[0] if len(levels) == 1 else None)
+        if len(levels) > 1:
+            s["levels"] = list(levels)
+        for level in levels:
+            self.answers(file, "answer-key", level, self.levels[level]["tasks"])
+
+    def answers(self, file, purpose, key_of, tasks, level=None):
+        """One answer page. A teacher page may use colour: the rule for standard pages is not for it."""
+        pg = self.teacher(file, purpose, *self.key_page(key_of, tasks), level=level)
+        pg.draw_line((50, 112), (545, 112), color=BLUE, width=2)
+
+    def blank_back(self, file):
+        if self.is_("blank-back-missing"):      # the export lost the blank page; the manifest still lists it
+            self.segments[-1]["pages"].append({"kind": "blank"})
+        else:
+            self.page(file, kind="blank")
 
     # ---- drawing helpers -------------------------------------------------------------
     def page(self, file, kind="normal", purpose="other", level=None, title=None, landscape=False, label=None, first=False, stored_upright=False):
@@ -386,23 +453,31 @@ class Pack:
 
     # ---- the pack --------------------------------------------------------------------
     def build(self):
-        ws = self.stem + "_Worksheet.pdf"
+        ws = self.cname if self.complete else self.stem + "_Worksheet.pdf"
         faults = {"blank": "picture-blank", "cropped": "picture-cropped", "small": "picture-low-resolution"}
         for i, w in enumerate(self.words):
             picture(self.folder / self.art / (w + ".png"), w, next((k for k, v in faults.items() if self.is_(v)), None) if i == 0 else None)
         picture(self.folder / self.art / "extra_talk_prompt.png", "extra talk prompt")
         self.prompt_pages = []
         self.black_label = self.is_("exception-recorded") or self.is_("exception-without-reason")
+        if self.complete:
+            self.segment(ws, "Teacher Guide", "guide", "teacher-guide")
+            self.teacher(ws, "teacher-guide", "Teacher Guide", [
+                "General Teacher Guide. Synthetic placeholder text.", "Print each range on its own. Teacher-only pages are never handed to students."])
+            self.teacher(ws, "teacher-guide", "Teacher Guide: Lesson Sequence", [f"Step {i + 1}: placeholder teaching step." for i in range(5)])
+            if self.is_("cp-parent-note"):
+                self.teacher(ws, "teacher-guide", "Parent Note", ["A message for the family, wrongly placed in the Teacher Guide."])
         for level, count in LEVELS.items():
             words = self.words[:count]
             if self.is_("five-words") and level == "AB":
                 words = words[:5]
-            self.segments.append({"file": ws, "label": {"AB": "A/B", "C": "C", "DE": "D/E"}[level], "pages": []})
+            self.segment(ws, LABEL[level] + (" Student Pages" if self.complete else ""), "student-" + level, "student", level)
             groups = [words] if level != "DE" else [words[:6], words[6:]]
             if self.is_("de-split-7-5") and level == "DE":
                 groups = [words[:7], words[7:]]
             self.homework_started = False
-            cut = level == "AB" or (level == "C" and self.unit == "float")
+            # In the complete pack the cards are shared activity material: once, in their own print segment.
+            cut = (level == "AB" or (level == "C" and self.unit == "float")) and not self.complete
             # One vocabulary page and one exercise come first, so the cut-out sheet is the third
             # page of its segment: an odd page. The fault adds a page in front of it.
             pad = cut and self.is_("cutout-on-even")
@@ -418,6 +493,10 @@ class Pack:
                 else:                               # the export lost the blank page; the manifest still lists it
                     self.segments[-1]["pages"].append({"kind": "blank"})
             tasks.append(self.exercise(ws, level, words, "classwork", "Ask and Answer", "SPK-01"))
+            if level == "AB" and self.is_("cp-teacher-label-on-student-page"):      # an answer page exported into the student range, declared classwork
+                self.page(ws, purpose="classwork", level=level, title=KEY_TITLE, label="CLASSWORK")
+            if level == "AB" and self.is_("cp-answer-page-in-student-range"):       # the same, declared as what it is
+                self.teacher(ws, "answer-key", KEY_TITLE, ["Answers placed inside the student print range."])
             if self.is_("same-name-pair"):          # one activity name filed under two skills
                 tasks.append(self.exercise(ws, level, words, "classwork", "Same Name One", SAME_NAME[0][0], "Do the activity in the first way."))
                 tasks.append(self.exercise(ws, level, words, "classwork", "Same Name Two", SAME_NAME[1][0], "Do the activity in the second way."))
@@ -465,11 +544,24 @@ class Pack:
                 assets[words[1]] = f"{self.art}/./{words[0]}.png"
             self.levels[level] = {"coreWords": [{"word": w, "asset": assets[w]} for w in words],
                                   "vocabularyPages": groups, "homework": homework, "tasks": tasks}
+            if self.complete:
+                d = self.levels[level]
+                d["moduleId"] = f"MOD-{self.unit}-{level}"
+                for w in d["coreWords"]:
+                    w["assetId"] = "AS-" + Path(w["asset"]).stem
+                for i, t in enumerate(tasks, 1):
+                    t.update(id=f"IT-{self.unit}-{level}-{i:02d}", languageTarget="uses the taught words in short sentences", cognitiveOperation="recall and match")
+                if level == "AB" and self.is_("cp-key-copy-in-student-range"):      # the unlabelled key, once more among the student pages
+                    self.answers(ws, "classwork", level, tasks, level=level)
+                if not self.is_("cp-keys-at-end") and not (level == "C" and self.is_("cp-answer-key-missing")):
+                    self.key(ws, [level])
         files = [ws]
         if self.unit == "restaurant":
-            rp = self.stem + "_Roleplay.pdf"
-            files.append(rp)
-            self.segments.append({"file": rp, "label": "Role-play", "pages": []})
+            rp = ws if self.complete else self.stem + "_Roleplay.pdf"
+            if not self.complete:
+                files.append(rp)
+            # Complete pack: the menu is landscape and flips on the short edge, the cards are portrait: two print segments.
+            self.segment(rp, "Menu (role-play)" if self.complete else "Role-play", "activity-menu", "activity", landscape=True, duplex="short-edge")
             if self.is_("homework-task-in-other-file"):
                 for i in range(10):
                     self.text(self.page(rp, level="AB", title=f"Role-play notes {i + 1}"), (50, 180), "Placeholder notes for the role-play.", 14)
@@ -481,9 +573,111 @@ class Pack:
                     self.text(pg, (60, 170 + i * 50), f"Placeholder dish {i + 1} ........ {i + 2}.00", 14)
                 if kind == "menu-front" and self.is_("menu-split"):
                     self.page(rp, kind="blank")
+            together = self.is_("cp-mixed-orientation") or self.is_("cp-portrait-page-in-landscape-range")
+            if self.complete and not together:
+                self.segment(rp, "Order and Bill Cards", "activity-cards", "activity")
             self.cards(rp, None, "Order and Bill")
-            self.page(rp, kind="blank")
+            if not self.complete:
+                self.page(rp, kind="blank")
+            else:
+                self.blank_back(rp)
+            if self.is_("cp-mixed-orientation"):        # the manifest says it as it is: upright pages in the landscape segment
+                for decl in self.segments[-1]["pages"][-2:]:
+                    decl["orientation"] = "portrait"
+        elif self.complete:
+            self.segment(ws, "Speaking Cards", "activity-cards", "activity")
+            self.cards(ws, None, "Speaking Cards")
+            self.blank_back(ws)
+        if self.is_("cp-card-sheet-twice-in-one-segment"):      # a second sheet of the same cards in the same print segment is not a level copy
+            self.cards(ws, None, "Order and Bill" if self.unit == "restaurant" else "Speaking Cards")
+            self.blank_back(ws)
+        if self.is_("cp-shared-prop-duplicated"):       # the same card sheet printed again "for the next level"
+            self.segment(ws, "Cards (copy for C)", "activity-cards-C", "activity")
+            self.cards(ws, None, "Order and Bill" if self.unit == "restaurant" else "Speaking Cards")
+            self.blank_back(ws)
+        if self.is_("cp-keys-at-end"):                  # all answer keys in one segment after the activity material
+            self.key(ws, list(LEVELS))
         return files
+
+    def finish(self, files):
+        """Complete pack, once every page exists: final ranges, the print table of the guide, the bookmarks."""
+        first = 1
+        for s in self.segments:
+            s["range"] = [first, first + len(s["pages"]) - 1]
+            first += len(s["pages"])
+        toc = []
+        guide = self.docs[files[0]][0]              # the first page of the Teacher Guide carries the print table
+        guide.insert_font(fontname="Fr", fontbuffer=fitz.Font("helv").buffer)
+        for i, s in enumerate(self.segments):
+            a, b = s["range"]
+            if self.is_("cp-print-table-stale") and s["id"] == "student-C":     # the table was typed before a page was added
+                a, b = a - 1, b - 1
+            teacher = " (teacher only)" if s["section"] in ("teacher-guide", "answer-key") else ""
+            self.text(guide, (50, 220 + i * 20), f"{s['bookmark']}: pages {a}-{b}, {s['orientation']}, {s['duplex']}{teacher}", 12)
+            if self.is_("cp-print-table-stale") and s["id"] == "key-C":         # the right range, but on an answer key: only the guide's table counts
+                real = next(x["range"] for x in self.segments if x["id"] == "student-C")
+                key = self.docs[files[0]][s["range"][0] - 1]
+                key.insert_font(fontname="Fr", fontbuffer=fitz.Font("helv").buffer)
+                self.text(key, (50, 700), f"For student pages {real[0]}-{real[1]}.", 12)
+            if not (self.is_("cp-bookmark-missing") and s["id"] == "student-C"):
+                toc.append([1, s["bookmark"], s["range"][0] + (1 if self.is_("cp-bookmark-stale") and s["id"] == "student-C" else 0)])
+        self.docs[files[0]].set_toc(toc)
+
+    def rename(self, name):
+        """The name the export is saved under: the fault that is a wrong file name."""
+        if self.is_("bad-file-name"):
+            return name.replace("_JAN_", "_jan_").replace("_01_W", "_1_W")
+        for fault, (old, new) in {"cp-bad-month": (r"_01_W", "_13_W"), "cp-month-as-word": (r"_01_W", "_JAN_W"), "cp-bad-week": (r"_W0\d_", "_W06_"),
+                                  "cp-week-without-w": (r"_W(0\d)_", r"_\1_"), "cp-bad-status": ("Revised", "Final"), "cp-two-statuses": ("_Revised", "_Revised_Verified"),
+                                  "cp-no-status": ("_Revised", ""), "cp-status-mismatch": ("Revised", "Draft"), "cp-verified-without-evidence": ("Revised", "Verified"),
+                                  "cp-verified-with-evidence": ("Revised", "Verified"), "cp-publication-without-rights": ("Revised", "Publication_Ready"),
+                                  "cp-split-name": (r"^.*$", self.stem + "_Worksheet.pdf")}.items():
+            if self.is_(fault):
+                return re.sub(old, new, name)
+        return name
+
+    def break_manifest(self, m):
+        """Faults of the complete pack that live in the manifest alone. The PDF stays the clean one."""
+        seg = {s["id"]: s for s in m["printSegments"]}
+        ab, c = m["levels"]["AB"], m["levels"]["C"]
+        proof = {"educationalReview": "synthetic", "technicalCheck": "synthetic", "artifactSha256": m["files"][0]["sha256"]}
+        changes = {
+            "cp-duplicate-item-id": lambda: c["tasks"][0].update(id=ab["tasks"][0]["id"]),
+            "cp-item-id-missing": lambda: ab["tasks"][0].pop("id"),
+            "cp-pack-id-missing": lambda: m["pack"].pop("id"),
+            "cp-edition-missing": lambda: m["pack"].pop("edition"),
+            "cp-dependency-missing": lambda: m["pack"].pop("dependency"),
+            "cp-rights-not-a-status": lambda: m["pack"]["rights"].update(digital="probably fine"),
+            "cp-duplicate-segment-id": lambda: seg["key-AB"].update(id="student-AB"),
+            "cp-module-id-duplicate": lambda: c.update(moduleId=ab["moduleId"]),
+            "cp-asset-id-missing": lambda: c["coreWords"][0].pop("assetId"),
+            "cp-stale-range": lambda: seg["student-C"].update(range=[x - 1 for x in seg["student-C"]["range"]]),
+            "cp-bookmark-not-named": lambda: seg["student-C"].update(bookmark=""),
+            "cp-homework-on-teacher-page": lambda: ab["homework"][0].update(page=seg["key-AB"]["range"][0]),
+            "cp-task-on-teacher-page": lambda: ab["tasks"][0].update(page=1),
+            "cp-task-wrong-level": lambda: ab["tasks"][0].update(page=seg["student-C"]["range"][0]),
+            "cp-facing-pair-wrong": lambda: m["spreads"][0].update(left=3, right=4),
+            "cp-verified-without-evidence": lambda: m["pack"].update(lifecycle={"status": "Verified"}),
+            "cp-verified-with-evidence": lambda: m["pack"].update(lifecycle={"status": "Verified", "evidence": proof}),
+            "cp-publication-without-rights": lambda: m["pack"].update(distributionScope="freePublic", lifecycle={"status": "Publication_Ready", "evidence": {
+                **proof, "rightsClearance": "synthetic", "distributionConditions": "synthetic"}}),
+            "cp-grade-on-level": lambda: ab.update(grade="Grade 1"),
+            "cp-cefr-on-task": lambda: ab["tasks"][0].update(cefr="A1"),
+            "cp-grade-without-evidence": lambda: ab["tasks"][0].update(gradeSuitability=[{"jurisdiction": "KR", "grades": "1-2"}]),
+            "cp-age-without-evidence": lambda: ab["tasks"][0].update(age={"min": 7, "max": 9}),
+            "cp-target-missing": lambda: ab["tasks"][0].pop("cognitiveOperation"),
+            "cp-guide-not-first": lambda: m["printSegments"].append(m["printSegments"].pop(0)),
+            "cp-in-legacy-manifest": lambda: m.pop("schemaVersion"),
+            "cp-two-files": lambda: m["files"].append({"name": m["files"][0]["name"].replace("_Complete_Pack_", "_Extra_Complete_Pack_"), "sha256": "c" * 64, "pages": 1}),
+            # Not faults: the two targets are recorded apart, and "not assessed" is a valid answer.
+            "cp-targets-differ": lambda: ab["tasks"][0].update(languageTarget="single words with picture support", cognitiveOperation="compare two cases and justify a choice",
+                                                               prerequisites=["knows what the pictures show"]),
+            "cp-age-grade-unknown": lambda: [t.update(age="unknown", gradeSuitability="unknown") for t in ab["tasks"]],
+            "cp-age-grade-recorded": lambda: ab["tasks"][0].update(age={"min": 7, "max": 9, "evidence": "synthetic observation"},
+                                                                   gradeSuitability=[{"jurisdiction": "KR", "grades": "1-2", "evidence": "synthetic review"}]),
+        }
+        if self.fault in changes:
+            changes[self.fault]()
 
     def write(self):
         files = self.build()
@@ -494,6 +688,8 @@ class Pack:
             first.write_bytes(first.read_bytes()[:400])
         if self.is_("extra-asset-missing"):
             (self.folder / self.art / "extra_talk_prompt.png").unlink()
+        if self.complete:
+            self.finish(files)
         manifest = {"policyVersion": "1.0", "policyCommit": "a" * 40, "topic": self.topic,
                     "variety": {"previousPacks": ["synthetic earlier pack 1", "synthetic earlier pack 2"]},
                     "styleTokens": TOKENS + [KOREAN] * self.is_("korean-meaning-lines"), "levels": self.levels,
@@ -506,7 +702,7 @@ class Pack:
         if self.is_("topic-not-declared"):
             del manifest["topic"]
         for name in files:
-            out_name = name.replace("_JAN_", "_jan_") if self.is_("bad-file-name") else name
+            out_name = self.rename(name)
             for s in self.segments:
                 if s["file"] == name:
                     s["file"] = out_name
@@ -537,6 +733,13 @@ class Pack:
             (self.folder / files[0]).unlink()
         if self.is_("undeclared-pdf"):
             (self.folder / (self.stem + "_Teacher_Guide.pdf")).write_bytes((self.folder / files[0]).read_bytes())
+        if self.complete:
+            year, _, week, *_ = self.stem.split("_")
+            manifest = {"schemaVersion": 2, **manifest,
+                        "pack": {"id": f"PK-{year}-01-W{week}-{self.unit}", "edition": {"id": "ED-teaching", "kind": "teaching", "version": "1"}, "dependency": "STANDALONE",
+                                 "rights": {k: "unknown" for k in ("classroom", "freePublic", "commercial", "digital")}, "lifecycle": {"status": "Revised"}},
+                        "spreads": [{"segment": "student-AB", "left": 2, "right": 3, "purpose": "the two classwork pages lie open side by side"}]}
+            self.break_manifest(manifest)
         return manifest
 
 

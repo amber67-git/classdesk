@@ -14,7 +14,15 @@ Read AGENTS.md and the linked curriculum documents at the same approved main com
 
 ## Approved target vs current implementation
 
-The owner approved the integrated English-first delivery target in [Core §2.1](../docs/curriculum/WORKSHEET_CORE_PRINCIPLES.md) and the separate [content productization policy](../docs/curriculum/CONTENT_PRODUCTIZATION.md). This README still documents the legacy machine contract below. The maintainer must migrate the numeric-month/week filename pattern and status/edition handling, file and manifest schema, teacher/student page typing, integrated page mappings, print segments, answer isolation, artifact measurement and fixtures together. Test old and new migration cases, including teacher-only pages, mixed orientation, blank backs, and incorrect mappings. Run self-test, synthetic positive/negative tests and an actual private integrated-pack pilot before merge. Do not treat split-file validation as verification of a combined export.
+The owner approved the integrated English-first delivery target in [Core §2.1](../docs/curriculum/WORKSHEET_CORE_PRINCIPLES.md) and the separate [content productization policy](../docs/curriculum/CONTENT_PRODUCTIZATION.md). The rules file, both checkers and the synthetic fixtures now read two manifest contracts, chosen by `schemaVersion` and never converted into one another:
+
+| | `schemaVersion` 1 (also when the field is absent): legacy split pack | `schemaVersion` 2: complete pack (Core §2.1) |
+|---|---|---|
+| Files | `_Worksheet.pdf`, optional role-play and teacher files | exactly one `YYYY_MM_Www_Topic_Complete_Pack_Status.pdf` |
+| Name rule | `filenamePattern` | `completePack.filenamePattern`: numeric month, W01–W05, one lifecycle status |
+| What a result means | the split files were checked; the report says it cannot certify a complete-pack export | the combined file was checked: teacher and student ranges, page map, bookmarks, answer isolation, lifecycle claim |
+
+Status of the complete-pack contract: implemented and tested on synthetic packs only; it is a candidate until the owner approves this pull request. Open before it can support a release: a private pilot of a real complete pack, the measured style tokens (until then no pack can be named Verified), and the owner's decision on where the answer keys sit — after each level is the candidate default, and any other placement is reported as `PDF-02/answer-key-placement` for a person, never failed. Do not treat split-file validation as verification of a combined export.
 
 ## The three checks
 
@@ -42,7 +50,7 @@ The result lines are FAIL, REVIEW, HUMAN and EVIDENCE; `docs/curriculum/WORKSHEE
 - `variety` {previousPacks: [names of the two to four earlier packs that were compared], note, exceptions}: the names must differ, and with fewer than two, `note` says why (for example the first packs of a new student). `exceptions` [{level, rule: "families", reason}] records the teaching reason when a level uses fewer than four Worksheet(HM) families; it is printed beside the flag for a person to confirm. No other rule takes an exception here.
 
 - `levels` (AB / C / DE): `coreWords` [{word, asset}], `vocabularyPages` [list of word arrays], `tasks` [{type, family, purpose, page}], `homework` [{page, purpose}], optional `extensionWords`.
-- `files` [{name, sha256, pages}]. Exactly one name ends in `_Worksheet.pdf`.
+- `files` [{name, sha256, pages}]. Split pack: exactly one name ends in `_Worksheet.pdf`. Complete pack: exactly one file.
 - `printSegments` [{file, label, pages: [{kind}]}]. The segments of a file follow one another, so they give every physical page of the file in order. Each segment is printed on its own. Page kinds: normal, cutout, blank, menu-front, menu-back.
 - `reviews` {checkId: {status, evidence}}. Status is PASS, FAIL, NOT CHECKED or NA. Reviews require evidence; conditional NEWS-01 / RP-01 / REG-01 / PARA-01 may be NA with justification (PARA-01 not when a paragraph-writing task is assigned); the others require PASS. An NA that is allowed and justified does not block the pack; FAIL, NOT CHECKED and an NA on any other check keep it NOT READY, and the files are still measured so the report is complete.
 - Page numbers are 1-based positions in the worksheet file (a task may name another file with `file`). A homework or task page must be a `normal` page of its file: blank backs and cut-out sheets never count. A homework page is listed once, and needs a task recorded for that page of the worksheet file.
@@ -55,6 +63,18 @@ Check 3 needs the manifest to say what each page is, so it can look for it in th
 - `extraAssets` [{id, asset, purpose, pages: [{file, page}]}]: every planned picture that is not a core-word illustration. `purpose` is one of the values in `worksheet-rules.json` (`assetPurposes`); `file` may be left out for the worksheet file.
 - on each task: `items` [{prompt, answer}] and, where the page has one, `wordBank`; `oneToOne: true` when each answer is used once; `answersAreCoreWords: true` when a task without a word bank must be answered with taught words; `openEnded: true` for speaking and free writing, which have no single answer.
 - a page may carry `allow: ["CODE"]` with `allowReason` to record an owner-approved exception to one measured check on that page. The line is then reported as REVIEW with the reason.
+
+### Complete pack (`schemaVersion: 2`)
+
+Everything above still applies to the student pages. A complete pack adds:
+
+- `pack` {`id`, `edition` {`id`, `kind`: teaching / original / localized, `version`}, `dependency`: BOOK_DEPENDENT / BOOK_OPTIONAL / STANDALONE, `rights` {classroom, freePublic, commercial, digital: cleared / not-cleared / unknown}, `lifecycle` {`status`, `evidence`}, optional `distributionScope`}. The status in the file name must be `lifecycle.status`. Verified and Publication_Ready need the measured template and recorded evidence (`educationalReview`, `technicalCheck`, `artifactSha256` equal to the file's hash); Publication_Ready also needs `rightsClearance`, `distributionConditions` and cleared rights for its `distributionScope`. The file check adds that such a pack was run with `--approved-ref` and has no failure in the same run.
+- on each print segment: `id` (stable), `section` (teacher-guide, student, answer-key, activity), `level` for a student or answer-key segment (`levels` when one answer-key segment serves several), `bookmark` (the PDF bookmark that opens its first page), `range` [first, last] in the final file, `orientation`, `duplex` (long-edge, short-edge, simplex). Order: the Teacher Guide first; the student segments in the order AB, C, DE; each level's answer key after its student segment; activity segments after the student segments. One orientation per segment.
+- teacher pages carry `purpose: "teacher-guide"` or `"answer-key"` and may sit only in a segment of that section. They are never a task page, a homework page or a vocabulary page, and no student or activity segment may hold one.
+- stable IDs: `levels.X.moduleId`, `tasks[].id`, `coreWords[].assetId` (one per illustration file).
+- on each task: `languageTarget` and `cognitiveOperation` (both required, recorded apart), optional `prerequisites` [statements], `age` ("unknown" or {min, max, evidence}), `gradeSuitability` ("unknown" or [{jurisdiction, grades, evidence}]). A level or a task may not carry `grade`, `cefr`, `age` range without evidence or similar keys: a language level is not a school grade.
+- optional `spreads` [{segment, left, right, purpose}]: pages that must lie open side by side; `left` is an even page counted inside its own segment.
+- The Parent Note is never in the PDF. A legacy manifest that carries any of these fields is refused rather than read as a complete pack.
 
 ## Activity IDs
 
@@ -78,4 +98,4 @@ The app's weekly print pack (`ClassDesk weekly pack 1`) and this manifest are se
 
 ## CI
 
-`.github/workflows/worksheet-qa.yml` runs the self-test, compares activity IDs with `main`, and runs the synthetic regression packs: three clean packs that must pass, the same packs with Korean text in an embedded font that must pass too, and the same packs with one deliberate fault at a time, each of which must be reported under its expected code. Existing app CI (`validate.yml`) is separate and unchanged. Still to do with owner approval: the pilot of a real pack on this candidate branch (`docs/curriculum/PILOT_TEST_PROCEDURE.md`), measuring the style tokens from the approved Wolf reference, and deciding whether these checks become required status checks.
+`.github/workflows/worksheet-qa.yml` runs the self-test, compares activity IDs with `main`, and runs the synthetic regression packs: three clean packs that must pass, the same packs with Korean text in an embedded font that must pass too, and the same packs with one deliberate fault at a time, each of which must be reported under its expected code. The three units are also built as complete packs, clean and with the faults of that contract (file name, lifecycle claim, IDs, page map, bookmarks, teacher pages in student ranges, duplicated shared material). Existing app CI (`validate.yml`) is separate and unchanged. Still to do with owner approval: the pilot of a real pack on this candidate branch (`docs/curriculum/PILOT_TEST_PROCEDURE.md`), measuring the style tokens from the approved Wolf reference, and deciding whether these checks become required status checks.

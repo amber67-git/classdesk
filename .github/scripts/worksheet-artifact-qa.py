@@ -48,7 +48,7 @@ def load(name):
 
 qa = load("worksheet-qa")
 fitz.TOOLS.mupdf_display_errors(False)      # a damaged file is reported as a result, not as console noise
-RULES, ART = qa.RULES, qa.RULES["artifact"]
+RULES, ART, PACK = qa.RULES, qa.RULES["artifact"], qa.RULES["completePack"]
 
 # What no file measurement can decide. Printed with every run so that a green run is never read as approval.
 HUMAN = [
@@ -72,6 +72,8 @@ HUMAN = [
     ("NEWS-01", "Speakers sit under their real position; source is attributed; no unsupported quotation."),
     ("RP-01", "Order and bill wording and arithmetic agree; stickers fit at 100% print scale."),
     ("REG-01", "Approved pages and assets that should be unchanged are unchanged."),
+    ("PDF-02", "Complete pack only: the Teacher Guide and the answers are right and sufficient; its print table, the bookmarks and every print range were tried on the final file; "
+               "no teacher page and no Parent Note reaches a student."),
 ]
 # Checks with a measured part. For the others the files can show nothing, so the automated column says NOT CHECKED
 # (TPL-01 and SRC-01 are measured only when earlier manifests or an approved branch are given).
@@ -191,6 +193,38 @@ def check_asset(rep, root, level, word, cache, codes=CORE_ASSET):
     return cache[rel]
 
 
+def check_bookmarks(rep, name, doc, manifest):
+    """Complete pack: every print segment has a PDF bookmark of its name that opens on its first page."""
+    try:
+        toc = [(norm(row[1]), row[2]) for row in doc.get_toc(simple=True)]
+    except Exception:
+        toc = []
+    for s in manifest["printSegments"]:
+        where, first = f"{name} · {s['id']}", s["range"][0]
+        targets = [page for title, page in toc if title == norm(s["bookmark"])]
+        if not targets:
+            rep.f("PDF-02/bookmark-missing", where, f"the PDF has no bookmark “{s['bookmark']}”")
+        elif first not in targets:
+            rep.f("PDF-02/bookmark-stale", where, f"bookmark “{s['bookmark']}” opens p.{targets[0]}; its print segment starts on p.{first}")
+
+
+def range_printed(text, first, last):
+    """Is this page range written out in the text: 9–14, 9-14, 9 to 14; a single page as the bare number."""
+    if first == last:
+        return re.search(rf"(?<!\d){first}(?!\d)", text) is not None
+    return re.search(rf"(?<!\d){first}\s*(?:[-–—~]|to)\s*{last}(?!\d)", text) is not None
+
+
+def check_print_table(rep, name, manifest, guide):
+    """Complete pack: the Teacher Guide prints the final page range of every print segment. The table's own
+    wording is free, so a range that is not found is a line for a person, not a failure."""
+    for s in manifest["printSegments"]:
+        first, last = s["range"]
+        if not range_printed(guide, first, last):
+            rep.r("PDF-02/print-table-range-not-found", f"{name} · {s['id']}", f"the Teacher Guide does not show pages {first}–{last} for “{s['bookmark']}”; "
+                  "confirm its print table against the final file")
+
+
 def check_pdf(rep, root, f, pages, manifest, state):
     name = f["name"]
     path = root / name
@@ -214,6 +248,11 @@ def check_pdf(rep, root, f, pages, manifest, state):
         return rep.f("PDF-01/open", name, "file is password protected")
     if doc.page_count != f.get("pages") or doc.page_count != len(pages):
         return rep.f("PDF-02/page-count", name, f"PDF has {doc.page_count} pages; manifest says {f.get('pages')}")
+    complete = qa.schema(manifest) == 2
+    if complete:
+        check_bookmarks(rep, name, doc, manifest)
+    markers = {k: [norm(x) for x in PACK[k]] for k in ("teacherMarkers", "parentNoteMarkers")}
+    guide, copies = [], {}          # text of the Teacher Guide pages; where each page image was already seen
 
     labels = {k: RULES["labels"][k] for k in ("homework", "classwork")}
     label_at = {k: re.compile(r"(?<![A-Za-z])" + re.escape(v) + r"(?![A-Za-z])") for k, v in labels.items()}
@@ -229,6 +268,10 @@ def check_pdf(rep, root, f, pages, manifest, state):
         where = f"{name} p.{n}"
         kind, purpose = decl.get("kind"), decl.get("purpose", "other")
         allow = set(decl.get("allow", []))
+        # Complete pack: a page of the Teacher Guide or of an answer key is for the teacher only. The header,
+        # Name and Date and colour-mode rules are rules of student pages and are not applied to it.
+        section = decl.get("section") if complete else None
+        teacher = section in qa.TEACHER_SECTIONS
 
         def bad(code, msg, allow=allow, where=where, reason=decl.get("allowReason")):
             # A page-level exception recorded in the manifest turns a failure into a line a person must confirm.
@@ -273,7 +316,9 @@ def check_pdf(rep, root, f, pages, manifest, state):
             rep.f("PDF-01/empty-page", where, f"declared {kind} page is empty")
             rep.incomplete = True               # its header, colours and text were not measured: no page-level check may show PASS
             continue
-        if kind == "cutout" and n % 2 == 0:
+        # A complete pack is never printed as one duplex job (teacher pages lie between the student ranges),
+        # and its manifest already requires the cut-out on an odd page of its own print segment.
+        if kind == "cutout" and n % 2 == 0 and not complete:
             rep.r("CUT-01/global-parity", where, "cut-out sheet sits on an even page of the whole file: print by the segment ranges, not the whole file")
         digest = hashlib.sha256(gray.samples).hexdigest()
         # A page is for the levels it names, with `level` or with `levels` when levels share it. The same page twice
@@ -286,6 +331,24 @@ def check_pdf(rep, root, f, pages, manifest, state):
             rep.r("LVL-01/same-page-in-two-levels", where, f"page is identical to p.{digests[digest][0][0]} of another level")
         digests.setdefault(digest, []).append((n, own))
         raw = " ".join(s["text"] for _, spans in lines for s in spans)
+        if complete:
+            whole_text = norm(raw)
+            for m, was_teacher, segment, shared in copies.get(digest, []):
+                if was_teacher != teacher:
+                    bad("VOC-03/teacher-content-on-student-page", f"this page is identical to p.{m}, and only one of the two is a teacher-only page")
+                elif segment != decl["segment"] and (shared or section == "activity" or kind == "cutout"):
+                    bad("ACT-01/shared-page-duplicated", f"shared activity material is printed again: identical to p.{m} of another print segment")
+            copies.setdefault(digest, []).append((n, teacher, decl["segment"], section == "activity" or kind == "cutout"))
+            said = next((x for x in markers["teacherMarkers"] if has_word(whole_text, x)), None)
+            if teacher and said is None:
+                rep.r("PDF-02/teacher-page-not-marked", where, "teacher-only page carries none of the labels " + ", ".join(PACK["teacherMarkers"])
+                      + "; confirm it cannot be mistaken for a student page")
+            elif not teacher and said is not None:
+                bad("VOC-03/teacher-content-on-student-page", f"a page of a student print range carries the teacher label “{said}”")
+            if any(norm(" ".join(s["text"] for s in spans)).startswith(x) for _, spans in lines for x in markers["parentNoteMarkers"]):
+                bad("PDF-02/parent-note-in-pdf", "a Parent Note is inside the PDF; it is a separate message, never a section of the pack")
+            if section == "teacher-guide":
+                guide.append(whole_text)
         mode = decl.get("mode", "standard")
         # Positions are judged as the reader sees the page. A page saved turned keeps its text and
         # pictures in the stored space; this turns a box or a point into the page as displayed.
@@ -368,7 +431,7 @@ def check_pdf(rep, root, f, pages, manifest, state):
             if purpose in head["reviewOnPurposes"] and header is None:
                 # The topic somewhere in the body is not a header. Also for a page whose purpose was left out ("other").
                 rep.r("HDR-01/topic-not-on-activity-page", where, f"{purpose} page does not carry the weekly topic in its header band; correct only for a standalone prop or booklet panel")
-            if kind == "normal" and purpose != "activity":
+            if kind == "normal" and purpose != "activity" and not teacher:
                 # An ordinary page that is neither a learning page nor activity material: nothing above measured it.
                 rep.r("HDR-01/page-purpose-not-stated", where, "an ordinary page without a stated purpose: its header place and its Name and Date line were not measured; "
                       "state the purpose, or confirm it is not a learning page")
@@ -381,7 +444,7 @@ def check_pdf(rep, root, f, pages, manifest, state):
         state["spans"][(name, n)] = [(norm(s["text"]), shown(s["bbox"])) for _, spans in body for s in spans]
 
         # Design mode: a standard learning page is black-and-white apart from pictures and the homework red.
-        if mode == "standard":
+        if mode == "standard" and not teacher:
             def plain(c):
                 return max(c) - min(c) <= ART["greyTolerance"] or (purpose == "homework" and max(abs(x - y) for x, y in zip(c, rgb(RULES["homeworkColor"]))) <= ART["colorTolerance"])
             inks = [(rgb(s["color"]), "text “%s”" % s["text"].strip()[:30]) for _, spans in lines for s in spans]
@@ -513,7 +576,14 @@ def check_pdf(rep, root, f, pages, manifest, state):
     for key, styles in label_styles.items():
         if len(styles) > 1:
             rep.f("TYPO-01/label-inconsistent", name, f"the {labels[key]} label is set in {len(styles)} different fonts or sizes")
+    if complete:
+        check_print_table(rep, name, manifest, " ".join(guide))
     return doc.page_count
+
+
+def key_levels(segment):
+    """The levels an answer-key segment covers: one, or several when the keys share a segment."""
+    return segment["levels"] if isinstance(segment.get("levels"), list) else [segment.get("level")]
 
 
 def check_levels(rep, root, manifest, layout, state):
@@ -582,6 +652,11 @@ def check_levels(rep, root, manifest, layout, state):
             rep.f("HW-01/page-map-mismatch", level, f"homework pages in the level record {sorted(declared)} differ from pages marked homework {sorted(marked)}")
 
         taught = {norm(w["word"]) for w in d["coreWords"]} | {norm(w) for w in d.get("extensionWords", [])}
+        # Complete pack: the answer key of the level, wherever it is placed, read as text.
+        key_text = None
+        if qa.schema(manifest) == 2:
+            key_text = " ".join(state["text"].get((main, n), "") for n, p in enumerate(layout.get(main, []), 1)
+                                if p.get("section") == "answer-key" and level in key_levels(manifest["printSegments"][p["segment"]]))
         by_purpose = {"homework": set(), "classwork": set()}
         covered = set()
         for t in d["tasks"]:
@@ -622,6 +697,8 @@ def check_levels(rep, root, manifest, layout, state):
                     rep.f("VOC-03/answer-not-taught", where, f"answer “{answer}” is not a taught word")
                 if it.get("example") is not True and has_word(prompt, answer):
                     rep.f("VOC-03/answer-shown-in-prompt", where, f"the answer “{answer}” is printed inside its own question")
+                if key_text is not None and not has_word(key_text, answer):
+                    rep.r("VOC-03/answer-not-on-answer-key", where, f"the recorded answer “{answer}” is not printed on the answer key of {level}; confirm the key against the answer data")
             if t.get("oneToOne") and len(set(answers)) != len(answers):
                 rep.f("VOC-03/answer-repeated", where, "a one-to-one task uses the same answer twice")
         for n in sorted(n for n in marked if (main, n) not in covered):
@@ -824,12 +901,32 @@ def write_report(path, data):
     return None
 
 
+def lifecycle_claim(rep, manifest):
+    """Verified and Publication_Ready are claims about this exact file. A file that fails a measurement, or
+    that was measured against anything but the approved rules, does not carry them."""
+    if not isinstance(manifest, dict) or qa.schema(manifest) != 2:
+        return
+    pack = manifest.get("pack")
+    life = pack.get("lifecycle") if isinstance(pack, dict) else None
+    status = life.get("status") if isinstance(life, dict) else None
+    if status not in PACK["verifiedStatuses"]:
+        return
+    why = []
+    if rep.fail:                                # a page that could not be measured is one of these
+        why.append(f"{len(rep.fail)} failure(s) in this run")
+    if rep.basis.get("kind") != "approved" or not rep.basis.get("verified"):
+        why.append("the run was not checked against the approved branch (--approved-ref)")
+    if why:
+        rep.f("PDF-02/lifecycle-status-not-supported", "manifest", f"the pack is named {status}, but " + "; ".join(why))
+
+
 def run(manifest, root, approved_ref=None, previous=None, candidate_ref=None):
     rep = Report()
     root = Path(root)
     try:
         return measure_pack(rep, manifest, root, approved_ref, previous, candidate_ref)
     finally:
+        lifecycle_claim(rep, manifest)
         evidence(rep, manifest)
 
 
@@ -848,6 +945,7 @@ def measure_pack(rep, manifest, root, approved_ref, previous, candidate_ref=None
                         "text roles are compared with the pack's own tokens and with earlier packs only")
     elif isinstance(manifest, dict):
         compare_template(rep, manifest)
+    rep.info.append("contract · " + qa.contract(manifest))
     structural = qa.validate(manifest)
     for e in structural:
         rep.f("MANIFEST", "manifest", e)
@@ -857,7 +955,7 @@ def measure_pack(rep, manifest, root, approved_ref, previous, candidate_ref=None
         return rep
     layout = qa.page_layout(manifest)
     if qa.worksheet_file(manifest) is None:
-        rep.f("PDF-02/worksheet-file", "manifest", "exactly one file must end in _Worksheet.pdf")
+        rep.f("PDF-02/worksheet-file", "manifest", "exactly one file must end in _Worksheet.pdf (split pack); a complete pack names exactly one PDF")
         return rep
     if not manifest.get("styleTokens"):
         rep.f("TYPO-01/style-token", "manifest", "styleTokens missing: declare the font, size and colour of every text role")
@@ -878,10 +976,20 @@ def measure_pack(rep, manifest, root, approved_ref, previous, candidate_ref=None
         named = ", ".join(manifest.get("variety", {}).get("previousPacks", [])) or "none"
         rep.info.append(f"earlier packs · not compared: no --previous manifest was given (the manifest names: {named})")
     start = {}
+    complete = qa.schema(manifest) == 2
     for s in manifest["printSegments"]:
         first = start.get(s["file"], 0) + 1
         start[s["file"]] = first + len(s["pages"]) - 1
-        rep.info.append(f"print range · {s.get('label', 'segment')} · {s['file']} p.{first}–{start[s['file']]}")
+        if complete:
+            audience = "TEACHER ONLY" if s["section"] in qa.TEACHER_SECTIONS else "student print range"
+            rep.info.append(f"print range · {s['bookmark']} · {audience} · p.{first}–{start[s['file']]} · {s['orientation']} · {s['duplex']}")
+        else:
+            rep.info.append(f"print range · {s.get('label', 'segment')} · {s['file']} p.{first}–{start[s['file']]}")
+    for code, where, message in qa.pack_flags(manifest):
+        rep.r(code, where, message)
+    if complete:
+        rep.info.append("teacher pages · file integrity, page size and style tokens were measured; the header, Name and Date and colour-mode rules "
+                        "are rules of student pages and were not applied; whether the answers and the teaching notes are right is for a person")
     for level, types in state["types"].items():
         rep.info.append(f"exercise types · {level} · classwork {', '.join(types['classwork']) or '—'} · homework {', '.join(types['homework']) or '—'}")
         rep.info.append(f"Worksheet(HM) families · {level} · {', '.join(sorted({t['family'] for t in manifest['levels'][level]['tasks']}))}")
@@ -958,7 +1066,7 @@ def main():
         print(f"HUMAN  {code}  {question}")
     for e in rep.evidence:
         print(f"EVIDENCE  {e['id']}  automated: {e['automated']}  ·  person: {e['person']}")
-    unwritten = write_report(a.json, {"basis": rep.basis, "fail": rep.fail, "review": rep.review, "info": rep.info, "human": HUMAN, "evidence": rep.evidence}) if a.json else None
+    unwritten = write_report(a.json, {"basis": rep.basis, "contract": qa.contract(manifest), "fail": rep.fail, "review": rep.review, "info": rep.info, "human": HUMAN, "evidence": rep.evidence}) if a.json else None
     tag = "PILOT ON CANDIDATE RULES: " if pilot else ""
     if rep.fail:
         print(f"{tag}NOT READY — {len(rep.fail)} measured failure(s)")
