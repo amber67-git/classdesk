@@ -37,3 +37,8 @@ jobs:
         run: |
           source "$RUNNER_TEMP/classdesk-qa/bin/activate"
           python .github/scripts/leveltest-keep-ui.py
+      - name: Test that lessons and fees are still there after the app is closed and opened again
+        timeout-minutes: 8
+        run: |
+          source "$RUNNER_TEMP/classdesk-qa/bin/activate"
+          python .github/scripts/lesson-fee-keep-ui.py
