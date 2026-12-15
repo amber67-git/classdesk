@@ -51,6 +51,7 @@ Earlier packs compared (names) and what repeats on purpose:
 Automated checks: PASS / FAIL (attach log)
 Evidence per check — automated: PASS / FAIL / FLAGGED / NOT CHECKED · person: PASS / FAIL / NOT CHECKED / NA
   Template consistency (TPL-01, HDR-01):
+  Book-source footer (HDR-01, SRC-01): correct verified title, presence and consistent placement on all applicable pages; blank backs and functional exceptions respected.
   Handwriting space (HWS-01), print scale assumed:
   Paragraph structure (PARA-01), when assigned:
   Variety, family level and detailed level (VAR-01):
@@ -131,6 +132,10 @@ In addition to the measured results above, the reviewer must explicitly assess t
 ## Facing-page review (Core §11.1)
 
 Review every independently printed segment using its actual orientation, binding and flip settings. For the standard portrait duplex left-bound segment, open the rendered first page alone, then inspect local even/next-odd pairs together. Confirm all planned simultaneous-reference pairs really face each other, the learning sequence is coherent, and inner margins leave the content and handwriting spaces accessible after binding. Do not treat a required blank back, a legitimate standalone task, or a functional two-sided prop as a failed preferred spread. Verify page numbers, all manifest mappings and cutout parity again after reordering. Record exceptions and whether the evidence is a rendered book view or an actual print proof. An unresolved declared facing-page dependency is a PDF-02 failure; layout or handwriting defects remain under TPL-01/HWS-01 and blank/cutout defects under CUT-01. This is a mandatory manual review under existing check IDs; the current automated checker does not validate facing-page dependencies or physical binding clearance.
+
+## Book-source footer review (Core §6)
+
+Under HDR-01 and SRC-01, manually check the exact book title, unobtrusive footer placement, readability and preservation of writing space on every applicable rendered learning page. Check that newspaper attribution remains intact and blank backs remain blank. Missing or incorrect required source footers must be resolved before release. The current checker does not automatically verify book-source footers; do not report that measurement as implemented.
 
 ## Implementation boundary
 
