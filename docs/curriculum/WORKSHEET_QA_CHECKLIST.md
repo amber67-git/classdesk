@@ -11,7 +11,7 @@ Before calling any PDF “final”, complete ALL applicable checks. `FAIL` or `N
 | SRC-01 | Book vocabulary and questions verified against source | Human/content review + source manifest |
 | VOC-01 | Exactly 6 / 10 / 12 distinct core targets; synonyms grouped; accurate Synonym(s)/Antonym(s) labels and source relationships | Automated manifest count + semantic review (Core §4) |
 | VOC-02 | Every core word has a meaning-specific illustration; no reuse across distinct tested senses | Manifest + asset existence + rendered visual review (Core §5) |
-| VOC-03 | Word banks, questions, answers, scene/time references and bilingual instructions are accurate and unambiguous; grammar follows the verified weekly level target | Automated set/count checks + source, curriculum and child-facing prompt review (Core §4, §8) |
+| VOC-03 | Word banks, questions, answers, scene/time references and English-first instructions (including any localized support) are accurate and unambiguous; grammar follows the verified weekly level target | Automated set/count checks + source, curriculum and child-facing prompt review (Core §4, §8) |
 | LVL-01 | Difficulty visibly increases A/B → C → D/E | Curriculum review |
 | PARA-01 | When paragraph writing is assigned: organization fits the level (Core §7.3) | Writing review of the page and a sample answer; NA only when no paragraph task is assigned |
 | HW-01 | ≥4 substantive normal written homework pages per level; varied purposes and visible, checkable responses; separately identified speaking assignment only as exception | Automated page manifest count + human output review (Core §8) |
@@ -127,7 +127,7 @@ Limits of the measurements, stated so they are not over-read:
 
 ## Restaurant pilot feedback: required semantic review
 
-In addition to the measured results above, the reviewer must explicitly assess the requirements in Core Principles §§4, 5 and 8 on the exact rendered pack. Record page/item, learning objective, expected response, issue and resolution privately. Check the illustration together with the printed prompt (agent/recipient, action, setting, source phase, intended behavior and possible competing interpretations); check synonym/antonym labels and core-concept deduplication; compare grammar exercises against the verified weekly level curriculum; verify English and Korean instructions request the same specific response and all ordinary homework leaves a visible answer. If a semantic check fails, correct the task or regenerate the image, preserve the layout, update the asset and answer data, rerender and re-review affected pages. Mark the corresponding existing review ID FAIL or NOT CHECKED until resolved. Geometry, word-bank membership or a declared manifest label alone cannot establish these outcomes. These are strengthened human-review requirements using the existing IDs, not claims that new automatic semantic checks have been implemented.
+In addition to the measured results above, the reviewer must explicitly assess the requirements in Core Principles §§4, 5 and 8 on the exact rendered pack. Record page/item, learning objective, expected response, issue and resolution privately. Check the illustration together with the printed prompt (agent/recipient, action, setting, source phase, intended behavior and possible competing interpretations); check synonym/antonym labels and core-concept deduplication; compare grammar exercises against the verified weekly level curriculum; verify simple English instructions and any localized directions request the same specific response and all ordinary homework leaves a visible answer. If a semantic check fails, correct the task or regenerate the image, preserve the layout, update the asset and answer data, rerender and re-review affected pages. Mark the corresponding existing review ID FAIL or NOT CHECKED until resolved. Geometry, word-bank membership or a declared manifest label alone cannot establish these outcomes. These are strengthened human-review requirements using the existing IDs, not claims that new automatic semantic checks have been implemented.
 
 ## Facing-page review (Core §11.1)
 
@@ -136,6 +136,10 @@ Review every independently printed segment using its actual orientation, binding
 ## Book-source footer review (Core §6)
 
 Under HDR-01 and SRC-01, manually check the exact book title, unobtrusive footer placement, readability and preservation of writing space on every applicable rendered learning page. Check that newspaper attribution remains intact and blank backs remain blank. Missing or incorrect required source footers must be resolved before release. The current checker does not automatically verify book-source footers; do not report that measurement as implemented.
+
+## Complete-pack transition review (Core §2.1)
+
+For the owner-approved delivery target, inspect the exact integrated artifact: guide and accurate print table, PDF bookmarks, level-specific student segments, common activities, teacher-only answer section, English-first accessibility, source footer and absence of Parent Notes. Confirm that the page references, task and asset locations, section boundaries, hashes and local duplex/facing-page parity describe the actual exported file. Review standalone claims and external rights under [CONTENT_PRODUCTIZATION.md](CONTENT_PRODUCTIZATION.md). Record separate evidence for the teaching and derived distribution editions. These are additional human review requirements; the current legacy checker cannot certify the combined file or the new naming contract. Until migration, do not use a split-file PASS to label the integrated PDF Verified. Keep existing check IDs and thresholds intact during migration.
 
 ## Implementation boundary
 
