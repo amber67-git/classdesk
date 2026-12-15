@@ -84,7 +84,7 @@
   "templateTokens": {
     "status": "proposed",
     "reference": "owner-approved Wolf worksheet PDF",
-    "note": "proposed = the token table in WORKSHEET_DESIGN_SYSTEM.md holds starting values that were not measured from the reference; measured = the owner approved values read from the reference with --measure. While the status is proposed, no run reports the template check (TPL-01) as passed."
+    "note": "proposed = the token table in WORKSHEET_DESIGN_SYSTEM.md holds starting values that were not measured from the reference; measured = the owner approved values read from the reference with --measure, and they are listed here as tokens (role, font, size, color). While the status is proposed there is no tokens list and no run reports the template check (TPL-01) as passed."
   },
   "designModes": [
     "standard",

@@ -28,6 +28,7 @@ import importlib.util
 import io
 import json
 import math
+import os
 import re
 import sys
 from pathlib import Path
@@ -226,7 +227,7 @@ def check_pdf(rep, root, f, pages, manifest, state):
     edge = ART["reviewEdgeMarginPt"]
     for n, (page, decl) in enumerate(zip(doc, pages), 1):
         where = f"{name} p.{n}"
-        kind, purpose, level = decl.get("kind"), decl.get("purpose", "other"), decl.get("level")
+        kind, purpose = decl.get("kind"), decl.get("purpose", "other")
         allow = set(decl.get("allow", []))
 
         def bad(code, msg, allow=allow, where=where, reason=decl.get("allowReason")):
@@ -270,16 +271,20 @@ def check_pdf(rep, root, f, pages, manifest, state):
             continue
         if white and not lines and not images:
             rep.f("PDF-01/empty-page", where, f"declared {kind} page is empty")
+            rep.incomplete = True               # its header, colours and text were not measured: no page-level check may show PASS
             continue
         if kind == "cutout" and n % 2 == 0:
             rep.r("CUT-01/global-parity", where, "cut-out sheet sits on an even page of the whole file: print by the segment ranges, not the whole file")
         digest = hashlib.sha256(gray.samples).hexdigest()
-        if purpose == "homework" and (level, digest) in digests:
-            rep.f("HW-01/duplicate-page", where, f"homework page is identical to p.{digests[(level, digest)]}; a repeated page does not count")
+        # A page is for the levels it names, with `level` or with `levels` when levels share it. The same page twice
+        # for one level is a repeated homework page; the same page in two different levels is for a person.
+        own = set(qa.page_levels(decl))
+        twin = next((m for m, theirs in digests.get(digest, []) if own & theirs), None)
+        if purpose == "homework" and twin is not None:
+            rep.f("HW-01/duplicate-page", where, f"homework page is identical to p.{twin}; a repeated page does not count")
         elif digest in digests and purpose in ("homework", "classwork"):
-            rep.r("LVL-01/same-page-in-two-levels", where, f"page is identical to p.{digests[digest]} of another level")
-        digests.setdefault((level, digest), n)
-        digests.setdefault(digest, n)
+            rep.r("LVL-01/same-page-in-two-levels", where, f"page is identical to p.{digests[digest][0][0]} of another level")
+        digests.setdefault(digest, []).append((n, own))
         raw = " ".join(s["text"] for _, spans in lines for s in spans)
         mode = decl.get("mode", "standard")
         # Positions are judged as the reader sees the page. A page saved turned keeps its text and
@@ -312,6 +317,16 @@ def check_pdf(rep, root, f, pages, manifest, state):
             return next((s for _, spans in in_band for s in spans
                          if field_at[k].search(s["text"]) or (norm(s["text"]).rstrip(": ") == word and ruled(s))), None)
 
+        def unread_mark():
+            # Something printed wholly inside the header band that is not readable text: a picture, or filled
+            # shapes such as letters saved as outlines. A thin rule (a writing line, a divider) is not that.
+            def there(box):
+                box = shown(box)
+                return box.y1 <= band and min(box.width, box.height) > 2
+            return any(there(im["bbox"]) for im in images) or any(
+                isinstance(d.get("fill"), (tuple, list)) and min(d["fill"]) < 0.9 and there(d["rect"]) for d in drawings)
+
+        unread = "the header band holds a picture or outlined shapes instead of readable text, so %s could not be recognised; a person confirms it before final approval"
         if learning and not lines:
             # Outlined or scanned: there is no text to read, so nothing can be said either way.
             rep.r("HDR-01/header-not-readable", where, "the page has no readable text (outlined or scanned), so the weekly topic and the Name and Date line could not be recognised; "
@@ -324,6 +339,9 @@ def check_pdf(rep, root, f, pages, manifest, state):
                 # Part of the topic is there, or it runs over two lines: recognition is uncertain, so a person decides.
                 rep.r("HDR-01/topic-uncertain", where, f"the header band carries part of the weekly topic “{manifest.get('topic')}” but not the topic on one line; "
                       "confirm the header, or correct it, before final approval")
+            elif unread_mark():
+                # The body can be read, but the header may be the part that was saved as outlines or as a picture.
+                rep.r("HDR-01/header-not-readable", where, unread % f"the weekly topic “{manifest.get('topic')}”")
             else:
                 bad("HDR-01/topic-missing", f"the weekly topic “{manifest.get('topic')}” is not in the header band of this learning page")
             fields = {k: field(k) for k in field_at}
@@ -342,6 +360,8 @@ def check_pdf(rep, root, f, pages, manifest, state):
                 if all(has_word(band_text, RULES["labels"][k]) or field_at[k].search(below) for k in missing):
                     rep.r("HDR-01/name-date-uncertain", where, " and ".join(RULES["labels"][k] for k in missing) + " not recognised as a field in the header band, although the word is on the page; "
                           "confirm the line follows the template, or correct it, before final approval")
+                elif unread_mark():
+                    rep.r("HDR-01/header-not-readable", where, unread % ("the " + " and ".join(RULES["labels"][k] for k in missing) + " field"))
                 else:
                     bad("HDR-01/name-date-missing", "this learning page has no " + " and no ".join(RULES["labels"][k] for k in missing) + " field")
         else:
@@ -372,7 +392,7 @@ def check_pdf(rep, root, f, pages, manifest, state):
         elif learning:
             # Colour is not measured on these pages, so the declaration itself goes to a person.
             rep.r("MODE-01/non-standard-mode-on-learning-page", where, f"a {purpose} page is declared {mode} material, so its colours were not measured; "
-                  + ("confirm the only colour is the pale position blocks" if mode == "newspaper" else "confirm it is not a standard learning page"))
+                  + ("confirm the only colour is the pale position blocks" + (", apart from the red HOMEWORK label and title" if purpose == "homework" else "") if mode == "newspaper" else "confirm it is not a standard learning page"))
         if "\x00" in raw or "\ufffd" in raw:
             bad("PDF-01/missing-glyph", "text contains a character its font cannot draw (prints as an empty box)")
         for font in page.get_fonts(full=True):
@@ -467,7 +487,8 @@ def check_pdf(rep, root, f, pages, manifest, state):
             if any(share(t, box) > ART["textOnImageShare"] for t in words):
                 bad("TYPO-01/text-on-image", "text lies on top of a picture")
             if not im.get("xref"):
-                rep.r("IMG-01/inline-image", where, "inline picture: cropping and identity were not measured")
+                rep.r("IMG-01/inline-image", where, "inline picture: cropping was not measured")
+                rep.r("AST-01/picture-not-identified", where, "inline picture: it could not be compared with the illustration plan, so whether it is a planned picture was not measured")
                 continue
             try:
                 if im["xref"] not in decoded:
@@ -643,6 +664,29 @@ def check_extra_assets(rep, root, manifest, state, cache):
             rep.r("AST-01/undeclared-picture", f"{file} p.{n}", "a picture on this page is neither a core-word illustration nor a declared extra asset")
 
 
+def token_table(rows):
+    """Text role → (font family, size, colour), from a list of style tokens."""
+    return {str(t.get("role", "")).strip().casefold(): (family(str(t.get("font", ""))), t.get("size"), str(t.get("color", "")).upper())
+            for t in (rows if isinstance(rows, list) else []) if isinstance(t, dict)}
+
+
+def compare_template(rep, manifest):
+    """Text roles against the measured template: the values the owner approved, read from the reference
+    with --measure and recorded in the rules file. Before that there is nothing to compare with, and
+    the template check cannot pass. A difference is for a person: flagged, never failed."""
+    template = RULES["templateTokens"]
+    want, have = token_table(template.get("tokens")), token_table(manifest.get("styleTokens"))
+    if template["status"] != "measured" or not want or not have:
+        return
+    for role in sorted(have):
+        if role not in want:
+            rep.r("TPL-01/role-not-in-template", "manifest", f"text role “{role}” is not in the measured template, so it was not compared with it")
+        elif have[role] != want[role]:
+            rep.r("TPL-01/token-differs-from-template", "manifest", f"text role “{role}” is {have[role][0]} {have[role][1]} pt {have[role][2]} here; "
+                  f"the measured template has {want[role][0]} {want[role][1]} pt {want[role][2]}")
+    rep.checked.add("TPL-01")                   # every declared text role was compared with the measured template
+
+
 def compare_previous(rep, manifest, previous):
     """Variety and template against earlier packs. Flags only: repeating on purpose is allowed, silently is not."""
     def rows(m, level):
@@ -652,9 +696,6 @@ def compare_previous(rep, manifest, previous):
     def kinds(m, level, key):
         return {t.get(key) for t in rows(m, level) if t.get(key)}
 
-    def tokens(m):
-        return {str(t.get("role", "")).strip().casefold(): (family(str(t.get("font", ""))), t.get("size"), str(t.get("color", "")).upper())
-                for t in m.get("styleTokens", []) if isinstance(t, dict)}
     compared = []
     for i, old in enumerate(previous, 1):
         label = qa.worksheet_file(old) or f"earlier manifest {i}"
@@ -674,9 +715,9 @@ def compare_previous(rep, manifest, previous):
                 rep.r("VAR-01/previous-pack-not-comparable", f"{label} · {level}", "this earlier manifest records exercises without their family for this level, so only the exercise types were compared")
             elif kinds(manifest, level, "family") and kinds(manifest, level, "family") == kinds(old, level, "family"):
                 rep.r("VAR-01/repeats-previous-pack", level, f"exactly the same Worksheet(HM) families as {label}, with other detailed activities")
-        now, then = tokens(manifest), tokens(old)
-        if set(now) & set(then):
-            rep.checked.add("TPL-01")           # text roles were really compared with an earlier pack
+        # A change from an earlier pack is a warning sign. Agreeing with one proves nothing about the approved
+        # template, since both packs can share the same wrong size: only compare_template can show TPL-01 as passed.
+        now, then = token_table(manifest.get("styleTokens")), token_table(old.get("styleTokens"))
         for role in sorted(set(now) & set(then)):
             if now[role] != then[role]:
                 rep.r("TPL-01/token-changed", "manifest", f"text role “{role}” is {now[role][0]} {now[role][1]} pt {now[role][2]} here and {then[role][0]} {then[role][1]} pt {then[role][2]} in {label}")
@@ -711,9 +752,7 @@ def evidence(rep, manifest):
         elif any(x["code"].startswith(rid + "/") for x in rep.review):
             auto = "FLAGGED"
         else:
-            auto = "PASS" if rid in rep.checked else "NOT CHECKED"
-            if rid == "TPL-01" and RULES["templateTokens"]["status"] != "measured":
-                auto = "NOT CHECKED"            # agreeing with earlier packs is not agreeing with a template nobody has measured yet
+            auto = "PASS" if rid in rep.checked else "NOT CHECKED"      # TPL-01: only compare_template marks it checked
         status = reviews.get(rid, {}).get("status") if isinstance(reviews.get(rid), dict) else None
         rep.evidence.append({"id": rid, "automated": auto, "person": status if status in RULES["reviewStatuses"] else "NOT CHECKED"})
 
@@ -768,6 +807,23 @@ def measure(path):
     }
 
 
+def write_report(path, data):
+    """Write the whole report beside its target, then put it in place in one step, so that a write that
+    fails half-way leaves an earlier report at that path as it was. Returns what went wrong, or None."""
+    target = Path(path)
+    tmp = target.with_name(f".{target.name}.{os.getpid()}.tmp")
+    try:
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        os.replace(tmp, target)
+    except OSError as e:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+        return f"{type(e).__name__}: {e.strerror or e}"
+    return None
+
+
 def run(manifest, root, approved_ref=None, previous=None, candidate_ref=None):
     rep = Report()
     root = Path(root)
@@ -790,6 +846,8 @@ def measure_pack(rep, manifest, root, approved_ref, previous, candidate_ref=None
     if RULES["templateTokens"]["status"] != "measured":
         rep.info.append("template · the style-token table is proposed, not measured from the owner-approved reference: TPL-01 is not reported as passed; "
                         "text roles are compared with the pack's own tokens and with earlier packs only")
+    elif isinstance(manifest, dict):
+        compare_template(rep, manifest)
     structural = qa.validate(manifest)
     for e in structural:
         rep.f("MANIFEST", "manifest", e)
@@ -900,15 +958,17 @@ def main():
         print(f"HUMAN  {code}  {question}")
     for e in rep.evidence:
         print(f"EVIDENCE  {e['id']}  automated: {e['automated']}  ·  person: {e['person']}")
-    if a.json:
-        Path(a.json).write_text(json.dumps({"basis": rep.basis, "fail": rep.fail, "review": rep.review, "info": rep.info, "human": HUMAN, "evidence": rep.evidence},
-                                           ensure_ascii=False, indent=2), encoding="utf-8")
+    unwritten = write_report(a.json, {"basis": rep.basis, "fail": rep.fail, "review": rep.review, "info": rep.info, "human": HUMAN, "evidence": rep.evidence}) if a.json else None
     tag = "PILOT ON CANDIDATE RULES: " if pilot else ""
     if rep.fail:
         print(f"{tag}NOT READY — {len(rep.fail)} measured failure(s)")
-        return 1
-    print(f"{tag}MEASURED CHECKS PASS — not a release: {len(rep.review)} flagged item(s) must be resolved and {len(HUMAN)} standing questions need a recorded human answer before final approval")
-    return 0
+    else:
+        print(f"{tag}MEASURED CHECKS PASS — not a release: {len(rep.review)} flagged item(s) must be resolved and {len(HUMAN)} standing questions need a recorded human answer before final approval")
+    if unwritten:
+        # The run above is complete, but the evidence file that was asked for does not exist: that is not a normal end.
+        print(f"REPORT NOT WRITTEN: {a.json} ({unwritten}). A report that was already at that path is unchanged; it is not the report of this run.")
+        return 2
+    return 1 if rep.fail else 0
 
 
 if __name__ == "__main__":

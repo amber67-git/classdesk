@@ -71,6 +71,13 @@ def distinct_tasks(tasks, idx=LIVE, by_name_only=False):
     one name were the same activity, whatever family each was recorded under. The PDF checker uses
     it to tell a person when such a pair is what lifts a level over the minimum.
     """
+    detailed, broad = operations(tasks, idx, by_name_only)
+    return len(detailed) + len(broad)
+
+
+def operations(tasks, idx=LIVE, by_name_only=False):
+    """The learning operations among the valid tasks, as both counts need them: the families each
+    detailed operation was recorded under, and the broad family codes that stand alone."""
     valid = [t for t in tasks if task_family_valid(t, idx)]
     tags = {}                                   # detailed activity → every family it was recorded under
     for t in valid:
@@ -83,18 +90,17 @@ def distinct_tasks(tasks, idx=LIVE, by_name_only=False):
             groups.remove(g)
         groups.append((idx.name[typ], fams.union(*(g[1] for g in same))))
     broad = {t["type"] for t in valid if t["type"] in idx.families}
-    return len(groups) + len(broad - set().union(*tags.values()))
+    return [g[1] for g in groups], broad - set().union(*tags.values())
 
 
 def distinct_families(tasks, idx=LIVE):
-    """Number of Worksheet(HM) families a level really uses. One activity stands for one family:
-    recording it again under an alternative family tag does not add a family."""
-    options = {}
-    for t in tasks:
-        if task_family_valid(t, idx):
-            options.setdefault(t["type"], set()).add(t["family"])
-    taken = set()
-    for fams in sorted(options.values(), key=lambda f: (len(f), sorted(f))):      # activities with one tag choose first
+    """Number of Worksheet(HM) families a level really uses. One learning operation stands for one
+    family, counted as distinct_tasks counts operations: an alternative family tag, the same
+    activity filed under a second skill, or the broad code of a family a detailed activity was
+    recorded under, does not add a family. So a level never has more families than exercise types."""
+    detailed, broad = operations(tasks, idx)
+    taken = set(broad)
+    for fams in sorted(detailed, key=lambda f: (len(f), sorted(f))):      # operations with one tag choose first
         free = sorted(fams - taken)
         taken.add(free[0] if free else sorted(fams)[0])
     return len(taken)
@@ -183,11 +189,14 @@ def stability_errors(old, new=None):
 
 
 POLICY_PATHS = ("curriculum", "docs/curriculum", "AGENTS.md")       # everything that states a rule
+CHECKER_PATHS = (".github/scripts/worksheet-qa.py", ".github/scripts/worksheet-artifact-qa.py")     # what applies the rules
 
 
 def policy_commit_errors(sha, ref="origin/main", root=None, candidate=False):
     """A manifest names the commit whose rules it followed. That commit must be approved policy
-    (part of main, not a branch or an open PR) and its rules must be the ones this check runs with.
+    (part of main, not a branch or an open PR) and its rules must be the ones this check runs with:
+    the rule files and the two checkers of this checkout are compared with that commit. An edited
+    checker is not the checker of that commit, whatever the rule files say.
 
     candidate=True is for a pilot before the merge: the commit must be part of the named candidate
     branch instead. That proves which draft rules were applied; it never makes them approved policy."""
@@ -199,14 +208,15 @@ def policy_commit_errors(sha, ref="origin/main", root=None, candidate=False):
     if git("merge-base", "--is-ancestor", sha, ref).returncode:
         errors.append(f"policy commit {sha[:12]} is not part of the candidate {ref}: record the commit of the candidate branch that was checked out" if candidate
                       else f"policy commit {sha[:12]} is not part of {ref}: a branch or an open PR is not approved policy")
-    changed = git("diff", "--name-only", sha, "--", *POLICY_PATHS)
-    extra = git("ls-files", "--others", "--exclude-standard", "--", *POLICY_PATHS)
+    changed = git("diff", "--name-only", sha, "--", *POLICY_PATHS, *CHECKER_PATHS)
+    extra = git("ls-files", "--others", "--exclude-standard", "--", *POLICY_PATHS, *CHECKER_PATHS)
     if changed.returncode or extra.returncode:
         # No answer is not "no difference": a damaged checkout must not pass as matching policy.
-        return errors + [f"the rule files could not be compared with policy commit {sha[:12]}: git failed in this checkout"]
+        return errors + [f"the rule files and checkers could not be compared with policy commit {sha[:12]}: git failed in this checkout"]
     for f in changed.stdout.decode().split("\n"):
         if f:
-            errors.append(f"{f} differs between policy commit {sha[:12]} and this checkout: re-validate against the current rules")
+            errors.append(f"{f} differs between policy commit {sha[:12]} and this checkout: " + (
+                "the result would not be the result of that commit's checker" if f in CHECKER_PATHS else "re-validate against the current rules"))
     for f in extra.stdout.decode().split("\n"):
         if f:
             errors.append(f"{f} is in this checkout but not in policy commit {sha[:12]}")
@@ -226,6 +236,20 @@ def bullets(md, heading):
     """The first bullet list under a heading."""
     m = re.search(r"^#+ " + re.escape(heading) + r"\s*\n\s*((?:- .*\n?)+)", md, re.M)
     return [line[2:].strip() for line in m.group(1).splitlines()] if m else None
+
+
+def template_token_errors(template):
+    """The measured template is a list of text roles in the rules file. It exists exactly when the status says measured:
+    proposed values are never written there, so nothing can be compared with them as if they were the template."""
+    tokens = template.get("tokens")
+    if template.get("status") == "measured":
+        ok = isinstance(tokens, list) and tokens and all(
+            isinstance(t, dict) and isinstance(t.get("role"), str) and t["role"].strip() and isinstance(t.get("font"), str) and t["font"].strip()
+            and isinstance(t.get("size"), (int, float)) and not isinstance(t.get("size"), bool) and re.fullmatch(r"#[0-9A-Fa-f]{6}", str(t.get("color"))) for t in tokens)
+        roles = [t["role"].strip().casefold() for t in tokens] if ok else []
+        return [] if ok and len(roles) == len(set(roles)) else [
+            "worksheet-rules.json: templateTokens.status is measured, so templateTokens.tokens must list each measured text role once (role, font, size, color)"]
+    return [] if tokens is None else ["worksheet-rules.json: templateTokens.tokens holds values while the status is proposed; proposed values are not a measured template"]
 
 
 def docs_sync_errors():
@@ -279,6 +303,7 @@ def docs_sync_errors():
     t = re.search(r"target at least (\w+) distinct A-codes per level", core)
     if not m or not t or [number.get(m.group(1)), number.get(t.group(1))] != [RULES["recommendedDistinctFamilies"], RULES["targetDistinctFamilies"]]:
         errors.append("WORKSHEET_CORE_PRINCIPLES.md: recommended or target number of families differs from worksheet-rules.json")
+    errors += template_token_errors(RULES["templateTokens"])
     # The token table is either proposed or measured, and the design document says which, in the words the rules file uses.
     design = (docs / "WORKSHEET_DESIGN_SYSTEM.md").read_text(encoding="utf-8")
     stated = re.search(r"\*\*Status of the values: (PROPOSED|MEASURED)\b", design)
@@ -567,6 +592,12 @@ def self_test():
     assert distinct_families([t("VOC-01", "A01"), t("VOC-01", "A02")], toy) == 1    # an alternative tag is not a second family
     assert distinct_families([t("VOC-01", "A01"), t("VOC-01", "A02"), t("VOC-02", "A01")], toy) == 2
     assert distinct_families([t("VOC-01", "A02"), t("CT-01", "A01"), t("A02", "A02")], toy) == 2
+    # Families are counted per learning operation, as exercise types are: what is one exercise is one family.
+    assert distinct_families([t("VOC-01", "A01"), t("VOC-01", "A02"), t("CT-01", "A01")], toy) == 1     # one operation under two skills, one of them tagged twice
+    assert distinct_families([t("A01", "A01"), t("VOC-01", "A01"), t("VOC-01", "A02")], toy) == 1      # the broad code of a family its member was recorded under
+    assert distinct_families([t("A02", "A02"), t("VOC-02", "A01")], toy) == 2                          # a broad code that stands alone is a family
+    for some in ([t("VOC-01", "A01"), t("VOC-01", "A02"), t("CT-01", "A01"), t("VOC-02", "A01"), t("A02", "A02")], [t("A01", "A01"), t("A02", "A02")], []):
+        assert distinct_families(some, toy) <= distinct_tasks(some, toy), "more families than exercises"
     assert Index({"family": [{"id": "A01", "name": "one"}], "detail": [{"id": "VOC-01", "skill": "VOC", "name": "No list"}], "ideas": []}).crosswalk == {"VOC-01": {None}}
     assert distinct_tasks([t("VOC-01", "A01"), t("A02", "A02")], toy) == 2
     assert task_family_valid(t("VOC-01", "A02"), toy) and not task_family_valid(t("VOC-01", "A03"), toy)
@@ -739,6 +770,12 @@ def self_test():
     assert stability_errors(was, now(formerNames=[])), "dropping an earlier name was not noticed"
     assert stability_errors(was, now(name="Third name")), "a rename without its old name was not noticed"
     assert stability_errors(was, now(skill="SPK")) and stability_errors(was, {"detail": []})
+    # The measured template exists in the rules file exactly when the status says measured.
+    role = {"role": "body", "font": "Synthetic Sans", "size": 14, "color": "#000000"}
+    assert not template_token_errors({"status": "proposed"}) and not template_token_errors({"status": "measured", "tokens": [role]})
+    assert template_token_errors({"status": "proposed", "tokens": [role]}), "proposed values were accepted as a template"
+    for tokens in (None, [], [{**role, "size": "14"}], [{**role, "color": "black"}], [{**role, "role": " "}], [role, {**role, "role": "Body "}]):
+        assert template_token_errors({"status": "measured", "tokens": tokens}), f"a measured template of {tokens} was accepted"
     assert policy_commit_errors("a" * 40, "HEAD") and policy_commit_errors("not a sha", "HEAD")
     # A checkout git cannot read must not pass as "no difference from policy".
     import tempfile
@@ -747,6 +784,8 @@ def self_test():
             return subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false", *a], cwd=tmp, capture_output=True, text=True)
         (Path(tmp) / "curriculum").mkdir()
         (Path(tmp) / "curriculum" / "worksheet-rules.json").write_text("{}\n", encoding="utf-8")
+        (Path(tmp) / CHECKER_PATHS[0]).parent.mkdir(parents=True)
+        (Path(tmp) / CHECKER_PATHS[0]).write_text("# synthetic checker\n", encoding="utf-8")
         if git("init", "-q").returncode == 0 and git("add", "-A").returncode == 0 and git("commit", "-q", "-m", "synthetic").returncode == 0:
             made = git("rev-parse", "HEAD").stdout.strip()
             assert not policy_commit_errors(made, "HEAD", root=tmp), policy_commit_errors(made, "HEAD", root=tmp)
@@ -758,11 +797,21 @@ def self_test():
                 behind = policy_commit_errors(later, made, root=tmp, candidate=True)     # the manifest names a commit the candidate does not contain
                 assert any("is not part of the candidate" in e for e in behind) and not any("approved policy" in e for e in behind), behind
                 assert any("approved policy" in e for e in policy_commit_errors(later, made, root=tmp)), "main keeps its own wording"
+            # The checkers are part of "which rules were applied": an edited or an added checker is not the checker of that commit.
+            tip = git("rev-parse", "HEAD").stdout.strip()
+            (Path(tmp) / CHECKER_PATHS[0]).write_text("# synthetic checker, edited after the commit\n", encoding="utf-8")
+            (Path(tmp) / CHECKER_PATHS[1]).write_text("# synthetic checker that was never committed\n", encoding="utf-8")
+            for candidate in (False, True):
+                edited = policy_commit_errors(tip, "HEAD", root=tmp, candidate=candidate)
+                assert len(edited) == 2 and CHECKER_PATHS[0] in edited[0] and "that commit's checker" in edited[0] and CHECKER_PATHS[1] in edited[1], edited
+            git("checkout", "--", CHECKER_PATHS[0])
+            (Path(tmp) / CHECKER_PATHS[1]).unlink()
+            assert not policy_commit_errors(tip, "HEAD", root=tmp), policy_commit_errors(tip, "HEAD", root=tmp)
             (Path(tmp) / ".git" / "index").write_bytes(b"not an index")
             damaged = policy_commit_errors(made, "HEAD", root=tmp)
             assert len(damaged) == 1 and "could not be compared" in damaged[0], damaged
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True)
-    clean = subprocess.run(["git", "status", "--porcelain", "--", *POLICY_PATHS], cwd=ROOT, capture_output=True, text=True)
+    clean = subprocess.run(["git", "status", "--porcelain", "--", *POLICY_PATHS, *CHECKER_PATHS], cwd=ROOT, capture_output=True, text=True)
     if head.returncode == 0 and clean.returncode == 0 and not clean.stdout.strip():
         assert not policy_commit_errors(head.stdout.strip(), "HEAD"), policy_commit_errors(head.stdout.strip(), "HEAD")
     print("Registry, documents and synthetic manifests are consistent; no real worksheet was checked.")

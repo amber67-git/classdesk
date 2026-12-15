@@ -27,7 +27,7 @@ The checker only reads the pack. Run it where the files already are: the owner's
 
 1. `git fetch origin curriculum/worksheet-governance-v1` (or the candidate branch named in the pull request), then `git rev-parse FETCH_HEAD`. Write the 40-character SHA down: it is the basis of this pilot.
 2. `git checkout --detach <CANDIDATE_SHA>`.
-3. `git status --porcelain -- curriculum docs/curriculum AGENTS.md` prints nothing. A checkout with edited rule files is not that commit, and the run will say so.
+3. `git status --porcelain -- curriculum docs/curriculum AGENTS.md .github/scripts/worksheet-qa.py .github/scripts/worksheet-artifact-qa.py` prints nothing. A checkout with edited rule files or an edited checker is not that commit, and the run will say so.
 4. Install the two libraries at the versions CI pins (`.github/workflows/worksheet-qa.yml`): `python3 -m venv ~/classdesk-private/venv`, activate it, `python -m pip install Pillow==11.3.0 PyMuPDF==1.26.6`.
 5. `python3 .github/scripts/worksheet-qa.py --self-test` passes. If it does not, stop: the checkout is not the candidate.
 

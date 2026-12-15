@@ -33,10 +33,57 @@ PALE = (0.85, 0.92, 1.0)
 TURNED = ("vocabulary-page-saved-turned", "turned-vocabulary-picture-right", "turned-topic-moved", "turned-name-date-left")
 
 
+REGISTRY = json.loads((Path(__file__).resolve().parents[2] / "curriculum/activity-registry.json").read_text(encoding="utf-8"))
+# What a pack needs from the registry: six detailed activities under six different Worksheet(HM)
+# families, and one more family used by its broad code. Named here by the IDs that usually play them.
+ROLES = ("VOC-03", "WRT-01", "SPL-01", "SPL-02", "SPK-01", "WRT-02")
+BROAD = "A12"
+
+
+def cast(registry=None):
+    """role → (activity ID, family) for the synthetic packs, chosen from the registry as it is now.
+
+    A role keeps its usual ID while that ID is active. Retiring an ID, retiring its family or moving
+    it to another family is a normal registry change: the role then goes to another active activity,
+    so the synthetic packs stay valid and CI keeps testing the checker, not the registry of one day.
+    """
+    registry = REGISTRY if registry is None else registry
+    families = [x["id"] for x in registry.get("family", []) if x.get("status") != "retired"]
+    live = [x for x in registry.get("detail", []) if x.get("status") != "retired" and x.get("primaryFamily") in families
+            and not x.get("paragraph") and not x.get("paragraphPrecursor")]
+    chosen, used = {}, {"ids": set(), "families": set(), "names": set()}
+
+    def give(role, x):
+        chosen[role] = (x["id"], x["primaryFamily"])
+        used["ids"].add(x["id"]), used["families"].add(x["primaryFamily"]), used["names"].add(x["name"].strip().casefold())
+
+    def free(x):
+        return x["id"] not in used["ids"] and x["primaryFamily"] not in used["families"] and x["name"].strip().casefold() not in used["names"]
+
+    for role in ROLES:                          # the usual IDs first, so that a stand-in never takes the family of one of them
+        usual = next((x for x in live if x["id"] == role), None)
+        if usual is not None and free(usual):
+            give(role, usual)
+    for role in ROLES:
+        if role not in chosen:
+            stand_in = next((x for x in live if free(x)), None)
+            if stand_in is None:
+                raise RuntimeError("the registry has fewer than six active families with an active detailed activity: the synthetic packs cannot be built")
+            give(role, stand_in)
+    broad = next((f for f in [BROAD, *families] if f in families and f not in used["families"]), None)
+    if broad is None:
+        raise RuntimeError("the registry has no seventh active family: the synthetic packs cannot be built")
+    chosen[BROAD] = (broad, broad)
+    return chosen
+
+
+CAST = cast()
+
+
 def same_name_pair():
     """Two active activities that carry one name under two skills, taken from the registry as it is
     now, so that retiring or renaming one of them does not break the test that needs such a pair."""
-    registry = json.loads((Path(__file__).resolve().parents[2] / "curriculum/activity-registry.json").read_text(encoding="utf-8"))
+    registry = REGISTRY
     seen = {}
     for x in registry.get("detail", []):
         if x.get("status") != "retired":
@@ -49,15 +96,16 @@ def same_name_pair():
 def sibling(of):
     """Another active activity of the same family as `of`, under another name: two exercises, one family.
     Taken from the registry as it is now; None when there is no such activity."""
-    registry = json.loads((Path(__file__).resolve().parents[2] / "curriculum/activity-registry.json").read_text(encoding="utf-8"))
-    live = [x for x in registry.get("detail", []) if x.get("status") != "retired"]
+    live = [x for x in REGISTRY.get("detail", []) if x.get("status") != "retired"]
     own = next((x for x in live if x["id"] == of), None)
     return next(((x["id"], x["primaryFamily"]) for x in live if own and x["id"] != of and x["primaryFamily"] == own["primaryFamily"]
                  and x["name"].strip().casefold() != own["name"].strip().casefold()), None)
 
 
 SAME_NAME = same_name_pair()
-SIBLING = sibling("WRT-02")                     # for the pack with enough exercise types but few families
+SIBLING = sibling(CAST["WRT-02"][0])            # for the pack with enough exercise types but few families
+# Every ID a pack can record, with the family it is recorded under. `kind` below is the role, never the ID.
+RECORDED = {**{i: (i, f) for i, f in [*(SAME_NAME or []), *([SIBLING] if SIBLING else [])]}, **CAST}
 KOREAN = {"role": "meaning in Korean", "font": "Droid Sans Fallback Regular", "size": 12, "color": "#000000"}
 TOKENS = [{"role": r, "font": f, "size": s, "color": c} for r, f, s, c in (
     ("topic header", "NimbusSans-Regular", 10, "#000000"),
@@ -95,7 +143,7 @@ class Pack:
         self.unit, self.topic = unit, TOPICS[unit]
         self.art = self.stem + "_Illustration_Pack"
         self.docs, self.segments, self.levels = {}, [], {}
-        self.turned, self.rotate = None, []
+        self.turned, self.rotate, self.inline = None, [], []
 
     def is_(self, name):
         return self.fault == name
@@ -141,12 +189,19 @@ class Pack:
             label = "HOMEWORK"
         # The header every student page shares: the weekly topic, small, and Name / Date on one line at the upper right.
         on_turned = stored_upright and purpose == "vocabulary"
-        if not kind.startswith("menu") and purpose != "left out" and not (first and self.is_("topic-missing")):
+        if first and (self.is_("topic-missing") or self.is_("name-date-missing")):
+            pg.draw_rect(fitz.Rect(50, 72, 545, 73), color=None, fill=BLACK)      # a thin divider is not an unreadable header: the page still fails
+        if first and self.is_("topic-as-outlines"):        # the header saved as outlines: filled letter shapes, no text to read
+            for i in range(9):
+                pg.draw_rect(fitz.Rect(50 + i * 7, 33, 55 + i * 7, 40), color=None, fill=BLACK)
+        elif not kind.startswith("menu") and purpose != "left out" and not (first and self.is_("topic-missing")):
             moved, bigger = (first and self.is_("topic-moved")) or (on_turned and self.is_("turned-topic-moved")), first and self.is_("topic-size-varies")
             # "topic-shortened": only the last word of a topic of several words, so the header is there but not surely this week's
             self.text(pg, (50, 48 if moved else 40), self.topic.split()[-1] if first and self.is_("topic-shortened") else self.topic, 11 if bigger else 10)
         if purpose in ("vocabulary", "classwork", "homework") and not (first and self.is_("name-date-missing")):
-            if first and self.is_("name-date-two-lines"):
+            if first and self.is_("name-date-as-picture"):          # the line placed as a picture of itself: nothing to read
+                pg.insert_image(fitz.Rect(300, 44, 324, 68), filename=str(self.folder / self.art / "extra_talk_prompt.png"))
+            elif first and self.is_("name-date-two-lines"):
                 self.text(pg, (300, 60), "Name: ____________", 12)
                 self.text(pg, (300, 78), "Date: ____________", 12)
             elif first and self.is_("name-date-without-rule"):      # the two words, with nothing that marks them as fields
@@ -240,10 +295,9 @@ class Pack:
             pg.draw_rect(fitz.Rect(50, 640, 300, 700), color=None, fill=PALE)
         if not hw and kind == "VOC-03":         # a sentence that names the other label is not a label
             self.text(pg, (50, 600), "Then finish the HOMEWORK pages at home.", 12)
-        typ, fam, bank, items, open_ended = kind, None, None, [], False
+        (typ, fam), bank, items, open_ended = RECORDED[kind], None, [], False
         some = words[-5:]                       # each level practises its own words
         if kind in ("VOC-03", "WRT-01"):
-            fam = "A03" if kind == "VOC-03" else "A02"
             bank = list(some)
             printed_bank = bank + ["zebra"] if self.is_("word-bank-untaught") and hw else bank
             if self.is_("word-bank-untaught") and hw:
@@ -266,19 +320,16 @@ class Pack:
                 self.text(pg, (50, 240 + i * 60), prompt, 14)
                 items.append({"prompt": prompt, "answer": w})
         elif kind == "SPL-01":
-            fam = "A07"
             for i, w in enumerate(some):
                 prompt = f"{i + 1}. Fill in the missing letters: " + " ".join("_" if c in "aeiou" else c for c in w)
                 self.text(pg, (50, 200 + i * 60), prompt, 14)
                 items.append({"prompt": prompt, "answer": w})
         elif kind == "SPL-02":
-            fam = "A08"
             for i, w in enumerate(some):
                 prompt = f"{i + 1}. Unscramble: " + " ".join(reversed(w)) + "  ____________"
                 self.text(pg, (50, 200 + i * 60), prompt, 14)
                 items.append({"prompt": prompt, "answer": w})
         else:                                   # speaking and writing pages have no single answer
-            fam = {"SPK-01": "A21", "WRT-02": "A17", "A12": "A12", **dict(SAME_NAME or []), **dict([SIBLING] if SIBLING else [])}[kind]
             open_ended = True
             group = "" if self.is_("same-page-two-levels") else f"Set {level}. "
             self.text(pg, (50, 180), group + (note or "Talk or write about the picture words. Use your own ideas."), 12)
@@ -303,6 +354,8 @@ class Pack:
                 self.text(pg, (6, 700), "note in the margin", 10)
             if self.is_("color-on-standard-page"):
                 pg.draw_line((50, 725), (545, 725), color=BLUE, width=2)
+            if self.is_("inline-picture"):      # a picture written into the page itself, not stored as an object of the file
+                self.inline.append((file, pg.number))
         task = {"page": page, "type": typ, "family": fam, "purpose": title}
         if kind == "SPL-01":
             task["answersAreCoreWords"] = True
@@ -464,6 +517,10 @@ class Pack:
             for file, i in self.rotate:
                 if file == name:
                     self.docs[name][i].set_rotation(90)
+            for file, i in self.inline:
+                if file == name:
+                    xref = self.docs[name][i].get_contents()[-1]
+                    self.docs[name].update_stream(xref, self.docs[name].xref_stream(xref) + b"\nq 24 0 0 24 500 100 cm BI /W 2 /H 2 /CS /G /BPC 8 /F /AHx ID 00ffff00> EI Q\n")
             if self.is_("korean-meaning-lines"):
                 self.docs[name].subset_fonts()
             self.docs[name].save(path, garbage=3, deflate=True)

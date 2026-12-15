@@ -126,6 +126,10 @@ FLAGS = {
     "name-date-without-rule": "HDR-01/name-date-uncertain",
     "name-date-at-foot": "HDR-01/name-date-uncertain",
     "topic-shortened": "HDR-01/topic-uncertain",
+    # The body can be read, but where the header should be there are only shapes or a picture: it may be there, unreadable.
+    "topic-as-outlines": "HDR-01/header-not-readable",
+    "name-date-as-picture": "HDR-01/header-not-readable",
+    "inline-picture": "AST-01/picture-not-identified",
     "three-families": "VAR-01/below-family-recommendation",
     "undeclared-picture": "AST-01/undeclared-picture",
     "five-families": "VAR-01/below-family-target",
@@ -343,7 +347,7 @@ def main():
         # A pilot before the merge: the run names the candidate branch, says it is not the approved main, and never
         # shows the policy source as verified. Needs a checkout whose rule files are committed, as in CI.
         git = lambda *a: subprocess.run(["git", *a], cwd=artifact.qa.ROOT, capture_output=True, text=True)      # the paths below are relative to the repository root
-        head, dirty = git("rev-parse", "HEAD"), git("status", "--porcelain", "--", *artifact.qa.POLICY_PATHS)
+        head, dirty = git("rev-parse", "HEAD"), git("status", "--porcelain", "--", *artifact.qa.POLICY_PATHS, *artifact.qa.CHECKER_PATHS)
         out = subprocess.run(cli + [str(good / "manifest.json"), "--dir", str(good), "--approved-ref", "HEAD", "--candidate-ref", "HEAD"], capture_output=True, text=True)
         if out.returncode != 2:
             problems.append("command line: --approved-ref and --candidate-ref were accepted together\n" + out.stdout[-300:] + out.stderr[-300:])
@@ -373,7 +377,84 @@ def main():
             if out.returncode != 0 or not out.stdout.startswith("BASIS  approved branch HEAD") or "PILOT" in out.stdout or "EVIDENCE  SRC-01  automated: PASS" not in out.stdout:
                 problems.append("command line: the same pack against an approved branch was not reported as such\n" + out.stdout[:600] + out.stderr[-300:])
         else:
-            print("pilot on the candidate commit: not run here, the rule files of this checkout are not committed")
+            print("pilot on the candidate commit: not run here, the rule files or checkers of this checkout are not committed")
+
+        # The same homework page twice for one level is a repeated page, also when one of the two is shared with another level.
+        folder = base / "wolf" / "homework-duplicate"
+        m = json.loads((folder / "manifest.json").read_text())
+        twice = next((x for x in artifact.run(m, folder).fail if x["code"] == "HW-01/duplicate-page"), None)
+        if twice is None:
+            problems.append("shared homework page: the duplicate fixture reported no duplicate")
+        else:
+            second, first = int(twice["where"].split(" p.")[1]), int(twice["message"].split("identical to p.")[1].split(";")[0])
+            for n, label in ((first, "the first"), (second, "the second")):
+                shared = json.loads(json.dumps(m))
+                page = pages_of(shared)[n - 1]
+                page["levels"] = [page.pop("level"), "C"]
+                rep = artifact.run(shared, folder)
+                if "HW-01/duplicate-page" not in reported(rep) or any(x["code"] == "LVL-01/same-page-in-two-levels" and x["where"].endswith(f" p.{second}") for x in rep.review):
+                    problems.append(f"shared homework page: with {label} of two identical pages shared by two levels, got {sorted(reported(rep))}")
+
+        # An empty content page was not measured at all: no page-level check may show PASS because of it.
+        folder = base / "wolf" / "content-page-empty"
+        rep = artifact.run(json.loads((folder / "manifest.json").read_text()), folder)
+        shown = {e["id"]: e["automated"] for e in rep.evidence}
+        if "PDF-01/empty-page" not in reported(rep) or "PASS" in shown.values():
+            problems.append(f"evidence: with an empty content page the pack gave {sorted(reported(rep))} {shown}")
+        # An inline picture cannot be compared with the illustration plan: the asset check is flagged, not shown as passed.
+        folder = base / "wolf" / "inline-picture"
+        rep = artifact.run(json.loads((folder / "manifest.json").read_text()), folder)
+        shown = {e["id"]: e["automated"] for e in rep.evidence}
+        if rep.fail or shown["AST-01"] != "FLAGGED" or shown["IMG-01"] != "FLAGGED":
+            problems.append(f"evidence: with an inline picture the pack gave {sorted(reported(rep))} {shown}")
+
+        # A newspaper homework page keeps the homework red, and the line a person gets says so; a classwork page has no such label.
+        for n, purpose in ((hw, "homework"), (next(i for i, p in enumerate(pages_of(wolf), 1) if p.get("kind") == "normal" and p.get("purpose") == "classwork"), "classwork")):
+            paper = json.loads(json.dumps(wolf))
+            pages_of(paper)[n - 1]["mode"] = "newspaper"
+            said = [x["message"] for x in artifact.run(paper, good).review if x["code"] == "MODE-01/non-standard-mode-on-learning-page"]
+            if len(said) != 1 or ("apart from the red HOMEWORK label and title" in said[0]) != (purpose == "homework"):
+                problems.append(f"newspaper {purpose} page: the review line says {said}")
+
+        # The report file is written beside its target and put in place in one step: a write that fails
+        # leaves an earlier report as it was, and the run says so with its own exit code.
+        kept_report = (good / "report.json").read_bytes()
+        real_replace = artifact.os.replace
+
+        def no_room(*a, **k):
+            raise OSError(28, "No space left on device")
+        artifact.os.replace = no_room
+        try:
+            said = artifact.write_report(good / "report.json", {"synthetic": True})
+        finally:
+            artifact.os.replace = real_replace
+        if not said or (good / "report.json").read_bytes() != kept_report or [p.name for p in good.iterdir() if p.name.endswith(".tmp")]:
+            problems.append(f"report file: a failed write said {said!r} and left {sorted(p.name for p in good.iterdir() if 'report' in p.name)}")
+        if artifact.write_report(good / "report-2.json", {"synthetic": True}) or json.loads((good / "report-2.json").read_text()) != {"synthetic": True}:
+            problems.append("report file: a normal write did not produce the report")
+        (good / "report-2.json").unlink()
+        out = subprocess.run(cli + [str(good / "manifest.json"), "--dir", str(good), "--json", str(good / "no-such-folder" / "report.json")], capture_output=True, text=True)
+        if out.returncode != 2 or "REPORT NOT WRITTEN" not in out.stdout or "MEASURED CHECKS PASS" not in out.stdout or "Traceback" in out.stderr:
+            problems.append("command line: a report that could not be written was not reported as such\n" + out.stdout[-400:] + out.stderr[-400:])
+
+        # The packs take their activity IDs from the registry as it is now. Retiring an ID they usually record, or
+        # its family, is a normal registry change: another active activity takes the role, and the packs stay valid.
+        usual = dict(fixtures.cast())
+        for gone in [*fixtures.ROLES, fixtures.BROAD, *sorted({f for _, f in usual.values()})]:
+            changed = json.loads(json.dumps(fixtures.REGISTRY))
+            for x in changed["detail"] + changed["family"]:
+                if x["id"] == gone:
+                    x["status"] = "retired"
+            try:
+                now = fixtures.cast(changed)
+            except RuntimeError as e:
+                problems.append(f"cast: with {gone} retired the packs cannot be built ({e})")
+                continue
+            idx = artifact.qa.Index(changed)
+            tasks = [{"type": i, "family": f} for i, f in now.values()]
+            if (gone in {i for i, _ in now.values()} | {f for _, f in now.values()} or not all(artifact.qa.task_family_valid(t, idx) for t in tasks)
+                    or artifact.qa.distinct_families(tasks, idx) != len(now) or artifact.qa.distinct_tasks(tasks, idx) != len(now)):
+                problems.append(f"cast: with {gone} retired the packs would record {now}")
 
         # A page that cannot be read: nothing measured on pages may be shown as PASS for the pack.
         real = artifact.fitz.Page.get_bboxlog
@@ -405,34 +486,48 @@ def main():
             d["tasks"].pop()                                        # a different set of exercise types and families
         next(t for t in other["styleTokens"] if t["role"] == "title")["size"] = 26
         families_only = json.loads(json.dumps(earlier))
-        for d in families_only["levels"].values():
-            next(t for t in d["tasks"] if t["type"] == "WRT-02")["type"] = "GRM-07"       # another activity of the same family
+        for d in families_only["levels"].values():                  # another activity of the same family, when the registry has one
+            next(t for t in d["tasks"] if t["type"] == fixtures.CAST["WRT-02"][0])["type"] = (fixtures.SIBLING or fixtures.CAST["WRT-02"])[0]
         for label, previous, expect, absent, phrase in (
                 ("same plan", [earlier], "VAR-01/repeats-previous-pack", "TPL-01/token-changed", "same exercise types"),
-                ("same families", [families_only], "VAR-01/repeats-previous-pack", "TPL-01/token-changed", "same Worksheet(HM) families"),
+                *([("same families", [families_only], "VAR-01/repeats-previous-pack", "TPL-01/token-changed", "same Worksheet(HM) families")] if fixtures.SIBLING else []),
                 ("other plan, other title size", [other], "TPL-01/token-changed", "VAR-01/repeats-previous-pack", "26 pt")):
             rep = artifact.run(wolf, good, previous=previous)
             lines = {x["code"]: x["message"] for x in rep.review}
             if rep.fail or expect not in lines or absent in lines or phrase not in lines[expect]:
                 problems.append(f"earlier packs · {label}: failures {reported(rep)}, flags {lines}")
-        # The template line says PASS only after text roles were really compared, and an empty file is not an earlier pack.
-        # While the token table is proposed and not measured from the approved reference, the template line never says PASS.
+        # The template line says PASS only after the pack's text roles were compared with the measured template in the
+        # rules file. Agreeing with an earlier pack is never that: both can share the same wrong size. While the token
+        # table is proposed there is no template to compare with. And an empty file is not an earlier pack.
         status = artifact.RULES["templateTokens"]
-        was = status["status"]
-        for state, label, previous, want in (("measured", "same roles", [earlier], "PASS"), ("proposed", "same roles, tokens not measured", [earlier], "NOT CHECKED"),
-                                             ("measured", "changed role", [other], "FLAGGED"), ("proposed", "changed role, tokens not measured", [other], "FLAGGED"),
-                                             ("measured", "empty file", [{}], "NOT CHECKED")):
-            status["status"] = state
+        was = dict(status)
+        same = json.loads(json.dumps(fixtures.TOKENS))
+        bigger = [dict(t, size=t["size"] + 1) if t["role"] == "body" else t for t in same]
+        fewer = [t for t in same if t["role"] != "body"]
+        for state, tokens, label, previous, want, code in (
+                ("measured", same, "template matches", None, "PASS", None),
+                ("measured", same, "template matches, earlier pack too", [earlier], "PASS", None),
+                ("measured", bigger, "template has another body size, earlier pack agrees with this one", [earlier], "FLAGGED", "TPL-01/token-differs-from-template"),
+                ("measured", fewer, "a role the template does not have", None, "FLAGGED", "TPL-01/role-not-in-template"),
+                ("measured", same, "template matches, earlier pack differs", [other], "FLAGGED", "TPL-01/token-changed"),
+                ("proposed", None, "same roles, tokens not measured", [earlier], "NOT CHECKED", None),
+                ("proposed", None, "changed role, tokens not measured", [other], "FLAGGED", "TPL-01/token-changed"),
+                ("proposed", None, "empty file", [{}], "NOT CHECKED", None)):
+            status.clear()
+            status.update({"status": state, **({"tokens": tokens} if tokens else {})})
             try:
                 rep = artifact.run(wolf, good, previous=previous)
             finally:
-                status["status"] = was
+                status.clear()
+                status.update(was)
             if (state == "proposed") != any(x.startswith("template · the style-token table is proposed") for x in rep.info):
-                problems.append(f"earlier packs · {label}: the run does not say whether the token table is measured")
+                problems.append(f"template · {label}: the run does not say whether the token table is measured")
             got = next(e["automated"] for e in rep.evidence if e["id"] == "TPL-01")
+            said = {x["code"] for x in rep.review if x["code"].startswith("TPL-01/")}
             empty = "VAR-01/previous-pack-not-comparable" in {x["code"] for x in rep.review}
-            if rep.fail or got != want or empty != (label == "empty file") or not any("compared with %d manifest(s)" % (0 if empty else 1) in x for x in rep.info):
-                problems.append(f"earlier packs · {label}: template evidence {got}, expected {want}; failures {reported(rep)}; flags {sorted(x['code'] for x in rep.review)}")
+            compared = not previous or any("compared with %d manifest(s)" % (0 if empty else 1) in x for x in rep.info)
+            if rep.fail or got != want or said != ({code} if code else set()) or empty != (label == "empty file") or not compared:
+                problems.append(f"template · {label}: evidence {got}, expected {want}; template flags {sorted(said)}; failures {reported(rep)}")
         # An earlier manifest with exercises for some levels only: those levels are compared, the others are named.
         partial = json.loads(json.dumps(earlier))
         partial["levels"]["C"]["tasks"] = []
