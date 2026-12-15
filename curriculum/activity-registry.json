@@ -995,7 +995,7 @@
       "id": "WRT-12",
       "skill": "WRT",
       "name": "Draw, Label and Tell",
-      "levels": [
+      "recommendedLevels": [
         "AB"
       ],
       "primaryFamily": "A12",
@@ -1003,14 +1003,15 @@
         "A05",
         "A28"
       ],
-      "paragraph": true,
+      "paragraph": false,
+      "paragraphPrecursor": true,
       "added": "2026-12-15"
     },
     {
       "id": "WRT-13",
       "skill": "WRT",
       "name": "Guided Paragraph",
-      "levels": [
+      "recommendedLevels": [
         "C"
       ],
       "primaryFamily": "A17",
@@ -1024,7 +1025,7 @@
       "id": "WRT-14",
       "skill": "WRT",
       "name": "Paragraph Ordering",
-      "levels": [
+      "recommendedLevels": [
         "C"
       ],
       "primaryFamily": "A08",
@@ -1038,7 +1039,7 @@
       "id": "WRT-15",
       "skill": "WRT",
       "name": "Paragraph Frame",
-      "levels": [
+      "recommendedLevels": [
         "C"
       ],
       "primaryFamily": "A02",
@@ -1052,7 +1053,7 @@
       "id": "WRT-16",
       "skill": "WRT",
       "name": "Paragraph Planning",
-      "levels": [
+      "recommendedLevels": [
         "DE"
       ],
       "primaryFamily": "A33",
@@ -1066,7 +1067,7 @@
       "id": "WRT-17",
       "skill": "WRT",
       "name": "Paragraph Drafting",
-      "levels": [
+      "recommendedLevels": [
         "DE"
       ],
       "primaryFamily": "A17",
@@ -1081,7 +1082,7 @@
       "id": "WRT-18",
       "skill": "WRT",
       "name": "Multi-paragraph Writing",
-      "levels": [
+      "recommendedLevels": [
         "DE"
       ],
       "primaryFamily": "A17",
@@ -1093,7 +1094,7 @@
       "added": "2026-12-15"
     }
   ],
-  "expansionNote": "Owner-approved additions made after the recovered catalog (owner clarification on PR #92, 2026-12-15 KST): level-appropriate paragraph writing. The names are the maintainer's wording of the owner's list and the family mappings are proposed, like the rest of the crosswalk. Existing entries cover the other parts of that list and were not duplicated: RDG-04 Main Idea, WRT-01 Sentence Completion, WRT-02 Guided Writing, WRT-11 Evidence-based Writing, I09 My Writing Makeover (plan, draft, revise, edit).",
+  "expansionNote": "Owner-approved additions made after the recovered catalog (owner clarification on PR #92, 2026-12-15 KST): level-appropriate paragraph writing. The names are the maintainer's wording of the owner's list and the family mappings are proposed, like the rest of the crosswalk. Existing entries cover the other parts of that list and were not duplicated: RDG-04 Main Idea, WRT-01 Sentence Completion, WRT-02 Guided Writing, WRT-11 Evidence-based Writing, I09 My Writing Makeover (plan, draft, revise, edit). Education review of 2026-12-15 (forwarded by the owner, final approval pending): the additions stay; recommendedLevels is the level an activity is recommended for, not a limit on who may use it; WRT-12 Draw, Label and Tell is a step before paragraph writing (paragraphPrecursor), not paragraph writing itself.",
   "bookReport": [
     {
       "id": "BR-01",
@@ -1278,6 +1279,7 @@
     "status": "proposed pedagogical crosswalk; not an original HM source classification",
     "semantics": "primaryFamily is the default suggested format; alternativeFamilies are conditional on the actual exercise implementation, not automatically assigned or counted. Explicitly select one applicable family per exercise and use extra tags only for genuine additional operations. Preserve stable detail IDs; families without detail entries remain valid HM formats.",
     "version": "1.0",
-    "bookReport": "Book Report entries have stable IDs but no approved family mapping (primaryFamily is null). proposedFamily and proposedAlternatives are the maintainer's suggestion for owner review, given only where the activity name settles the operation; they are not used by any check. Book Report is a separate opt-in module and is not accepted as a weekly-pack task type until the owner approves a mapping."
+    "bookReport": "Book Report entries have stable IDs but no approved family mapping (primaryFamily is null). proposedFamily and proposedAlternatives are the maintainer's suggestion for owner review, given only where the activity name settles the operation; they are not used by any check. Book Report is a separate opt-in module and is not accepted as a weekly-pack task type until the owner approves a mapping. The suggestions are kept as they are; they will be settled after the Writing textbook analysis and an educational review, not before.",
+    "sameName": "Activities that carry one name under two skills (Speaking, Writing, Reading, Critical Thinking) keep their own permanent IDs; they are not merged. Counting is by learning operation: two such IDs recorded under the same family count once, and when they are recorded under different families a person confirms that they really are two different activities in that pack."
   }
 }

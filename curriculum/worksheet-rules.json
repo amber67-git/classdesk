@@ -18,8 +18,11 @@
   "minHomeworkPages": 4,
   "minHomeworkPurposes": 4,
   "minDistinctTaskTypes": 4,
-  "minDistinctFamilies": 4,
+  "recommendedDistinctFamilies": 4,
   "targetDistinctFamilies": 6,
+  "varietyExceptionRules": [
+    "families"
+  ],
   "minPreviousPacksReviewed": 2,
   "homeworkColor": "#C22126",
   "classworkColor": "#000000",
@@ -77,6 +80,11 @@
     "AB": "image-above-word",
     "C": "image-left-of-word",
     "DE": "image-left-of-word"
+  },
+  "templateTokens": {
+    "status": "proposed",
+    "reference": "owner-approved Wolf worksheet PDF",
+    "note": "proposed = the token table in WORKSHEET_DESIGN_SYSTEM.md holds starting values that were not measured from the reference; measured = the owner approved values read from the reference with --measure. While the status is proposed, no run reports the template check (TPL-01) as passed."
   },
   "designModes": [
     "standard",

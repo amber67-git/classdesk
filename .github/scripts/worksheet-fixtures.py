@@ -46,7 +46,18 @@ def same_name_pair():
     return None
 
 
+def sibling(of):
+    """Another active activity of the same family as `of`, under another name: two exercises, one family.
+    Taken from the registry as it is now; None when there is no such activity."""
+    registry = json.loads((Path(__file__).resolve().parents[2] / "curriculum/activity-registry.json").read_text(encoding="utf-8"))
+    live = [x for x in registry.get("detail", []) if x.get("status") != "retired"]
+    own = next((x for x in live if x["id"] == of), None)
+    return next(((x["id"], x["primaryFamily"]) for x in live if own and x["id"] != of and x["primaryFamily"] == own["primaryFamily"]
+                 and x["name"].strip().casefold() != own["name"].strip().casefold()), None)
+
+
 SAME_NAME = same_name_pair()
+SIBLING = sibling("WRT-02")                     # for the pack with enough exercise types but few families
 KOREAN = {"role": "meaning in Korean", "font": "Droid Sans Fallback Regular", "size": 12, "color": "#000000"}
 TOKENS = [{"role": r, "font": f, "size": s, "color": c} for r, f, s, c in (
     ("topic header", "NimbusSans-Regular", 10, "#000000"),
@@ -132,11 +143,20 @@ class Pack:
         on_turned = stored_upright and purpose == "vocabulary"
         if not kind.startswith("menu") and purpose != "left out" and not (first and self.is_("topic-missing")):
             moved, bigger = (first and self.is_("topic-moved")) or (on_turned and self.is_("turned-topic-moved")), first and self.is_("topic-size-varies")
-            self.text(pg, (50, 48 if moved else 40), self.topic, 11 if bigger else 10)
+            # "topic-shortened": only the last word of a topic of several words, so the header is there but not surely this week's
+            self.text(pg, (50, 48 if moved else 40), self.topic.split()[-1] if first and self.is_("topic-shortened") else self.topic, 11 if bigger else 10)
         if purpose in ("vocabulary", "classwork", "homework") and not (first and self.is_("name-date-missing")):
             if first and self.is_("name-date-two-lines"):
                 self.text(pg, (300, 60), "Name: ____________", 12)
                 self.text(pg, (300, 78), "Date: ____________", 12)
+            elif first and self.is_("name-date-without-rule"):      # the two words, with nothing that marks them as fields
+                self.text(pg, (300, 60), "Name                              Date", 12)
+            elif first and self.is_("name-date-at-foot"):           # the fields are on the page, but not in the header
+                self.text(pg, (300, h - 60), NAME_DATE, 12)
+            elif first and self.is_("name-date-drawn-rule"):        # a template that draws the writing line instead of typing underscores
+                for x, word in ((300, "Name"), (430, "Date")):
+                    self.text(pg, (x, 60), word, 12)
+                    pg.draw_line((x + fitz.get_text_length(word, fontname="helv", fontsize=12) + 4, 61), (x + 115, 61), color=BLACK, width=0.8)
             else:
                 left = (first and self.is_("name-date-left")) or (on_turned and self.is_("turned-name-date-left"))
                 self.text(pg, (135 if left else 300, 60), NAME_DATE, 12)
@@ -258,7 +278,7 @@ class Pack:
                 self.text(pg, (50, 200 + i * 60), prompt, 14)
                 items.append({"prompt": prompt, "answer": w})
         else:                                   # speaking and writing pages have no single answer
-            fam = {"SPK-01": "A21", "WRT-02": "A17", "A12": "A12", **dict(SAME_NAME or [])}[kind]
+            fam = {"SPK-01": "A21", "WRT-02": "A17", "A12": "A12", **dict(SAME_NAME or []), **dict([SIBLING] if SIBLING else [])}[kind]
             open_ended = True
             group = "" if self.is_("same-page-two-levels") else f"Set {level}. "
             self.text(pg, (50, 180), group + (note or "Talk or write about the picture words. Use your own ideas."), 12)
@@ -337,7 +357,7 @@ class Pack:
                 self.vocabulary(ws, level, g, n, len(groups))
             tasks = [self.exercise(ws, level, words, "classwork", "Match the Meaning", "VOC-03")]
             if pad:
-                tasks.append(self.exercise(ws, level, words, "classwork", "Draw and Say", "A12", "Draw one word. Say what it is."))
+                tasks.append(self.exercise(ws, level, words, "classwork", "Draw and Say", "WRT-02" if self.is_("three-families") else "A12", "Draw one word. Say what it is."))
             if cut:
                 self.cards(ws, level, "Speaking Cards")
                 if not self.is_("blank-back-missing"):
@@ -353,6 +373,8 @@ class Pack:
                 plan = plan[:3]
             if self.is_("five-families"):
                 plan[3] = ("Remember Again", "WRT-01")
+            if self.is_("three-families"):          # four different exercises, but only three Worksheet(HM) families
+                plan = [("Remember the Words", "VOC-03"), ("Talk at Home", "SPK-01"), ("My Sentences", "WRT-02"), ("More Sentences", SIBLING[0])]
             if self.is_("three-task-types"):
                 plan = [("Remember the Words", "VOC-03"), ("Remember Again", "VOC-03"), ("Talk at Home", "SPK-01"), ("Talk Again", "SPK-01")]
             homework = []

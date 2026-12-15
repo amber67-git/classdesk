@@ -23,6 +23,8 @@ Core Principles §6 asks for explicit tokens per template. Each pack records its
 
 **Status of the values: PROPOSED, not measured.** The owner-approved Wolf reference PDF was not accessible to the review that wrote this section, so nothing below is a measurement. The sizes are the starting values Core Principles §6 already names; every other token is still open. They become the template only when the owner approves values measured from the reference.
 
+The tokens will be measured from the approved Wolf PDF and then confirmed by the owner (education review 2026-12-15, forwarded by the owner; final approval pending). Until then `templateTokens.status` in `curriculum/worksheet-rules.json` stays `proposed`, the values below are not treated as measurements, and no run of the checker reports the template check (TPL-01) as passed: agreeing with an earlier pack is not agreeing with a template nobody has measured. When the measured table is approved, replace the table, set the status line here to MEASURED and the status in the rules file to `measured`, in one PR.
+
 | Token | Proposed value | Source |
 |---|---|---|
 | Title | 24 pt | §6 starting value |

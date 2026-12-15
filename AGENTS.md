@@ -16,3 +16,5 @@ Every provider does the same five steps; only the tool differs.
 5. In a checkout, `python3 .github/scripts/worksheet-qa.py --check-policy-commit <SHA>` confirms that the SHA is part of `origin/main` and that its rules are the ones being applied. A client that cannot run it states the SHA it read and says that this check was not run.
 
 If `main` cannot be read, say so and do not call the work final.
+
+A pilot test of a candidate branch before its merge is the one case that pins a commit that is not on `main`. It follows [the pilot procedure](docs/curriculum/PILOT_TEST_PROCEDURE.md), is labelled PILOT everywhere, and never makes a pack final.

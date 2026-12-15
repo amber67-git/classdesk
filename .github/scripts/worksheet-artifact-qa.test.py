@@ -9,6 +9,7 @@ the expected code, so a pack that fails for some unrelated reason does not hide 
 import importlib.util
 import json
 import multiprocessing
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -98,6 +99,7 @@ FAULTS = {
     "topic-moved": "HDR-01/topic-inconsistent",
     "name-date-two-lines": "HDR-01/name-date-line",
     "name-date-left": "HDR-01/name-date-line",
+    "name-date-missing": "HDR-01/name-date-missing",        # no trace of the fields on a learning page: a failure, not a question
     "vocabulary-word-above-picture": "VOC-01/study-layout",
     "vocabulary-picture-right": "VOC-01/study-layout",
     "vocabulary-picture-size-varies": "VOC-01/study-layout",
@@ -110,14 +112,21 @@ FAULTS = {
     "turned-name-date-left": "HDR-01/name-date-line",
 }
 # The restaurant pack already has a page without the topic (its menu), so a second one proves nothing there.
-ONLY = {"menu-split": {"restaurant"}, "homework-task-in-other-file": {"restaurant"}, "page-purpose-left-out": {"wolf", "float"}, "topic-in-body-only": {"wolf", "float"}}
+# A shortened topic needs a topic of several words.
+ONLY = {"menu-split": {"restaurant"}, "homework-task-in-other-file": {"restaurant"}, "page-purpose-left-out": {"wolf", "float"}, "topic-in-body-only": {"wolf", "float"},
+        "topic-shortened": {"float", "restaurant"}}
 # Warning signs: the pack must NOT fail, and the named line must be handed to a person.
 FLAGS = {
     "picture-low-resolution": "IMG-01/low-ppi",
     "same-page-two-levels": "LVL-01/same-page-in-two-levels",
     "text-near-edge": "TYPO-01/text-near-edge",
     "exception-recorded": "HW-02/homework-label-color",
-    "name-date-missing": "HDR-01/name-date-missing",
+    # Recognition is uncertain, so a person decides before approval: the words are there but not as fields, the
+    # fields are there but not in the header, or the header carries only part of the topic.
+    "name-date-without-rule": "HDR-01/name-date-uncertain",
+    "name-date-at-foot": "HDR-01/name-date-uncertain",
+    "topic-shortened": "HDR-01/topic-uncertain",
+    "three-families": "VAR-01/below-family-recommendation",
     "undeclared-picture": "AST-01/undeclared-picture",
     "five-families": "VAR-01/below-family-target",
     "same-name-pair": "VAR-01/same-name-two-skills",
@@ -127,8 +136,10 @@ FLAGS = {
 }
 if fixtures.SAME_NAME is None:                  # no such pair in the registry today: main() still tests the warning with made-up names
     del FLAGS["same-name-pair"]
+if fixtures.SIBLING is None:                    # no two activities share a family today: the manifest self-test still covers the count
+    del FLAGS["three-families"]
 # Variants that are not faults: the pack must come out like the clean pack, plus the flags named here.
-MUST_PASS = {"korean-meaning-lines": set(), "vocabulary-page-saved-turned": {"IMG-01/rotated"}}
+MUST_PASS = {"korean-meaning-lines": set(), "vocabulary-page-saved-turned": {"IMG-01/rotated"}, "name-date-drawn-rule": set()}
 # The Float or Sink pack has a cut-out sheet in its second level, on an even page of the whole file.
 # The restaurant menu is a role-play prop without the weekly topic: correct, and confirmed by a person.
 CLEAN_FLAGS = {"wolf": set(), "float": {"CUT-01/global-parity"}, "restaurant": {"HDR-01/topic-not-on-activity-page"}}
@@ -232,6 +243,24 @@ def main():
                 problems.append(f"same name: failures {sorted(reported(rep))}, flags {sorted(x['code'] for x in rep.review)}")
             if "VAR-01/same-name-two-skills" in {x["code"] for x in artifact.run(wolf, good).review}:
                 problems.append("same name: the warning is still there with the real names")
+            # When the pair is what lifts the level over the minimum of exercise types, the line says so.
+            # (Dropping exercises leaves homework pages without a task; only the wording of this line matters here.)
+            few = json.loads(json.dumps(wolf))
+            keep = [pair[0], pair[1]] + [t for t in few["levels"]["AB"]["tasks"] if t["type"] not in (pair[0]["type"], pair[1]["type"])]
+            least = artifact.RULES["minDistinctTaskTypes"]
+            size = next((n for n in range(len(keep), 1, -1) if artifact.qa.distinct_tasks(keep[:n]) == least), None)
+            if size is None:
+                problems.append("same name: the synthetic pack cannot be cut down to the minimum of exercise types")
+            else:
+                few["levels"]["AB"]["tasks"] = keep[:size]
+                names[pair[0]["type"]] = names[pair[1]["type"]] = "synthetic shared name"
+                try:
+                    said = [x["message"] for x in artifact.run(few, good).review if x["code"] == "VAR-01/same-name-two-skills"]
+                finally:
+                    names.clear()
+                    names.update(kept)
+                if not any(f"counted as one activity the level has {least - 1} distinct exercise types, below the minimum of {least}" in x for x in said):
+                    problems.append(f"same name: a pair that decides the minimum was reported as {said}")
 
         # A page says whose it is with `level`, or with `levels` when levels share it: both forms count the same.
         def pages_of(m):
@@ -271,6 +300,80 @@ def main():
             # (Unmarking a homework page breaks the homework map too; only this page's header results matter here.)
             if not want <= here or any(x["code"].startswith("HDR-01/") and x["where"].endswith(f" p.{n + 1}") for x in rep.fail):
                 problems.append(f"page purpose · {variant}: page {n + 1} flagged {sorted(here)}, expected {sorted(want)}; failures {sorted(reported(rep))}")
+
+        # Fewer families than recommended is for a person, with the recorded teaching reason beside it; never a failure.
+        if "three-families" in FLAGS:
+            folder = base / "wolf" / "three-families"
+            m = json.loads((folder / "manifest.json").read_text())
+            low = lambda r: {x["where"]: x["message"] for x in r.review if x["code"] == "VAR-01/below-family-recommendation"}
+            bare = low(artifact.run(m, folder))
+            m["variety"]["exceptions"] = [{"level": "C", "rule": "families", "reason": "synthetic: one writing focus this week"}]
+            with_reason = artifact.run(m, folder)
+            told = low(with_reason)
+            if (with_reason.fail or set(bare) != set(artifact.RULES["levels"]) or not all("no teaching reason is recorded" in x for x in bare.values())
+                    or "synthetic: one writing focus this week" not in told.get("C", "") or "no teaching reason is recorded" not in told.get("AB", "")):
+                problems.append(f"families: without a reason {bare}; with a reason for C {told}; failures {sorted(reported(with_reason))}")
+            m["variety"]["exceptions"] = [{"level": "C", "rule": "task-types", "reason": "synthetic"}]      # the minimum of exercise types has no exception
+            if not any(x.startswith("MANIFEST: variety exception") for x in reported(artifact.run(m, folder))):
+                problems.append("families: an exception to the minimum of exercise types was accepted")
+
+        # A learning page without any readable text (outlined or scanned): the header cannot be recognised either
+        # way, so it is handed to a person instead of being failed as missing. (Its exercises are not readable
+        # either, which other checks report; only the header lines of that page matter here.)
+        scanned = base / "wolf" / "learning-page-as-picture"
+        if scanned.exists():
+            shutil.rmtree(scanned)
+        shutil.copytree(good, scanned)
+        m = json.loads((scanned / "manifest.json").read_text())
+        main_file = next(f for f in m["files"] if f["name"].endswith("_Worksheet.pdf"))
+        n = next(i for i, p in enumerate(pages_of(m)) if p.get("kind") == "normal" and p.get("purpose") == "classwork")
+        doc = artifact.fitz.open(scanned / main_file["name"])
+        picture = doc[n].get_pixmap(dpi=100)
+        size = doc[n].rect
+        doc.delete_page(n)
+        doc.new_page(pno=n, width=size.width, height=size.height).insert_image(size, pixmap=picture)
+        data = doc.tobytes()
+        (scanned / main_file["name"]).write_bytes(data)
+        main_file["sha256"] = artifact.hashlib.sha256(data).hexdigest()
+        rep = artifact.run(m, scanned)
+        here = lambda rows: {x["code"] for x in rows if x["where"].endswith(f" p.{n + 1}") and x["code"].startswith("HDR-01/")}
+        if here(rep.review) != {"HDR-01/header-not-readable"} or here(rep.fail):
+            problems.append(f"unreadable learning page: page {n + 1} flagged {sorted(here(rep.review))}, failed {sorted(here(rep.fail))}")
+
+        # A pilot before the merge: the run names the candidate branch, says it is not the approved main, and never
+        # shows the policy source as verified. Needs a checkout whose rule files are committed, as in CI.
+        git = lambda *a: subprocess.run(["git", *a], cwd=artifact.qa.ROOT, capture_output=True, text=True)      # the paths below are relative to the repository root
+        head, dirty = git("rev-parse", "HEAD"), git("status", "--porcelain", "--", *artifact.qa.POLICY_PATHS)
+        out = subprocess.run(cli + [str(good / "manifest.json"), "--dir", str(good), "--approved-ref", "HEAD", "--candidate-ref", "HEAD"], capture_output=True, text=True)
+        if out.returncode != 2:
+            problems.append("command line: --approved-ref and --candidate-ref were accepted together\n" + out.stdout[-300:] + out.stderr[-300:])
+        out = subprocess.run(cli + [str(good / "manifest.json"), "--dir", str(good)], capture_output=True, text=True)
+        if "BASIS  not verified" not in out.stdout or "PILOT" in out.stdout:
+            problems.append("command line: a run without a branch did not say its basis is not verified\n" + out.stdout[:400])
+        out = subprocess.run(cli + [str(good / "manifest.json"), "--dir", str(good), "--candidate-ref", "HEAD"], capture_output=True, text=True)
+        if (out.returncode != 1 or "BASIS  PILOT" not in out.stdout or "PILOT ON CANDIDATE RULES: NOT READY" not in out.stdout or "FAIL  SRC-01/policy-commit" not in out.stdout
+                or "fetch the candidate branch first" not in out.stdout or "approved policy" in out.stdout):       # worded for a candidate, not for main
+            problems.append("command line: a pilot whose manifest names an unknown commit was not refused as a pilot\n" + out.stdout[:600] + out.stderr[-300:])
+        if head.returncode == 0 and dirty.returncode == 0 and not dirty.stdout.strip():
+            pilot = base / "wolf" / "pilot"
+            pilot.mkdir(exist_ok=True)
+            m = json.loads((good / "manifest.json").read_text())
+            m["policyCommit"] = head.stdout.strip()
+            (pilot / "manifest.json").write_text(json.dumps(m), encoding="utf-8")
+            out = subprocess.run(cli + [str(pilot / "manifest.json"), "--dir", str(good), "--candidate-ref", "HEAD", "--json", str(pilot / "report.json")], capture_output=True, text=True)
+            try:
+                basis = json.loads((pilot / "report.json").read_text())["basis"]
+            except (OSError, ValueError, KeyError):
+                basis = None
+            if (out.returncode != 0 or not out.stdout.startswith("BASIS  PILOT") or "not a check against the approved main" not in out.stdout
+                    or "PILOT ON CANDIDATE RULES: MEASURED CHECKS PASS" not in out.stdout or "EVIDENCE  SRC-01  automated: NOT CHECKED" not in out.stdout
+                    or basis != {"kind": "candidate", "ref": "HEAD", "commit": head.stdout.strip(), "policyCommit": head.stdout.strip(), "verified": True}):
+                problems.append(f"command line: pilot on the candidate commit gave basis {basis}\n" + out.stdout[:600] + out.stderr[-300:])
+            out = subprocess.run(cli + [str(pilot / "manifest.json"), "--dir", str(good), "--approved-ref", "HEAD"], capture_output=True, text=True)
+            if out.returncode != 0 or not out.stdout.startswith("BASIS  approved branch HEAD") or "PILOT" in out.stdout or "EVIDENCE  SRC-01  automated: PASS" not in out.stdout:
+                problems.append("command line: the same pack against an approved branch was not reported as such\n" + out.stdout[:600] + out.stderr[-300:])
+        else:
+            print("pilot on the candidate commit: not run here, the rule files of this checkout are not committed")
 
         # A page that cannot be read: nothing measured on pages may be shown as PASS for the pack.
         real = artifact.fitz.Page.get_bboxlog
@@ -313,8 +416,19 @@ def main():
             if rep.fail or expect not in lines or absent in lines or phrase not in lines[expect]:
                 problems.append(f"earlier packs · {label}: failures {reported(rep)}, flags {lines}")
         # The template line says PASS only after text roles were really compared, and an empty file is not an earlier pack.
-        for label, previous, want in (("same roles", [earlier], "PASS"), ("changed role", [other], "FLAGGED"), ("empty file", [{}], "NOT CHECKED")):
-            rep = artifact.run(wolf, good, previous=previous)
+        # While the token table is proposed and not measured from the approved reference, the template line never says PASS.
+        status = artifact.RULES["templateTokens"]
+        was = status["status"]
+        for state, label, previous, want in (("measured", "same roles", [earlier], "PASS"), ("proposed", "same roles, tokens not measured", [earlier], "NOT CHECKED"),
+                                             ("measured", "changed role", [other], "FLAGGED"), ("proposed", "changed role, tokens not measured", [other], "FLAGGED"),
+                                             ("measured", "empty file", [{}], "NOT CHECKED")):
+            status["status"] = state
+            try:
+                rep = artifact.run(wolf, good, previous=previous)
+            finally:
+                status["status"] = was
+            if (state == "proposed") != any(x.startswith("template · the style-token table is proposed") for x in rep.info):
+                problems.append(f"earlier packs · {label}: the run does not say whether the token table is measured")
             got = next(e["automated"] for e in rep.evidence if e["id"] == "TPL-01")
             empty = "VAR-01/previous-pack-not-comparable" in {x["code"] for x in rep.review}
             if rep.fail or got != want or empty != (label == "empty file") or not any("compared with %d manifest(s)" % (0 if empty else 1) in x for x in rep.info):
@@ -389,7 +503,7 @@ def main():
         faulty = sum(1 for j in jobs if j[2] and j[2] not in MUST_PASS)
         print(f"{faulty - missed} of {faulty} faulty packs gave the expected result "
               f"({len(FAULTS)} kinds of fault must fail with a named code, {len(FLAGS)} warning signs must be flagged without failing; {len(fixtures.UNITS)} units)")
-        print(f"{len(MUST_PASS)} variant(s) that must pass like the clean pack (Korean text in an embedded font; a page saved turned), checked on every unit")
+        print(f"{len(MUST_PASS)} variant(s) that must pass like the clean pack (Korean text in an embedded font; a page saved turned; Name and Date with a drawn rule), checked on every unit")
         if problems:
             print("\n".join(problems))
             return 1

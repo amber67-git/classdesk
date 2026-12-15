@@ -1,7 +1,7 @@
 """Check the real PDF and image files of a worksheet pack against its manifest.
 
     python3 .github/scripts/worksheet-artifact-qa.py MANIFEST.json --dir PACK_FOLDER [--json REPORT.json]
-            [--approved-ref origin/main] [--previous EARLIER_MANIFEST.json ...]
+            [--approved-ref origin/main | --candidate-ref BRANCH_OR_SHA] [--previous EARLIER_MANIFEST.json ...]
     python3 .github/scripts/worksheet-artifact-qa.py --measure REFERENCE.pdf
 
 Needs PyMuPDF and Pillow. Run it privately on the real pack: packs, scans, answer data and the
@@ -13,6 +13,8 @@ Three kinds of result:
   REVIEW  the measurement is a warning sign only; a person has to look at the named page
   HUMAN   questions no measurement answers (meaning, teaching fit, what a picture shows)
 A run without FAIL is not a release: every REVIEW and HUMAN line still needs a recorded answer.
+The BASIS line says whose rules were applied: the approved main (--approved-ref), a candidate
+branch before its merge (--candidate-ref, a pilot: never a release decision), or not verified.
 The EVIDENCE lines put the two side by side for every check: what the files showed, and what a
 person recorded in the manifest.
 
@@ -80,6 +82,7 @@ class Report:
         self.fail, self.review, self.info, self.evidence = [], [], [], []
         self.checked = set()        # checks whose measurements ran on every page; nothing else may be shown as PASS
         self.incomplete = False     # a page could not be read, so no page-level check covered the whole pack
+        self.basis = {"kind": "not-verified"}      # whose rules the run was checked against
 
     def f(self, code, where, msg):
         self.fail.append({"code": code, "where": where, "message": msg})
@@ -295,22 +298,52 @@ def check_pdf(rep, root, f, pages, manifest, state):
         header = min((x for x in in_band if topic and has_word(norm(" ".join(s["text"] for s in x[1])), topic)),
                      key=lambda x: (min(s["size"] for s in x[1]), x[0].y0), default=None)
         learning = kind == "normal" and purpose in head["requiredOnPurposes"]
-        if learning:
-            if header is None:
-                bad("HDR-01/topic-missing", f"the weekly topic “{manifest.get('topic')}” is not in the header band of this learning page")
-            else:
+        band_text = norm(" ".join(s["text"] for _, spans in in_band for s in spans))
+
+        def ruled(span):
+            # A label followed by a drawn writing line instead of typed underscores: a thin rule that
+            # starts just after the word, on its baseline.
+            end, base = shown(span["bbox"]).x1, at(span).y
+            return any(r.height <= 2 and r.width >= 20 and abs(r.y1 - base) <= 4 and -2 <= r.x0 - end <= 40
+                       for r in (shown(d["rect"]) for d in drawings))
+
+        def field(k):
+            word = RULES["labels"][k].casefold()
+            return next((s for _, spans in in_band for s in spans
+                         if field_at[k].search(s["text"]) or (norm(s["text"]).rstrip(": ") == word and ruled(s))), None)
+
+        if learning and not lines:
+            # Outlined or scanned: there is no text to read, so nothing can be said either way.
+            rep.r("HDR-01/header-not-readable", where, "the page has no readable text (outlined or scanned), so the weekly topic and the Name and Date line could not be recognised; "
+                  "a person confirms both before final approval")
+        elif learning:
+            if header is not None:
                 first = header[1][0]
                 state["headers"].append((bad, (round(view.width), round(view.height)), (family(first["font"]), round(first["size"], 1)), tuple(at(first))))
-            fields = {k: [s for box, spans in in_band for s in spans if field_at[k].search(s["text"])] for k in field_at}
-            if not fields["name"] or not fields["date"]:
-                rep.r("HDR-01/name-date-missing", where, "no Name and Date fields found in the header band; confirm the page follows the template")
+            elif has_word(band_text, topic) or any(has_word(band_text, w) for w in ([w for w in topic.split() if len(w) >= 4] or topic.split())):
+                # Part of the topic is there, or it runs over two lines: recognition is uncertain, so a person decides.
+                rep.r("HDR-01/topic-uncertain", where, f"the header band carries part of the weekly topic “{manifest.get('topic')}” but not the topic on one line; "
+                      "confirm the header, or correct it, before final approval")
             else:
-                a, b = fields["name"][0], fields["date"][0]
+                bad("HDR-01/topic-missing", f"the weekly topic “{manifest.get('topic')}” is not in the header band of this learning page")
+            fields = {k: field(k) for k in field_at}
+            if fields["name"] is not None and fields["date"] is not None:
+                a, b = fields["name"], fields["date"]
                 middle = (min(shown(a["bbox"]).x0, shown(b["bbox"]).x0) + max(shown(a["bbox"]).x1, shown(b["bbox"]).x1)) / 2
                 if abs(at(a).y - at(b).y) > ART["headerPositionTolerancePt"]:
                     bad("HDR-01/name-date-line", "Name and Date are on two different lines")
                 elif middle <= view.width / 2:
                     bad("HDR-01/name-date-line", "the Name and Date line is not at the upper right")
+            else:
+                # Really missing, or only not recognised? A trace of the field (the bare word in the header band,
+                # or the field printed lower on the page) means the second: a person decides. No trace at all is a failure.
+                below = " ".join(s["text"] for box, spans in lines if shown(box).y1 > band for s in spans)
+                missing = [k for k in field_at if fields[k] is None]
+                if all(has_word(band_text, RULES["labels"][k]) or field_at[k].search(below) for k in missing):
+                    rep.r("HDR-01/name-date-uncertain", where, " and ".join(RULES["labels"][k] for k in missing) + " not recognised as a field in the header band, although the word is on the page; "
+                          "confirm the line follows the template, or correct it, before final approval")
+                else:
+                    bad("HDR-01/name-date-missing", "this learning page has no " + " and no ".join(RULES["labels"][k] for k in missing) + " field")
         else:
             if purpose in head["reviewOnPurposes"] and header is None:
                 # The topic somewhere in the body is not a header. Also for a page whose purpose was left out ("other").
@@ -575,17 +608,20 @@ def check_levels(rep, root, manifest, layout, state):
         if by_purpose["homework"] and by_purpose["homework"] <= by_purpose["classwork"]:
             rep.r("VAR-01/homework-repeats-classwork", level, "every homework exercise type is also a classwork type; confirm homework is not a copy of classwork")
         state["types"][level] = {k: sorted(v) for k, v in by_purpose.items()}
-        used_families = qa.distinct_families(d["tasks"])
-        if used_families < RULES["targetDistinctFamilies"]:
-            rep.r("VAR-01/below-family-target", level, f"{used_families} Worksheet(HM) families are used; the flexible target is {RULES['targetDistinctFamilies']}")
+        merged = qa.distinct_tasks(d["tasks"], by_name_only=True)
         by_name = collections.defaultdict(set)
         for t in d["tasks"]:
             if t["type"] in qa.LIVE.name:
                 by_name[qa.LIVE.name[t["type"]]].add(t["type"])
         for ids in by_name.values():
             if len(ids) > 1:
-                rep.r("VAR-01/same-name-two-skills", level, f"{' and '.join(sorted(ids))} carry the same activity name under two skills; confirm they are two different learning operations here")
+                # The IDs stay separate; what a person settles is whether this pack uses them as one activity.
+                rep.r("VAR-01/same-name-two-skills", level, f"{' and '.join(sorted(ids))} carry the same activity name under two skills; confirm they are two different learning operations here"
+                      + (f" — counted as one activity the level has {merged} distinct exercise types, below the minimum of {RULES['minDistinctTaskTypes']}"
+                         if merged < RULES["minDistinctTaskTypes"] else ""))
         state["marks"] += [m for m in prints.values() if m]
+    for code, level, message in qa.family_flags(manifest):
+        rep.r(code, level, message)
     return assets
 
 
@@ -676,6 +712,8 @@ def evidence(rep, manifest):
             auto = "FLAGGED"
         else:
             auto = "PASS" if rid in rep.checked else "NOT CHECKED"
+            if rid == "TPL-01" and RULES["templateTokens"]["status"] != "measured":
+                auto = "NOT CHECKED"            # agreeing with earlier packs is not agreeing with a template nobody has measured yet
         status = reviews.get(rid, {}).get("status") if isinstance(reviews.get(rid), dict) else None
         rep.evidence.append({"id": rid, "automated": auto, "person": status if status in RULES["reviewStatuses"] else "NOT CHECKED"})
 
@@ -730,20 +768,28 @@ def measure(path):
     }
 
 
-def run(manifest, root, approved_ref=None, previous=None):
+def run(manifest, root, approved_ref=None, previous=None, candidate_ref=None):
     rep = Report()
     root = Path(root)
     try:
-        return measure_pack(rep, manifest, root, approved_ref, previous)
+        return measure_pack(rep, manifest, root, approved_ref, previous, candidate_ref)
     finally:
         evidence(rep, manifest)
 
 
-def measure_pack(rep, manifest, root, approved_ref, previous):
-    if approved_ref and isinstance(manifest, dict):
-        for e in qa.policy_commit_errors(manifest.get("policyCommit"), approved_ref):
+def measure_pack(rep, manifest, root, approved_ref, previous, candidate_ref=None):
+    ref = candidate_ref or approved_ref
+    if ref and isinstance(manifest, dict):
+        errors = qa.policy_commit_errors(manifest.get("policyCommit"), ref, candidate=bool(candidate_ref))
+        for e in errors:
             rep.f("SRC-01/policy-commit", "manifest", e)
-        rep.checked.add("SRC-01")
+        rep.basis = {"kind": "candidate" if candidate_ref else "approved", "ref": ref, "commit": qa.resolve_ref(ref),
+                     "policyCommit": manifest.get("policyCommit"), "verified": not errors}
+        if not candidate_ref:
+            rep.checked.add("SRC-01")           # a candidate branch is not approved policy: SRC-01 stays NOT CHECKED in a pilot
+    if RULES["templateTokens"]["status"] != "measured":
+        rep.info.append("template · the style-token table is proposed, not measured from the owner-approved reference: TPL-01 is not reported as passed; "
+                        "text roles are compared with the pack's own tokens and with earlier packs only")
     structural = qa.validate(manifest)
     for e in structural:
         rep.f("MANIFEST", "manifest", e)
@@ -791,7 +837,10 @@ def main():
     ap.add_argument("--previous", nargs="+", default=[], metavar="MANIFEST", help="manifests of the earlier packs to compare variety and style tokens with")
     ap.add_argument("--measure", metavar="PDF", help="print the fonts, sizes, colours, margins and line distances found in one PDF, then stop")
     ap.add_argument("--json", help="write the full result here (keep it private)")
-    ap.add_argument("--approved-ref", help="also require the manifest's policyCommit to be part of this branch, e.g. origin/main")
+    basis = ap.add_mutually_exclusive_group()
+    basis.add_argument("--approved-ref", help="also require the manifest's policyCommit to be part of this branch, e.g. origin/main")
+    basis.add_argument("--candidate-ref", metavar="BRANCH_OR_SHA", help="pilot before a merge: require policyCommit to be part of this candidate branch instead; "
+                       "the result is marked as a pilot and is never a check against the approved main")
     a = ap.parse_args()
     if a.measure:
         try:
@@ -828,10 +877,20 @@ def main():
             print(f"REFUSED: --json {a.json} would overwrite an input or an existing non-report file; choose another path")
             return 2
     try:
-        rep = run(manifest, a.dir, a.approved_ref, previous)
+        rep = run(manifest, a.dir, a.approved_ref, previous, a.candidate_ref)
     except (KeyError, TypeError, AttributeError, ValueError) as e:
         print(f"INVALID MANIFEST: {type(e).__name__}: {e}")
         return 1
+    b = rep.basis
+    pilot = b["kind"] == "candidate"
+    if pilot:
+        print(f"BASIS  PILOT — rules of the candidate {b['ref']} at commit {b['commit'] or 'unknown'}"
+              + ("" if b["verified"] else " (policy commit not verified, see SRC-01)")
+              + ". This is not a check against the approved main, and its result is not a release decision.")
+    elif b["kind"] == "approved":
+        print(f"BASIS  approved branch {b['ref']} at commit {b['commit'] or 'unknown'}" + ("" if b["verified"] else " — policy commit not verified, see SRC-01"))
+    else:
+        print("BASIS  not verified — neither --approved-ref nor --candidate-ref was given, so the rules applied are those of this checkout, whatever it holds")
     for title, rows in (("FAIL", rep.fail), ("REVIEW", rep.review)):
         for x in rows:
             print(f"{title}  {x['code']}  {x['where']}: {x['message']}")
@@ -842,11 +901,13 @@ def main():
     for e in rep.evidence:
         print(f"EVIDENCE  {e['id']}  automated: {e['automated']}  ·  person: {e['person']}")
     if a.json:
-        Path(a.json).write_text(json.dumps({"fail": rep.fail, "review": rep.review, "info": rep.info, "human": HUMAN, "evidence": rep.evidence}, ensure_ascii=False, indent=2), encoding="utf-8")
+        Path(a.json).write_text(json.dumps({"basis": rep.basis, "fail": rep.fail, "review": rep.review, "info": rep.info, "human": HUMAN, "evidence": rep.evidence},
+                                           ensure_ascii=False, indent=2), encoding="utf-8")
+    tag = "PILOT ON CANDIDATE RULES: " if pilot else ""
     if rep.fail:
-        print(f"NOT READY — {len(rep.fail)} measured failure(s)")
+        print(f"{tag}NOT READY — {len(rep.fail)} measured failure(s)")
         return 1
-    print(f"MEASURED CHECKS PASS — not a release: {len(rep.review)} flagged item(s) and {len(HUMAN)} standing questions need a recorded human answer")
+    print(f"{tag}MEASURED CHECKS PASS — not a release: {len(rep.review)} flagged item(s) must be resolved and {len(HUMAN)} standing questions need a recorded human answer before final approval")
     return 0
 
 

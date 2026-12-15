@@ -178,7 +178,7 @@ These are proposed formats from the `New Ideas` sheet, not claims of existing wo
 
 Added on the owner's decision after the recovered catalog (owner clarification on PR #92, 2026-12-15 KST): level-appropriate paragraph writing, Core Principles §7.3. They are stored under `expansion` in the registry, apart from the recovered catalog, and continue the Writing numbers. The names are the maintainer's wording of the owner's list; the families are proposed mappings that need educational review, like the rest of the crosswalk.
 
-| ID | Activity | Levels | Primary family | Conditional alternative |
+| ID | Activity | Recommended level | Primary family | Conditional alternative |
 |---|---|---|---|---|
 | WRT-12 | Draw, Label and Tell | AB | A12 | A05, A28 |
 | WRT-13 | Guided Paragraph | C | A17 | A20 |
@@ -188,9 +188,15 @@ Added on the owner's decision after the recovered catalog (owner clarification o
 | WRT-17 | Paragraph Drafting | DE | A17 | A19, A20 |
 | WRT-18 | Multi-paragraph Writing | DE | A17 | A19, A20 |
 
-Parts of the owner's list that an existing entry already covers were not duplicated: identifying the main idea (RDG-04), simple supported sentences (WRT-01, WRT-02), reasons, evidence and examples (WRT-11), and revision (I09). Guided Paragraph covers the topic sentence, supporting details and closing sentence; Paragraph Drafting covers transitions and the conclusion. A task that uses one of these IDs makes the paragraph review (PARA-01) mandatory for that pack.
+Parts of the owner's list that an existing entry already covers were not duplicated: identifying the main idea (RDG-04), simple supported sentences (WRT-01, WRT-02), reasons, evidence and examples (WRT-11), and revision (I09). Guided Paragraph covers the topic sentence, supporting details and closing sentence; Paragraph Drafting covers transitions and the conclusion. A task that uses one of the paragraph-writing IDs (WRT-13 to WRT-18) makes the paragraph review (PARA-01) mandatory for that pack.
+
+Reviewed on 2026-12-15 (education review forwarded by the owner; final approval pending): the seven additions stay. The level in the table is a recommendation (`recommendedLevels` in the registry), not a limit: no check refuses one of these activities at another level, and the choice follows the student's writing. WRT-12 Draw, Label and Tell is a step before paragraph writing (`paragraphPrecursor`), so on its own it does not call for the paragraph review.
 
 The larger Writing Activity Library expansion waits for the workbook indexes and sample pages the owner will supply. Nothing is added from them before they are inspected.
+
+## One name under two skills
+
+Story Retelling (Speaking, Writing), Prediction (Speaking, Critical Thinking) and Cause and Effect (Reading, Critical Thinking) each appear under two skills. They keep their own permanent IDs and are not merged (education review of 2026-12-15, forwarded by the owner; final approval pending). What must not happen is counting one learning activity twice: two such IDs recorded under the same family count as one exercise type, and when they are recorded under different families the checker asks a person to confirm that the pack really uses them as two activities (`VAR-01/same-name-two-skills`).
 
 ## Activity crosswalk (v1.0 proposed)
 

@@ -36,7 +36,7 @@ GATE 5세 및 C-GATE 6세 실제 자료를 참고하여 활동 유형을 구축�
 - Summary
 - Personal Connection
 
-Registry: these names are recorded in `curriculum/activity-registry.json` under `bookReport` with the permanent IDs `BR-01`, `BR-02`, … in the order listed here. They have no approved Worksheet(HM) family mapping; a mapping is an educational decision and needs owner approval. Until then a Book Report ID is not accepted as an exercise type of a weekly pack. The registry carries a suggestion for the owner to review (`proposedFamily`, `proposedAlternatives`), given only where the activity name settles what the student does; Character Stars and Story Beginning are left open because their names do not. No check uses the suggestion.
+Registry: these names are recorded in `curriculum/activity-registry.json` under `bookReport` with the permanent IDs `BR-01`, `BR-02`, … in the order listed here. They have no approved Worksheet(HM) family mapping; a mapping is an educational decision and needs owner approval. Until then a Book Report ID is not accepted as an exercise type of a weekly pack. The registry carries a suggestion for the owner to review (`proposedFamily`, `proposedAlternatives`), given only where the activity name settles what the student does; Character Stars and Story Beginning are left open because their names do not. No check uses the suggestion. The suggestions are kept as they are and will be settled after the Writing textbook analysis and an educational review (education review of 2026-12-15, forwarded by the owner).
 
 연령에 따라 단순 분류하지 않고 학생의 Writing 및 Reading Comprehension 수준에 따라 선택한다.
 

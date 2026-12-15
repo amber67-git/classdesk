@@ -3,7 +3,7 @@
 Standard library only. This file never opens a PDF or an image: that is done by
 worksheet-artifact-qa.py, which reuses the rules and the manifest checks defined here.
 
-    python3 .github/scripts/worksheet-qa.py manifest.json        check one manifest
+    python3 .github/scripts/worksheet-qa.py manifest.json        check one manifest (failures, and REVIEW lines for a person)
     python3 .github/scripts/worksheet-qa.py --self-test          registry, documents and synthetic manifests
     python3 .github/scripts/worksheet-qa.py --inventory          current number of entries per collection
     python3 .github/scripts/worksheet-qa.py --check-stability OLD_REGISTRY.json
@@ -43,6 +43,8 @@ class Index:
                           for k in MAPPED for x in active(k, reg)}
         self.name = {x["id"]: x["name"].strip().casefold() for k in MAPPED for x in active(k, reg)}
         self.paragraph = {x["id"] for k in MAPPED for x in active(k, reg) if x.get("paragraph") is True}
+        # A step before paragraph writing (draw, label and tell) is not paragraph writing: it does not call for the paragraph review.
+        self.precursor = {x["id"] for k in MAPPED for x in active(k, reg) if x.get("paragraphPrecursor") is True}
 
 
 LIVE = Index(REG)
@@ -56,7 +58,7 @@ def task_family_valid(t, idx=LIVE):
     return typ in idx.crosswalk and family in idx.crosswalk[typ]
 
 
-def distinct_tasks(tasks, idx=LIVE):
+def distinct_tasks(tasks, idx=LIVE, by_name_only=False):
     """Number of different learning operations, never the number of labels.
 
     A broad family code adds nothing on top of a detailed activity recorded under that family,
@@ -64,6 +66,10 @@ def distinct_tasks(tasks, idx=LIVE):
     filed under two skills, such as RDG-07 and CT-07 "Cause and Effect") count once. One
     activity recorded twice counts once too, also when the two records carry different family
     tags: an alternative tag is not a second exercise.
+
+    by_name_only answers a second question: how many there would be if every two activities of
+    one name were the same activity, whatever family each was recorded under. The PDF checker uses
+    it to tell a person when such a pair is what lifts a level over the minimum.
     """
     valid = [t for t in tasks if task_family_valid(t, idx)]
     tags = {}                                   # detailed activity → every family it was recorded under
@@ -72,7 +78,7 @@ def distinct_tasks(tasks, idx=LIVE):
             tags.setdefault(t["type"], set()).add(t["family"])
     groups = []                                 # activities of one name that share a family are one operation
     for typ, fams in sorted(tags.items()):
-        same = [g for g in groups if g[0] == idx.name[typ] and g[1] & fams]
+        same = [g for g in groups if g[0] == idx.name[typ] and (by_name_only or g[1] & fams)]
         for g in same:
             groups.remove(g)
         groups.append((idx.name[typ], fams.union(*(g[1] for g in same))))
@@ -129,8 +135,11 @@ def registry_errors(reg=None):
             if not isinstance(former, list) or not all(isinstance(n, str) and n.strip() for n in former):
                 errors.append(i + ": formerNames must be a list of names")
             if k == "expansion":
-                if not isinstance(x.get("levels"), list) or not x["levels"] or not set(x["levels"]) <= set(RULES["levels"]):
-                    errors.append(i + ": levels must name the levels the activity is meant for")
+                # A recommendation, not a limit: no check refuses an activity at another level.
+                if not isinstance(x.get("recommendedLevels"), list) or not x["recommendedLevels"] or not set(x["recommendedLevels"]) <= set(RULES["levels"]):
+                    errors.append(i + ": recommendedLevels must name the levels the activity is recommended for")
+                if x.get("paragraph") is True and x.get("paragraphPrecursor") is True:
+                    errors.append(i + ": an activity is paragraph writing or a step before it, not both")
                 if any(d.get("skill") == x.get("skill") and str(d.get("name", "")).strip().casefold() == name.strip().casefold() for d in reg.get("detail", [])):
                     errors.append(f"{i}: name {name!r} already exists among the recovered {x.get('skill')} activities")
             if k == "bookReport" and (x.get("proposedFamily") is not None or x.get("proposedAlternatives")):
@@ -176,16 +185,20 @@ def stability_errors(old, new=None):
 POLICY_PATHS = ("curriculum", "docs/curriculum", "AGENTS.md")       # everything that states a rule
 
 
-def policy_commit_errors(sha, ref="origin/main", root=None):
+def policy_commit_errors(sha, ref="origin/main", root=None, candidate=False):
     """A manifest names the commit whose rules it followed. That commit must be approved policy
-    (part of main, not a branch or an open PR) and its rules must be the ones this check runs with."""
+    (part of main, not a branch or an open PR) and its rules must be the ones this check runs with.
+
+    candidate=True is for a pilot before the merge: the commit must be part of the named candidate
+    branch instead. That proves which draft rules were applied; it never makes them approved policy."""
     def git(*a):
         return subprocess.run(["git", *a], cwd=root or ROOT, capture_output=True)
     if not re.fullmatch(r"[0-9a-f]{40}", str(sha)) or git("cat-file", "-e", sha + "^{commit}").returncode:
-        return [f"policy commit {str(sha)[:12]} is not in this checkout: fetch main first, then record its full SHA"]
+        return [f"policy commit {str(sha)[:12]} is not in this checkout: fetch {'the candidate branch' if candidate else 'main'} first, then record its full SHA"]
     errors = []
     if git("merge-base", "--is-ancestor", sha, ref).returncode:
-        errors.append(f"policy commit {sha[:12]} is not part of {ref}: a branch or an open PR is not approved policy")
+        errors.append(f"policy commit {sha[:12]} is not part of the candidate {ref}: record the commit of the candidate branch that was checked out" if candidate
+                      else f"policy commit {sha[:12]} is not part of {ref}: a branch or an open PR is not approved policy")
     changed = git("diff", "--name-only", sha, "--", *POLICY_PATHS)
     extra = git("ls-files", "--others", "--exclude-standard", "--", *POLICY_PATHS)
     if changed.returncode or extra.returncode:
@@ -198,6 +211,15 @@ def policy_commit_errors(sha, ref="origin/main", root=None):
         if f:
             errors.append(f"{f} is in this checkout but not in policy commit {sha[:12]}")
     return errors
+
+
+def resolve_ref(ref, root=None):
+    """The full commit a branch name or a SHA stands for in this checkout, or None."""
+    try:
+        out = subprocess.run(["git", "rev-parse", "--verify", "--quiet", str(ref) + "^{commit}"], cwd=root or ROOT, capture_output=True, text=True)
+    except OSError:
+        return None
+    return out.stdout.strip() if out.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", out.stdout.strip()) else None
 
 
 def bullets(md, heading):
@@ -232,7 +254,7 @@ def docs_sync_errors():
                 errors.append(f"MASTER_ACTIVITY_LIBRARY.md: the crosswalk row for {r[0]} differs from the registry")
     added = re.search(r"^## Owner-approved additions\s*\n(.*?)(?=^## )", lib, re.M | re.S)
     table = [[c.strip() for c in line.strip().strip("|").split("|")] for line in (added.group(1) if added else "").splitlines() if line.startswith("|")]
-    want = [[x["id"], x["name"], ", ".join(x["levels"]), x["primaryFamily"], ", ".join(x["alternativeFamilies"]) or "—"] for x in REG["expansion"]]
+    want = [[x["id"], x["name"], ", ".join(x["recommendedLevels"]), x["primaryFamily"], ", ".join(x["alternativeFamilies"]) or "—"] for x in REG["expansion"]]
     if [r for r in table if re.fullmatch(COLLECTIONS["expansion"], r[0])] != want:
         errors.append("MASTER_ACTIVITY_LIBRARY.md: the owner-approved additions table differs from the registry")
     book = (docs / "BOOK_REPORT_ACTIVITY_LIBRARY.md").read_text(encoding="utf-8")
@@ -255,8 +277,13 @@ def docs_sync_errors():
         errors.append("WORKSHEET_CORE_PRINCIPLES.md: minimum task types or homework purposes differ from worksheet-rules.json")
     m = re.search(r"at least (\w+) different Worksheet\(HM\) family codes per level", core)
     t = re.search(r"target at least (\w+) distinct A-codes per level", core)
-    if not m or not t or [number.get(m.group(1)), number.get(t.group(1))] != [RULES["minDistinctFamilies"], RULES["targetDistinctFamilies"]]:
-        errors.append("WORKSHEET_CORE_PRINCIPLES.md: minimum or target number of families differs from worksheet-rules.json")
+    if not m or not t or [number.get(m.group(1)), number.get(t.group(1))] != [RULES["recommendedDistinctFamilies"], RULES["targetDistinctFamilies"]]:
+        errors.append("WORKSHEET_CORE_PRINCIPLES.md: recommended or target number of families differs from worksheet-rules.json")
+    # The token table is either proposed or measured, and the design document says which, in the words the rules file uses.
+    design = (docs / "WORKSHEET_DESIGN_SYSTEM.md").read_text(encoding="utf-8")
+    stated = re.search(r"\*\*Status of the values: (PROPOSED|MEASURED)\b", design)
+    if not stated or stated.group(1).lower() != RULES["templateTokens"]["status"]:
+        errors.append("WORKSHEET_DESIGN_SYSTEM.md: status of the style tokens differs from templateTokens.status in worksheet-rules.json")
     for name, text in (("WORKSHEET_CORE_PRINCIPLES.md", core),
                        ("WORKSHEET_DESIGN_SYSTEM.md", (docs / "WORKSHEET_DESIGN_SYSTEM.md").read_text(encoding="utf-8"))):
         if {c.upper() for c in re.findall(r"reference (#[0-9A-Fa-f]{6})", text)} - {RULES["homeworkColor"].upper()}:
@@ -269,10 +296,11 @@ def docs_sync_errors():
     if re.findall(r"^\| ([A-Z]+-\d+) \|", gate, re.M) != RULES["requiredReviewIds"]:
         errors.append("WORKSHEET_QA_CHECKLIST.md: check IDs differ from requiredReviewIds")
     # Every result code the artifact checker can print is explained in the checklist, and nothing else is.
-    emitted = set(re.findall(r'"([A-Z]+-\d+/[a-z0-9-]+)"', (ROOT / ".github/scripts/worksheet-artifact-qa.py").read_text(encoding="utf-8")))
+    emitted = {c for f in ("worksheet-artifact-qa.py", "worksheet-qa.py")
+               for c in re.findall(r'"([A-Z]+-\d+/[a-z0-9-]+)"', (ROOT / ".github/scripts" / f).read_text(encoding="utf-8"))}
     explained = set(re.findall(r"`([A-Z]+-\d+/[a-z0-9-]+)`", check))
     if emitted != explained:
-        errors.append("WORKSHEET_QA_CHECKLIST.md: result codes differ from worksheet-artifact-qa.py: " + ", ".join(sorted(emitted ^ explained)))
+        errors.append("WORKSHEET_QA_CHECKLIST.md: result codes differ from the two checkers: " + ", ".join(sorted(emitted ^ explained)))
     # A rule is written once. The same long line in two documents is a second copy waiting to drift.
     seen = {}
     for path in sorted(docs.glob("*.md")):
@@ -351,6 +379,11 @@ def validate(m):
     check(isinstance(earlier, list) and all(isinstance(p, str) and p.strip() for p in earlier)
           and (len({" ".join(p.split()).casefold() for p in earlier}) >= RULES["minPreviousPacksReviewed"] or (isinstance(variety.get("note"), str) and variety["note"].strip() != "")),
           "variety review: name the earlier packs that were compared, or say why fewer exist")
+    exceptions = variety.get("exceptions", [])
+    check(isinstance(exceptions, list) and all(isinstance(e, dict) and e.get("level") in RULES["levels"] and e.get("rule") in RULES["varietyExceptionRules"]
+                                               and isinstance(e.get("reason"), str) and e["reason"].strip() != "" for e in exceptions)
+          and len({(e.get("level"), e.get("rule")) for e in exceptions if isinstance(e, dict)}) == len(exceptions),
+          "variety exception: each names a level, a rule that allows one, and the teaching reason, once")
     tokens = m.get("styleTokens", [])
     check(isinstance(tokens, list) and all(isinstance(t, dict) and isinstance(t.get("role"), str) and t["role"].strip() for t in tokens)
           and len({t["role"].strip().casefold() for t in tokens if isinstance(t, dict) and isinstance(t.get("role"), str)}) == len(tokens),
@@ -373,8 +406,7 @@ def validate(m):
         tasks = d.get("tasks", [])
         check(all(task_family_valid(t) and t.get("purpose", "").strip() and isinstance(t.get("page"), int) and t["page"] > 0 for t in tasks), level + ": task declarations")
         check(distinct_tasks(tasks) >= RULES["minDistinctTaskTypes"], level + ": task diversity")
-        # Several detailed activities of one family are one kind of exercise for this minimum.
-        check(distinct_families(tasks) >= RULES["minDistinctFamilies"], level + ": family diversity")
+        # The number of families is a recommendation with a target, not a minimum: family_flags() hands it to a person.
         paragraph_assigned = paragraph_assigned or any(t.get("type") in LIVE.paragraph for t in tasks)
         listed = [p.get("page") for p in hw]
         check(len(listed) == len(set(listed)), level + ": homework page listed twice")
@@ -437,6 +469,31 @@ def validate(m):
     return errors
 
 
+def family_flags(m):
+    """Lines for a person about the number of Worksheet(HM) families per level: (code, level, message).
+
+    Four families are recommended and six are the target; neither is a minimum. Fewer than four is
+    acceptable only for a teaching reason recorded in the manifest (variety.exceptions), and a person
+    confirms that reason. The minimum of distinct exercise types and of homework purposes is a
+    different rule and stays a failure in validate().
+    """
+    flags = []
+    variety = m.get("variety") if isinstance(m.get("variety"), dict) else {}
+    recorded = variety.get("exceptions") if isinstance(variety.get("exceptions"), list) else []
+    reasons = {e.get("level"): e.get("reason") for e in recorded if isinstance(e, dict) and e.get("rule") == "families"}
+    recommended, target = RULES["recommendedDistinctFamilies"], RULES["targetDistinctFamilies"]
+    for level in RULES["levels"]:
+        d = m.get("levels", {}).get(level, {}) if isinstance(m.get("levels"), dict) else {}
+        used = distinct_families([t for t in d.get("tasks", []) if isinstance(t, dict)])
+        reason = reasons.get(level)
+        if used < recommended:
+            why = f"exception in the manifest: {reason}" if isinstance(reason, str) and reason.strip() else "no teaching reason is recorded in variety.exceptions: record it before approval"
+            flags.append(("VAR-01/below-family-recommendation", level, f"{used} Worksheet(HM) families are used; at least {recommended} are recommended — {why}"))
+        elif used < target:
+            flags.append(("VAR-01/below-family-target", level, f"{used} Worksheet(HM) families are used; the flexible target is {target}"))
+    return flags
+
+
 def self_test():
     import copy
     # One after the other: a registry fault is reported before the document comparison reads the registry on trust.
@@ -455,7 +512,7 @@ def self_test():
     grown["bookReport"].append({"id": f"BR-{nxt['bookReport']:02d}", "name": "Synthetic report", "primaryFamily": None})
     free = 1 + max(int(x["id"].split("-")[1]) for k in SKILLED for x in REG[k] if x["skill"] == skill)
     grown["detail"].append({"id": f"{skill}-{free:02d}", "skill": skill, "name": "Synthetic activity", "primaryFamily": family, "alternativeFamilies": []})
-    grown["expansion"].append({"id": f"{skill}-{free + 1:02d}", "skill": skill, "name": "Synthetic addition", "levels": ["C"],
+    grown["expansion"].append({"id": f"{skill}-{free + 1:02d}", "skill": skill, "name": "Synthetic addition", "recommendedLevels": ["C"],
                                "primaryFamily": family, "alternativeFamilies": [], "paragraph": True})
     assert not registry_errors(grown), registry_errors(grown)
     assert not stability_errors(REG, grown), "adding entries must not look like a change to existing IDs"
@@ -482,7 +539,8 @@ def self_test():
                      lambda r: r["bookReport"][0].update(proposedFamily="A999"),
                      lambda r: r["expansion"][0].update(id=r["detail"][0]["id"]),           # an addition may not take a recovered ID
                      lambda r: r["expansion"][0].update(name=next(d["name"] for d in r["detail"] if d["skill"] == r["expansion"][0]["skill"])),
-                     lambda r: r["expansion"][0].update(levels=["Z"]),
+                     lambda r: r["expansion"][0].update(recommendedLevels=["Z"]),
+                     lambda r: r["expansion"][0].update(paragraph=True, paragraphPrecursor=True),
                      lambda r: r["family"][0].update(name=" ")):
         c = copy.deepcopy(grown)
         breakage(c)
@@ -501,6 +559,8 @@ def self_test():
     assert distinct_tasks([t("VOC-01", "A01"), t("VOC-02", "A01")], toy) == 2       # two operations, one family
     assert distinct_tasks([t("VOC-01", "A01"), t("CT-01", "A01")], toy) == 1        # same operation under two skills
     assert distinct_tasks([t("VOC-01", "A02"), t("CT-01", "A01")], toy) == 2        # same name, different format
+    assert distinct_tasks([t("VOC-01", "A02"), t("CT-01", "A01")], toy, by_name_only=True) == 1      # … if a person finds they are one activity
+    assert distinct_tasks([t("VOC-01", "A02"), t("CT-01", "A01"), t("VOC-02", "A01")], toy, by_name_only=True) == 2
     assert distinct_tasks([t("VOC-01", "A01"), t("VOC-01", "A01")], toy) == 1
     assert distinct_tasks([t("VOC-01", "A01"), t("VOC-01", "A02")], toy) == 1       # one activity under two family tags
     assert distinct_tasks([t("VOC-01", "A01"), t("VOC-01", "A02"), t("VOC-02", "A01")], toy) == 2
@@ -594,7 +654,13 @@ def self_test():
             (lambda x:x.update(extraAssets=[{"id":"prop-1","asset":"art/prop.png","purpose":"roleplay-prop","pages":[{"page":2}]}]), "extra asset declaration"),   # a blank back
             (lambda x:x.update(extraAssets=[{"id":"prop-1","asset":"art/prop.png","purpose":"decoration","pages":[{"page":3}]}]), "extra asset declaration"),
             (lambda x:x.update(extraAssets=[{"id":"prop-1","asset":"art/prop.png","purpose":"roleplay-prop","pages":[{"page":3}]}]*2), "extra asset ID repeated"),
-            (lambda x:[t.update(type=fams[0],family=fams[0]) for t in x["levels"]["C"]["tasks"][1:]], "C: family diversity"),
+            (lambda x:[t.update(type=fams[0],family=fams[0]) for t in x["levels"]["C"]["tasks"][1:]], "C: task diversity"),
+            (lambda x:x["variety"].update(exceptions=[{"level":"C","rule":"families"}]), "variety exception: each names a level, a rule that allows one, and the teaching reason, once"),
+            (lambda x:x["variety"].update(exceptions=[{"level":"C","rule":"families","reason":"  "}]), "variety exception: each names a level, a rule that allows one, and the teaching reason, once"),
+            (lambda x:x["variety"].update(exceptions=[{"level":"C","rule":"task-types","reason":"the minimum of exercise types has no exception"}]), "variety exception: each names a level, a rule that allows one, and the teaching reason, once"),
+            (lambda x:x["variety"].update(exceptions=[{"level":"Z","rule":"families","reason":"r"}]), "variety exception: each names a level, a rule that allows one, and the teaching reason, once"),
+            (lambda x:x["variety"].update(exceptions=[{"level":"C","rule":"families","reason":"a"}]*2), "variety exception: each names a level, a rule that allows one, and the teaching reason, once"),
+            (lambda x:x["variety"].update(exceptions="one family week"), "variety exception: each names a level, a rule that allows one, and the teaching reason, once"),
             *([(lambda x:x["levels"]["DE"]["tasks"].append({"page":3,"type":sorted(LIVE.paragraph)[0],"family":next(iter(sorted(CROSSWALK[sorted(LIVE.paragraph)[0]]))),"purpose":"p"}) or x["reviews"]["PARA-01"].update(status="NA"),
              "PARA-01: a paragraph-writing task is assigned, so its review cannot be NA")] if LIVE.paragraph else [])):
         c = copy.deepcopy(m)
@@ -610,21 +676,56 @@ def self_test():
     c["printSegments"][0]["pages"][2] = {"kind":"normal","mode":"activity","levels":["AB","C","DE"]}       # one page shared by the levels
     c["extraAssets"] = [{"id":"prop-1","asset":"art/prop.png","purpose":"roleplay-prop","pages":[{"page":3}]}]
     assert not validate(c), validate(c)
-    # Six detailed activities of one family are one kind of exercise: they cannot fill the minimum alone.
+    # The level an added activity is recommended for is advice, not a limit: used at any other level it is accepted.
+    # A step before paragraph writing is not paragraph writing, so it does not make the paragraph review mandatory.
+    for entry in active("expansion"):
+        for level in RULES["levels"]:
+            c = copy.deepcopy(m)
+            c["levels"][level]["tasks"].append({"page": 3, "type": entry["id"], "family": entry["primaryFamily"], "purpose": "added activity"})
+            c["reviews"]["PARA-01"]["status"] = "PASS" if entry.get("paragraph") is True else "NA"
+            assert not validate(c), (entry["id"], level, validate(c))
+            if entry.get("paragraph") is True:
+                c["reviews"]["PARA-01"]["status"] = "NA"
+                assert "PARA-01: a paragraph-writing task is assigned, so its review cannot be NA" in validate(c), entry["id"]
+    assert not LIVE.paragraph & LIVE.precursor
+    stage = Index({"family": [{"id": "A01", "name": "one"}], "ideas": [], "detail": [],
+                   "expansion": [{"id": "WRT-01", "skill": "WRT", "name": "Before", "primaryFamily": "A01", "alternativeFamilies": [], "paragraphPrecursor": True},
+                                 {"id": "WRT-02", "skill": "WRT", "name": "Paragraph", "primaryFamily": "A01", "alternativeFamilies": [], "paragraph": True}]})
+    assert stage.precursor == {"WRT-01"} and stage.paragraph == {"WRT-02"}
+    # Families: four are recommended and six are the target. Neither is a failure; both are handed to a person,
+    # and fewer than four needs the teaching reason recorded in the manifest.
+    def flagged(x):
+        return {(code, level): message for code, level, message in family_flags(x)}
+    low, short = "VAR-01/below-family-recommendation", "VAR-01/below-family-target"
+    assert RULES["recommendedDistinctFamilies"] <= RULES["minDistinctTaskTypes"] <= RULES["targetDistinctFamilies"], "the base manifest below uses one family per exercise type"
+    base_flags = flagged(m)                     # as many families as the minimum of exercise types
+    assert not any(code == low for code, _ in base_flags), base_flags
+    assert (len(fams) < RULES["targetDistinctFamilies"]) == ((short, "C") in base_flags), base_flags
+    # Several detailed activities of one family are one kind of exercise for the family count: enough
+    # exercise types, one family. The manifest is valid, and the level is flagged.
     one_family = [x["id"] for x in active("detail") if x["primaryFamily"] == max(FAMILIES, key=lambda f: sum(1 for y in active("detail") if y["primaryFamily"] == f))]
-    if len(one_family) >= RULES["minDistinctFamilies"]:
+    if len(one_family) >= RULES["minDistinctTaskTypes"] and RULES["recommendedDistinctFamilies"] > 1:
         c = copy.deepcopy(m)
-        c["levels"]["C"]["tasks"] = [{"page":i+3,"type":t_,"family":next(x["primaryFamily"] for x in active("detail") if x["id"] == t_),"purpose":str(i)} for i, t_ in enumerate(one_family[:4])]
-        assert "C: family diversity" in validate(c) and "C: task diversity" not in validate(c), validate(c)
+        c["levels"]["C"]["tasks"] = [{"page":i+3,"type":t_,"family":next(x["primaryFamily"] for x in active("detail") if x["id"] == t_),"purpose":str(i)}
+                                     for i, t_ in enumerate(one_family[:RULES["minDistinctTaskTypes"]])]
+        if distinct_tasks(c["levels"]["C"]["tasks"]) >= RULES["minDistinctTaskTypes"]:
+            assert not validate(c), validate(c)
+            assert "no teaching reason is recorded" in flagged(c)[(low, "C")] and (low, "AB") not in flagged(c), flagged(c)
+            c["variety"]["exceptions"] = [{"level": "C", "rule": "families", "reason": "one grammar point practised six ways this week"}]
+            assert not validate(c), validate(c)
+            assert "one grammar point practised six ways this week" in flagged(c)[(low, "C")], flagged(c)   # still for a person, with the reason
+            c["variety"]["exceptions"][0]["level"] = "AB"                                              # a reason for another level does not cover this one
+            assert "no teaching reason is recorded" in flagged(c)[(low, "C")], flagged(c)
     many = max(CROSSWALK, key=lambda i: len(CROSSWALK[i]))
     if len(CROSSWALK[many]) > 1:
         c = copy.deepcopy(m)
-        keep = c["levels"]["C"]["tasks"][: RULES["minDistinctFamilies"] - 2]
+        keep = c["levels"]["C"]["tasks"][: RULES["recommendedDistinctFamilies"] - 2]
         spare = sorted(CROSSWALK[many] - {t_["family"] for t_ in keep})
-        if len(spare) > 1:                      # counted by tag this would reach the minimum; counted by activity it does not
+        if len(spare) > 1:                      # counted by tag this would reach the recommendation; counted by activity it does not
             c["levels"]["C"]["tasks"] = keep + [{"page":3,"type":many,"family":f,"purpose":f} for f in spare[:2]]
-            assert len({t_["family"] for t_ in c["levels"]["C"]["tasks"]}) == RULES["minDistinctFamilies"]
-            assert "C: family diversity" in validate(c), validate(c)
+            assert len({t_["family"] for t_ in c["levels"]["C"]["tasks"]}) == RULES["recommendedDistinctFamilies"]
+            assert (low, "C") in flagged(c), flagged(c)
+    assert family_flags({}) and family_flags({"levels": [], "variety": "x"}), "a manifest without tasks uses no family at all"
     for breakage in (lambda r: r["detail"][0].update(formerNames="Old name"),
                      lambda r: r["detail"][0].update(primaryFamily=r["family"][-1]["id"]) or r["family"][-1].update(status="retired")):
         c = copy.deepcopy(grown)
@@ -649,6 +750,14 @@ def self_test():
         if git("init", "-q").returncode == 0 and git("add", "-A").returncode == 0 and git("commit", "-q", "-m", "synthetic").returncode == 0:
             made = git("rev-parse", "HEAD").stdout.strip()
             assert not policy_commit_errors(made, "HEAD", root=tmp), policy_commit_errors(made, "HEAD", root=tmp)
+            # A pilot names a candidate branch instead of main: the same proof of which rules were applied, worded as a candidate.
+            assert not policy_commit_errors(made, "HEAD", root=tmp, candidate=True) and resolve_ref("HEAD", root=tmp) == made and resolve_ref("no-such-branch", root=tmp) is None
+            (Path(tmp) / "curriculum" / "worksheet-rules.json").write_text('{"later": true}\n', encoding="utf-8")
+            if git("commit", "-q", "-am", "later rules").returncode == 0:
+                later = git("rev-parse", "HEAD").stdout.strip()
+                behind = policy_commit_errors(later, made, root=tmp, candidate=True)     # the manifest names a commit the candidate does not contain
+                assert any("is not part of the candidate" in e for e in behind) and not any("approved policy" in e for e in behind), behind
+                assert any("approved policy" in e for e in policy_commit_errors(later, made, root=tmp)), "main keeps its own wording"
             (Path(tmp) / ".git" / "index").write_bytes(b"not an index")
             damaged = policy_commit_errors(made, "HEAD", root=tmp)
             assert len(damaged) == 1 and "could not be compared" in damaged[0], damaged
@@ -678,10 +787,13 @@ if __name__ == "__main__":
                 print(f"{k}: {len(active(k))} active, {len(REG.get(k, [])) - len(active(k))} retired")
             print("bookReport with a proposed family (owner review pending):", sum(1 for x in active("bookReport") if x.get("proposedFamily")))
         else:
-            errors = validate(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")))
+            manifest = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+            errors = validate(manifest)
             if errors:
                 print("\n".join(errors))
                 sys.exit(1)
+            for code, where, message in family_flags(manifest):
+                print(f"REVIEW  {code}  {where}: {message}")
             print("STRUCTURAL MANIFEST PASS — independent artifact QA required")
     except (ValueError, KeyError, TypeError, AttributeError, OSError) as e:
         print("INVALID MANIFEST:", e)
