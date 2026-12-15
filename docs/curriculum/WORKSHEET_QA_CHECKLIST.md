@@ -9,18 +9,18 @@ Before calling any PDF “final”, complete ALL applicable checks. `FAIL` or `N
 | ID | Check | Validation method |
 |---|---|---|
 | SRC-01 | Book vocabulary and questions verified against source | Human/content review + source manifest |
-| VOC-01 | Exactly 6 / 10 / 12 distinct core targets; related words not counted twice | Automated manifest count + semantic review |
-| VOC-02 | Every core word has a valid illustration; reuse by sense | Manifest + asset existence + rendered visual review |
-| VOC-03 | Every exercise word bank and internal answer map match taught words/senses | Automated set/count checks + manual grammar/meaning check |
+| VOC-01 | Exactly 6 / 10 / 12 distinct core targets; synonyms grouped; accurate Synonym(s)/Antonym(s) labels and source relationships | Automated manifest count + semantic review (Core §4) |
+| VOC-02 | Every core word has a meaning-specific illustration; no reuse across distinct tested senses | Manifest + asset existence + rendered visual review (Core §5) |
+| VOC-03 | Word banks, questions, answers, scene/time references and bilingual instructions are accurate and unambiguous; grammar follows the verified weekly level target | Automated set/count checks + source, curriculum and child-facing prompt review (Core §4, §8) |
 | LVL-01 | Difficulty visibly increases A/B → C → D/E | Curriculum review |
 | PARA-01 | When paragraph writing is assigned: organization fits the level (Core §7.3) | Writing review of the page and a sample answer; NA only when no paragraph task is assigned |
-| HW-01 | ≥4 substantive homework pages per level; varied purposes | Automated page manifest count + human review |
+| HW-01 | ≥4 substantive normal written homework pages per level; varied purposes and visible, checkable responses; separately identified speaking assignment only as exception | Automated page manifest count + human output review (Core §8) |
 | HW-02 | Red homework labels/titles, black classwork | PDF text-span/color checks |
 | TYPO-01 | Semantic text sizes and fonts consistent; no overlap or overflow | Style token checks + extracted text bounds + rendered inspection |
 | HWS-01 | Writing room fits answer length and realistic child handwriting at print size | Full-size visual review; record the print scale assumed |
 | TPL-01 | Every text role keeps the template's size, spacing and position, week to week; nothing shrunk to fit | Text roles compared with the measured template in the rules file + change detection against earlier packs + visual review; cannot pass while the token table is only proposed |
 | HDR-01 | Weekly topic header on every learning page, same style and place; Name and Date on one line at the upper right; a missing one blocks release | PDF text position checks; uncertain recognition is flagged and resolved before approval + visual review |
-| IMG-01 | All final illustrations complete, no neighboring fragments, no stretched aspect ratios | Asset geometry checks + full-size visual review of every placement |
+| IMG-01 | All final illustrations complete, undistorted, semantically aligned with the prompt and intended answer; unsuitable images replaced and layout preserved | Asset geometry checks + full-size visual review of every placement against its prompt (Core §5) |
 | AST-01 | Illustration plan made before layout and complete; extra assets declared with stable IDs and placed where planned | Manifest asset plan + file and placement checks + coverage review |
 | MODE-01 | Standard learning pages black-and-white apart from pictures and homework red; full colour only on activity material; on a newspaper page the only colour is the pale position blocks, and on a newspaper homework page also the red HOMEWORK label and title | PDF colour checks on standard pages + a person reviews every learning page declared `activity` or `newspaper` |
 | CUT-01 | Cut-out recto and blank verso; functional duplex menu intact | Automated page sequence, blank detection + print layout review |
@@ -53,6 +53,9 @@ Evidence per check — automated: PASS / FAIL / FLAGGED / NOT CHECKED · person:
   Handwriting space (HWS-01), print scale assumed:
   Paragraph structure (PARA-01), when assigned:
   Variety, family level and detailed level (VAR-01):
+  Source scene/time, lexical relationships and weekly grammar alignment (VOC-01, VOC-03):
+  Checkable written homework, instruction clarity (HW-01, VOC-03):
+  Prompt-image semantic alignment and any regenerated assets (VOC-02, IMG-01):
   Asset coverage (AST-01):
   No crop or distortion (IMG-01):
   Design mode (MODE-01):
@@ -118,6 +121,10 @@ Limits of the measurements, stated so they are not over-read:
 - The first line of a run, BASIS, says whose rules were applied. `--approved-ref origin/main`: the approved main, the only basis for a release. Either way the rule files and the two checkers of the checkout are compared with the manifest's `policyCommit`; an edited checker is reported like an edited rule file. `--candidate-ref BRANCH_OR_SHA`: a pilot on a candidate branch before its merge; every such run is marked PILOT, its last line starts with `PILOT ON CANDIDATE RULES`, SRC-01 stays NOT CHECKED, and its result is not a release decision. Neither: not verified. [PILOT_TEST_PROCEDURE.md](PILOT_TEST_PROCEDURE.md) gives the steps.
 - Question and answer agreement is checked against the answer data in the manifest: membership, uniqueness, printed on the stated page, answer not shown. Whether the recorded answer is *correct* is not something a file can tell.
 - A page-level exception (`allow` with `allowReason` in the manifest) turns one named FAIL on one page into a REVIEW line that quotes the reason. It is the record of an owner-approved weekly exception, not a way to silence a check.
+
+## Restaurant pilot feedback: required semantic review
+
+In addition to the measured results above, the reviewer must explicitly assess the requirements in Core Principles §§4, 5 and 8 on the exact rendered pack. Record page/item, learning objective, expected response, issue and resolution privately. Check the illustration together with the printed prompt (agent/recipient, action, setting, source phase, intended behavior and possible competing interpretations); check synonym/antonym labels and core-concept deduplication; compare grammar exercises against the verified weekly level curriculum; verify English and Korean instructions request the same specific response and all ordinary homework leaves a visible answer. If a semantic check fails, correct the task or regenerate the image, preserve the layout, update the asset and answer data, rerender and re-review affected pages. Mark the corresponding existing review ID FAIL or NOT CHECKED until resolved. Geometry, word-bank membership or a declared manifest label alone cannot establish these outcomes. These are strengthened human-review requirements using the existing IDs, not claims that new automatic semantic checks have been implemented.
 
 ## Implementation boundary
 
