@@ -20,7 +20,7 @@ Before calling any PDF “final”, complete ALL applicable checks. `FAIL` or `N
 | HWS-01 | Writing room fits answer length and realistic child handwriting at print size | Full-size visual review; record the print scale assumed |
 | TPL-01 | Every text role keeps the template's size, spacing and position, week to week; nothing shrunk to fit | Text roles compared with the measured template in the rules file + change detection against earlier packs + visual review; cannot pass while the token table is only proposed |
 | HDR-01 | Weekly topic header on every learning page, same style and place; Name and Date on one line at the upper right; a missing one blocks release | PDF text position checks; uncertain recognition is flagged and resolved before approval + visual review |
-| IMG-01 | All final illustrations complete, undistorted, semantically aligned with the prompt and intended answer; unsuitable images replaced and layout preserved | Asset geometry checks + full-size visual review of every placement against its prompt (Core §5) |
+| IMG-01 | All final illustrations complete, undistorted, semantically aligned and visually consistent with the approved pack; replacements preserve art direction and layout | Asset geometry checks + full-size prompt/placement review + side-by-side reference and pack contact-sheet review (Core §5) |
 | AST-01 | Illustration plan made before layout and complete; extra assets declared with stable IDs and placed where planned | Manifest asset plan + file and placement checks + coverage review |
 | MODE-01 | Standard learning pages black-and-white apart from pictures and homework red; full colour only on activity material; on a newspaper page the only colour is the pale position blocks, and on a newspaper homework page also the red HOMEWORK label and title | PDF colour checks on standard pages + a person reviews every learning page declared `activity` or `newspaper` |
 | CUT-01 | Cut-out recto and blank verso; functional duplex menu intact | Automated page sequence, blank detection + print layout review |
@@ -60,6 +60,7 @@ Evidence per check — automated: PASS / FAIL / FLAGGED / NOT CHECKED · person:
   Prompt-image semantic alignment and any regenerated assets (VOC-02, IMG-01):
   Asset coverage (AST-01):
   No crop or distortion (IMG-01):
+  Replacement illustration consistency (IMG-01): approved reference IDs/version, replacement IDs/version, side-by-side evidence, affected page/level placements, result:
   Design mode (MODE-01):
   Facing-page learning flow and binding clearance (PDF-02, TPL-01, HWS-01, CUT-01):
 Style tokens: measured from (reference file) / proposed, not measured
@@ -133,6 +134,10 @@ Limits of the measurements, stated so they are not over-read:
 ## Restaurant pilot feedback: required semantic review
 
 In addition to the measured results above, the reviewer must explicitly assess the requirements in Core Principles §§4, 5 and 8 on the exact rendered pack. Record page/item, learning objective, expected response, issue and resolution privately. Check the illustration together with the printed prompt (agent/recipient, action, setting, source phase, intended behavior and possible competing interpretations); check synonym/antonym labels and core-concept deduplication; compare grammar exercises against the verified weekly level curriculum; verify simple English instructions and any localized directions request the same specific response and all ordinary homework leaves a visible answer. If a semantic check fails, correct the task or regenerate the image, preserve the layout, update the asset and answer data, rerender and re-review affected pages. Mark the corresponding existing review ID FAIL or NOT CHECKED until resolved. Geometry, word-bank membership or a declared manifest label alone cannot establish these outcomes. These are strengthened human-review requirements using the existing IDs, not claims that new automatic semantic checks have been implemented.
+
+## Replacement illustration consistency review (Core §5)
+
+Use the approved pack artwork as a direct visual reference. Inspect the replacement alongside the original reference set at comparable scale and on every affected rendered page. Compare character identity/proportions, outline, palette/saturation, shading, background, composition, whitespace, visual size and alignment. Record the contact-sheet comparison and placement evidence in the private QA report; FAIL for a mismatch, NOT CHECKED for missing reference/evidence. A semantically correct but stylistically inconsistent illustration must be corrected before release. Retain the existing IMG-01 and VOC-02 review IDs; no automated style-similarity measurement is implied. A geometry PASS is not a visual consistency PASS.
 
 ## Facing-page review (Core §11.1)
 
