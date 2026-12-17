@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import test from "node:test";
 
-// A fee change for many students from a date (v219). Made-up students only.
+// A fee change for many students from a date (v219, v220). Made-up students only.
 // The rules are read from the page together with the app's own getSlotsForStudent, so "the fee on a day" below
 // is what Classes, Payments and Reports read — not a copy of the rule written for the test.
 const html=readFileSync("index.html","utf8");
@@ -46,7 +46,10 @@ test("the preview: every slot with its fee before and after; who is left out and
     one({id:"z",rate:0}),one({id:"later",schedFrom:"2027-02-01",slotHistory:[{until:"2027-01-31",slots:[{sched:"Mon 16:00",dur:1,rate:35000}]}]})];
   const p=planOf(list);
   assert.deepEqual(p.left,{archived:1,ended:1});
-  assert.deepEqual(p.rows.map(r=>[r.id,r.state,r.why]),[["s1","ok",""],["s2","ok",""],["last","ok",""],["z","blocked","no-fee"],["later","blocked","later"]]);
+  assert.deepEqual(p.rows.map(r=>[r.id,r.state,r.why]),[["s1","ok",""],["s2","ok",""],["last","ok",""],["z","blocked","no-fee"],["later","ok",""]]);
+  // a different fee already typed for February: listed, and held back until the teacher ticks it
+  assert.deepEqual([p.rows[4].how,p.rows[4].hold,p.rows[4].holdFrom],["later","fee-set","2027-02-01"]);
+  assert.deepEqual(p.rows.slice(0,3).map(r=>[r.how,r.hold,r.parts]),[["split","",[]],["split","",[]],["split","",[]]]);
   assert.deepEqual(p.rows[0].slots,[{sched:"Mon 16:00",dur:1,old:40000,now:40000,next:50000}]);
   assert.deepEqual(p.rows[1].slots.map(x=>[x.sched,x.old,x.next]),[["Tue 17:00",60000,75000],["Sat 10:00",30000,37500]]);
   assert.deepEqual(planOf([two()],{...OPT,step:1000}).rows[0].slots.map(x=>x.next),[75000,38000]);
@@ -97,11 +100,81 @@ test("a later start for a student already changed is an ordinary second change",
   assert.equal(feb.state,"ok");assert.deepEqual(feb.slots.map(x=>[x.old,x.next]),[[50000,55000]]);
   const out=plain(api.feeRaiseApply(once,api.feeRaisePlan([once],{...OPT,from:"2027-02-01",pct:10}).rows[0],"2027-02-01"));
   assert.deepEqual([fees(out,"2026-12-31"),fees(out,"2027-01-15"),fees(out,"2027-02-01")],[[40000],[50000],[55000]]);
-  // and an earlier start than a change already set is refused for that student
-  assert.equal(planOf([once],{...OPT,from:"2026-12-20"}).rows[0].why,"later");
-  assert.equal(api.feeRaiseApply(once,api.feeRaisePlan([once],{...OPT,from:"2026-12-20"}).rows[0],"2026-12-20"),null);
+  // an earlier start than a fee change already set: listed with both periods, held back (January's fee is
+  // a different one already), and changed only if the teacher ticks it
+  const dec=api.feeRaisePlan([once],{...OPT,from:"2026-12-20"}).rows[0];
+  assert.deepEqual(plain([dec.state,dec.how,dec.hold,dec.holdFrom]),["ok","later","fee-set",JAN]);
+  assert.deepEqual(plain(dec.parts),[{from:"2026-12-20",until:"2026-12-31",slots:[{sched:"Mon 16:00",dur:1,old:40000,next:50000}]}]);
+  const both=plain(api.feeRaiseApply(once,dec,"2026-12-20"));
+  assert.deepEqual([fees(both,"2026-12-19"),fees(both,"2026-12-20"),fees(both,"2026-12-31"),fees(both,JAN)],[[40000],[50000],[50000],[62500]]);
 });
-test("a timetable that itself changes on the start day is left to the student's own window",()=>{
+// ── a change for another day is already set (v220) ──
+// The class time moves on Monday 4 January; the fee is the same before and after.
+const moved=(over={})=>one({sched:"Mon 15:45",schedFrom:"2027-01-04",slotHistory:[{until:"2027-01-03",slots:[{sched:"Mon 16:00",dur:1,rate:40000}]}],...over});
+test("a timetable change already set for a later day: the days until then and the days from then both get the new fee",()=>{
+  const s=moved(),row=api.feeRaisePlan([s],OPT).rows[0];
+  assert.deepEqual(plain([row.state,row.why,row.how,row.hold,row.since]),["ok","","later","","2027-01-04"]);
+  assert.deepEqual(plain(row.parts),[{from:JAN,until:"2027-01-03",slots:[{sched:"Mon 16:00",dur:1,old:40000,next:50000}]}]);
+  assert.deepEqual(plain(row.slots),[{sched:"Mon 15:45",dur:1,old:40000,now:40000,next:50000}]);
+  const out=plain(api.feeRaiseApply(s,row,JAN));
+  for(let n=0;n<365;n+=1)assert.deepEqual(on(out,day(n)),on(s,day(n)),day(n));                     // all of 2026: as it was
+  assert.deepEqual([on(out,JAN),on(out,"2027-01-03")].map(x=>x.map(y=>[y.sched,y.rate])),[[["Mon 16:00",50000]],[["Mon 16:00",50000]]]);
+  assert.deepEqual([on(out,"2027-01-04"),on(out)].map(x=>x.map(y=>[y.sched,y.rate])),[[["Mon 15:45",50000]],[["Mon 15:45",50000]]]);
+  assert.equal(out.schedFrom,"2027-01-04");
+  assert.deepEqual(out.slotHistory.map(x=>x.until),["2026-12-31","2027-01-03"]);
+  // a second run for the same day is refused: nothing says what the later timetable cost before
+  const again=api.feeRaisePlan([out],OPT).rows[0];
+  assert.deepEqual([again.state,again.why,again.hold],["blocked","already",""]);
+  assert.equal(api.feeRaiseApply(out,again,JAN),null);
+  // the same record without the day of the last change (saved by an app that does not keep it): the cut at the
+  // start day, same class before and after at another fee, says it too
+  const bare={...out};delete bare.feeFrom;
+  assert.deepEqual([api.feeRaisePlan([bare],OPT).rows[0].state,api.feeRaisePlan([bare],OPT).rows[0].why],["blocked","already"]);
+  // Undo sees the change
+  assert.notEqual(api.feeFields(out),api.feeFields(s));
+});
+test("a longer class at the same hourly fee is not a fee change; a fee typed for the later day is, and is held back",()=>{
+  const longer=moved({dur:1.5,rate:60000});
+  assert.equal(api.feeRaisePlan([longer],OPT).rows[0].hold,"");
+  const typed=moved({rate:50000}),row=api.feeRaisePlan([typed],OPT).rows[0];
+  assert.deepEqual(plain([row.state,row.how,row.hold,row.holdFrom]),["ok","later","fee-set","2027-01-04"]);
+  assert.equal(api.feeStartsUnticked(typed),false);                         // held back by the line, not by the payment type
+  const out=plain(api.feeRaiseApply(typed,row,JAN));                        // the teacher ticked it: both periods change
+  assert.deepEqual([fees(out,"2026-12-31"),fees(out,"2027-01-02"),fees(out,"2027-01-04")],[[40000],[50000],[62500]]);
+});
+test("two changes already set for later days: every period from the start day on gets the new fee",()=>{
+  const s=one({sched:"Fri 17:00",schedFrom:"2027-02-01",slotHistory:[
+    {until:"2026-11-30",slots:[{sched:"Mon 16:00",dur:1,rate:36000}]},
+    {until:"2027-01-10",slots:[{sched:"Mon 16:00",dur:1,rate:40000}]},
+    {until:"2027-01-31",slots:[{sched:"Wed 16:00",dur:1,rate:40000},{sched:"Sat 10:00",dur:0.5,rate:20000}]}]});
+  const row=api.feeRaisePlan([s],OPT).rows[0];
+  assert.deepEqual(plain(row.parts.map(p=>[p.from,p.until,p.slots.map(x=>x.next)])),[[JAN,"2027-01-10",[50000]],["2027-01-11","2027-01-31",[50000,25000]]]);
+  assert.equal(row.hold,"");
+  const out=plain(api.feeRaiseApply(s,row,JAN));
+  assert.deepEqual(out.slotHistory.map(x=>x.until),["2026-11-30","2026-12-31","2027-01-10","2027-01-31"]);
+  assert.deepEqual([fees(out,"2026-11-15"),fees(out,"2026-12-31"),fees(out,JAN),fees(out,"2027-01-20"),fees(out,"2027-02-01")],[[36000],[40000],[50000],[50000,25000],[50000]]);
+});
+test("the timetable changes on the start day itself: included at the same hourly fee, once",()=>{
+  const s=one({sched:"Wed 19:30",schedFrom:JAN,slotHistory:[{until:"2026-12-31",slots:[{sched:"Mon 16:00",dur:1,rate:40000}]}]});
+  const row=api.feeRaisePlan([s],OPT).rows[0];
+  assert.deepEqual(plain([row.state,row.how,row.parts]),["ok","live",[]]);
+  const out=plain(api.feeRaiseApply(s,row,JAN));
+  assert.deepEqual([on(out,"2026-12-31"),on(out,JAN)].map(x=>x.map(y=>[y.sched,y.rate])),[[["Mon 16:00",40000]],[["Wed 19:30",50000]]]);
+  assert.deepEqual(out.slotHistory,s.slotHistory);assert.equal(out.schedFrom,JAN);
+  assert.deepEqual([api.feeRaisePlan([out],OPT).rows[0].state,api.feeRaisePlan([out],OPT).rows[0].why],["blocked","already"]);
+  // the same record from an app that does not keep the day of the last change: still not twice
+  const bare={...out};delete bare.feeFrom;
+  assert.deepEqual([api.feeRaisePlan([bare],OPT).rows[0].state,api.feeRaisePlan([bare],OPT).rows[0].why],["blocked","same-day"]);
+});
+test("a preview of a later-day student that no longer fits writes nothing",()=>{
+  const s=moved(),row=api.feeRaisePlan([s],OPT).rows[0];
+  assert.equal(api.feeRaiseApply({...s,rate:45000},row,JAN),null);                                             // the later fee was edited
+  assert.equal(api.feeRaiseApply({...s,slotHistory:[{until:"2027-01-03",slots:[{sched:"Mon 16:00",dur:1,rate:38000}]}]},row,JAN),null);   // the earlier fee was
+  assert.equal(api.feeRaiseApply({...s,schedFrom:"2027-01-11",slotHistory:[{until:"2027-01-10",slots:s.slotHistory[0].slots}]},row,JAN),null); // the day moved
+  assert.equal(api.feeRaiseApply(one(),row,JAN),null);                                                         // no later change any more
+  assert.equal(api.feeRaiseApply({...s,schedFrom:JAN},row,JAN),null);
+});
+test("a timetable and a fee that both change on the start day are left to the student's own window",()=>{
   const s=one({sched:"Wed 19:30",rate:45000,schedFrom:JAN,slotHistory:[{until:"2026-12-31",slots:[{sched:"Mon 16:00",dur:1,rate:40000}]}]});
   const row=api.feeRaisePlan([s],OPT).rows[0];
   assert.deepEqual([row.state,row.why],["blocked","same-day"]);
@@ -129,6 +202,26 @@ function madeUp(r,i){
   }
   return s;
 }
+test("400 made-up students, a start day in the middle of their timetable changes: before it nothing differs, from it every class costs the new fee",()=>{
+  const r=rng(20270104),from=day(250);let changed=0,later=0,held=0;
+  for(let i=0;i<400;i++){
+    const s=madeUp(r,i),opt={from,pct:[5,10,25,-10][i%4],step:[0,1000][i%2],digits:0},row=api.feeRaisePlan([s],opt).rows[0];
+    const out=api.feeRaiseApply(s,row,from);
+    if(row.state==="blocked"){assert.equal(out,null);continue;}
+    if(row.state!=="ok")continue;
+    changed++;if(row.how==="later")later++;if(row.hold)held++;
+    for(let n=0;n<250;n++)assert.deepEqual(on(out,day(n)),on(s,day(n)),s.id+" "+day(n));
+    for(let n=250;n<420;n++){
+      const was=on(s,day(n)),now=on(out,day(n));
+      assert.deepEqual(now.map(x=>[x.sched,x.dur]),was.map(x=>[x.sched,x.dur]),s.id+" "+day(n));
+      assert.deepEqual(now.map(x=>x.rate),was.map(x=>api.feeRaised(x.rate,opt.pct,opt.step,0)),s.id+" "+day(n));
+    }
+    assert.deepEqual(on(out).map(x=>x.rate),on(s).map(x=>api.feeRaised(x.rate,opt.pct,opt.step,0)));
+    const again=api.feeRaisePlan([out],opt).rows[0];                       // never twice without being asked
+    if(row.how!=="split")assert.ok(again.state==="blocked",s.id+" a second run: "+again.state+" "+again.how);
+  }
+  assert.ok(changed>250&&later>60&&held>30,"changed "+changed+", with a later change "+later+", held back "+held);
+});
 test("400 made-up students: no day before the start reads differently, and the archive is read the same way",()=>{
   const r=rng(20270101);let changed=0;
   for(let i=0;i<400;i++){
@@ -144,11 +237,22 @@ test("400 made-up students: no day before the start reads differently, and the a
   }
   assert.ok(changed>250,"only "+changed+" of 400 were changed");
 });
-test("Undo compares the four fields the change wrote",()=>{
+test("a later-day student whose fee did not move in the days before (a free class, or rounding) is still not changed twice",()=>{
+  const s=one({rate:55000,sched:"Fri 17:00",schedFrom:"2027-02-01",slotHistory:[{until:"2027-01-31",slots:[{sched:"Fri 17:00",dur:1,rate:0}]}]});
+  const row=api.feeRaisePlan([s],OPT).rows[0];
+  assert.deepEqual([row.state,row.how,row.hold],["ok","later","fee-set"]);
+  const out=plain(api.feeRaiseApply(s,row,JAN));
+  assert.deepEqual([fees(out,"2027-01-15"),fees(out,"2027-02-01"),out.feeFrom],[[0],[68750],JAN]);
+  assert.deepEqual([api.feeRaisePlan([out],OPT).rows[0].state,api.feeRaisePlan([out],OPT).rows[0].why],["blocked","already"]);
+  // another start day is another change
+  assert.equal(api.feeRaisePlan([out],{...OPT,from:"2027-03-01"}).rows[0].state,"ok");
+});
+test("Undo compares the five fields the change wrote",()=>{
   const s=two(),out=raise(s);
   assert.notEqual(api.feeFields(out),api.feeFields(s));
   assert.equal(api.feeFields({...out,name:"Renamed",notes:"x"}),api.feeFields(out));      // another field edited: still undoable
   assert.notEqual(api.feeFields({...out,rate:1}),api.feeFields(out));
+  assert.equal(out.feeFrom,JAN);assert.notEqual(api.feeFields({...out,feeFrom:"2027-02-01"}),api.feeFields(out));
 });
 
 // ── editing one student's timetable while a fee set for a later day has not started ──
