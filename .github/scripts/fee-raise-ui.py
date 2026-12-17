@@ -1,4 +1,4 @@
-# A fee change for many students from a date (v219). Synthetic students only, an isolated browser, no network.
+# A fee change for many students from a date (v219, v220). Synthetic students only, an isolated browser, no network.
 # The browser's clock is held at 17 December 2026 (KST), so "next month" is January 2027 on every run.
 # Run: CHROMIUM_PATH=… python .github/scripts/fee-raise-ui.py [directory to serve] [directory for screenshots]
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
@@ -71,7 +71,7 @@ class Page:
   return m
  def rows(self):
   return self.p.evaluate("""()=>[...document.querySelectorAll('#fr-body label.fr-stu')].map(r=>({id:r.dataset.id,state:r.dataset.state,
-   ticked:r.querySelector('input').checked,off:r.querySelector('input').disabled,why:(r.querySelector('.fr-why')||{}).textContent||'',
+   how:r.dataset.how||'',ticked:r.querySelector('input').checked,off:r.querySelector('input').disabled,why:(r.querySelector('.fr-why')||{}).textContent||'',
    slots:[...r.querySelectorAll('.fr-slot')].map(s=>[...s.children].map(c=>c.textContent))}))""")
  def apply(self):
   self.p.locator('#fr-go').click();self.p.locator('#fr-body .fr-done').wait_for()
@@ -180,10 +180,74 @@ def again_for_the_same_day(pw):
  assert [len(s.get('slotHistory',[])) for s in q.ledger() if s['id'] in ('s1','s2','s6')]==[1,1,2]
  q.p.locator('#fr-close').click();q.window(pct=0);q.apply()               # 0 puts the old fee back
  assert q.occ('s1','2027-01-04')==[30000] and q.occ('s2','2027-01-05')==[60000] and q.occ('s6','2027-01-06')==[44000]
- # a start earlier than a change already set is refused, student by student
- q.p.locator('#fr-close').click();m=q.window(pct=10,start='2026-12-21')
- assert all(r['off'] for r in q.rows() if r['id']!='s7') and 'A change from 2027-01-01 is already set' in m.inner_text()
- q.close();return '25% twice = once; 30% counted from the old fee; 0% back to the old fee'
+ # a start earlier than the change already set (v220): the days until then and the days from then, both listed
+ q.p.locator('#fr-close').click();m=q.window(pct=10,start='2026-12-21');by={r['id']:r for r in q.rows()}
+ assert not by['s1']['off'] and by['s1']['ticked'] and by['s1']['how']=='later',by['s1']
+ assert 'A change from 2027-01-01 is already set. The classes until then and the classes from then both get the new fee.' in by['s1']['why']
+ assert [[digits(x) for x in sl[1:]] for sl in by['s1']['slots']]==[[30000,33000],[30000,33000]] and 'until 12/31' in by['s1']['slots'][0][0],by['s1']
+ q.close();return '25% twice = once; 30% counted from the old fee; 0% back to the old fee; an earlier start lists both periods'
+
+LATER=dict(SEED,students=SEED['students']+[
+ # the class time moves on Monday 4 January, the fee stays; the same with a longer class at the same hourly fee
+ dict(id='s8',name='Fixture Eight',k='가상 여덟',sched='Mon 15:45',dur=1,rate=40000,ptype='prepay',schedFrom='2027-01-04',
+      slotHistory=[dict(until='2027-01-03',slots=[dict(sched='Mon 16:00',dur=1,rate=40000,freq='weekly',biweekFrom='')])]),
+ dict(id='s9',name='Fixture Nine',k='가상 아홉',sched='Mon 16:45',dur=1.5,rate=60000,ptype='prepay',schedFrom='2027-01-04',
+      slotHistory=[dict(until='2027-01-03',slots=[dict(sched='Mon 17:00',dur=1,rate=40000,freq='weekly',biweekFrom='')])]),
+ # a new fee typed by hand for 4 January: already raised once
+ dict(id='s10',name='Fixture Ten',k='가상 열',sched='Tue 15:00',dur=1,rate=40000,schedFrom='2027-01-04',
+      slotHistory=[dict(until='2027-01-03',slots=[dict(sched='Tue 15:00',dur=1,rate=32000,freq='weekly',biweekFrom='')])]),
+ # the timetable itself changes on 1 January, at the same fee
+ dict(id='s11',name='Fixture Eleven',k='가상 열하나',sched='Thu 17:00',dur=1,rate=36000,schedFrom='2027-01-01',
+      slotHistory=[dict(until='2026-12-31',slots=[dict(sched='Fri 17:00',dur=1,rate=36000,freq='weekly',biweekFrom='')])]),
+])
+def change_already_set(pw):
+ """v220: a student with a change already set for another day is in the list like everyone else. A fee typed by hand
+ for the later day starts unticked. Nothing before the start day changes, and a second run does not raise twice."""
+ q=Page(pw,seed=LATER);dec={i:q.month(i,'2026-12') for i in ('s8','s9','s10','s11')};jan={i:q.month(i,'2027-01') for i in ('s8','s9','s10','s11')}
+ lessons,settings=q.raw('mc_lessons'),q.raw('mc_settings')
+ m=q.window(pct=25);by={r['id']:r for r in q.rows()};said=m.inner_text()
+ assert 'already set. Change this student' not in said,said
+ assert [by[i]['how'] for i in ('s1','s8','s9','s10','s11')]==['split','later','later','later','live'],by
+ assert all(not by[i]['off'] and by[i]['ticked'] for i in ('s8','s9','s11')),by
+ assert not by['s10']['off'] and not by['s10']['ticked'] and 'A different fee from 2027-01-04 is already set, so this student starts unticked.' in by['s10']['why'],by['s10']
+ assert [[digits(x) for x in sl[1:]] for sl in by['s8']['slots']]==[[40000,50000],[40000,50000]] and 'until 01/03' in by['s8']['slots'][0][0] and 'Mon 16:00' in by['s8']['slots'][0][0] and 'Mon 15:45' in by['s8']['slots'][1][0],by['s8']
+ assert [[digits(x) for x in sl[1:]] for sl in by['s9']['slots']]==[[40000,50000],[60000,75000]],by['s9']
+ assert 'The schedule also changes on this day.' in by['s11']['why'] and [digits(x) for x in by['s11']['slots'][0][1:]]==[36000,45000],by['s11']
+ assert '6 of 8 students ticked' in said and q.p.locator('#fr-go').inner_text()=='Change the fee of 6 students',said
+ # the box at the top leaves the held-back student alone
+ q.p.locator('#fr-all').uncheck();q.p.locator('#fr-all').check()
+ assert not q.p.locator('label.fr-stu[data-id="s10"] input').is_checked() and '6 of 8 students ticked' in m.inner_text()
+ shot(q,'fee-later-desktop-en.png')
+ q.apply();done=q.p.locator('#fr-body').inner_text()
+ assert 'Done. 6 students have the new fee from 2027-01-01.' in done and '3 of them already had a change set for another day.' in done,done
+ # before the start day: nothing differs
+ assert {i:q.month(i,'2026-12') for i in dec}==dec and q.raw('mc_lessons')==lessons and q.raw('mc_settings')==settings
+ assert q.fees('s8','2026-12-28')==[['Mon 16:00',40000]] and q.fees('s9','2026-12-28')==[['Mon 17:00',40000]] and q.fees('s11','2026-12-31')==[['Fri 17:00',36000]]
+ # from the start day: the old time at the new fee until the 3rd, the new time at the new fee from the 4th
+ assert q.fees('s8','2027-01-02')==[['Mon 16:00',50000]] and q.fees('s8','2027-01-04')==[['Mon 15:45',50000]] and q.occ('s8','2027-01-04')==[50000]
+ assert q.fees('s9','2027-01-03')==[['Mon 17:00',50000]] and q.occ('s9','2027-01-04')==[75000] and q.occ('s11','2027-01-07')==[45000]
+ assert q.month('s8','2027-01')==jan['s8']*1.25 and q.month('s9','2027-01')==jan['s9']*1.25 and q.month('s11','2027-01')==jan['s11']*1.25
+ assert q.fees('s10','2027-01-05')==[['Tue 15:00',40000]] and q.month('s10','2027-01')==jan['s10']            # unticked: as it was
+ led={s['id']:s for s in q.ledger()};assert led['s8']['schedFrom']=='2027-01-04' and led['s11']['schedFrom']=='2027-01-01'
+ # a second run for the same day: not twice
+ q.p.locator('#fr-close').click();m=q.window(pct=25);by={r['id']:r for r in q.rows()}
+ assert all(by[i]['off'] for i in ('s8','s9','s11')) and 'The fee was already changed from 2027-01-01' in by['s8']['why'] and 'The fee was already changed from 2027-01-01.' in by['s11']['why'],by
+ assert by['s1']['off'] and not by['s10']['off']          # the ordinary students: already set to this; the held-back one is still offered
+ q.p.locator('#fr-cancel').click()
+ # Undo right after a change puts the later-day students back as well
+ r=Page(pw,seed=LATER);r.window(pct=25);r.apply();r.p.locator('#fr-undo').click()
+ assert 'Put back: 6 students' in r.p.locator('#fr-body').inner_text() and r.ledger()==LATER['students'],r.ledger()
+ # the held-back student, ticked by hand: both fees change
+ r.p.locator('#fr-close').click();r.window(pct=25);r.p.locator('label.fr-stu[data-id="s10"] input').check()
+ assert r.p.locator('#fr-go').inner_text()=='Change the fee of 7 students'
+ r.apply();assert r.fees('s10','2026-12-29')==[['Tue 15:00',32000]] and r.fees('s10','2027-01-02')==[['Tue 15:00',40000]] and r.fees('s10','2027-01-05')==[['Tue 15:00',50000]]
+ # Korean, on a phone
+ k=Page(pw,seed=dict(LATER,settings=dict(lang='ko',hourlyRate=40000)),width=390,height=800);m=k.window(pct=25);said=m.inner_text()
+ assert '2027-01-04부터 적용되는 변경이 이미 예약돼 있습니다. 그 전 수업과 그 뒤 수업 모두 새 수업료가 적용됩니다.' in said and '01/03까지' in said and '2027-01-04부터 다른 수업료가 이미 입력돼 있어' in said,said
+ assert k.p.evaluate("document.documentElement.scrollWidth<=window.innerWidth")
+ k.p.locator('label.fr-stu[data-id="s8"]').scroll_into_view_if_needed();shot(k,'fee-later-phone-ko.png')
+ assert not q.errors and not r.errors and not k.errors,(q.errors,r.errors,k.errors)
+ q.close();r.close();k.close();return 'time moved on 4 Jan: old time at the new fee until the 3rd, new time at the new fee after; a typed fee starts unticked; a second run refused; Undo puts all back'
 
 def app_payment(pw):
  """A student paid through an app starts unticked and is not swept in by the box at the top; ticked by hand, it changes too."""
@@ -281,7 +345,7 @@ def phone_and_language(pw):
  q.close();return '390px wide without sideways scroll; English without Korean, Korean without English'
 
 ONLY=os.getenv('FEE_ONLY')            # one scenario by name, for working on it
-SCENARIOS=[raise_everyone,some_students_and_rounding,app_payment,said_no,undo,again_for_the_same_day,recorded_after_the_start,december_edit,lesson_window,cannot_save,phone_and_language]
+SCENARIOS=[raise_everyone,some_students_and_rounding,app_payment,said_no,undo,again_for_the_same_day,change_already_set,recorded_after_the_start,december_edit,lesson_window,cannot_save,phone_and_language]
 if ONLY:SCENARIOS=[s for s in SCENARIOS if s.__name__==ONLY]
 failed=0
 with sync_playwright() as pw:
