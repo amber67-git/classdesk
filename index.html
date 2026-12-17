@@ -4349,7 +4349,7 @@ function feeRaiseApply(s,row,from){
 function feeFields(s){return JSON.stringify([s.rate??null,s.extraSlots??null,s.slotHistory??null,s.schedFrom??null]);}
 // EDITING ONE STUDENT'S TIMETABLE — what goes into slotHistory and schedFrom for the date picked ("" = the whole
 // past). As it has always been, with one case added: the live timetable has not started yet (schedFrom is after
-// today — a fee change set for next month) and the date picked is before that start. Until v218 the edited
+// today — a fee change set for next month) and the date picked is before that start. Before v219 the edited
 // timetable, next month's fee included, then applied from the date picked, and the rest of this month was
 // billed at next month's fee. Now the days from the date picked up to the day before that start get the edited
 // days and times with the fee each slot had until then, and the start stays where it was. A slot whose fee was
