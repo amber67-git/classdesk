@@ -42,3 +42,8 @@ jobs:
         run: |
           source "$RUNNER_TEMP/classdesk-qa/bin/activate"
           python .github/scripts/sync-merge-ui.py
+      - name: Test a fee change for many students from a date, with made-up students and a fixed clock
+        timeout-minutes: 10
+        run: |
+          source "$RUNNER_TEMP/classdesk-qa/bin/activate"
+          python .github/scripts/fee-raise-ui.py
