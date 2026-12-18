@@ -39,7 +39,7 @@ test("the shipped plan: every topic has its own week, the weeks follow one anoth
   });
 });
 
-// ── v217: the app's own names and what it does to the calendar ("week-sync-code" in index.html) ──
+// ── v221: the app's own names and what it does to the calendar ("week-sync-code" in index.html) ──
 const sync=html.split('<script id="week-sync-code">')[1].split("</script>")[0];
 const app=vm.runInNewContext(sync+"\n;({gcwName,gcwMonday,gcwWanted,gcwDiff,gcwNote,gcwParts,gcwSig})");
 // the plan as the app keeps it: "한국어 · English" in one topic
