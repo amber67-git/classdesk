@@ -2732,6 +2732,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>What's new — recent changes</h3>
         <p>Newest first. Only changes that affect how you use the app are listed. The version you are running is shown at the bottom of the sidebar; if it is older than the top entry here, close the app fully and open it again.</p>
         <dl>
+          <dt>v224 · 2026-12-21</dt><dd><b>Change fees: lessons already recorded and not yet paid get the new fee too.</b> A lesson recorded ahead for a day on or after the start day (planned in advance, say) kept the amount it was recorded with, so the payment calendar still showed the old fee on that day. Now <b>Students → Change fees</b> also changes the amount of each such lesson that is <b>not yet paid</b> and still at exactly the fee of the day before the start — for the students ticked, and for students whose fee already is the new one (the button then reads "Change N recorded lessons"). Paid, part-paid and cancelled lessons, and amounts you typed by hand, keep their amount. Undo puts the lessons back as well. Students whose fee already is the new one are no longer listed under "Not changed".</dd>
           <dt>v223 · 2026-12-21</dt><dd><b>Change fees: every class of every student, with no exceptions.</b> <b>Students → Change fees</b> now follows one rule for everyone: from the start day, every class costs what that class cost the day before, changed by the percentage — counted at its own length (1.5 hours at 40,000 an hour becomes 75,000 with 25%). This includes students with a timetable change already set for a later day, a new time or a new class from some day in the month, a timetable that changes on the start day itself, and a fee typed by hand for a later day: all of them are ticked and changed. Classes that already have the new fee are marked ✓ and stay as they are, so pressing it again with the same percentage changes nothing; another percentage replaces it, and 0 puts back the fee of the day before. Students with <b>App Payment</b> still start unticked. After you press the button, the result names every student whose fee was <b>not changed</b>. In the student's own window, changing the length of a class now counts the fee at <b>that student's own hourly fee</b>, not the hourly rate for new students in Settings, so moving a student whose fee was raised no longer puts the old fee back. A new student still starts from Settings.</dd>
           <dt>v222 · 2026-12-20</dt><dd><b>Google Calendar: "Use Google time" now works on a lesson that is already paid.</b> When a paid lesson had the same start time as Google but a different length (1.25h in the app, 1h in Google), the button said "Applied" and changed nothing, and the same row came back every time. Now the lesson takes Google's <b>length</b> and the row is settled; the <b>fee received is not touched</b> ("paid — fee kept"). The same goes for a paid lesson moved to another day. A lesson not yet paid is as before: its length and its fee both follow Google. If the app's length is the right one, change the event in Google instead.</dd>
           <dt>v221 · 2026-12-18</dt><dd><b>One name for a week, and the weeks in Google Calendar.</b> A curriculum week now has one name everywhere, in the form of the Drive folders: <b>26.12_3rd Week_At the Restaurant</b> (year.month, which week, the English topic; “:” and “/” become “ - ” so the name also works as a folder name). The <b>This week</b> card shows it under <b>Week name</b>, with <b>Copy</b> for the Drive folder. New and optional — Settings → API Keys → Google Calendar → <b>Curriculum weeks</b>: turn it on and each week from this one to twelve weeks ahead gets one all-day entry in Google Calendar, Monday to Sunday, with that name. When you change a topic or move it to another week in Curriculum, the entry is renamed to match — by itself while this session is signed in to Google, otherwise the This week card says the calendar is behind and <b>Update Google Calendar</b> brings it up to date (Google only lets its sign-in window open after a press). Entries you made or renamed by hand are never changed: they are listed under “left as they are”. Nothing is deleted, and with the setting off the app only reads the calendar, as before. Google asks for permission once more the first time, because adding entries needs more than reading.</dd>
@@ -2850,7 +2851,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <!-- Maintainers: every release that changes how the app is used adds a line under "What's new" above
              and sets the version below to APP_VERSION. validate.mjs fails when the two drift apart. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          Guide written against version: <b>v223</b> · FAQ current as of: <b>2026-12-21</b><br/>
+          Guide written against version: <b>v224</b> · FAQ current as of: <b>2026-12-21</b><br/>
           (Each release that changes how the app is used adds a "What's new" line and updates this version)
         </p>
 
@@ -3059,6 +3060,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>새로운 기능 — 최근 변경 사항</h3>
         <p>최신순입니다. 앱을 쓰는 방법이 달라진 변경만 적었습니다. 지금 쓰는 버전은 사이드바 맨 아래에 나옵니다. 여기 맨 위 항목보다 낮다면 앱을 완전히 닫았다가 다시 여세요.</p>
         <dl>
+          <dt>v224 · 2026-12-21</dt><dd><b>수업료 일괄 변경: 이미 기록된 미납 수업도 새 수업료로 바꿉니다.</b> 시작일 이후 날짜로 미리 기록해 둔 수업(미리 준비한 수업 등)은 기록할 때의 금액이 남아서, 결제 달력에 그날만 이전 수업료로 보였습니다. 이제 <b>학생 → 수업료 일괄 변경</b>이 <b>아직 납부되지 않았고</b> 금액이 시작일 전날 수업료와 정확히 같은 기록도 함께 바꿉니다. 선택된 학생과, 이미 새 수업료인 학생 모두 해당합니다(이 경우 버튼에 "기록된 수업 N건 변경"이 나옵니다). 납부·일부 납부·취소된 수업과 직접 입력한 금액은 그대로입니다. 되돌리기는 수업 금액도 함께 되돌립니다. 이미 새 수업료인 학생은 더 이상 "바뀌지 않은 학생"에 나오지 않습니다.</dd>
           <dt>v223 · 2026-12-21</dt><dd><b>수업료 일괄 변경: 모든 학생의 모든 수업을 예외 없이 바꿉니다.</b> <b>학생 → 수업료 일괄 변경</b>이 이제 모든 학생에게 같은 규칙을 씁니다. 시작일부터 모든 수업은 그 수업의 시작일 전날 수업료에 인상률을 적용한 금액이 되며, 수업 시간에 맞춰 계산합니다(시간당 40,000원인 1.5시간 수업은 25%면 75,000원). 나중 날짜의 시간표 변경이 예약된 학생, 달 중간부터 시간이나 수업이 바뀐 학생, 시작일 당일에 시간표가 바뀌는 학생, 나중 날짜에 수업료를 직접 입력한 학생도 모두 선택된 채로 함께 바뀝니다. 이미 새 수업료인 수업에는 ✓가 붙고 그대로 두므로, 같은 인상률로 다시 눌러도 아무것도 바뀌지 않습니다. 다른 인상률은 그 값으로 바꾸고, 0은 전날 수업료로 되돌립니다. <b>앱 결제</b> 학생은 전처럼 선택이 꺼진 채로 시작합니다. 버튼을 누른 뒤 결과 화면에 수업료가 <b>바뀌지 않은</b> 학생 이름이 모두 나옵니다. 학생 수정 창에서 수업 시간(시간 수)을 바꾸면 이제 설정의 새 학생 시간당 수업료가 아니라 <b>그 학생의 시간당 수업료</b>로 금액을 계산하므로, 수업료를 올린 학생의 시간표를 옮겨도 이전 수업료로 돌아가지 않습니다. 새 학생은 전처럼 설정 값에서 시작합니다.</dd>
           <dt>v222 · 2026-12-20</dt><dd><b>Google 캘린더: 이미 납부된 수업에서도 "Google 시간 사용"이 동작합니다.</b> 납부된 수업의 시작 시간은 Google과 같고 길이만 다를 때(앱 1.25시간, Google 1시간), 버튼을 누르면 "적용했습니다"라고 나오지만 아무것도 바뀌지 않고 같은 줄이 계속 다시 나타났습니다. 이제 수업 <b>길이</b>가 Google에 맞춰지고 그 줄이 정리됩니다. <b>받은 수업료는 건드리지 않습니다</b>("납부됨 — 수업료 유지"). 다른 날로 옮겨진 납부 수업도 같습니다. 아직 납부되지 않은 수업은 전과 같이 길이와 수업료가 모두 Google을 따릅니다. 앱의 길이가 맞는 경우에는 Google의 일정을 고치세요.</dd>
           <dt>v221 · 2026-12-18</dt><dd><b>주차 이름 하나, 그리고 Google 캘린더의 주차 일정.</b> 커리큘럼의 한 주는 이제 어디서나 이름이 하나입니다. 드라이브 폴더와 같은 형식: <b>26.12_3rd Week_At the Restaurant</b>(연.월, 몇째 주, 영어 주제. 폴더 이름으로도 쓸 수 있게 “:”와 “/”는 “ - ”로 바뀝니다). <b>이번 주</b> 카드의 <b>주차 이름</b>에 나오고 <b>복사</b>로 드라이브 폴더 이름에 붙여 넣을 수 있습니다. 새 선택 기능 — 설정 → API 키 → Google 캘린더 → <b>커리큘럼 주차 일정</b>: 켜면 이번 주부터 12주 뒤까지 주마다 월요일–일요일 종일 일정이 그 이름으로 Google 캘린더에 생깁니다. 커리큘럼에서 주제를 고치거나 다른 주로 옮기면 일정 이름도 따라 바뀝니다 — 이 세션이 Google에 로그인돼 있으면 저절로, 아니면 이번 주 카드에 캘린더가 아직 반영되지 않았다고 나오고 <b>Google 캘린더에 반영</b>을 누르면 맞춰집니다(Google 로그인 창은 버튼을 눌렀을 때만 열 수 있습니다). 직접 만들었거나 제목을 손으로 고친 일정은 바꾸지 않고 “그대로 둔 일정”으로 알려 줍니다. 어떤 일정도 지우지 않으며, 이 설정을 끄면 앱은 전처럼 캘린더를 읽기만 합니다. 일정을 넣는 것은 읽기보다 큰 권한이라 처음 한 번 Google이 허락을 다시 묻습니다.</dd>
@@ -3176,7 +3178,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 
         <!-- Maintainers: keep this Korean copy in step with the English one above. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          설명서 기준 버전: <b>v223</b> · 자주 묻는 질문 기준일: <b>2026-12-21</b><br/>
+          설명서 기준 버전: <b>v224</b> · 자주 묻는 질문 기준일: <b>2026-12-21</b><br/>
           (앱 사용 방법이 바뀌는 릴리스마다 "새로운 기능"에 한 줄을 더하고 이 버전을 올립니다)
         </p>
 
@@ -3942,6 +3944,26 @@ function feeRaiseApply(s,row,from){
   out.feeFrom=from;
   out.rate=row.slots[0].next;
   if(Array.isArray(s.extraSlots)&&s.extraSlots.length)out.extraSlots=s.extraSlots.map((sl,i)=>({...sl,rate:row.slots[i+1].next}));
+  return out;
+}
+// Lessons already recorded from the start day on, not yet paid, still at the fee of the day before (v224): they
+// take the class's new fee, so a lesson planned or recorded ahead is not billed at the old fee. `s` is the student
+// as it is after the change. A lesson is changed only when its amount is exactly what that class cost the day
+// before the start and the class now costs that fee changed by the percentage — an amount typed by hand, a paid,
+// part-paid or cancelled lesson keeps its amount. Returns [{id,amt,next}], at most one entry a lesson.
+function feeLessonFixes(s,list,from,pct,step,digits){
+  if(!s||!s.id||s.archived)return [];
+  const was=getSlotsForStudent(s,feeDayBefore(from)),out=[];
+  for(const l of list||[]){
+    if(!l||l.sid!==s.id||!(l.date>=from)||l.status!=="unpaid")continue;
+    if(s.endDate&&l.date>s.endDate)continue;
+    const amt=Number(l.amt)||0,d=+l.dur||0,now=getSlotsForStudent(s,l.date);
+    for(let i=0;i<now.length;i++){
+      const c=now[i];if(d&&Math.abs((+c.dur||0)-d)>=0.01)continue;
+      const w=feeWas(was,c,i),r=Number(c.rate)||0;
+      if(w!==null&&Math.abs(amt-w)<0.5&&r!==amt&&r===feeRaised(w,pct,step,digits)){out.push({id:l.id,amt,next:r});break;}
+    }
+  }
   return out;
 }
 // The five fields a fee change writes, as text: what Undo compares before it puts anything back.
@@ -4831,6 +4853,13 @@ const I18N={ko:{
   "Type the percentage to see each student's new fee.":"인상률을 입력하면 학생별 새 수업료가 보입니다.","The percentage has to be between −90 and 300.":"인상률은 −90에서 300 사이여야 합니다.","Pick the first day of the new fee.":"새 수업료가 시작되는 날짜를 고르세요.",
   "Change the fee of {n} students":"{n}명 수업료 변경","{n} of {m} students ticked":"{m}명 중 {n}명 선택","Tick or untick all":"모두 선택 / 해제","Class":"수업","Before":"변경 전","From {date}":"{date}부터",
   "until {date}":"{date}까지",
+  "Change the amount of {n} recorded lessons from {date}?":"{date}부터 기록된 수업 {n}건의 금액을 바꿀까요?",
+  "{n} lessons already recorded and not yet paid get the new fee as well.":"이미 기록됐고 아직 납부되지 않은 수업 {n}건도 새 수업료로 바뀝니다.",
+  "{n} lessons already recorded and not yet paid now have the new fee.":"이미 기록됐고 아직 납부되지 않은 수업 {n}건이 새 수업료로 바뀌었습니다.",
+  "Lessons before {date} are counted at the fee from before. Lessons already paid, part-paid or cancelled, and amounts typed by hand, keep the amount recorded.":"{date} 전의 수업은 이전 수업료로 계산합니다. 이미 납부·일부 납부·취소된 수업과 직접 입력한 금액은 기록된 금액 그대로입니다.",
+  "{n} recorded lessons have their amount from before again.":"기록된 수업 {n}건도 이전 금액으로 돌아갔습니다.",
+  "{n} lessons already recorded from {date} and not yet paid are still at the old fee. They get the new fee as well.":"{date}부터 이미 기록됐고 아직 납부되지 않은 수업 {n}건이 이전 수업료로 남아 있습니다. 이 수업도 새 수업료로 바뀝니다.",
+  "Change {n} recorded lessons":"기록된 수업 {n}건 변경",
   "Every class already has the new fee from {date}.":"{date}부터 모든 수업이 이미 새 수업료입니다.",
   "Classes marked ✓ already have the new fee and stay as they are.":"✓ 표시된 수업은 이미 새 수업료라서 그대로 둡니다.",
   "{n} students cannot be changed here. The reason is under each name.":"{n}명은 여기서 바꿀 수 없습니다. 이유는 이름 아래에 있습니다.",
@@ -4845,7 +4874,6 @@ const I18N={ko:{
   "Change the fee of {n} students from {date}?\n\nLessons before that day keep the fee they have.":"{n}명의 수업료를 {date}부터 바꿀까요?\n\n그 전 날짜의 수업은 지금 수업료 그대로입니다.",
   "Not saved — this device's storage is full. Nothing was changed.":"저장하지 못했습니다. 이 기기의 저장 공간이 가득 찼습니다. 바뀐 것은 없습니다.",
   "Done. {n} students have the new fee from {date}.":"완료했습니다. {n}명이 {date}부터 새 수업료입니다.",
-  "Lessons before {date} are counted at the fee from before, and lessons already recorded keep the amount recorded.":"{date} 전의 수업은 이전 수업료로 계산하고, 이미 기록한 수업은 기록된 금액 그대로입니다.",
   "The hourly rate for new students in Settings ({amt}) was not changed.":"설정의 새 학생 시간당 수업료({amt})는 바뀌지 않았습니다.",
   "To correct it later, open this window again with the same date: the percentage is counted from the fee before the change, so 0 puts the old fee back.":"나중에 고치려면 같은 시작일로 이 창을 다시 여세요. 인상률은 변경 전 수업료에서 계산하므로 0을 넣으면 원래 수업료로 돌아갑니다.",
   "Put back: {n} students have the fee they had before.":"되돌렸습니다. {n}명이 이전 수업료로 돌아갔습니다.","{n} students were changed after that and were left as they are.":"{n}명은 그 뒤에 다시 수정되어 그대로 두었습니다.",
@@ -5346,7 +5374,7 @@ const gs=id=>students.find(s=>s.id===id);
 // the device's own timezone or system clock setting — this app is for a Korea-based class
 // schedule, so dates shouldn't shift depending on where/how the computer is configured.
 // Bumped on every release; rendered bottom-left so the running version is always visible.
-const APP_VERSION="v223";
+const APP_VERSION="v224";
 // Korean (and other IME) typing: the Enter that finishes a syllable arrives as a keydown with
 // isComposing (Safari: keyCode 229). Every Enter-to-save/search handler checks this first so the
 // half-typed word is not saved or searched early.
@@ -6502,7 +6530,8 @@ function feeRaiseRender(){
   const ids=new Set(picked.map(r=>r.id));
   // the box at the top ticks the teacher's own classes only, and never a line that is held back
   const app=open.filter(r=>r.ptype==="apppay").length,own=open.filter(r=>r.ptype!=="apppay"&&!r.hold);
-  const recorded=lessons.filter(l=>ids.has(l.sid)&&l.date>=o.from&&l.status!=="deleted").length;
+  const fix=feeRaiseLessonsNow(plan,o),fixed=new Set(fix.map(f=>f.id));
+  const recorded=lessons.filter(l=>ids.has(l.sid)&&l.date>=o.from&&l.status!=="deleted"&&!fixed.has(l.id)).length;
   // v223: lines that cannot be changed here are counted up front
   // so that they are not missed in a long list
   const blocked=plan.rows.filter(r=>r.state==="blocked"&&r.why!=="no-change"&&r.why!=="no-fee").length;
@@ -6513,9 +6542,11 @@ function feeRaiseRender(){
     '<div class="fr-list"><div class="fr-stu fr-head"><input type="checkbox" id="fr-all" title="'+esc(tx("Tick or untick all"))+'"'+(own.length?"":" disabled")+(own.length&&own.every(r=>!feeRaiseIsOff(r))?" checked":"")+' onchange="feeRaiseAll(this.checked)"/>'+
       '<div class="fr-who">'+esc(tx("Student"))+'</div><div class="fr-slots"><div class="fr-slot"><span class="fr-cls">'+esc(tx("Class"))+'</span><span class="fr-n">'+esc(tx("Before"))+'</span><span class="fr-n">'+esc(tx("From {date}",{date:o.from.slice(5).replace("-","/")}))+"</span></div></div></div>"+
       plan.rows.map(line).join("")+"</div>"+
+    (fix.length?'<p class="fr-note" id="fr-lessons">'+esc(tx("{n} lessons already recorded from {date} and not yet paid are still at the old fee. They get the new fee as well.",{n:fix.length,date:o.from}))+"</p>":"")+
     (recorded?'<p class="fr-note fr-warn" id="fr-recorded">'+esc(tx("{n} lessons dated {date} or later are already recorded for the ticked students. They keep the amount recorded; change those one by one if needed.",{n:recorded,date:o.from}))+"</p>":"")+
     (plan.left.ended?'<p class="fr-note">'+esc(tx("{n} students whose end date is before {date} are left out.",{n:plan.left.ended,date:o.from}))+"</p>":"");
-  go.textContent=tx("Change the fee of {n} students",{n:picked.length});go.disabled=!picked.length;
+  go.textContent=picked.length||!fix.length?tx("Change the fee of {n} students",{n:picked.length}):tx("Change {n} recorded lessons",{n:fix.length});
+  go.disabled=!picked.length&&!fix.length;
 }
 function feeRaiseTick(cb){
   if(cb.checked){feeRaiseOff.delete(cb.value);if(cb.dataset.hold)feeRaiseOn.add(cb.value);}
@@ -6530,12 +6561,30 @@ function feeRaiseAll(on){
   feeRaisePlanNow(o).rows.forEach(r=>{if(r.state==="blocked"||r.ptype==="apppay"||r.hold)return;if(on)feeRaiseOff.delete(r.id);else feeRaiseOff.add(r.id);});
   feeRaiseRender();
 }
+// v224: the lessons already recorded and not yet paid that this change brings to the new fee — for the students
+// ticked (as they will be after the change) and for those whose fee already is the new one (as they are now).
+// App Payment students are left out unless ticked.
+function feeRaiseLessonsNow(plan,o){
+  const out=[];
+  for(const r of plan.rows){
+    const s=gs(r.id);if(!s)continue;
+    let after=null;
+    if(r.state!=="blocked"&&!feeRaiseIsOff(r))after=feeRaiseApply(s,r,o.from);
+    else if(r.state==="blocked"&&r.why==="already"&&r.ptype!=="apppay")after=s;
+    if(after)out.push(...feeLessonFixes(after,lessons,o.from,o.pct,o.step,o.digits));
+  }
+  return out;
+}
 function feeRaiseGo(){
   const o=feeRaiseOpts();if(o.err)return;
-  const all=feeRaisePlanNow(o).rows,rows=all.filter(r=>r.state!=="blocked"&&!feeRaiseIsOff(r));
-  if(!rows.length)return;
-  if(!confirm(tx("Change the fee of {n} students from {date}?\n\nLessons before that day keep the fee they have.",{n:rows.length,date:o.from})))return;
-  const prev=students.slice(),undo=[];let sched=0;
+  const plan=feeRaisePlanNow(o),all=plan.rows,rows=all.filter(r=>r.state!=="blocked"&&!feeRaiseIsOff(r));
+  const fix=feeRaiseLessonsNow(plan,o);
+  if(!rows.length&&!fix.length)return;
+  const ask=(rows.length?tx("Change the fee of {n} students from {date}?\n\nLessons before that day keep the fee they have.",{n:rows.length,date:o.from})
+    :tx("Change the amount of {n} recorded lessons from {date}?",{n:fix.length,date:o.from}))+
+    (rows.length&&fix.length?"\n\n"+tx("{n} lessons already recorded and not yet paid get the new fee as well.",{n:fix.length}):"");
+  if(!confirm(ask))return;
+  const prev=students.slice(),prevL=lessons.slice(),undo=[],undoL=[];let sched=0;
   for(const r of rows){
     const i=students.findIndex(s=>s.id===r.id);if(i<0)continue;
     const next=feeRaiseApply(students[i],r,o.from);if(!next)continue;
@@ -6543,15 +6592,23 @@ function feeRaiseGo(){
     undo.push({id:r.id,was:students[i],wrote:feeFields(next)});
     students[i]=next;
   }
-  if(!undo.length){feeRaiseRender();return;}
-  // Nothing half done: if the students could not be written to this device, they are as they were.
-  if(!saveKey("students")){students=prev;showToast(tx("Not saved — this device's storage is full. Nothing was changed."));return;}
-  feeRaiseLast={from:o.from,undo};
+  for(const f of fix){
+    const i=lessons.findIndex(l=>l.id===f.id);if(i<0||(Number(lessons[i].amt)||0)!==f.amt)continue;
+    lessons[i]={...lessons[i],amt:f.next};undoL.push({id:f.id,was:f.amt,wrote:f.next});
+  }
+  if(!undo.length&&!undoL.length){feeRaiseRender();return;}
+  // Nothing half done: if the students or the lessons could not be written to this device, both are as they were.
+  if((undo.length&&!saveKey("students"))||(undoL.length&&!saveKey("lessons"))){
+    students=prev;lessons=prevL;save();showToast(tx("Not saved — this device's storage is full. Nothing was changed."));return;
+  }
+  feeRaiseLast={from:o.from,undo,lessons:undoL};
   feeRaiseView("done");
-  // v223: every student who keeps the fee they had — unticked, held back, refused here, or edited since the preview
-  const changed=new Set(undo.map(u=>u.id)),kept=all.filter(r=>!changed.has(r.id)&&r.why!=="no-fee"&&r.why!=="no-change").map(r=>r.name||r.k||r.id);
-  document.getElementById("fr-body").innerHTML='<div class="fr-done"><p><b>'+escapeHTMLBasic(tx("Done. {n} students have the new fee from {date}.",{n:undo.length,date:o.from}))+"</b></p><p>"+
-    escapeHTMLBasic(tx("Lessons before {date} are counted at the fee from before, and lessons already recorded keep the amount recorded.",{date:o.from}))+"</p><p>"+
+  // v223: every student who keeps the fee they had — unticked, refused here, or edited since the preview. A
+  // student whose fee already is the new one (v224) is not named: nothing was left undone for them.
+  const changed=new Set(undo.map(u=>u.id)),kept=all.filter(r=>!changed.has(r.id)&&r.why!=="no-fee"&&r.why!=="no-change"&&r.why!=="already").map(r=>r.name||r.k||r.id);
+  document.getElementById("fr-body").innerHTML='<div class="fr-done"><p><b>'+escapeHTMLBasic(tx("Done. {n} students have the new fee from {date}.",{n:undo.length,date:o.from}))+"</b></p>"+
+    (undoL.length?'<p id="fr-lessons-done"><b>'+escapeHTMLBasic(tx("{n} lessons already recorded and not yet paid now have the new fee.",{n:undoL.length}))+"</b></p>":"")+"<p>"+
+    escapeHTMLBasic(tx("Lessons before {date} are counted at the fee from before. Lessons already paid, part-paid or cancelled, and amounts typed by hand, keep the amount recorded.",{date:o.from}))+"</p><p>"+
     escapeHTMLBasic(tx("The hourly rate for new students in Settings ({amt}) was not changed.",{amt:won(hourlyRate())}))+"</p><p>"+
     escapeHTMLBasic(tx("To correct it later, open this window again with the same date: the percentage is counted from the fee before the change, so 0 puts the old fee back."))+"</p>"+
     (sched?'<p id="fr-sched">'+escapeHTMLBasic(tx("{n} of them already had a change set for another day. For those, Undo works now; later, correct the fee in the student's own window.",{n:sched}))+"</p>":"")+
@@ -6570,10 +6627,18 @@ function feeRaiseUndo(){
     for(const k of FEE_FIELDS){if(u.was[k]===undefined)delete s[k];else s[k]=u.was[k];}
     students[i]=s;back++;
   }
-  if(back&&!saveKey("students")){students=prev;showToast(tx("Not saved — this device's storage is full. Nothing was changed."));return;}
+  // v224: recorded lessons go back too, each only if its amount is still what this change wrote
+  const prevL=lessons.slice();let backL=0;
+  for(const u of last.lessons||[]){
+    const i=lessons.findIndex(l=>l.id===u.id);
+    if(i<0||(Number(lessons[i].amt)||0)!==u.wrote){left++;continue;}
+    lessons[i]={...lessons[i],amt:u.was};backL++;
+  }
+  if((back&&!saveKey("students"))||(backL&&!saveKey("lessons"))){students=prev;lessons=prevL;save();showToast(tx("Not saved — this device's storage is full. Nothing was changed."));return;}
   feeRaiseLast=null;
   feeRaiseView("undone");
   document.getElementById("fr-body").innerHTML='<div class="fr-done"><p><b>'+escapeHTMLBasic(tx("Put back: {n} students have the fee they had before.",{n:back}))+"</b></p>"+
+    (backL?"<p>"+escapeHTMLBasic(tx("{n} recorded lessons have their amount from before again.",{n:backL}))+"</p>":"")+
     (left?"<p>"+escapeHTMLBasic(tx("{n} students were changed after that and were left as they are.",{n:left}))+"</p>":"")+"</div>";
   popSelects();renderStudents();
 }
