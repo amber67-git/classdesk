@@ -162,6 +162,20 @@ Record the reviewer, exact pack hash, vocabulary-plan version and comparison pac
 
 A structural count or synthetic CI success alone cannot establish these judgments. Until the vocabulary plan and actual pages are reviewed, the applicable human checks remain NOT CHECKED.
 
+## Production and mockup-fidelity review (Core §§5.1, 6.1)
+
+Apply the existing SRC-01, AST-01, VOC-02, IMG-01, TPL-01 and REG-01 review gates; this workflow adds human evidence requirements, not new automated result codes.
+
+| Stage | Required private evidence | Failure action |
+|---|---|---|
+| Policy preflight | Actual files read at a pinned revision; latest owner decisions; source and visual references opened | Stop production when required policy/reference access is missing; record NOT CHECKED |
+| Artwork before layout | Complete asset inventory and individually inspected final art, side-by-side quality and meaning review against references | Regenerate or correct artwork; do not deliver placeholders or unapproved icon substitution |
+| Real-size design proof | Rendered A4 cover/representative page against the approved mockup and a page-level plan; art direction, text, margins and response space checked | Revise the proof before expanding to other pages |
+| Final visual review | Actual PDF renders of all pages and variants, references alongside them, exact version/hash, asset placement and semantic review; comparison of unchanged content | FAIL on material visual mismatch or wrong meaning; NOT CHECKED when evidence is absent |
+| Handoff | Named checks, specific observations, corrected findings and unresolved issues tied to the exact delivered files | Do not present a known nonconforming draft as completed or student-ready |
+
+For visual review distinguish the readability of text, the quality of illustration itself, fidelity to the approved style, and semantic appropriateness. Inspect each, not merely the number of assets, font/glyph rendering, blank pages or bounds. Compare all activity versions and the main worksheet against their own respective references. The Christmas mockup is an activity-edition reference, not a reason to change the standard worksheet style. Store rejected examples and evidence privately; use the last approved reference for the next iteration rather than treating the rejected version as a new baseline.
+
 ## Implementation boundary
 
 Automated rules verify manifest structure, core counts, per-level homework and exercise-type diversity, the number of families against the recommendation, the asset plan, the header, the study layout, the page colour mode and PDF-level checks where supplied. Semantic correctness, all crop fragments, visual balance, activity purpose and source fidelity require review. Required checks cannot be marked PASS without evidence. The public repository CI tests the validator with synthetic fixtures; private teaching packs must be validated separately in an authorized workspace. Do not treat a synthetic test PASS as a real pack release.
