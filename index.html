@@ -2732,7 +2732,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>What's new — recent changes</h3>
         <p>Newest first. Only changes that affect how you use the app are listed. The version you are running is shown at the bottom of the sidebar; if it is older than the top entry here, close the app fully and open it again.</p>
         <dl>
-          <dt>v223 · 2026-12-21</dt><dd><b>Change fees: a later timetable saved at the old fee is raised too, and nobody is missed.</b> If a student's class was moved to a later day (a Monday from 4 January, say) after the fee was already changed, and the new timetable was saved at the fee from before, <b>Students → Change fees</b> now raises that timetable as well, instead of leaving the student out. Classes that already have the new fee are marked ✓ and stay as they are. At the top of the list you now see how many students are <b>not ticked</b> because a different fee is already set for a later day, and how many cannot be changed there; after you press the button, the result names every student whose fee was <b>not changed</b>. In the student's own window, changing the length of a class now counts the fee at <b>that student's own hourly fee</b>, not the hourly rate for new students in Settings, so moving a student whose fee was raised no longer puts the old fee back. A new student still starts from Settings.</dd>
+          <dt>v223 · 2026-12-21</dt><dd><b>Change fees: every class of every student, with no exceptions.</b> <b>Students → Change fees</b> now follows one rule for everyone: from the start day, every class costs what that class cost the day before, changed by the percentage — counted at its own length (1.5 hours at 40,000 an hour becomes 75,000 with 25%). This includes students with a timetable change already set for a later day, a new time or a new class from some day in the month, a timetable that changes on the start day itself, and a fee typed by hand for a later day: all of them are ticked and changed. Classes that already have the new fee are marked ✓ and stay as they are, so pressing it again with the same percentage changes nothing; another percentage replaces it, and 0 puts back the fee of the day before. Students with <b>App Payment</b> still start unticked. After you press the button, the result names every student whose fee was <b>not changed</b>. In the student's own window, changing the length of a class now counts the fee at <b>that student's own hourly fee</b>, not the hourly rate for new students in Settings, so moving a student whose fee was raised no longer puts the old fee back. A new student still starts from Settings.</dd>
           <dt>v222 · 2026-12-20</dt><dd><b>Google Calendar: "Use Google time" now works on a lesson that is already paid.</b> When a paid lesson had the same start time as Google but a different length (1.25h in the app, 1h in Google), the button said "Applied" and changed nothing, and the same row came back every time. Now the lesson takes Google's <b>length</b> and the row is settled; the <b>fee received is not touched</b> ("paid — fee kept"). The same goes for a paid lesson moved to another day. A lesson not yet paid is as before: its length and its fee both follow Google. If the app's length is the right one, change the event in Google instead.</dd>
           <dt>v221 · 2026-12-18</dt><dd><b>One name for a week, and the weeks in Google Calendar.</b> A curriculum week now has one name everywhere, in the form of the Drive folders: <b>26.12_3rd Week_At the Restaurant</b> (year.month, which week, the English topic; “:” and “/” become “ - ” so the name also works as a folder name). The <b>This week</b> card shows it under <b>Week name</b>, with <b>Copy</b> for the Drive folder. New and optional — Settings → API Keys → Google Calendar → <b>Curriculum weeks</b>: turn it on and each week from this one to twelve weeks ahead gets one all-day entry in Google Calendar, Monday to Sunday, with that name. When you change a topic or move it to another week in Curriculum, the entry is renamed to match — by itself while this session is signed in to Google, otherwise the This week card says the calendar is behind and <b>Update Google Calendar</b> brings it up to date (Google only lets its sign-in window open after a press). Entries you made or renamed by hand are never changed: they are listed under “left as they are”. Nothing is deleted, and with the setting off the app only reads the calendar, as before. Google asks for permission once more the first time, because adding entries needs more than reading.</dd>
           <dt>v220 · 2026-12-18</dt><dd><b>Change fees: students who already have a change set for another day are included.</b> Until now a student with a timetable change already set for a later day (a new class time from 4 January, for example) was left out of <b>Students → Change fees</b> and had to be changed in the student's own window. Now that student is in the list like everyone else: the classes up to that later day and the classes from it both get the new fee, each shown on its own line. If the later change is itself a <b>different fee</b> typed by hand, the student starts <b>unticked</b> with a note, so that a fee already raised is not raised twice unless you tick it. A student whose timetable changes on the start day itself, at the same hourly fee, is included too. Nothing before the start day changes, as before. For these students a second run for the same day is refused (use <b>Undo</b> right away, or the student's own window later).</dd>
@@ -3059,7 +3059,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>새로운 기능 — 최근 변경 사항</h3>
         <p>최신순입니다. 앱을 쓰는 방법이 달라진 변경만 적었습니다. 지금 쓰는 버전은 사이드바 맨 아래에 나옵니다. 여기 맨 위 항목보다 낮다면 앱을 완전히 닫았다가 다시 여세요.</p>
         <dl>
-          <dt>v223 · 2026-12-21</dt><dd><b>수업료 일괄 변경: 이전 수업료로 저장된 나중 시간표도 올리고, 빠진 학생을 알려 줍니다.</b> 수업료를 이미 바꾼 뒤에 학생의 수업을 나중 날짜(예: 1월 4일부터 월요일)로 옮기면서 새 시간표가 이전 수업료로 저장된 경우, 이제 <b>학생 → 수업료 일괄 변경</b>에서 그 학생을 빼지 않고 그 시간표도 함께 올립니다. 이미 새 수업료인 수업에는 ✓가 붙고 그대로 둡니다. 목록 맨 위에 나중 날짜에 다른 수업료가 이미 입력돼 있어 <b>선택되지 않은</b> 학생 수와, 여기서 바꿀 수 없는 학생 수가 나오고, 버튼을 누른 뒤 결과 화면에 수업료가 <b>바뀌지 않은</b> 학생 이름이 모두 나옵니다. 학생 수정 창에서 수업 시간(시간 수)을 바꾸면 이제 설정의 새 학생 시간당 수업료가 아니라 <b>그 학생의 시간당 수업료</b>로 금액을 계산하므로, 수업료를 올린 학생의 시간표를 옮겨도 이전 수업료로 돌아가지 않습니다. 새 학생은 전처럼 설정 값에서 시작합니다.</dd>
+          <dt>v223 · 2026-12-21</dt><dd><b>수업료 일괄 변경: 모든 학생의 모든 수업을 예외 없이 바꿉니다.</b> <b>학생 → 수업료 일괄 변경</b>이 이제 모든 학생에게 같은 규칙을 씁니다. 시작일부터 모든 수업은 그 수업의 시작일 전날 수업료에 인상률을 적용한 금액이 되며, 수업 시간에 맞춰 계산합니다(시간당 40,000원인 1.5시간 수업은 25%면 75,000원). 나중 날짜의 시간표 변경이 예약된 학생, 달 중간부터 시간이나 수업이 바뀐 학생, 시작일 당일에 시간표가 바뀌는 학생, 나중 날짜에 수업료를 직접 입력한 학생도 모두 선택된 채로 함께 바뀝니다. 이미 새 수업료인 수업에는 ✓가 붙고 그대로 두므로, 같은 인상률로 다시 눌러도 아무것도 바뀌지 않습니다. 다른 인상률은 그 값으로 바꾸고, 0은 전날 수업료로 되돌립니다. <b>앱 결제</b> 학생은 전처럼 선택이 꺼진 채로 시작합니다. 버튼을 누른 뒤 결과 화면에 수업료가 <b>바뀌지 않은</b> 학생 이름이 모두 나옵니다. 학생 수정 창에서 수업 시간(시간 수)을 바꾸면 이제 설정의 새 학생 시간당 수업료가 아니라 <b>그 학생의 시간당 수업료</b>로 금액을 계산하므로, 수업료를 올린 학생의 시간표를 옮겨도 이전 수업료로 돌아가지 않습니다. 새 학생은 전처럼 설정 값에서 시작합니다.</dd>
           <dt>v222 · 2026-12-20</dt><dd><b>Google 캘린더: 이미 납부된 수업에서도 "Google 시간 사용"이 동작합니다.</b> 납부된 수업의 시작 시간은 Google과 같고 길이만 다를 때(앱 1.25시간, Google 1시간), 버튼을 누르면 "적용했습니다"라고 나오지만 아무것도 바뀌지 않고 같은 줄이 계속 다시 나타났습니다. 이제 수업 <b>길이</b>가 Google에 맞춰지고 그 줄이 정리됩니다. <b>받은 수업료는 건드리지 않습니다</b>("납부됨 — 수업료 유지"). 다른 날로 옮겨진 납부 수업도 같습니다. 아직 납부되지 않은 수업은 전과 같이 길이와 수업료가 모두 Google을 따릅니다. 앱의 길이가 맞는 경우에는 Google의 일정을 고치세요.</dd>
           <dt>v221 · 2026-12-18</dt><dd><b>주차 이름 하나, 그리고 Google 캘린더의 주차 일정.</b> 커리큘럼의 한 주는 이제 어디서나 이름이 하나입니다. 드라이브 폴더와 같은 형식: <b>26.12_3rd Week_At the Restaurant</b>(연.월, 몇째 주, 영어 주제. 폴더 이름으로도 쓸 수 있게 “:”와 “/”는 “ - ”로 바뀝니다). <b>이번 주</b> 카드의 <b>주차 이름</b>에 나오고 <b>복사</b>로 드라이브 폴더 이름에 붙여 넣을 수 있습니다. 새 선택 기능 — 설정 → API 키 → Google 캘린더 → <b>커리큘럼 주차 일정</b>: 켜면 이번 주부터 12주 뒤까지 주마다 월요일–일요일 종일 일정이 그 이름으로 Google 캘린더에 생깁니다. 커리큘럼에서 주제를 고치거나 다른 주로 옮기면 일정 이름도 따라 바뀝니다 — 이 세션이 Google에 로그인돼 있으면 저절로, 아니면 이번 주 카드에 캘린더가 아직 반영되지 않았다고 나오고 <b>Google 캘린더에 반영</b>을 누르면 맞춰집니다(Google 로그인 창은 버튼을 눌렀을 때만 열 수 있습니다). 직접 만들었거나 제목을 손으로 고친 일정은 바꾸지 않고 “그대로 둔 일정”으로 알려 줍니다. 어떤 일정도 지우지 않으며, 이 설정을 끄면 앱은 전처럼 캘린더를 읽기만 합니다. 일정을 넣는 것은 읽기보다 큰 권한이라 처음 한 번 Google이 허락을 다시 묻습니다.</dd>
           <dt>v220 · 2026-12-18</dt><dd><b>수업료 일괄 변경: 다른 날짜의 변경이 이미 예약된 학생도 함께 바꿉니다.</b> 지금까지는 나중 날짜의 시간표 변경(예: 1월 4일부터 새 수업 시간)이 이미 예약된 학생은 <b>학생 → 수업료 일괄 변경</b>에서 빠지고 학생 수정 창에서 따로 바꿔야 했습니다. 이제 그런 학생도 목록에 함께 나옵니다. 그 날짜 전의 수업과 그 날짜부터의 수업 모두 새 수업료가 적용되고, 각각 한 줄씩 표시됩니다. 예약된 변경이 직접 입력한 <b>다른 수업료</b>인 경우에는 안내와 함께 <b>선택이 꺼진 채로</b> 시작합니다. 이미 올린 수업료가 두 번 오르지 않게 하기 위한 것이고, 직접 선택하면 함께 바뀝니다. 시작일 당일에 시간표가 바뀌는 학생도 시간당 수업료가 같으면 포함됩니다. 시작일 전의 내용은 전과 같이 바뀌지 않습니다. 이런 학생은 같은 날짜로 두 번째 실행이 되지 않습니다(바로 <b>되돌리기</b>를 쓰거나, 나중에는 학생 수정 창에서 고치세요).</dd>
@@ -3850,45 +3850,45 @@ function feeHistoryUpTo(s){
   out[out.length-1]={...out[out.length-1],until:end};
   return out;
 }
-// One line for each student a change could reach, in the order given:
-//   ok      — the fees change from `from`. `how` says what is written:
+// One line for each student a change could reach, in the order given (v223 — one rule for every student):
+// every class from `from` on costs what the same class cost the day before `from`, changed by the percentage.
+// "The same class" is the class of that timetable with the same day and time, else the one in the same place,
+// else the first; a class of another length is counted at its hourly fee. So a class already at that fee stays
+// as it is, a class still at the old fee is raised, and a fee typed for a later day is replaced — the teacher
+// asked for every student to be changed at once, with no exceptions. Running it again for the same day with the
+// same percentage changes nothing; another percentage replaces it; 0 puts the fee of the day before back.
+//   ok      — something changes. `how` says what is written:
 //             "split" — the timetable until the day before is archived, the live fees change
-//             "later" — a timetable for a later day is already set (v220): every period in force from `from`
-//                       on gets the new fee — the days up to that later start (`parts`) and the live timetable
-//             "live"  — the timetable itself changes on `from`, at the same hourly fees (v220): its fees change
-//   redo    — fees were already changed from this very day (same days and lengths before and after): the
-//             percentage is counted again from the fee of the day before, so twice is not twice
-//   blocked — nothing is written: "same-day" (the timetable changes that day and so does the fee), "already"
-//             (a "later" or "live" student whose fees were changed from this day before), "no-fee"
-//             (nothing to raise), "no-change" (the fee would stay as it is)
-// A "later" or "live" change cannot be counted again from the fee before it — nothing in the timetable says
-// what the later classes cost before — so the student record keeps the day of the last change (feeFrom), and
-// a second run for that day is refused instead of raising the fee twice.
-// `hold` ("fee-set", with `holdFrom`): a later period already charges a different hourly fee than the one
-// before it — somebody typed a new fee for that day. The line can be changed, but the window starts it
-// unticked, so that a fee already raised by hand is not raised a second time without the teacher saying so.
+//             "later" — a timetable for a later day is already set: every period from `from` on (`parts`, then
+//                       the live timetable) gets its fee
+//             "live"  — the timetable itself changes on `from`: its fees change
+//   redo    — as "live", for a student whose fee was changed from this very day before
+//   blocked — nothing is written: "no-fee" (nothing to raise), "already" (every class already costs that),
+//             "no-change" (the fee would stay as it is)
+// A class with no fee the day before (a free class, say) has nothing to count from: its own fee is raised, once —
+// a second run for the same day (feeFrom) leaves it as it is.
 // Archived students and students whose end date is before `from` are counted in `left`, not listed.
 // Each line carries the payment type: a class paid through an app has its price set there, so the window
 // starts with those students unticked (feeStartsUnticked) and the teacher ticks one to include it.
+// `hold` and `holdFrom` are kept on every line, always empty: no line is held back any more.
 function feeStartsUnticked(s){return !!s&&s.ptype==="apppay";}
 function feeDayAfter(d){const t=new Date(d+"T00:00:00Z");t.setUTCDate(t.getUTCDate()+1);return t.toISOString().slice(0,10);}
-function feeHourly(sl){const d=+sl.dur||0,r=Number(sl.rate)||0;return d>0?r/d:r;}
-// The later timetable charges what the earlier one did: each of its classes has an hourly fee the earlier one
-// also had (a class moved to another day, or made longer at the same hourly fee, is not a fee change).
-function feeSameFees(a,b){return b.every(y=>a.some(x=>Math.abs(feeHourly(x)-feeHourly(y))<1e-6));}
-// What a class of a later period charges, against the timetable before the start day (v223): "old" — the hourly
-// fee of a class before (so it is raised), "new" — that fee already raised by this change, "set" — another fee.
-// Classes of different lengths are compared at their own length, so 1.5 hours at 60,000 is 1 hour at 40,000.
-function feeKind(was,sl,pct,step,digits){
-  const d=+sl.dur||0,r=Number(sl.rate)||0;
-  const at=x=>{const xd=+x.dur||0,xr=Number(x.rate)||0;return xd>0&&d>0?xr/xd*d:xr;};
-  const same=(a,b)=>Math.abs(a-b)<1e-6*Math.max(1,Math.abs(b));
-  if(was.some(x=>same(at(x),r)))return "old";
-  if(was.some(x=>feeRaised(at(x),pct,step,digits)===r))return "new";
-  return "set";
-}
 function feeSameShape(a,b){
   return a.length===b.length&&a.every((p,i)=>String(p.sched||"").trim()===String(b[i].sched||"").trim()&&(+p.dur||0)===(+b[i].dur||0));
+}
+// What class `sl` (place i in its timetable) cost the day before the start, at its own length. null: no fee then.
+function feeWas(was,sl,i){
+  const key=String(sl.sched||"").trim();
+  const b=was.find(x=>String(x.sched||"").trim()===key)||was[i]||was[0];
+  const br=Number(b?.rate)||0;if(!(br>0))return null;
+  const bd=+b.dur||0,d=+sl.dur||0;
+  return bd>0&&d>0?br/bd*d:br;
+}
+// The fee class `sl` gets from the start day; and whether it already has it.
+function feeTarget(was,sl,i,pct,step,digits,again){
+  const now=Number(sl.rate)||0,w=feeWas(was,sl,i);
+  const next=w===null?(again?now:feeRaised(now,pct,step,digits)):feeRaised(w,pct,step,digits);
+  return {old:now,next,done:w!==null&&next===now};
 }
 function feeRaisePlan(list,opts){
   const {from,pct,step,digits}=opts,before=feeDayBefore(from),rows=[],left={archived:0,ended:0};
@@ -3897,49 +3897,24 @@ function feeRaisePlan(list,opts){
     if(s.archived){left.archived++;continue;}
     if(s.endDate&&s.endDate<from){left.ended++;continue;}
     const live=getSlotsForStudent(s),hist=feeHistoryUpTo(s);
-    let state="ok",why="",how="split",base=live,parts=[],hold="",holdFrom="",liveDone=[];
+    let state="ok",why="",how="split",was=live,parts=[];const again=s.feeFrom===from;
     if(s.schedFrom&&s.schedFrom>from&&hist.length){
-      // a timetable for a later day is already set: the periods from `from` on are hist[k…] and the live one.
-      // v223: each class is judged by its own hourly fee against the timetable in force before `from`:
-      // the same hourly fee ("old") is raised; the raised fee itself ("new") is left as it is, but only when
-      // the period starting on `from` shows that a change from this day was already made; anything else
-      // ("set") is a fee typed for that day, and the line is held back.
       how="later";
       const k=hist.findIndex(x=>x.until>=from),atFrom=k>0&&hist[k-1].until===before;
-      const was=atFrom?hist[k-1].slots:hist[k].slots,kind=sl=>feeKind(was,sl,pct,step,digits);
-      let seen=false;
-      if(atFrom){
-        const q=hist[k-1].slots,p=hist[k].slots,ks=p.map(kind);
-        if(ks.includes("set")){state="blocked";why=feeSameShape(q,p)?"already":"same-day";}
-        else seen=ks.includes("new");
-      }
-      const mark=sl=>{const t=kind(sl);return t==="new"&&!seen?"set":t;};
-      const one=sl=>{const old=Number(sl.rate)||0,t=mark(sl);
-        return t==="new"?{sched:sl.sched||"",dur:+sl.dur||0,old,next:old,done:true}:{sched:sl.sched||"",dur:+sl.dur||0,old,next:feeRaised(old,pct,step,digits)};};
-      parts=hist.slice(k).map((x,j)=>({from:j?feeDayAfter(hist[k+j-1].until):from,until:x.until,slots:x.slots.map(one)}));
-      liveDone=live.map(sl=>mark(sl)==="new");
-      const seq=[...hist.slice(k).map((x,j)=>({from:parts[j].from,slots:x.slots})),{from:s.schedFrom,slots:live}];
-      for(const p of seq)if(p.slots.some(sl=>mark(sl)==="set")){hold="fee-set";holdFrom=p.from;break;}
-      if(s.feeFrom===from){state="blocked";why="already";}
-    }else if(s.schedFrom===from){
-      const prev=hist.find(x=>before<=x.until);
-      if(prev&&feeSameShape(prev.slots,live)){state="redo";base=prev.slots;}
-      else if(s.feeFrom===from){state="blocked";why="already";}
-      else if(prev&&feeSameFees(prev.slots,live))how="live";
-      else{state="blocked";why="same-day";}
+      was=atFrom?hist[k-1].slots:hist[k].slots;
+      parts=hist.slice(k).map((x,j)=>({from:j?feeDayAfter(hist[k+j-1].until):from,until:x.until,
+        slots:x.slots.map((sl,i)=>{const t=feeTarget(was,sl,i,pct,step,digits,again);return {sched:sl.sched||"",dur:+sl.dur||0,old:t.old,next:t.next,...(t.done?{done:true}:{})};})}));
+    }else if(s.schedFrom===from&&hist.length){
+      was=hist[hist.length-1].slots;
+      how="live";
+      if(feeSameShape(was,live)&&s.feeFrom===from||feeSameShape(was,live)&&!live.every((sl,i)=>(Number(sl.rate)||0)===(Number(was[i].rate)||0)))state="redo";
     }
-    const slots=live.map((sl,i)=>{
-      const old=Number(base[i].rate)||0;
-      return liveDone[i]?{sched:sl.sched||"",dur:+sl.dur||0,old,now:Number(sl.rate)||0,next:old,done:true}
-        :{sched:sl.sched||"",dur:+sl.dur||0,old,now:Number(sl.rate)||0,next:feeRaised(old,pct,step,digits)};
-    });
-    if(state!=="blocked"){
-      const all=[...slots,...parts.flatMap(p=>p.slots)];
-      if(!all.some(x=>x.old>0)){state="blocked";why="no-fee";}
-      else if(slots.every(x=>x.next===x.now)&&parts.every(p=>p.slots.every(x=>x.next===x.old))){state="blocked";why=all.some(x=>x.done)?"already":"no-change";}
-    }
-    if(state==="blocked"){hold="";holdFrom="";}
-    rows.push({id:s.id,name:s.name||"",k:s.k||"",ptype:s.ptype||"postpay",state,why,how:state==="ok"?how:"",since:s.schedFrom||"",slots,parts:state==="ok"?parts:[],hold,holdFrom});
+    const slots=live.map((sl,i)=>{const t=feeTarget(was,sl,i,pct,step,digits,again);
+      return {sched:sl.sched||"",dur:+sl.dur||0,old:how==="split"||how==="later"?t.old:(feeWas(was,sl,i)??t.old),now:t.old,next:t.next,...(t.done?{done:true}:{})};});
+    const all=[...slots,...parts.flatMap(p=>p.slots)];
+    if(!all.some(x=>x.now>0||x.old>0)){state="blocked";why="no-fee";}
+    else if(slots.every(x=>x.next===x.now)&&parts.every(p=>p.slots.every(x=>x.next===x.old))){state="blocked";why=(all.some(x=>x.done)||again)&&pct!==0?"already":"no-change";}
+    rows.push({id:s.id,name:s.name||"",k:s.k||"",ptype:s.ptype||"postpay",state,why,how:state==="blocked"?"":(state==="redo"?"live":how),since:s.schedFrom||"",slots,parts:state==="blocked"?[]:parts,hold:"",holdFrom:""});
   }
   return {rows,left};
 }
@@ -3947,20 +3922,20 @@ function feeRaisePlan(list,opts){
 function feeRaiseApply(s,row,from){
   if(!s||!row||row.id!==s.id||(row.state!=="ok"&&row.state!=="redo"))return null;
   const live=getSlotsForStudent(s);
-  if(live.length!==row.slots.length)return null;          // the student was edited since the preview
-  const out={...s},hist=feeHistoryUpTo(s),asNow=()=>live.every((sl,i)=>(Number(sl.rate)||0)===row.slots[i].now);
-  if(row.state==="redo"){if(s.schedFrom!==from)return null;}
-  else if(row.how==="later"){
+  if(live.length!==row.slots.length||(s.schedFrom||"")!==row.since)return null;   // the student was edited since the preview
+  if(!live.every((sl,i)=>(Number(sl.rate)||0)===row.slots[i].now))return null;
+  const out={...s},hist=feeHistoryUpTo(s);
+  if(row.how==="later"){
     // the periods have to be the ones the preview showed, fee by fee; anything else is a student edited since
-    if(!(s.schedFrom&&s.schedFrom>from&&hist.length)||!asNow())return null;
+    if(!(s.schedFrom&&s.schedFrom>from&&hist.length))return null;
     const before=feeDayBefore(from),k=hist.findIndex(x=>x.until>=from),tail=hist.slice(k),parts=row.parts||[];
     if(tail.length!==parts.length||!tail.every((x,j)=>x.until===parts[j].until&&x.slots.length===parts[j].slots.length&&
       x.slots.every((sl,i)=>(Number(sl.rate)||0)===parts[j].slots[i].old)))return null;
     out.slotHistory=[...hist.slice(0,k),...(k>0&&hist[k-1].until===before?[]:[{...hist[k],until:before}]),
       ...tail.map((x,j)=>({...x,slots:x.slots.map((sl,i)=>({...sl,rate:parts[j].slots[i].next}))}))];
-  }else if(row.how==="live"){if(s.schedFrom!==from||!asNow())return null;}
+  }else if(row.how==="live"){if(s.schedFrom!==from||!hist.length)return null;}
   else{
-    if(s.schedFrom&&(s.schedFrom===from||(s.schedFrom>from&&hist.length)))return null;
+    if(s.schedFrom&&(s.schedFrom===from&&hist.length||(s.schedFrom>from&&hist.length)))return null;
     out.slotHistory=[...hist,{until:feeDayBefore(from),slots:live}];
     out.schedFrom=from;
   }
@@ -4855,12 +4830,9 @@ const I18N={ko:{
   "Nothing before the start day changes: lessons already recorded keep the amount recorded, classes up to the day before are counted at the fee they have now, and payments are not touched.":"시작일 전의 내용은 바뀌지 않습니다. 이미 기록한 수업은 기록된 금액 그대로이고, 시작일 전날까지의 수업은 지금 수업료로 계산하며, 입금 내역은 건드리지 않습니다.",
   "Type the percentage to see each student's new fee.":"인상률을 입력하면 학생별 새 수업료가 보입니다.","The percentage has to be between −90 and 300.":"인상률은 −90에서 300 사이여야 합니다.","Pick the first day of the new fee.":"새 수업료가 시작되는 날짜를 고르세요.",
   "Change the fee of {n} students":"{n}명 수업료 변경","{n} of {m} students ticked":"{m}명 중 {n}명 선택","Tick or untick all":"모두 선택 / 해제","Class":"수업","Before":"변경 전","From {date}":"{date}부터",
-  "The fee was already changed from {date}, and another change from {since} is set as well. To change it again, use the student's own window.":"{date}부터의 수업료가 이미 바뀌었고, {since}부터 적용되는 다른 변경도 예약돼 있습니다. 다시 바꾸려면 학생 수정 창에서 고치세요.",
-  "The schedule changes on this day and so does the fee. Change this student in the student's own window.":"이 날짜에 시간표와 수업료가 함께 바뀝니다. 이 학생은 학생 수정 창에서 바꾸세요.",
-  "The fee was already changed from {date}. To change it again, use the student's own window.":"{date}부터의 수업료가 이미 바뀌었습니다. 다시 바꾸려면 학생 수정 창에서 고치세요.",
   "until {date}":"{date}까지",
+  "Every class already has the new fee from {date}.":"{date}부터 모든 수업이 이미 새 수업료입니다.",
   "Classes marked ✓ already have the new fee and stay as they are.":"✓ 표시된 수업은 이미 새 수업료라서 그대로 둡니다.",
-  "{n} students are not ticked because a different fee is already set for a later day. Check each one in the list and tick it if it should change too.":"{n}명은 나중 날짜에 다른 수업료가 이미 입력돼 있어 선택되지 않았습니다. 목록에서 한 명씩 확인하고, 함께 바꿀 학생은 직접 선택하세요.",
   "{n} students cannot be changed here. The reason is under each name.":"{n}명은 여기서 바꿀 수 없습니다. 이유는 이름 아래에 있습니다.",
   "Not changed ({n}):":"바뀌지 않은 학생 ({n}명):",
   "A different fee from {date} is already set, so this student starts unticked. Tick to change that fee as well.":"{date}부터 다른 수업료가 이미 입력돼 있어 선택이 꺼진 채로 시작합니다. 그 수업료도 함께 바꾸려면 선택하세요.",
@@ -6506,9 +6478,7 @@ function feeRaiseRender(){
   const plan=feeRaisePlanNow(o);
   if(!plan.rows.length){body.innerHTML='<p class="fr-empty">'+esc(tx("No active students"))+"</p>";return;}
   const open=plan.rows.filter(r=>r.state!=="blocked"),picked=open.filter(r=>!feeRaiseIsOff(r));
-  const why=r=>r.why==="already"&&r.since===o.from?tx("The fee was already changed from {date}. To change it again, use the student's own window.",{date:o.from})
-    :r.why==="already"?tx("The fee was already changed from {date}, and another change from {since} is set as well. To change it again, use the student's own window.",{date:o.from,since:r.since})
-    :r.why==="same-day"?tx("The schedule changes on this day and so does the fee. Change this student in the student's own window.")
+  const why=r=>r.why==="already"?tx("Every class already has the new fee from {date}.",{date:o.from})
     :r.why==="no-fee"?tx("No fee to change.")
     :r.since===o.from?tx("Already set to this from {date}.",{date:o.from})
     :tx("The fee would stay the same.");
@@ -6535,12 +6505,11 @@ function feeRaiseRender(){
   // the box at the top ticks the teacher's own classes only, and never a line that is held back
   const app=open.filter(r=>r.ptype==="apppay").length,own=open.filter(r=>r.ptype!=="apppay"&&!r.hold);
   const recorded=lessons.filter(l=>ids.has(l.sid)&&l.date>=o.from&&l.status!=="deleted").length;
-  // v223: lines the box at the top does not tick, and lines that cannot be changed here, are counted up front
+  // v223: lines that cannot be changed here are counted up front
   // so that they are not missed in a long list
-  const held=open.filter(r=>r.hold&&feeRaiseIsOff(r)).length,blocked=plan.rows.filter(r=>r.state==="blocked"&&r.why!=="no-change"&&r.why!=="no-fee").length;
+  const blocked=plan.rows.filter(r=>r.state==="blocked"&&r.why!=="no-change"&&r.why!=="no-fee").length;
   body.innerHTML=
     '<div class="fr-sum"><b id="fr-count">'+esc(tx("{n} of {m} students ticked",{n:picked.length,m:open.length}))+"</b></div>"+
-    (held?'<p class="fr-note fr-warn" id="fr-held">'+esc(tx("{n} students are not ticked because a different fee is already set for a later day. Check each one in the list and tick it if it should change too.",{n:held}))+"</p>":"")+
     (blocked?'<p class="fr-note fr-warn" id="fr-blocked">'+esc(tx("{n} students cannot be changed here. The reason is under each name.",{n:blocked}))+"</p>":"")+
     (app?'<p class="fr-note" id="fr-app">'+esc(tx("{n} students with App Payment start unticked, because the app sets that price. Tick one to change it as well.",{n:app}))+"</p>":"")+
     '<div class="fr-list"><div class="fr-stu fr-head"><input type="checkbox" id="fr-all" title="'+esc(tx("Tick or untick all"))+'"'+(own.length?"":" disabled")+(own.length&&own.every(r=>!feeRaiseIsOff(r))?" checked":"")+' onchange="feeRaiseAll(this.checked)"/>'+
