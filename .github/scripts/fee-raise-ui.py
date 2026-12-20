@@ -269,6 +269,32 @@ def recorded_after_the_start(pw):
  assert q.raw('mc_lessons')==before and q.occ('s1','2027-01-04')==[30000] and q.occ('s1','2027-01-11')==[37500]
  q.close();return 'the recorded January lesson stays 30,000; the next one is 37,500'
 
+def recorded_unpaid(pw):
+ """v224: lessons already recorded from the start day and not yet paid, at the old fee, take the new fee — also for a
+ student whose fee was changed before; paid lessons and an amount typed by hand keep theirs; Undo puts them back."""
+ seed=dict(SEED,lessons=SEED['lessons']+[lesson('u1','s1','2027-01-04',30000,'unpaid'),lesson('u2','s1','2027-01-11',30000),
+   lesson('u3','s1','2027-01-18',33000,'unpaid')])
+ q=Page(pw,seed=seed);m=q.window(pct=25)
+ assert '1 lessons already recorded from 2027-01-01 and not yet paid are still at the old fee.' in m.locator('#fr-lessons').inner_text()
+ q.apply();done=q.p.locator('#fr-body').inner_text()
+ assert '1 lessons already recorded and not yet paid now have the new fee.' in done and any('1 lessons already recorded and not yet paid get the new fee as well.' in d for d in q.dialogs),(done,q.dialogs)
+ amt={l['id']:l['amt'] for l in json.loads(q.raw('mc_lessons'))}
+ assert [amt['u1'],amt['u2'],amt['u3'],amt['l1']]==[37500,30000,33000,30000],amt
+ assert q.occ('s1','2027-01-04')==[37500]
+ q.p.locator('#fr-undo').click();amt={l['id']:l['amt'] for l in json.loads(q.raw('mc_lessons'))}
+ assert amt['u1']==30000 and q.ledger()==seed['students'],amt
+ q.close()
+ # the fee changed first, a lesson recorded at the old fee afterwards: opening the window again fixes only the lesson
+ r=Page(pw);r.window(pct=25);r.apply();r.p.locator('#fr-close').click()
+ r.ev("()=>{lessons.push({id:'u9',sid:'s1',date:'2027-01-25',time:'16:00',status:'unpaid',amt:30000,dur:1,notes:'',workbooks:[],books:[],schoolHW:[],bract:[]});save();}")
+ m=r.window(pct=25)
+ assert r.p.locator('#fr-go').inner_text()=='Change 1 recorded lessons' and not r.p.locator('#fr-go').is_disabled()
+ r.p.locator('#fr-go').click();r.p.locator('#fr-body .fr-done').wait_for()
+ done=r.p.locator('#fr-body').inner_text();assert 'Not changed' not in done.replace('Not changed (1): Fixture Seven',''),done
+ assert {l['id']:l['amt'] for l in json.loads(r.raw('mc_lessons'))}['u9']==37500
+ assert not q.errors and not r.errors,(q.errors,r.errors)
+ r.close();return 'an unpaid January lesson at 30,000 becomes 37,500, also after the fee was changed; paid and typed amounts kept; Undo puts it back'
+
 def december_edit(pw):
  """With January's fee set, moving a class time in December keeps December's fee to the end of the month."""
  q=Page(pw);q.window(pct=25);q.apply();q.p.locator('#fr-close').click()
@@ -401,7 +427,7 @@ def phone_and_language(pw):
  q.close();return '390px wide without sideways scroll; English without Korean, Korean without English'
 
 ONLY=os.getenv('FEE_ONLY')            # one scenario by name, for working on it
-SCENARIOS=[raise_everyone,some_students_and_rounding,app_payment,said_no,undo,again_for_the_same_day,change_already_set,january_calendar,recorded_after_the_start,december_edit,lesson_window,cannot_save,phone_and_language]
+SCENARIOS=[raise_everyone,some_students_and_rounding,app_payment,said_no,undo,again_for_the_same_day,change_already_set,january_calendar,recorded_after_the_start,recorded_unpaid,december_edit,lesson_window,cannot_save,phone_and_language]
 if ONLY:SCENARIOS=[s for s in SCENARIOS if s.__name__==ONLY]
 failed=0
 with sync_playwright() as pw:

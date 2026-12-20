@@ -10,7 +10,7 @@ const html=readFileSync("index.html","utf8");
 const rules=html.split('<script id="fee-raise-code">')[1].split("</script>")[0];
 const reader=html.match(/\nfunction getSlotsForStudent\(s,dateStr\)\{[\s\S]*?\n\}\n/);
 assert.ok(reader,"getSlotsForStudent not found in index.html");
-const api=vm.runInNewContext(reader[0]+rules+"\n;({getSlotsForStudent,feeDayBefore,feeIsDate,feeRound,feeRaised,feeHistoryUpTo,feeRaisePlan,feeRaiseApply,feeFields,feeScheduleEdit,feeStartsUnticked})");
+const api=vm.runInNewContext(reader[0]+rules+"\n;({getSlotsForStudent,feeDayBefore,feeIsDate,feeRound,feeRaised,feeHistoryUpTo,feeRaisePlan,feeRaiseApply,feeFields,feeScheduleEdit,feeStartsUnticked,feeLessonFixes})");
 const plain=v=>JSON.parse(JSON.stringify(v));
 const on=(s,d)=>plain(api.getSlotsForStudent(s,d));
 const fees=(s,d)=>on(s,d).map(x=>x.rate);
@@ -298,6 +298,23 @@ test("a later-day student whose fee did not move in the days before (a free clas
   assert.deepEqual([api.feeRaisePlan([out],OPT).rows[0].state,api.feeRaisePlan([out],OPT).rows[0].why],["blocked","already"]);
   // another start day is another change
   assert.equal(api.feeRaisePlan([out],{...OPT,from:"2027-03-01"}).rows[0].state,"ok");
+});
+// ── v224: lessons already recorded from the start day, not yet paid, at the old fee ──
+test("recorded unpaid lessons at the fee of the day before take the new fee; paid, typed and cancelled ones keep theirs",()=>{
+  const L=(id,date,amt,status="unpaid",dur=1,sid="s1")=>({id,sid,date,amt,status,dur});
+  const s=one(),out=raise(s);
+  const list=[L("a","2027-01-04",40000),L("b","2027-01-11",40000,"paid"),L("c","2027-01-18",42000),L("d","2027-01-25",40000,"cancelled"),
+    L("e","2026-12-28",40000),L("f","2027-01-04",40000,"unpaid",1,"s2"),L("g","2027-01-04",40000,"partial")];
+  assert.deepEqual(plain(api.feeLessonFixes(out,list,JAN,25,0,0)),[{id:"a",amt:40000,next:50000}]);
+  assert.deepEqual(plain(api.feeLessonFixes(s,list,JAN,25,0,0)),[]);                    // before the change: nothing
+  assert.deepEqual(plain(api.feeLessonFixes(out,[L("a","2027-01-04",50000)],JAN,25,0,0)),[]);   // already new: once only
+  // a student moved to Monday from the 4th (v223 case): the lesson recorded for the 6th of a Wednesday class before
+  const y=one({sched:"Wed 15:00",dur:1.5,rate:75000,schedFrom:"2027-01-13",slotHistory:[{until:"2027-01-12",slots:[{sched:"Wed 14:00",dur:1.5,rate:60000}]}]});
+  const yr=api.feeRaisePlan([y],OPT).rows[0],yo=plain(api.feeRaiseApply(y,yr,JAN));
+  assert.deepEqual(plain(api.feeLessonFixes(yo,[L("y6","2027-01-06",60000,"unpaid",1.5),L("y20","2027-01-20",60000,"unpaid",1.5)],JAN,25,0,0)),
+    [{id:"y6",amt:60000,next:75000},{id:"y20",amt:60000,next:75000}]);
+  // a lesson of another length than any class that day is left as it is
+  assert.deepEqual(plain(api.feeLessonFixes(out,[L("h","2027-01-04",40000,"unpaid",2)],JAN,25,0,0)),[]);
 });
 test("Undo compares the five fields the change wrote",()=>{
   const s=two(),out=raise(s);
