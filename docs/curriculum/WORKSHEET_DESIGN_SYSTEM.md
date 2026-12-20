@@ -9,6 +9,8 @@ The design rules are written once, in [WORKSHEET_CORE_PRINCIPLES.md](WORKSHEET_C
 | Topic | The one place it is written |
 |---|---|
 | Illustration system | [Core Principles §5](WORKSHEET_CORE_PRINCIPLES.md#5-illustration-system) |
+| Artwork-first production gate | [Core Principles §5.1](WORKSHEET_CORE_PRINCIPLES.md#51-production-artwork-gate-owner-correction-2026-12-21) |
+| Approved activity mockup fidelity | [Core Principles §6.1](WORKSHEET_CORE_PRINCIPLES.md#61-approved-mockup-to-printable-activity-edition-owner-correction-2026-12-21) |
 | Typography & page design | [Core Principles §6](WORKSHEET_CORE_PRINCIPLES.md#6-typography--page-design) |
 | Duplex printing and cut-out pages | [Core Principles §11](WORKSHEET_CORE_PRINCIPLES.md#11-duplex-printing-and-cut-out-pages) |
 | Numbers, colours, label words, file-name pattern | [`curriculum/worksheet-rules.json`](../../curriculum/worksheet-rules.json) |
