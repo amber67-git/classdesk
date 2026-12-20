@@ -2732,6 +2732,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>What's new — recent changes</h3>
         <p>Newest first. Only changes that affect how you use the app are listed. The version you are running is shown at the bottom of the sidebar; if it is older than the top entry here, close the app fully and open it again.</p>
         <dl>
+          <dt>v222 · 2026-12-20</dt><dd><b>Google Calendar: "Use Google time" now works on a lesson that is already paid.</b> When a paid lesson had the same start time as Google but a different length (1.25h in the app, 1h in Google), the button said "Applied" and changed nothing, and the same row came back every time. Now the lesson takes Google's <b>length</b> and the row is settled; the <b>fee received is not touched</b> ("paid — fee kept"). The same goes for a paid lesson moved to another day. A lesson not yet paid is as before: its length and its fee both follow Google. If the app's length is the right one, change the event in Google instead.</dd>
           <dt>v221 · 2026-12-18</dt><dd><b>One name for a week, and the weeks in Google Calendar.</b> A curriculum week now has one name everywhere, in the form of the Drive folders: <b>26.12_3rd Week_At the Restaurant</b> (year.month, which week, the English topic; “:” and “/” become “ - ” so the name also works as a folder name). The <b>This week</b> card shows it under <b>Week name</b>, with <b>Copy</b> for the Drive folder. New and optional — Settings → API Keys → Google Calendar → <b>Curriculum weeks</b>: turn it on and each week from this one to twelve weeks ahead gets one all-day entry in Google Calendar, Monday to Sunday, with that name. When you change a topic or move it to another week in Curriculum, the entry is renamed to match — by itself while this session is signed in to Google, otherwise the This week card says the calendar is behind and <b>Update Google Calendar</b> brings it up to date (Google only lets its sign-in window open after a press). Entries you made or renamed by hand are never changed: they are listed under “left as they are”. Nothing is deleted, and with the setting off the app only reads the calendar, as before. Google asks for permission once more the first time, because adding entries needs more than reading.</dd>
           <dt>v220 · 2026-12-18</dt><dd><b>Change fees: students who already have a change set for another day are included.</b> Until now a student with a timetable change already set for a later day (a new class time from 4 January, for example) was left out of <b>Students → Change fees</b> and had to be changed in the student's own window. Now that student is in the list like everyone else: the classes up to that later day and the classes from it both get the new fee, each shown on its own line. If the later change is itself a <b>different fee</b> typed by hand, the student starts <b>unticked</b> with a note, so that a fee already raised is not raised twice unless you tick it. A student whose timetable changes on the start day itself, at the same hourly fee, is included too. Nothing before the start day changes, as before. For these students a second run for the same day is refused (use <b>Undo</b> right away, or the student's own window later).</dd>
           <dt>v219 · 2026-12-17</dt><dd><b>Change the fee of many students at once, from a day you choose.</b> Students → <b>Change fees</b>: type the percentage (25, for example), pick the first day of the new fee (next month's first day is filled in) and, if you like, a rounding step. The list shows every class of every active student with the fee <b>before</b> and the fee <b>from that day</b>; untick anyone the change is not for, then press the button. <b>Nothing before the start day changes</b>: lessons already recorded keep the amount in their record, classes not yet recorded up to the day before are counted at the old fee (the same way as a schedule change with a start date), and payments are not touched. Students with <b>App Payment</b> start <b>unticked</b>, because the app sets that price, and the box at the top does not tick them; tick one by hand to include it. Left out, with the reason: students with no fee, students whose end date is earlier, and students who already have a change set for a later day. Lessons already recorded on or after the start day are counted for you and keep their amount. Right after, the result has <b>Undo</b>. Later, open the window again with the same date: the percentage is counted from the fee before the change, so the same number changes nothing, another number replaces it and 0 puts the old fee back. The hourly rate for new students in Settings is not changed. Until the start day, the Students list shows "from (date) · until then (old fee)" under the fee, and the student's window says the same. Editing that student's schedule before the start day keeps the old fee up to the day before (the "apply to everything" button is hidden meanwhile), and a new lesson dated before the start is filled with the old fee.</dd>
@@ -2848,7 +2849,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <!-- Maintainers: every release that changes how the app is used adds a line under "What's new" above
              and sets the version below to APP_VERSION. validate.mjs fails when the two drift apart. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          Guide written against version: <b>v221</b> · FAQ current as of: <b>2026-12-18</b><br/>
+          Guide written against version: <b>v222</b> · FAQ current as of: <b>2026-12-20</b><br/>
           (Each release that changes how the app is used adds a "What's new" line and updates this version)
         </p>
 
@@ -3057,6 +3058,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>새로운 기능 — 최근 변경 사항</h3>
         <p>최신순입니다. 앱을 쓰는 방법이 달라진 변경만 적었습니다. 지금 쓰는 버전은 사이드바 맨 아래에 나옵니다. 여기 맨 위 항목보다 낮다면 앱을 완전히 닫았다가 다시 여세요.</p>
         <dl>
+          <dt>v222 · 2026-12-20</dt><dd><b>Google 캘린더: 이미 납부된 수업에서도 "Google 시간 사용"이 동작합니다.</b> 납부된 수업의 시작 시간은 Google과 같고 길이만 다를 때(앱 1.25시간, Google 1시간), 버튼을 누르면 "적용했습니다"라고 나오지만 아무것도 바뀌지 않고 같은 줄이 계속 다시 나타났습니다. 이제 수업 <b>길이</b>가 Google에 맞춰지고 그 줄이 정리됩니다. <b>받은 수업료는 건드리지 않습니다</b>("납부됨 — 수업료 유지"). 다른 날로 옮겨진 납부 수업도 같습니다. 아직 납부되지 않은 수업은 전과 같이 길이와 수업료가 모두 Google을 따릅니다. 앱의 길이가 맞는 경우에는 Google의 일정을 고치세요.</dd>
           <dt>v221 · 2026-12-18</dt><dd><b>주차 이름 하나, 그리고 Google 캘린더의 주차 일정.</b> 커리큘럼의 한 주는 이제 어디서나 이름이 하나입니다. 드라이브 폴더와 같은 형식: <b>26.12_3rd Week_At the Restaurant</b>(연.월, 몇째 주, 영어 주제. 폴더 이름으로도 쓸 수 있게 “:”와 “/”는 “ - ”로 바뀝니다). <b>이번 주</b> 카드의 <b>주차 이름</b>에 나오고 <b>복사</b>로 드라이브 폴더 이름에 붙여 넣을 수 있습니다. 새 선택 기능 — 설정 → API 키 → Google 캘린더 → <b>커리큘럼 주차 일정</b>: 켜면 이번 주부터 12주 뒤까지 주마다 월요일–일요일 종일 일정이 그 이름으로 Google 캘린더에 생깁니다. 커리큘럼에서 주제를 고치거나 다른 주로 옮기면 일정 이름도 따라 바뀝니다 — 이 세션이 Google에 로그인돼 있으면 저절로, 아니면 이번 주 카드에 캘린더가 아직 반영되지 않았다고 나오고 <b>Google 캘린더에 반영</b>을 누르면 맞춰집니다(Google 로그인 창은 버튼을 눌렀을 때만 열 수 있습니다). 직접 만들었거나 제목을 손으로 고친 일정은 바꾸지 않고 “그대로 둔 일정”으로 알려 줍니다. 어떤 일정도 지우지 않으며, 이 설정을 끄면 앱은 전처럼 캘린더를 읽기만 합니다. 일정을 넣는 것은 읽기보다 큰 권한이라 처음 한 번 Google이 허락을 다시 묻습니다.</dd>
           <dt>v220 · 2026-12-18</dt><dd><b>수업료 일괄 변경: 다른 날짜의 변경이 이미 예약된 학생도 함께 바꿉니다.</b> 지금까지는 나중 날짜의 시간표 변경(예: 1월 4일부터 새 수업 시간)이 이미 예약된 학생은 <b>학생 → 수업료 일괄 변경</b>에서 빠지고 학생 수정 창에서 따로 바꿔야 했습니다. 이제 그런 학생도 목록에 함께 나옵니다. 그 날짜 전의 수업과 그 날짜부터의 수업 모두 새 수업료가 적용되고, 각각 한 줄씩 표시됩니다. 예약된 변경이 직접 입력한 <b>다른 수업료</b>인 경우에는 안내와 함께 <b>선택이 꺼진 채로</b> 시작합니다. 이미 올린 수업료가 두 번 오르지 않게 하기 위한 것이고, 직접 선택하면 함께 바뀝니다. 시작일 당일에 시간표가 바뀌는 학생도 시간당 수업료가 같으면 포함됩니다. 시작일 전의 내용은 전과 같이 바뀌지 않습니다. 이런 학생은 같은 날짜로 두 번째 실행이 되지 않습니다(바로 <b>되돌리기</b>를 쓰거나, 나중에는 학생 수정 창에서 고치세요).</dd>
           <dt>v219 · 2026-12-17</dt><dd><b>여러 학생의 수업료를 고른 날짜부터 한 번에 바꿉니다.</b> 학생 → <b>수업료 일괄 변경</b>: 인상률(예: 25)을 입력하고, 새 수업료가 시작되는 날짜(다음 달 1일이 미리 들어 있습니다)와 필요하면 반올림 단위를 고릅니다. 목록에 재원 중인 학생의 수업마다 <b>변경 전</b> 수업료와 <b>그날부터</b>의 수업료가 나옵니다. 해당하지 않는 학생은 선택을 끄고 버튼을 누르세요. <b>시작일 전의 내용은 바뀌지 않습니다.</b> 이미 기록한 수업은 기록에 든 금액 그대로이고, 시작일 전날까지 아직 기록하지 않은 수업은 이전 수업료로 계산하며(시작일을 정해 시간표를 바꿀 때와 같은 방식), 입금 내역은 건드리지 않습니다. <b>앱 결제</b> 학생은 앱에서 단가를 정하므로 선택이 <b>꺼진 채로</b> 시작하고, 맨 위의 모두 선택 상자로도 켜지지 않습니다. 함께 바꾸려면 그 학생을 직접 선택하세요. 수업료가 없는 학생, 종료일이 더 이른 학생, 더 나중 날짜부터의 변경이 이미 있는 학생은 이유와 함께 제외됩니다. 시작일 이후 날짜로 이미 기록된 수업은 몇 건인지 알려 주며 금액은 그대로입니다. 적용 직후 결과 화면에 <b>되돌리기</b>가 있습니다. 나중에 고치려면 같은 시작일로 창을 다시 여세요. 인상률은 변경 전 수업료에서 계산하므로 같은 숫자는 아무것도 바꾸지 않고, 다른 숫자는 그 값으로 바꾸며, 0은 원래 수업료로 되돌립니다. 설정의 새 학생 시간당 수업료는 바뀌지 않습니다. 시작일 전까지 학생 목록의 수업료 아래에 "(날짜)부터 · 그 전까지 (이전 수업료)"가 보이고, 학생 수정 창에도 같은 안내가 나옵니다. 시작일 전에 그 학생의 시간표를 고치면 전날까지는 이전 수업료가 유지되고(그동안 "전체 기간에 적용" 버튼은 숨겨집니다), 시작일 전 날짜의 새 수업에는 이전 수업료가 채워집니다.</dd>
@@ -3172,7 +3174,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 
         <!-- Maintainers: keep this Korean copy in step with the English one above. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          설명서 기준 버전: <b>v221</b> · 자주 묻는 질문 기준일: <b>2026-12-18</b><br/>
+          설명서 기준 버전: <b>v222</b> · 자주 묻는 질문 기준일: <b>2026-12-20</b><br/>
           (앱 사용 방법이 바뀌는 릴리스마다 "새로운 기능"에 한 줄을 더하고 이 버전을 올립니다)
         </p>
 
@@ -4459,9 +4461,9 @@ const I18N={ko:{
   "{n} app lessons have no Google event this month — if you don't put every lesson in Google Calendar, ignore the \"not in Google\" rows (they are not applied by the button below).":"이달 앱 수업 {n}회에 Google 일정이 없습니다 — 모든 수업을 Google 캘린더에 넣지 않는다면 \"Google에 없음\" 행은 무시하세요(아래 버튼으로는 적용되지 않습니다).",
   "Which student is this?":"어느 학생인가요?","Change student…":"학생 바꾸기…","Not a lesson":"수업 아님","Match by name again":"이름으로 다시 매칭","partly paid — fee kept":"일부 납부 — 수업료 유지","paid — fee kept":"납부됨 — 수업료 유지",
   "not in app":"앱에 없음","Create this lesson in the app":"이 수업을 앱에 만들기","not in Google":"Google에 없음","Mark the app lesson as cancelled":"앱 수업을 취소로 표시","Cancel in app":"앱에서 취소",
-  "The app says cancelled but Google still has it — restore":"앱은 취소인데 Google에는 아직 있습니다 — 복구","on {date}":"{date}에","Move the app lesson to {date}; it is already paid, so its length and fee stay":"앱 수업을 {date}로 옮깁니다. 이미 납부되어 길이와 수업료는 그대로입니다",
+  "The app says cancelled but Google still has it — restore":"앱은 취소인데 Google에는 아직 있습니다 — 복구","on {date}":"{date}에","Move the app lesson to {date} with Google's length; it is already paid, so the fee received stays":"앱 수업을 {date}로 옮기고 길이를 Google에 맞춥니다. 이미 납부되어 받은 수업료는 그대로입니다",
   "Move the app lesson to {date} with Google's length — this changes the fee":"앱 수업을 Google의 길이로 {date}로 옮깁니다 — 수업료가 바뀝니다","Move in app":"앱에서 이동","Move the app lesson to Google's day and time — recorded as a move, not a cancellation":"앱 수업을 Google의 날짜와 시간으로 옮깁니다 — 취소가 아닌 이동으로 기록됩니다",
-  "Move to Google's start time; the lesson is already paid, so its length and fee stay":"Google의 시작 시간으로 옮깁니다. 이미 납부되어 길이와 수업료는 그대로입니다","Google's length is {h}h — this changes the fee":"Google의 길이는 {h}시간입니다 — 수업료가 바뀝니다",
+  "Google's length is {h}h; the lesson is already paid, so only its time and length change — the fee received stays":"Google의 길이는 {h}시간입니다. 이미 납부된 수업이라 시간과 길이만 바뀌고 받은 수업료는 그대로입니다","Google's length is {h}h — this changes the fee":"Google의 길이는 {h}시간입니다 — 수업료가 바뀝니다",
   "Use Google time":"Google 시간 사용","Move the app lesson to Google's start time":"앱 수업을 Google의 시작 시간으로 옮기기","one block for {n} students — the app keeps its own times. Pick one student if it is really a single lesson.":"학생 {n}명이 한 일정에 묶여 있습니다 — 앱은 자기 시간을 유지합니다. 실제로 한 수업이라면 학생 한 명을 고르세요.",
   "left alone":"그대로 둠","which student is this?":"어느 학생인가요?","same":"같음","Everything matches Google Calendar this month":"이달은 모두 Google 캘린더와 일치합니다","No lessons found in Google Calendar this month":"이달 Google 캘린더에서 수업을 찾지 못했습니다",
   "{n} non-lesson events skipped":"수업이 아닌 일정 {n}개 건너뜀","Apply {n} (add / time / move)":"{n}건 적용 (추가 / 시간 / 이동)","Enter the {cur} per hour for this colour.":"이 색의 시간당 금액({cur})을 입력하세요.","Lesson — student's rate":"수업 — 학생 수업료","Lesson — flat {cur}/hour":"수업 — 시간당 고정 {cur}","{cur} per hour":"시간당 {cur}","Applied to the app":"앱에 적용했습니다",
@@ -5346,7 +5348,7 @@ const gs=id=>students.find(s=>s.id===id);
 // the device's own timezone or system clock setting — this app is for a Korea-based class
 // schedule, so dates shouldn't shift depending on where/how the computer is configured.
 // Bumped on every release; rendered bottom-left so the running version is always visible.
-const APP_VERSION="v221";
+const APP_VERSION="v222";
 // Korean (and other IME) typing: the Enter that finishes a syllable arrives as a keydown with
 // isComposing (Safari: keyCode 229). Every Enter-to-save/search handler checks this first so the
 // half-typed word is not saved or searched early.
@@ -20355,7 +20357,7 @@ function renderGcal(){
   const gLbl=ev=>`${gcalColorDot(ev.colorId)}<span class="cell-main">${ev.time}</span> <span class="cell-muted2">${ev.dur}h</span> <span class="gc-title" title="${escapeAttr(ev.title)}">${escapeHTMLBasic(ev.title)}</span>`;
   const aLbl=occ=>`<span class="cell-main">${gcalTimeLbl(getLessonTimeKey(occ))}</span> <span class="cell-muted2">${occ.dur}h</span>${occ.status==="cancelled"||occ.status==="cancelpaid"?' <span class="badge bc">'+tx("Cancelled")+'</span>':""}`;
   // What a different length does to the fee: shown as old → new, or, for a lesson already paid, a
-  // note that the money received is left alone (see gcalSetLength).
+  // note that the money received is left alone — only the length changes (see gcalSetLength).
   const feeNote=d=>gcalPaid(d.occ)?` <span class="cell-muted2">(${d.occ.status==="partial"?tx("partly paid — fee kept"):tx("paid — fee kept")})</span>`:` <span class="gc-money">${won(d.occ.amt||0)} → ${won(gcalAmountFor(d.s,d.ev.colorId,d.ev.dur))}</span>`;
   r.diffs.forEach((d,i)=>{
     let g="",a="",act="";
@@ -20366,14 +20368,14 @@ function renderGcal(){
       g=gLbl(d.ev)+owner(d.ev.title);a=aLbl(d.occ)+` <span class="cell-muted2">${tx("on {date}",{date:gcalDayLabel(d.date)})}</span>`;
       if(d.durDiff){
         a+=feeNote(d);
-        act=`<button class="btn btn-xs" onclick="gcalApply(${i})" title="${gcalPaid(d.occ)?tx("Move the app lesson to {date}; it is already paid, so its length and fee stay",{date:d.toDate}):tx("Move the app lesson to {date} with Google's length — this changes the fee",{date:d.toDate})}"><i class="ti ti-arrow-right"></i> ${tx("Move in app")}</button>`;
+        act=`<button class="btn btn-xs" onclick="gcalApply(${i})" title="${gcalPaid(d.occ)?tx("Move the app lesson to {date} with Google's length; it is already paid, so the fee received stays",{date:d.toDate}):tx("Move the app lesson to {date} with Google's length — this changes the fee",{date:d.toDate})}"><i class="ti ti-arrow-right"></i> ${tx("Move in app")}</button>`;
       }else act=`<button class="btn btn-xs btn-p" onclick="gcalApply(${i})" title="${tx("Move the app lesson to Google's day and time — recorded as a move, not a cancellation")}"><i class="ti ti-arrow-right"></i> ${tx("Move in app")}</button>`;
     }
     else{
       g=gLbl(d.ev)+owner(d.ev.title);a=aLbl(d.occ);
       if(d.durDiff){
         a+=feeNote(d);
-        act=`<button class="btn btn-xs" onclick="gcalApply(${i})" title="${gcalPaid(d.occ)?tx("Move to Google's start time; the lesson is already paid, so its length and fee stay"):tx("Google's length is {h}h — this changes the fee",{h:d.ev.dur})}"><i class="ti ti-clock-edit"></i> ${tx("Use Google time")}</button>`;
+        act=`<button class="btn btn-xs" onclick="gcalApply(${i})" title="${gcalPaid(d.occ)?tx("Google's length is {h}h; the lesson is already paid, so only its time and length change — the fee received stays",{h:d.ev.dur}):tx("Google's length is {h}h — this changes the fee",{h:d.ev.dur})}"><i class="ti ti-clock-edit"></i> ${tx("Use Google time")}</button>`;
       }else act=`<button class="btn btn-xs btn-p" onclick="gcalApply(${i})" title="${tx("Move the app lesson to Google's start time")}"><i class="ti ti-clock-edit"></i> ${tx("Use Google time")}</button>`;
     }
     const when=`<div class="cell-main">${gcalDayLabel(d.date)}</div>`+(d.type==="move"?`<div class="cell-main">→ ${gcalDayLabel(d.toDate)}</div>`:"");
@@ -20436,13 +20438,15 @@ function gcalApplyOne(d){
 // Every status under which money has been received for the lesson (calcM counts these as collected,
 // partial at half).
 function gcalPaid(occ){return ["paid","prepaid","partial","cancelpaid"].includes(occ.status);}
-// Google's length becomes the lesson's length and fee — unless money has been received for the
-// lesson. Its amount then IS (or halves to) the money received, so rewriting it would show money
-// that never arrived. Such a lesson keeps its length and fee; the compare keeps showing the
-// difference until the owner settles it by hand.
+// Google's length becomes the lesson's length, and its fee follows — unless money has been received
+// for the lesson. Its amount then IS (or halves to) the money received, so rewriting it would show
+// money that never arrived: such a lesson takes Google's length and keeps its amount.
+// (Until v221 a paid lesson kept its length as well. When only the length differed, the button then
+// changed nothing, said "Applied", and the same row came straight back.)
 function gcalSetLength(real,d){
+  real.dur=d.ev.dur;
   if(gcalPaid(real))return;
-  real.dur=d.ev.dur;real.amt=gcalAmountFor(d.s,d.ev.colorId,d.ev.dur);
+  real.amt=gcalAmountFor(d.s,d.ev.colorId,d.ev.dur);
 }
 function gcalApply(i){const d=gcalResult?.diffs[i];if(!d)return;gcalApplyOne(d);save();showToast(tx("Applied to the app"));gcalRun(false);}
 // "Apply all" only covers changes that add a missing lesson, move a start time, or move a class to

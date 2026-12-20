@@ -37,3 +37,8 @@ jobs:
         run: |
           source "$RUNNER_TEMP/classdesk-qa/bin/activate"
           python .github/scripts/fee-raise-ui.py
+      - name: Test the Google Calendar compare on a lesson of a different length, with made-up students and events
+        timeout-minutes: 10
+        run: |
+          source "$RUNNER_TEMP/classdesk-qa/bin/activate"
+          python .github/scripts/gcal-compare-ui.py
