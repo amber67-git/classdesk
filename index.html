@@ -1879,6 +1879,9 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 .curr-now-row{display:grid;grid-template-columns:110px 1fr;gap:8px;padding:5px 0;border-top:1px solid var(--bdr);font-size:var(--fs-sm)}
 .curr-now-row>span{color:var(--txt3);font-weight:600}.curr-now-row i{font-style:normal;font-weight:600;color:var(--txt3);margin-right:4px}
 .curr-now-act{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.curr-now-name{font-family:var(--mono);font-size:12px;user-select:all;margin-right:6px}
+.curr-now-gcw{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid var(--bdr);font-size:var(--fs-sm);color:var(--txt3)}
+.curr-now-gcw>span{flex:1 1 200px}.curr-now-gcw.behind>span{color:var(--txt);font-weight:600}
 @media(max-width:640px){.curr-now-row{grid-template-columns:1fr;gap:2px}}
 </style></head>
 <body>
@@ -2483,10 +2486,10 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
       </div>
     </div>
     <div class="card">
-      <div class="ch"><div class="ct"><i class="ti ti-calendar-search"></i>Google Calendar <span style="font-size:11px;font-weight:400;color:var(--txt3)" data-i18n>(schedule compare — read only)</span></div></div>
+      <div class="ch"><div class="ct"><i class="ti ti-calendar-search"></i>Google Calendar <span style="font-size:11px;font-weight:400;color:var(--txt3)" data-i18n>(schedule compare — read only · curriculum weeks if you turn them on)</span></div></div>
       <div class="cb p">
         <p class="u-hint" style="margin-bottom:16px">
-          <span data-i18n>Classes → Google reads your Google Calendar for the month shown and lists what differs from the app; nothing changes until you press a row's button, and Google itself is never written. Needs an OAuth client ID (type "Web application") from</span> <a href="https://console.cloud.google.com/apis/credentials" target="_blank" style="color:var(--grn)">console.cloud.google.com</a> <span data-i18n>with this app's address as an authorised JavaScript origin, and the Google Calendar API enabled in the same project.</span>
+          <span data-i18n>Classes → Google reads your Google Calendar for the month shown and lists what differs from the app; nothing changes until you press a row's button, and the compare never writes to Google. Needs an OAuth client ID (type "Web application") from</span> <a href="https://console.cloud.google.com/apis/credentials" target="_blank" style="color:var(--grn)">console.cloud.google.com</a> <span data-i18n>with this app's address as an authorised JavaScript origin, and the Google Calendar API enabled in the same project.</span>
         </p>
         <div class="fr c2">
           <div class="fg">
@@ -2503,6 +2506,9 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <button class="btn btn-sm" onclick="gcalDisconnect()" data-i18n><i class="ti ti-plug-connected-x"></i> Disconnect</button>
         </div>
         <p id="gcal-conn" style="font-size:11px;color:var(--txt3);margin-top:8px"></p>
+        <div style="margin-top:14px;font-size:12px;font-weight:600" data-i18n>Curriculum weeks</div>
+        <p class="u-hint" data-i18n>Off, the app only reads Google Calendar. On, each curriculum week from this one to twelve weeks ahead gets one all-day entry, Monday to Sunday, named like the Drive folder — 26.12_3rd Week_At the Restaurant. Change a topic or its week in Curriculum and the entry follows: by itself while this session is signed in to Google, otherwise with the button on the This week card. An entry you made or renamed by hand is left as it is and listed; nothing is ever deleted. Google asks once more for permission, because adding entries needs more than reading.</p>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="gcal-weeks" onchange="gcwToggle(this.checked)"/> <span data-i18n>Put the curriculum weeks in Google Calendar</span></label>
         <div style="margin-top:14px;font-size:12px;font-weight:600" data-i18n>Event colours</div>
         <p class="u-hint" data-i18n>Yellow (Banana) events are your own lessons at the student's rate. Green (Sage / Basil) events are platform lessons — enter their flat rate below (blank = student's rate). Every other colour is ignored.</p>
         <div class="fg" style="max-width:260px"><label data-i18n>Green lessons · {cur} per hour</label><input type="number" id="gcal-green-hourly" data-money placeholder="e.g. 30000" data-i18n-ph onchange="settings.gcalGreenHourly=parseMoney(this.value);save();showToast(tx('Green rate saved'))"/></div>
@@ -2671,7 +2677,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>A student drops one of two weekly classes (e.g. keeps Saturday, stops Sunday)</dt><dd>Students → edit the student → remove that slot with its trash icon → Save. You're asked <b>from which date</b> the change applies: pick the first day without that class. Everything before that date keeps the old schedule (and its billing); from that date on only the remaining class is generated.</dd>
           <dt>A student's day or time changes</dt><dd>Same flow — change the day/time, Save, pick the effective date. Choose "Apply to everything" only for a correction of a typo, never for a real change.</dd>
           <dt>Moving one class to another day (make-up class)</dt><dd>On a PC, drag the class chip onto the new day in Classes. On a tablet or phone, tap the class → change the <b>Date</b> (and time if needed) → Save. The class then shows "(moved)" and its usual day stays empty for that week; "Reset to usual time" in the same dialog undoes the move.</dd>
-          <dt>Comparing with Google Calendar</dt><dd>Classes → <b>Google</b> reads your Google Calendar for the month on screen and shows only the differences: a lesson only in Google ("Add lesson"), only in the app ("Cancel in app"), at a different time ("Use Google time"), or on a different day within the same week ("Move in app" — recorded as a moved class, not as a cancellation plus a new lesson, so the Payments summary does not count it as cancelled). Students are recognised by their name, Korean name, or the aliases on their card — when a title isn't recognised, pick the student once and that title is remembered. Only yellow (your own lessons) and green (platform lessons) events count; every other colour is ignored. Nothing is written to Google, and nothing changes in the app until you press a button. Set-up lives in Settings → API Keys → Google Calendar.</dd>
+          <dt>Comparing with Google Calendar</dt><dd>Classes → <b>Google</b> reads your Google Calendar for the month on screen and shows only the differences: a lesson only in Google ("Add lesson"), only in the app ("Cancel in app"), at a different time ("Use Google time"), or on a different day within the same week ("Move in app" — recorded as a moved class, not as a cancellation plus a new lesson, so the Payments summary does not count it as cancelled). Students are recognised by their name, Korean name, or the aliases on their card — when a title isn't recognised, pick the student once and that title is remembered. Only yellow (your own lessons) and green (platform lessons) events count; every other colour is ignored. This comparison writes nothing to Google, and nothing changes in the app until you press a button. Set-up lives in Settings → API Keys → Google Calendar. (The only thing the app ever adds to Google Calendar is the curriculum weeks, and only if you turn <b>Curriculum weeks</b> on in that same card.)</dd>
         </dl>
 
         <h3>Working with the lists</h3>
@@ -2777,6 +2783,8 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>What's new — recent changes</h3>
         <p>Newest first. Only changes that affect how you use the app are listed. The version you are running is shown at the bottom of the sidebar; if it is older than the top entry here, close the app fully and open it again.</p>
         <dl>
+          <dt>v222 · 2026-12-20</dt><dd><b>Google Calendar: "Use Google time" now works on a lesson that is already paid.</b> When a paid lesson had the same start time as Google but a different length (1.25h in the app, 1h in Google), the button said "Applied" and changed nothing, and the same row came back every time. Now the lesson takes Google's <b>length</b> and the row is settled; the <b>fee received is not touched</b> ("paid — fee kept"). The same goes for a paid lesson moved to another day. A lesson not yet paid is as before: its length and its fee both follow Google. If the app's length is the right one, change the event in Google instead.</dd>
+          <dt>v221 · 2026-12-18</dt><dd><b>One name for a week, and the weeks in Google Calendar.</b> A curriculum week now has one name everywhere, in the form of the Drive folders: <b>26.12_3rd Week_At the Restaurant</b> (year.month, which week, the English topic; “:” and “/” become “ - ” so the name also works as a folder name). The <b>This week</b> card shows it under <b>Week name</b>, with <b>Copy</b> for the Drive folder. New and optional — Settings → API Keys → Google Calendar → <b>Curriculum weeks</b>: turn it on and each week from this one to twelve weeks ahead gets one all-day entry in Google Calendar, Monday to Sunday, with that name. When you change a topic or move it to another week in Curriculum, the entry is renamed to match — by itself while this session is signed in to Google, otherwise the This week card says the calendar is behind and <b>Update Google Calendar</b> brings it up to date (Google only lets its sign-in window open after a press). Entries you made or renamed by hand are never changed: they are listed under “left as they are”. Nothing is deleted, and with the setting off the app only reads the calendar, as before. Google asks for permission once more the first time, because adding entries needs more than reading.</dd>
           <dt>v220 · 2026-12-18</dt><dd><b>Change fees: students who already have a change set for another day are included.</b> Until now a student with a timetable change already set for a later day (a new class time from 4 January, for example) was left out of <b>Students → Change fees</b> and had to be changed in the student's own window. Now that student is in the list like everyone else: the classes up to that later day and the classes from it both get the new fee, each shown on its own line. If the later change is itself a <b>different fee</b> typed by hand, the student starts <b>unticked</b> with a note, so that a fee already raised is not raised twice unless you tick it. A student whose timetable changes on the start day itself, at the same hourly fee, is included too. Nothing before the start day changes, as before. For these students a second run for the same day is refused (use <b>Undo</b> right away, or the student's own window later).</dd>
           <dt>v219 · 2026-12-17</dt><dd><b>Change the fee of many students at once, from a day you choose.</b> Students → <b>Change fees</b>: type the percentage (25, for example), pick the first day of the new fee (next month's first day is filled in) and, if you like, a rounding step. The list shows every class of every active student with the fee <b>before</b> and the fee <b>from that day</b>; untick anyone the change is not for, then press the button. <b>Nothing before the start day changes</b>: lessons already recorded keep the amount in their record, classes not yet recorded up to the day before are counted at the old fee (the same way as a schedule change with a start date), and payments are not touched. Students with <b>App Payment</b> start <b>unticked</b>, because the app sets that price, and the box at the top does not tick them; tick one by hand to include it. Left out, with the reason: students with no fee, students whose end date is earlier, and students who already have a change set for a later day. Lessons already recorded on or after the start day are counted for you and keep their amount. Right after, the result has <b>Undo</b>. Later, open the window again with the same date: the percentage is counted from the fee before the change, so the same number changes nothing, another number replaces it and 0 puts the old fee back. The hourly rate for new students in Settings is not changed. Until the start day, the Students list shows "from (date) · until then (old fee)" under the fee, and the student's window says the same. Editing that student's schedule before the start day keeps the old fee up to the day before (the "apply to everything" button is hidden meanwhile), and a new lesson dated before the start is filled with the old fee.</dd>
           <dt>v218 · 2026-12-08</dt><dd><b>The same lesson changed on two devices: both changes are kept.</b> Until now, when a lesson (or a student, a homework item, any record) was changed on two devices before they had synced — on the tablet in class without a connection and on the computer at home, for example — the copy saved later replaced the other one whole, and what the other device had written was gone without a word. Now the two copies are <b>merged field by field</b>: an observation written on the tablet and a topic changed on the computer are both there afterwards, whichever device comes back online first. If both devices wrote into the <b>same field</b>, the text saved later is the one in use and the other is <b>kept with the record</b>: a bar at the top says so, and <b>Check now</b> (also in Settings → Account) shows both texts side by side with <b>Keep what is in use</b> and <b>Use the other one</b>. The lesson stays one lesson; nothing is copied or doubled. Deleting, restoring a backup and the settings work as before. This needs v218 on <b>every</b> device: a device still on an older version overwrites as before, so open the app on each device once while online to update it.</dd>
@@ -2894,7 +2902,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <!-- Maintainers: every release that changes how the app is used adds a line under "What's new" above
              and sets the version below to APP_VERSION. validate.mjs fails when the two drift apart. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          Guide written against version: <b>v220</b> · FAQ current as of: <b>2026-12-18</b><br/>
+          Guide written against version: <b>v222</b> · FAQ current as of: <b>2026-12-20</b><br/>
           (Each release that changes how the app is used adds a "What's new" line and updates this version)
         </p>
 
@@ -2998,7 +3006,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>주 2회 수업 중 하나를 그만둘 때 (예: 토요일은 계속, 일요일은 그만)</dt><dd>학생 → 학생 편집 → 그 시간 줄의 휴지통 아이콘으로 삭제 → 저장. <b>언제부터</b> 적용할지 물으면 그 수업이 없어지는 첫날을 고르세요. 그 날짜 전까지는 예전 시간표(와 수업료)가 그대로이고, 그 날짜부터는 남은 수업만 만들어집니다.</dd>
           <dt>학생의 요일이나 시간이 바뀔 때</dt><dd>같은 방법입니다 — 요일·시간을 바꾸고 저장한 뒤 적용 날짜를 고르세요. "전체에 적용"은 오타를 고칠 때만 쓰고, 실제 변경에는 쓰지 마세요.</dd>
           <dt>수업 하나를 다른 날로 옮길 때 (보강)</dt><dd>PC에서는 수업 화면에서 수업 칩을 새 날짜로 끌어다 놓습니다. 태블릿이나 휴대폰에서는 수업을 눌러 → <b>날짜</b>(필요하면 시간도)를 바꾸고 → 저장. 그 수업에는 "(이동)"이 표시되고 그 주의 원래 요일은 비어 있게 됩니다. 같은 창의 "원래 시간으로 되돌리기"로 이동을 취소할 수 있습니다.</dd>
-          <dt>Google 캘린더와 비교하기</dt><dd>수업 → <b>Google</b>은 화면에 보이는 달의 Google 캘린더를 읽어 다른 점만 보여 줍니다: Google에만 있는 수업("수업 추가"), 앱에만 있는 수업("앱에서 취소"), 시간이 다른 수업("Google 시간 사용"), 같은 주 안에서 요일이 다른 수업("앱에서 이동" — 취소와 새 수업이 아니라 옮긴 수업으로 기록되므로 수업료 요약에서 취소로 세지 않습니다). 학생은 이름, 한글 이름, 학생 카드의 별칭으로 알아봅니다 — 알아보지 못한 제목은 학생을 한 번 골라 주면 기억합니다. 노란색(직접 하는 수업)과 초록색(플랫폼 수업) 일정만 세고, 다른 색은 모두 무시합니다. Google에는 아무것도 쓰지 않으며, 버튼을 누르기 전에는 앱에서도 아무것도 바뀌지 않습니다. 설정은 설정 → API 키 → Google 캘린더에 있습니다.</dd>
+          <dt>Google 캘린더와 비교하기</dt><dd>수업 → <b>Google</b>은 화면에 보이는 달의 Google 캘린더를 읽어 다른 점만 보여 줍니다: Google에만 있는 수업("수업 추가"), 앱에만 있는 수업("앱에서 취소"), 시간이 다른 수업("Google 시간 사용"), 같은 주 안에서 요일이 다른 수업("앱에서 이동" — 취소와 새 수업이 아니라 옮긴 수업으로 기록되므로 수업료 요약에서 취소로 세지 않습니다). 학생은 이름, 한글 이름, 학생 카드의 별칭으로 알아봅니다 — 알아보지 못한 제목은 학생을 한 번 골라 주면 기억합니다. 노란색(직접 하는 수업)과 초록색(플랫폼 수업) 일정만 세고, 다른 색은 모두 무시합니다. 이 비교는 Google에 아무것도 쓰지 않으며, 버튼을 누르기 전에는 앱에서도 아무것도 바뀌지 않습니다. 설정은 설정 → API 키 → Google 캘린더에 있습니다. (앱이 Google 캘린더에 넣는 것은 커리큘럼 주차 일정뿐이고, 같은 카드에서 <b>커리큘럼 주차 일정</b>을 켰을 때만입니다.)</dd>
         </dl>
 
         <h3>목록 다루기</h3>
@@ -3104,6 +3112,8 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>새로운 기능 — 최근 변경 사항</h3>
         <p>최신순입니다. 앱을 쓰는 방법이 달라진 변경만 적었습니다. 지금 쓰는 버전은 사이드바 맨 아래에 나옵니다. 여기 맨 위 항목보다 낮다면 앱을 완전히 닫았다가 다시 여세요.</p>
         <dl>
+          <dt>v222 · 2026-12-20</dt><dd><b>Google 캘린더: 이미 납부된 수업에서도 "Google 시간 사용"이 동작합니다.</b> 납부된 수업의 시작 시간은 Google과 같고 길이만 다를 때(앱 1.25시간, Google 1시간), 버튼을 누르면 "적용했습니다"라고 나오지만 아무것도 바뀌지 않고 같은 줄이 계속 다시 나타났습니다. 이제 수업 <b>길이</b>가 Google에 맞춰지고 그 줄이 정리됩니다. <b>받은 수업료는 건드리지 않습니다</b>("납부됨 — 수업료 유지"). 다른 날로 옮겨진 납부 수업도 같습니다. 아직 납부되지 않은 수업은 전과 같이 길이와 수업료가 모두 Google을 따릅니다. 앱의 길이가 맞는 경우에는 Google의 일정을 고치세요.</dd>
+          <dt>v221 · 2026-12-18</dt><dd><b>주차 이름 하나, 그리고 Google 캘린더의 주차 일정.</b> 커리큘럼의 한 주는 이제 어디서나 이름이 하나입니다. 드라이브 폴더와 같은 형식: <b>26.12_3rd Week_At the Restaurant</b>(연.월, 몇째 주, 영어 주제. 폴더 이름으로도 쓸 수 있게 “:”와 “/”는 “ - ”로 바뀝니다). <b>이번 주</b> 카드의 <b>주차 이름</b>에 나오고 <b>복사</b>로 드라이브 폴더 이름에 붙여 넣을 수 있습니다. 새 선택 기능 — 설정 → API 키 → Google 캘린더 → <b>커리큘럼 주차 일정</b>: 켜면 이번 주부터 12주 뒤까지 주마다 월요일–일요일 종일 일정이 그 이름으로 Google 캘린더에 생깁니다. 커리큘럼에서 주제를 고치거나 다른 주로 옮기면 일정 이름도 따라 바뀝니다 — 이 세션이 Google에 로그인돼 있으면 저절로, 아니면 이번 주 카드에 캘린더가 아직 반영되지 않았다고 나오고 <b>Google 캘린더에 반영</b>을 누르면 맞춰집니다(Google 로그인 창은 버튼을 눌렀을 때만 열 수 있습니다). 직접 만들었거나 제목을 손으로 고친 일정은 바꾸지 않고 “그대로 둔 일정”으로 알려 줍니다. 어떤 일정도 지우지 않으며, 이 설정을 끄면 앱은 전처럼 캘린더를 읽기만 합니다. 일정을 넣는 것은 읽기보다 큰 권한이라 처음 한 번 Google이 허락을 다시 묻습니다.</dd>
           <dt>v220 · 2026-12-18</dt><dd><b>수업료 일괄 변경: 다른 날짜의 변경이 이미 예약된 학생도 함께 바꿉니다.</b> 지금까지는 나중 날짜의 시간표 변경(예: 1월 4일부터 새 수업 시간)이 이미 예약된 학생은 <b>학생 → 수업료 일괄 변경</b>에서 빠지고 학생 수정 창에서 따로 바꿔야 했습니다. 이제 그런 학생도 목록에 함께 나옵니다. 그 날짜 전의 수업과 그 날짜부터의 수업 모두 새 수업료가 적용되고, 각각 한 줄씩 표시됩니다. 예약된 변경이 직접 입력한 <b>다른 수업료</b>인 경우에는 안내와 함께 <b>선택이 꺼진 채로</b> 시작합니다. 이미 올린 수업료가 두 번 오르지 않게 하기 위한 것이고, 직접 선택하면 함께 바뀝니다. 시작일 당일에 시간표가 바뀌는 학생도 시간당 수업료가 같으면 포함됩니다. 시작일 전의 내용은 전과 같이 바뀌지 않습니다. 이런 학생은 같은 날짜로 두 번째 실행이 되지 않습니다(바로 <b>되돌리기</b>를 쓰거나, 나중에는 학생 수정 창에서 고치세요).</dd>
           <dt>v219 · 2026-12-17</dt><dd><b>여러 학생의 수업료를 고른 날짜부터 한 번에 바꿉니다.</b> 학생 → <b>수업료 일괄 변경</b>: 인상률(예: 25)을 입력하고, 새 수업료가 시작되는 날짜(다음 달 1일이 미리 들어 있습니다)와 필요하면 반올림 단위를 고릅니다. 목록에 재원 중인 학생의 수업마다 <b>변경 전</b> 수업료와 <b>그날부터</b>의 수업료가 나옵니다. 해당하지 않는 학생은 선택을 끄고 버튼을 누르세요. <b>시작일 전의 내용은 바뀌지 않습니다.</b> 이미 기록한 수업은 기록에 든 금액 그대로이고, 시작일 전날까지 아직 기록하지 않은 수업은 이전 수업료로 계산하며(시작일을 정해 시간표를 바꿀 때와 같은 방식), 입금 내역은 건드리지 않습니다. <b>앱 결제</b> 학생은 앱에서 단가를 정하므로 선택이 <b>꺼진 채로</b> 시작하고, 맨 위의 모두 선택 상자로도 켜지지 않습니다. 함께 바꾸려면 그 학생을 직접 선택하세요. 수업료가 없는 학생, 종료일이 더 이른 학생, 더 나중 날짜부터의 변경이 이미 있는 학생은 이유와 함께 제외됩니다. 시작일 이후 날짜로 이미 기록된 수업은 몇 건인지 알려 주며 금액은 그대로입니다. 적용 직후 결과 화면에 <b>되돌리기</b>가 있습니다. 나중에 고치려면 같은 시작일로 창을 다시 여세요. 인상률은 변경 전 수업료에서 계산하므로 같은 숫자는 아무것도 바꾸지 않고, 다른 숫자는 그 값으로 바꾸며, 0은 원래 수업료로 되돌립니다. 설정의 새 학생 시간당 수업료는 바뀌지 않습니다. 시작일 전까지 학생 목록의 수업료 아래에 "(날짜)부터 · 그 전까지 (이전 수업료)"가 보이고, 학생 수정 창에도 같은 안내가 나옵니다. 시작일 전에 그 학생의 시간표를 고치면 전날까지는 이전 수업료가 유지되고(그동안 "전체 기간에 적용" 버튼은 숨겨집니다), 시작일 전 날짜의 새 수업에는 이전 수업료가 채워집니다.</dd>
           <dt>v218 · 2026-12-08</dt><dd><b>같은 수업을 두 기기에서 고쳐도 양쪽 내용이 모두 남습니다.</b> 지금까지는 두 기기가 서로 동기화되기 전에 같은 수업(또는 학생·숙제 등 모든 기록)을 각각 고치면 — 예를 들어 수업 중 인터넷이 끊긴 태블릿과 집의 컴퓨터에서 — 나중에 저장된 쪽이 다른 쪽을 통째로 덮어써서, 한쪽에서 적은 내용이 아무 알림 없이 사라졌습니다. 이제는 두 사본을 <b>칸별로 합칩니다</b>. 태블릿에서 적은 관찰 메모와 컴퓨터에서 바꾼 주제가, 어느 기기가 먼저 다시 연결되든 둘 다 남습니다. 두 기기가 <b>같은 칸</b>을 고쳤다면 나중에 저장한 내용이 쓰이고, 다른 쪽 내용은 <b>기록과 함께 보관</b>됩니다. 화면 위에 알림이 뜨고, <b>지금 확인</b>(설정 → 계정에도 있음)을 누르면 두 내용을 나란히 보면서 <b>지금 내용 유지</b> 또는 <b>다른 쪽 내용으로 바꾸기</b>를 고를 수 있습니다. 수업은 하나 그대로이고, 복사되거나 두 개로 늘어나지 않습니다. 삭제, 백업 복원, 설정은 전과 같이 동작합니다. <b>모든</b> 기기가 v218이어야 합니다. 이전 버전인 기기는 전처럼 덮어쓰므로, 기기마다 인터넷에 연결된 상태로 앱을 한 번 열어 업데이트해 주세요.</dd>
@@ -3220,7 +3230,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 
         <!-- Maintainers: keep this Korean copy in step with the English one above. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          설명서 기준 버전: <b>v220</b> · 자주 묻는 질문 기준일: <b>2026-12-18</b><br/>
+          설명서 기준 버전: <b>v222</b> · 자주 묻는 질문 기준일: <b>2026-12-20</b><br/>
           (앱 사용 방법이 바뀌는 릴리스마다 "새로운 기능"에 한 줄을 더하고 이 버전을 올립니다)
         </p>
 
@@ -4871,7 +4881,7 @@ const I18N={ko:{
   "(for cover image search)":"(표지 이미지 검색용)","Get an API key at":"API 키는","and a Search Engine ID (cx) at":"에서, 검색 엔진 ID(cx)는","100 free queries per day.":"에서 받습니다. 하루 100회까지 무료입니다.",
   "API Key":"API 키","Search Engine ID (cx)":"검색 엔진 ID (cx)","Please enter both the API Key and Search Engine ID.":"API 키와 검색 엔진 ID를 모두 입력하세요.","API keys saved":"API 키를 저장했습니다",
   "Testing…":"테스트 중…","Please save the keys first.":"먼저 키를 저장하세요.","✓ Connected! Image search works.":"✓ 연결됐습니다! 이미지 검색이 동작합니다.","✓ Keys are saved.":"✓ 키가 저장되어 있습니다.","Enter your keys and save.":"키를 입력하고 저장하세요.",
-  "(schedule compare — read only)":"(시간표 비교 — 읽기 전용)","Classes → Google reads your Google Calendar for the month shown and lists what differs from the app; nothing changes until you press a row's button, and Google itself is never written. Needs an OAuth client ID (type \"Web application\") from":"수업 → Google은 보고 있는 달의 Google 캘린더를 읽어 앱과 다른 점을 나열합니다. 행의 버튼을 누르기 전에는 아무것도 바뀌지 않고, Google에는 절대 쓰지 않습니다. \"웹 애플리케이션\" 형식의 OAuth 클라이언트 ID가 필요합니다(",
+  "(schedule compare — read only · curriculum weeks if you turn them on)":"(시간표 비교 — 읽기 전용 · 켜면 커리큘럼 주차 일정)","Classes → Google reads your Google Calendar for the month shown and lists what differs from the app; nothing changes until you press a row's button, and the compare never writes to Google. Needs an OAuth client ID (type \"Web application\") from":"수업 → Google은 보고 있는 달의 Google 캘린더를 읽어 앱과 다른 점을 나열합니다. 행의 버튼을 누르기 전에는 아무것도 바뀌지 않고, 이 비교는 Google에 쓰지 않습니다. \"웹 애플리케이션\" 형식의 OAuth 클라이언트 ID가 필요합니다(",
   "with this app's address as an authorised JavaScript origin, and the Google Calendar API enabled in the same project.":"에서 발급, 승인된 JavaScript 원본에 이 앱 주소를 넣고 같은 프로젝트에서 Google Calendar API를 켜세요).",
   "OAuth client ID":"OAuth 클라이언트 ID","Calendar ID":"캘린더 ID","(blank = your main calendar)":"(비우면 기본 캘린더)","Disconnect":"연결 해제","Event colours":"일정 색",
   "Yellow (Banana) events are your own lessons at the student's rate. Green (Sage / Basil) events are platform lessons — enter their flat rate below (blank = student's rate). Every other colour is ignored.":"노랑(바나나) 일정은 학생 수업료가 적용되는 내 수업입니다. 초록(세이지 / 바질) 일정은 플랫폼 수업으로, 아래에 고정 시간당 요금을 넣으세요(비우면 학생 수업료). 다른 색은 모두 무시합니다.",
@@ -4909,9 +4919,9 @@ const I18N={ko:{
   "{n} app lessons have no Google event this month — if you don't put every lesson in Google Calendar, ignore the \"not in Google\" rows (they are not applied by the button below).":"이달 앱 수업 {n}회에 Google 일정이 없습니다 — 모든 수업을 Google 캘린더에 넣지 않는다면 \"Google에 없음\" 행은 무시하세요(아래 버튼으로는 적용되지 않습니다).",
   "Which student is this?":"어느 학생인가요?","Change student…":"학생 바꾸기…","Not a lesson":"수업 아님","Match by name again":"이름으로 다시 매칭","partly paid — fee kept":"일부 납부 — 수업료 유지","paid — fee kept":"납부됨 — 수업료 유지",
   "not in app":"앱에 없음","Create this lesson in the app":"이 수업을 앱에 만들기","not in Google":"Google에 없음","Mark the app lesson as cancelled":"앱 수업을 취소로 표시","Cancel in app":"앱에서 취소",
-  "The app says cancelled but Google still has it — restore":"앱은 취소인데 Google에는 아직 있습니다 — 복구","on {date}":"{date}에","Move the app lesson to {date}; it is already paid, so its length and fee stay":"앱 수업을 {date}로 옮깁니다. 이미 납부되어 길이와 수업료는 그대로입니다",
+  "The app says cancelled but Google still has it — restore":"앱은 취소인데 Google에는 아직 있습니다 — 복구","on {date}":"{date}에","Move the app lesson to {date} with Google's length; it is already paid, so the fee received stays":"앱 수업을 {date}로 옮기고 길이를 Google에 맞춥니다. 이미 납부되어 받은 수업료는 그대로입니다",
   "Move the app lesson to {date} with Google's length — this changes the fee":"앱 수업을 Google의 길이로 {date}로 옮깁니다 — 수업료가 바뀝니다","Move in app":"앱에서 이동","Move the app lesson to Google's day and time — recorded as a move, not a cancellation":"앱 수업을 Google의 날짜와 시간으로 옮깁니다 — 취소가 아닌 이동으로 기록됩니다",
-  "Move to Google's start time; the lesson is already paid, so its length and fee stay":"Google의 시작 시간으로 옮깁니다. 이미 납부되어 길이와 수업료는 그대로입니다","Google's length is {h}h — this changes the fee":"Google의 길이는 {h}시간입니다 — 수업료가 바뀝니다",
+  "Google's length is {h}h; the lesson is already paid, so only its time and length change — the fee received stays":"Google의 길이는 {h}시간입니다. 이미 납부된 수업이라 시간과 길이만 바뀌고 받은 수업료는 그대로입니다","Google's length is {h}h — this changes the fee":"Google의 길이는 {h}시간입니다 — 수업료가 바뀝니다",
   "Use Google time":"Google 시간 사용","Move the app lesson to Google's start time":"앱 수업을 Google의 시작 시간으로 옮기기","one block for {n} students — the app keeps its own times. Pick one student if it is really a single lesson.":"학생 {n}명이 한 일정에 묶여 있습니다 — 앱은 자기 시간을 유지합니다. 실제로 한 수업이라면 학생 한 명을 고르세요.",
   "left alone":"그대로 둠","which student is this?":"어느 학생인가요?","same":"같음","Everything matches Google Calendar this month":"이달은 모두 Google 캘린더와 일치합니다","No lessons found in Google Calendar this month":"이달 Google 캘린더에서 수업을 찾지 못했습니다",
   "{n} non-lesson events skipped":"수업이 아닌 일정 {n}개 건너뜀","Apply {n} (add / time / move)":"{n}건 적용 (추가 / 시간 / 이동)","Enter the {cur} per hour for this colour.":"이 색의 시간당 금액({cur})을 입력하세요.","Lesson — student's rate":"수업 — 학생 수업료","Lesson — flat {cur}/hour":"수업 — 시간당 고정 {cur}","{cur} per hour":"시간당 {cur}","Applied to the app":"앱에 적용했습니다",
@@ -5305,6 +5315,7 @@ const I18N={ko:{
   "{n} students with App Payment start unticked, because the app sets that price. Tick one to change it as well.":"앱 결제 학생 {n}명은 앱에서 단가를 정하므로 선택이 꺼진 채로 시작합니다. 함께 바꾸려면 선택하세요.",
   "The schedule and fee shown here start on {date}. Until then: {was}.":"여기 보이는 시간표와 수업료는 {date}부터 적용됩니다. 그 전까지: {was}.",
   "Saved. The fee set to start on {date} still starts then.":"저장했습니다. {date}부터 시작하도록 정한 수업료는 그대로 그날 시작합니다.",
+  "Curriculum weeks":"커리큘럼 주차 일정","Off, the app only reads Google Calendar. On, each curriculum week from this one to twelve weeks ahead gets one all-day entry, Monday to Sunday, named like the Drive folder — 26.12_3rd Week_At the Restaurant. Change a topic or its week in Curriculum and the entry follows: by itself while this session is signed in to Google, otherwise with the button on the This week card. An entry you made or renamed by hand is left as it is and listed; nothing is ever deleted. Google asks once more for permission, because adding entries needs more than reading.":"끄면 앱은 Google 캘린더를 읽기만 합니다. 켜면 이번 주부터 12주 뒤까지의 커리큘럼 주마다 월요일–일요일 종일 일정이 하나씩 생기고, 이름은 드라이브 폴더와 같습니다 — 26.12_3rd Week_At the Restaurant. 커리큘럼에서 주제나 주차를 바꾸면 일정도 따라 바뀝니다: 이 세션이 Google에 로그인돼 있으면 저절로, 아니면 이번 주 카드의 버튼으로. 직접 만들었거나 제목을 손으로 고친 일정은 그대로 두고 목록으로 알려 주며, 어떤 일정도 지우지 않습니다. 일정을 넣는 것은 읽기보다 큰 권한이라 Google이 한 번 더 허락을 묻습니다.","Put the curriculum weeks in Google Calendar":"커리큘럼 주차를 Google 캘린더에 넣기","Week name":"주차 이름","The same name for the Drive folder and the Google Calendar entry":"드라이브 폴더와 Google 캘린더 일정에 쓰는 같은 이름","Copied: {n}":"복사했습니다: {n}","Copy this name":"이 이름을 복사하세요","Updating Google Calendar…":"Google 캘린더에 반영하는 중…","Google Calendar was not updated: {m}":"Google 캘린더에 반영하지 못했습니다: {m}","Google Calendar does not have these weeks yet.":"커리큘럼이 Google 캘린더에 아직 반영되지 않았습니다.","Google Calendar has these weeks · {t}":"Google 캘린더에 반영됨 · {t}","{n} left as they are":"그대로 둔 일정 {n}개","Update Google Calendar":"Google 캘린더에 반영","Google Calendar: {a} added, {n} renamed":"Google 캘린더: {a}개 추가, {n}개 이름 변경","Google Calendar: nothing changed — {n} to look at":"Google 캘린더: 바뀐 것 없음 — 확인할 일정 {n}개","Google Calendar already has these weeks":"Google 캘린더에 이미 반영돼 있습니다","Add the OAuth client ID in Settings → Google Calendar first.":"먼저 설정 → Google 캘린더에 OAuth 클라이언트 ID를 넣으세요.","Google did not give permission to add calendar entries. Press the button again and tick the calendar permission.":"Google이 일정을 넣을 권한을 주지 않았습니다. 버튼을 다시 누르고 캘린더 권한에 체크하세요.","{d}: “{t}” in Google Calendar, “{n}” in the curriculum — made or renamed by hand, left as it is":"{d}: Google 캘린더에는 “{t}”, 커리큘럼에는 “{n}” — 직접 만들었거나 제목을 고친 일정이라 그대로 두었습니다","{d}: {n} entries for one week ({t}) — left as they are":"{d}: 한 주에 일정이 {n}개 있습니다({t}) — 그대로 두었습니다","{d}: “{t}” is in Google Calendar, but the curriculum has no single topic for that week":"{d}: Google 캘린더에 “{t}”가 있지만 커리큘럼에는 그 주의 주제가 하나로 정해져 있지 않습니다","Curriculum weeks are no longer sent to Google Calendar. The entries already there stay.":"커리큘럼 주차를 더는 Google 캘린더에 넣지 않습니다. 이미 있는 일정은 그대로 남습니다.",
 }};
 /* i18n-dict-end */
 function pickLang(){
@@ -5877,7 +5888,7 @@ const gs=id=>students.find(s=>s.id===id);
 // the device's own timezone or system clock setting — this app is for a Korea-based class
 // schedule, so dates shouldn't shift depending on where/how the computer is configured.
 // Bumped on every release; rendered bottom-left so the running version is always visible.
-const APP_VERSION="v220";
+const APP_VERSION="v222";
 // Korean (and other IME) typing: the Enter that finishes a syllable arrives as a keydown with
 // isComposing (Safari: keyCode 229). Every Enter-to-save/search handler checks this first so the
 // half-typed word is not saved or searched early.
@@ -15911,6 +15922,7 @@ function renderCurriculum(){
   }
   currWhoRender();
   currNowRender();
+  gcwCheck();
   currWkNotice();
   // v138: the order is the sheet's own (see currOrdered) — moving a row moves it, nothing re-sorts.
   // v140: the sheet's column filters (tablet / PC) apply on top of the bar's filters.
@@ -15934,7 +15946,7 @@ function currNowRender(){
     `<button type="button" class="btn btn-sm" onclick="currNowStep(0)"${id===today?" disabled":""}>${e(tx("This week"))}</button>`+
     `<button type="button" class="btn btn-sm" onclick="currNowStep(1)" title="${a(tx("Next week"))}">›</button></div></div>`;
   if(!c){
-    el.innerHTML=head+`<div class="cb p"><p class="u-hint" style="margin:0">${e(tx("No topic is set for this week ({w}). Add one, or pick another week.",{w:tx("{m} {y} · Week {w}",{m:LANG==="ko"?(CURR_MONTHS.indexOf(k.month)+1)+"월":k.month,y:k.year,w:k.week})}))}</p></div>`;
+    el.innerHTML=head+`<div class="cb p"><p class="u-hint" style="margin:0">${e(tx("No topic is set for this week ({w}). Add one, or pick another week.",{w:tx("{m} {y} · Week {w}",{m:LANG==="ko"?(CURR_MONTHS.indexOf(k.month)+1)+"월":k.month,y:k.year,w:k.week})}))}</p>${gcwLineHtml()}</div>`;
     return;
   }
   const lines=v=>String(v||"").split(/\n/).map(x=>x.trim()).filter(Boolean);
@@ -15942,12 +15954,13 @@ function currNowRender(){
   const row=(label,html)=>html?`<div class="curr-now-row"><span>${e(label)}</span><div>${html}</div></div>`:"";
   const lv=sk=>CURR_GROUPS.map(g=>{const t=currLvText(c,sk,g).trim();return t?`<div><i>${CURR_GROUP_NAME[g]}</i> ${e(t).replace(/\n/g,"<br>")}</div>`:"";}).join("");
   el.innerHTML=head+`<div class="cb p"><div class="curr-now-title">${e(flowWeekName(c))}${c.cat?` <span class="badge" style="background:var(--surf2);color:var(--txt2)">${e(c.cat)}</span>`:""}</div>`+
+    (n=>row(tx("Week name"),n?`<code class="curr-now-name" title="${a(tx("The same name for the Drive folder and the Google Calendar entry"))}">${e(n)}</code> <button type="button" class="btn btn-sm" data-name="${a(n)}" onclick="gcwCopy(this)"><i class="ti ti-copy"></i> ${e(tx("Copy"))}</button>`:""))(gcwName(c))+
     row(tx("Books"),books.join("<br>"))+row(tx("Workbook"),lines(c.wb).map(e).join("<br>"))+row(tx("Activities"),lines(c.acts).map(e).join("<br>"))+
     row(tx("Writing"),lv("writing"))+row(tx("Speaking"),lv("speaking"))+row(tx("Grammar"),lv("grammar"))+row(tx("Notes"),lines(c.note).map(e).join("<br>"))+
     (w=>row(tx("Monthly theme"),e(w.theme))+row(tx("Target words"),e(w.target.join(", ")))+row(tx("Words to meet again"),e(w.recur.join(", ")))+row(tx("Speaking patterns"),w.patterns.map(e).join("<br>")))({...flowWeekWords(c),theme:currMonthTheme(c.year,c.month)})+
     `<div class="curr-now-act"><button type="button" class="btn btn-sm" onclick="openWeeklyPrint({pick:'${a(c.id)}'})"><i class="ti ti-printer"></i> ${e(tx("Weekly print"))}</button>`+
     `<button type="button" class="btn btn-sm" onclick="newsOpen()"><i class="ti ti-news"></i> ${e(tx("Newspapers"))}</button>`+
-    `<button type="button" class="btn btn-sm" onclick="currNowShow('${a(c.id)}')"><i class="ti ti-table"></i> ${e(tx("Show in the sheet"))}</button></div></div>`;
+    `<button type="button" class="btn btn-sm" onclick="currNowShow('${a(c.id)}')"><i class="ti ti-table"></i> ${e(tx("Show in the sheet"))}</button></div>${gcwLineHtml()}</div>`;
 }
 function currNowStep(dir){
   if(!dir){_currNowId=null;currNowRender();return;}
@@ -20516,7 +20529,7 @@ function applyRemoteRecord(key,id,data,own){   // own: this device's own write, 
     let obj;try{obj=JSON.parse(data.j);}catch(e){console.error("Bad settings doc",e);return false;}
     // Keep text the incoming copy lacks: a settings doc written by a device that never had the
     // templates (or the logo) must not erase them here. Everything else is replaced wholesale.
-    const KEEP=["parentTmpl","payUnpaid","payPartial","brandLogo","payPin","gcalClientId","gcalCalendarId","gcalGreenHourly","gcalTitleMap"];
+    const KEEP=["parentTmpl","payUnpaid","payPartial","brandLogo","payPin","gcalClientId","gcalCalendarId","gcalGreenHourly","gcalTitleMap"];   // gcalWeeks (v221) is an on/off choice: the newer copy wins
     KEEP.forEach(k=>{if((obj[k]===undefined||obj[k]==="")&&settings[k]){obj[k]=settings[k];_settingsRepush=true;}});
     // Workspace (v130) and language: a copy from a device on an older version lacks these keys
     // entirely — keep ours. An empty value ("" library name, [] categories) is a real choice and wins.
@@ -20712,11 +20725,13 @@ function afterRemoteApplied(key){
 // ═══════════════════════════════════════════════
 // GOOGLE CALENDAR COMPARE (v82) — read-only. Reads the owner's primary calendar for the month shown
 // in Classes, matches events to students by keyword (name / Korean name / aliases), and lists only
-// the differences. Nothing changes in the app until a row's button is pressed; Google is never written.
+// the differences. Nothing changes in the app until a row's button is pressed; the compare never writes Google.
+// (v221: the one thing that does write is the curriculum weeks, when that is turned on — "week-sync-code".)
 // Colours decide what an event is: settings.gcalColors[colorId] = {mode:"student"|"hourly"|"ignore",hourly}
 // ("student" = the student's own rate, "hourly" = a flat ₩/h such as the 째깍 platform, "ignore" = not a lesson).
 // ═══════════════════════════════════════════════
 const GCAL_SCOPE="https://www.googleapis.com/auth/calendar.readonly";
+const GCAL_SCOPE_WEEKS="https://www.googleapis.com/auth/calendar.events";   // asked for only while settings.gcalWeeks is on (v221)
 const GCAL_COLORS={"0":{name:"Calendar default",hex:"#4285f4"},"1":{name:"Lavender",hex:"#7986cb"},"2":{name:"Sage",hex:"#33b679"},"3":{name:"Grape",hex:"#8e24aa"},"4":{name:"Flamingo",hex:"#e67c73"},"5":{name:"Banana",hex:"#f6bf26"},"6":{name:"Tangerine",hex:"#f4511e"},"7":{name:"Peacock",hex:"#039be5"},"8":{name:"Graphite",hex:"#616161"},"9":{name:"Blueberry",hex:"#3f51b5"},"10":{name:"Basil",hex:"#0b8043"},"11":{name:"Tomato",hex:"#d50000"}};
 let gcalTokenClient=null,gcalEvents=null,gcalMonth="",gcalResult=null,gcalShowMatches=false,gcalBusy=false;
 const gcalDiffKeys=new Set();   // "date|sid" of unresolved differences → blue dot on the Classes chip
@@ -20725,8 +20740,9 @@ const gcalDiffKeys=new Set();   // "date|sid" of unresolved differences → blue
 const GCAL_LESSON_COLORS={"5":"student","2":"hourly","10":"hourly"};
 function gcalRules(){const o={};for(const k in GCAL_LESSON_COLORS)o[k]={mode:GCAL_LESSON_COLORS[k],hourly:+settings.gcalGreenHourly||0};return o;}
 function gcalRule(colorId){return gcalRules()[colorId||"0"]||{mode:"ignore",hourly:0};}
-function gcalTokenGet(){try{const t=JSON.parse(sessionStorage.getItem("cd_gcal_tok")||"null");return t&&t.exp>Date.now()+60000?t.token:null;}catch(e){return null;}}
-function gcalTokenSet(token,ttlSec){try{sessionStorage.setItem("cd_gcal_tok",JSON.stringify({token,exp:Date.now()+(ttlSec||3600)*1000}));}catch(e){}}
+// v221: write=true asks for a token that may also add and rename entries (curriculum weeks, when that is on).
+function gcalTokenGet(write){try{const t=JSON.parse(sessionStorage.getItem("cd_gcal_tok")||"null");return t&&t.exp>Date.now()+60000&&(!write||t.w)?t.token:null;}catch(e){return null;}}
+function gcalTokenSet(token,ttlSec,w){try{sessionStorage.setItem("cd_gcal_tok",JSON.stringify({token,exp:Date.now()+(ttlSec||3600)*1000,w:!!w}));}catch(e){}}
 function gcalTokenClear(){try{sessionStorage.removeItem("cd_gcal_tok");}catch(e){}}
 function gcalLoadGsi(){
   if(window.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();
@@ -20737,16 +20753,21 @@ function gcalLoadGsi(){
     document.head.appendChild(s);
   });
 }
-async function gcalGetToken(){
-  const cached=gcalTokenGet();if(cached)return cached;
+async function gcalGetToken(write){
+  const cached=gcalTokenGet(write);if(cached)return cached;
   const cid=(settings.gcalClientId||"").trim();
   if(!cid)throw new Error("NO_CLIENT_ID");
   await gcalLoadGsi();
   return new Promise((res,rej)=>{
     gcalTokenClient=google.accounts.oauth2.initTokenClient({
-      client_id:cid,scope:GCAL_SCOPE,
+      client_id:cid,scope:settings.gcalWeeks?GCAL_SCOPE+" "+GCAL_SCOPE_WEEKS:GCAL_SCOPE,
       login_hint:window.__auth?.currentUser?.email||undefined,
-      callback:r=>{if(r&&r.access_token){gcalTokenSet(r.access_token,r.expires_in);res(r.access_token);}else rej(new Error(r?.error||"Access was not granted"));},
+      callback:r=>{
+        if(!(r&&r.access_token)){rej(new Error(r?.error||"Access was not granted"));return;}
+        const w=!!settings.gcalWeeks&&google.accounts.oauth2.hasGrantedAllScopes(r,GCAL_SCOPE_WEEKS);
+        gcalTokenSet(r.access_token,r.expires_in,w);
+        if(write&&!w)rej(new Error("NO_WRITE"));else res(r.access_token);
+      },
       error_callback:e=>rej(new Error(e?.type==="popup_closed"?"The Google sign-in window was closed":(e?.message||e?.type||"Sign-in failed")))
     });
     gcalTokenClient.requestAccessToken({prompt:""});
@@ -21221,7 +21242,7 @@ function renderGcal(){
   const gLbl=ev=>`${gcalColorDot(ev.colorId)}<span class="cell-main">${ev.time}</span> <span class="cell-muted2">${ev.dur}h</span> <span class="gc-title" title="${escapeAttr(ev.title)}">${escapeHTMLBasic(ev.title)}</span>`;
   const aLbl=occ=>`<span class="cell-main">${gcalTimeLbl(getLessonTimeKey(occ))}</span> <span class="cell-muted2">${occ.dur}h</span>${occ.status==="cancelled"||occ.status==="cancelpaid"?' <span class="badge bc">'+tx("Cancelled")+'</span>':""}`;
   // What a different length does to the fee: shown as old → new, or, for a lesson already paid, a
-  // note that the money received is left alone (see gcalSetLength).
+  // note that the money received is left alone — only the length changes (see gcalSetLength).
   const feeNote=d=>gcalPaid(d.occ)?` <span class="cell-muted2">(${d.occ.status==="partial"?tx("partly paid — fee kept"):tx("paid — fee kept")})</span>`:` <span class="gc-money">${won(d.occ.amt||0)} → ${won(gcalAmountFor(d.s,d.ev.colorId,d.ev.dur))}</span>`;
   r.diffs.forEach((d,i)=>{
     let g="",a="",act="";
@@ -21232,14 +21253,14 @@ function renderGcal(){
       g=gLbl(d.ev)+owner(d.ev.title);a=aLbl(d.occ)+` <span class="cell-muted2">${tx("on {date}",{date:gcalDayLabel(d.date)})}</span>`;
       if(d.durDiff){
         a+=feeNote(d);
-        act=`<button class="btn btn-xs" onclick="gcalApply(${i})" title="${gcalPaid(d.occ)?tx("Move the app lesson to {date}; it is already paid, so its length and fee stay",{date:d.toDate}):tx("Move the app lesson to {date} with Google's length — this changes the fee",{date:d.toDate})}"><i class="ti ti-arrow-right"></i> ${tx("Move in app")}</button>`;
+        act=`<button class="btn btn-xs" onclick="gcalApply(${i})" title="${gcalPaid(d.occ)?tx("Move the app lesson to {date} with Google's length; it is already paid, so the fee received stays",{date:d.toDate}):tx("Move the app lesson to {date} with Google's length — this changes the fee",{date:d.toDate})}"><i class="ti ti-arrow-right"></i> ${tx("Move in app")}</button>`;
       }else act=`<button class="btn btn-xs btn-p" onclick="gcalApply(${i})" title="${tx("Move the app lesson to Google's day and time — recorded as a move, not a cancellation")}"><i class="ti ti-arrow-right"></i> ${tx("Move in app")}</button>`;
     }
     else{
       g=gLbl(d.ev)+owner(d.ev.title);a=aLbl(d.occ);
       if(d.durDiff){
         a+=feeNote(d);
-        act=`<button class="btn btn-xs" onclick="gcalApply(${i})" title="${gcalPaid(d.occ)?tx("Move to Google's start time; the lesson is already paid, so its length and fee stay"):tx("Google's length is {h}h — this changes the fee",{h:d.ev.dur})}"><i class="ti ti-clock-edit"></i> ${tx("Use Google time")}</button>`;
+        act=`<button class="btn btn-xs" onclick="gcalApply(${i})" title="${gcalPaid(d.occ)?tx("Google's length is {h}h; the lesson is already paid, so only its time and length change — the fee received stays",{h:d.ev.dur}):tx("Google's length is {h}h — this changes the fee",{h:d.ev.dur})}"><i class="ti ti-clock-edit"></i> ${tx("Use Google time")}</button>`;
       }else act=`<button class="btn btn-xs btn-p" onclick="gcalApply(${i})" title="${tx("Move the app lesson to Google's start time")}"><i class="ti ti-clock-edit"></i> ${tx("Use Google time")}</button>`;
     }
     const when=`<div class="cell-main">${gcalDayLabel(d.date)}</div>`+(d.type==="move"?`<div class="cell-main">→ ${gcalDayLabel(d.toDate)}</div>`:"");
@@ -21302,13 +21323,15 @@ function gcalApplyOne(d){
 // Every status under which money has been received for the lesson (calcM counts these as collected,
 // partial at half).
 function gcalPaid(occ){return ["paid","prepaid","partial","cancelpaid"].includes(occ.status);}
-// Google's length becomes the lesson's length and fee — unless money has been received for the
-// lesson. Its amount then IS (or halves to) the money received, so rewriting it would show money
-// that never arrived. Such a lesson keeps its length and fee; the compare keeps showing the
-// difference until the owner settles it by hand.
+// Google's length becomes the lesson's length, and its fee follows — unless money has been received
+// for the lesson. Its amount then IS (or halves to) the money received, so rewriting it would show
+// money that never arrived: such a lesson takes Google's length and keeps its amount.
+// (Until v221 a paid lesson kept its length as well. When only the length differed, the button then
+// changed nothing, said "Applied", and the same row came straight back.)
 function gcalSetLength(real,d){
+  real.dur=d.ev.dur;
   if(gcalPaid(real))return;
-  real.dur=d.ev.dur;real.amt=gcalAmountFor(d.s,d.ev.colorId,d.ev.dur);
+  real.amt=gcalAmountFor(d.s,d.ev.colorId,d.ev.dur);
 }
 function gcalApply(i){const d=gcalResult?.diffs[i];if(!d)return;gcalApplyOne(d);save();showToast(tx("Applied to the app"));gcalRun(false);}
 // "Apply all" only covers changes that add a missing lesson, move a start time, or move a class to
@@ -21322,6 +21345,7 @@ function renderGcalSettings(){
   const inp=document.getElementById("gcal-client-id");if(inp)inp.value=settings.gcalClientId||"";
   const cal=document.getElementById("gcal-cal-id");if(cal)cal.value=settings.gcalCalendarId||"";
   const gh=document.getElementById("gcal-green-hourly");if(gh)gh.value=settings.gcalGreenHourly||"";
+  const gw=document.getElementById("gcal-weeks");if(gw)gw.checked=!!settings.gcalWeeks;
   const box=document.getElementById("gcal-rules");if(!box)return;
   const rules=gcalRules();
   box.innerHTML=Object.keys(rules).map(cid=>{const c=GCAL_COLORS[cid];const r=rules[cid];
@@ -23644,6 +23668,169 @@ function openWeeklyPrint(context=null) {
     ltPrintDoc("Word dictation",snap.words.join(" · "),pages,"header{text-align:right}h1,h3{text-align:center}.sh-page p{font-size:16pt;margin:17pt 0}");
   });
   dialog.showModal();reload();
+}
+</script>
+<script id="week-sync-code">
+/* v221 — one name for a curriculum week, and the weeks as all-day entries in Google Calendar.
+   The name is the Drive folder form, YY.MM_Nth Week_Topic ("26.12_3rd Week_At the Restaurant"); the week
+   is flowWeekKey's week (Monday–Sunday, named by the month its Thursday is in). .github/scripts/week-names.mjs
+   makes the same names from the plan file, and week-names.test.mjs holds the two together.
+   Google is written only when Settings → Google Calendar → Curriculum weeks is on, and only these entries:
+   a week with no entry gets one; an entry made here (or by the weekly task) whose title nobody edited is
+   renamed when the topic changes; an entry made or renamed by hand is left alone and listed. Nothing is deleted. */
+const GCW_MONTHS=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+const GCW_AHEAD=13;                       // this week and the twelve after it
+const GCW_ENTRY=/^\s*\d\d\.\d\d[_-]/;     // a week entry's title — the hand-made ones too ("26.12-3rd week: …")
+const GCW_HEAD="ClassDesk 커리큘럼 주차 일정";   // stored in the entry's description, not shown in the app
+const GCW_HANGUL=/[ㄱ-ㆎ가-힣]/;
+function gcwOrdinal(n){return n+(n%100>=11&&n%100<=13?"th":["th","st","nd","rd"][n%10]||"th");}
+function gcwAdd(date,n){const d=new Date(date+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+// A topic is kept as "식당에서 · At the Restaurant": the name uses the English part, the note the Korean one.
+function gcwParts(topic){
+  const parts=String(topic||"").split(" · ").map(s=>s.trim()).filter(Boolean);
+  const en=parts.filter(p=>!GCW_HANGUL.test(p)),ko=parts.filter(p=>GCW_HANGUL.test(p));
+  return {en:en.length?en[en.length-1]:parts.join(" · "),ko:en.length?ko.join(" · "):""};
+}
+// \ / : * ? " < > | cannot be in a Windows folder name: ":" and "/" become " - ", the others go.
+function gcwName(c){
+  const m=GCW_MONTHS.indexOf(String(c&&c.month||"").toUpperCase());
+  if(!c||!(Number(c.year)&&m>=0&&Number(c.week)>=1))return "";
+  const title=gcwParts(c.topic).en.replace(/\s*[:/\\|]\s*/g," - ").replace(/[*?"<>]+/g,"").replace(/\s+/g," ").trim().replace(/^- | -$/g,"");
+  return title?`${String(c.year).slice(-2)}.${String(m+1).padStart(2,"0")}_${gcwOrdinal(Number(c.week))} Week_${title}`:"";
+}
+// Monday of the week a row (2026, "DEC", 3) is taught in; "" when that month has no such Thursday.
+function gcwMonday(year,month,week){
+  const m=GCW_MONTHS.indexOf(String(month||"").toUpperCase());
+  if(!(Number(year)&&m>=0&&Number(week)>=1))return "";
+  const first=new Date(Date.UTC(year,m,1,12));
+  const thursday=new Date(Date.UTC(year,m,1+(4-first.getUTCDay()+7)%7+(week-1)*7,12));
+  if(thursday.getUTCMonth()!==m)return "";
+  thursday.setUTCDate(thursday.getUTCDate()-3);
+  return thursday.toISOString().slice(0,10);
+}
+function gcwThisMonday(today){return gcwAdd(today,-((new Date(today+"T12:00:00Z").getUTCDay()+6)%7));}
+// The entries the calendar should have: one for each week from this one on that has exactly one topic.
+// (v184 keeps a week on one row; where older data still has two, that week is left alone, not guessed.)
+function gcwWanted(list,today,ahead){
+  const from=gcwThisMonday(today),last=gcwAdd(from,7*(ahead-1)),by={};
+  for(const c of list||[]){
+    const start=gcwMonday(Number(c.year),c.month,Number(c.week)),name=gcwName(c);
+    if(!start||!name||start<from||start>last)continue;
+    (by[start]=by[start]||[]).push({start,end:gcwAdd(start,7),name,ko:gcwParts(c.topic).ko});
+  }
+  return Object.keys(by).sort().filter(k=>by[k].length===1).map(k=>by[k][0]);
+}
+function gcwNote(w){return [GCW_HEAD+"(앱)","이름: "+w.name,w.ko?"주제: "+w.ko:""].filter(Boolean).join("\n");}
+// What to do with the calendar's entries. An entry is "untouched" when its description still names the
+// title it was given — the app or the weekly task made it and nobody has renamed it by hand since.
+function gcwDiff(wanted,events,today,ahead){
+  const out={create:[],rename:[],same:0,differ:[],twice:[],orphan:[]};
+  const title=ev=>String(ev.summary||"").trim();
+  const entries=(events||[]).filter(ev=>ev&&ev.status!=="cancelled"&&ev.start&&ev.start.date&&ev.end&&ev.end.date===gcwAdd(ev.start.date,7)&&GCW_ENTRY.test(ev.summary||""));
+  const recorded=ev=>{const m=String(ev.description||"").replace(/<br\s*\/?>/gi,"\n").replace(/<[^>]+>/g,"").match(/^이름: (.+)$/m);return m?m[1].trim():"";};
+  const untouched=ev=>recorded(ev)===title(ev);
+  const starts=new Set(wanted.map(w=>w.start)),from=gcwThisMonday(today),last=gcwAdd(from,7*(ahead-1));
+  for(const w of wanted){
+    const at=entries.filter(ev=>ev.start.date===w.start);
+    if(!at.length)out.create.push(w);
+    else if(at.length>1)out.twice.push({start:w.start,name:w.name,titles:at.map(title)});
+    else if(title(at[0])===w.name)out.same++;
+    else if(untouched(at[0]))out.rename.push({id:at[0].id,from:title(at[0]),week:w});
+    else out.differ.push({start:w.start,name:w.name,title:title(at[0])});
+  }
+  out.orphan=entries.filter(ev=>ev.start.date>=from&&ev.start.date<=last&&!starts.has(ev.start.date)&&untouched(ev)).map(ev=>({start:ev.start.date,title:title(ev)}));
+  return out;
+}
+function gcwSig(wanted){return wanted.map(w=>w.start+"="+w.name).join("\n");}
+
+// ── the part that talks to Google ──
+const GCW={busy:false,timer:0,err:""};
+function gcwOn(){return !!settings.gcalWeeks&&!!(settings.gcalClientId||"").trim();}
+function gcwState(){try{return JSON.parse(localStorage.getItem("cd_gcw")||"null")||{};}catch(e){return {};}}
+function gcwNow(){return gcwWanted(curriculum,td(),GCW_AHEAD);}
+async function gcwCall(method,path,body,quiet,retry=true){
+  // quiet = no sign-in window: only a token this session already has, and no second try
+  const token=quiet?gcalTokenGet(true):await gcalGetToken(true);
+  if(!token)throw new Error("NO_TOKEN");
+  const calId=encodeURIComponent((settings.gcalCalendarId||"primary").trim()||"primary");
+  const r=await fetch(`https://www.googleapis.com/calendar/v3/calendars/${calId}/events${path}`,
+    {method,headers:Object.assign({Authorization:"Bearer "+token},body?{"Content-Type":"application/json"}:{}),body:body?JSON.stringify(body):undefined});
+  if(r.status===401){
+    gcalTokenClear();
+    if(quiet)throw new Error("NO_TOKEN");
+    if(retry)return gcwCall(method,path,body,false,false);
+  }
+  if(!r.ok){let msg="HTTP "+r.status;try{msg=(await r.json()).error?.message||msg;}catch(e){}throw new Error(msg);}
+  return r.json();
+}
+async function gcwSync(quiet){
+  if(GCW.busy||!gcwOn())return;
+  if(quiet&&!gcalTokenGet(true))return;
+  const today=td(),wanted=gcwWanted(curriculum,today,GCW_AHEAD),from=gcwThisMonday(today);
+  GCW.busy=true;GCW.err="";gcwPaint();
+  try{
+    const q=`?singleEvents=true&maxResults=2500&timeMin=${encodeURIComponent(gcwAdd(from,-1)+"T00:00:00Z")}&timeMax=${encodeURIComponent(gcwAdd(from,7*GCW_AHEAD+1)+"T00:00:00Z")}`;
+    let events=[],page="";
+    for(let guard=0;guard<10;guard++){
+      const d=await gcwCall("GET",q+(page?"&pageToken="+encodeURIComponent(page):""),null,quiet);
+      events=events.concat(d.items||[]);
+      if(!d.nextPageToken)break;
+      page=d.nextPageToken;
+    }
+    const diff=gcwDiff(wanted,events,today,GCW_AHEAD);
+    for(const w of diff.create)await gcwCall("POST","",{summary:w.name,start:{date:w.start},end:{date:w.end},transparency:"transparent",description:gcwNote(w)},quiet);
+    for(const r of diff.rename)await gcwCall("PATCH","/"+encodeURIComponent(r.id),{summary:r.week.name,description:gcwNote(r.week)},quiet);
+    const left=[...diff.differ.map(d=>tx("{d}: “{t}” in Google Calendar, “{n}” in the curriculum — made or renamed by hand, left as it is",{d:d.start,t:d.title,n:d.name})),
+      ...diff.twice.map(d=>tx("{d}: {n} entries for one week ({t}) — left as they are",{d:d.start,n:d.titles.length,t:d.titles.join(" / ")})),
+      ...diff.orphan.map(d=>tx("{d}: “{t}” is in Google Calendar, but the curriculum has no single topic for that week",{d:d.start,t:d.title}))];
+    try{localStorage.setItem("cd_gcw",JSON.stringify({sig:gcwSig(wanted),at:Date.now(),left}));}catch(e){}
+    const a=diff.create.length,n=diff.rename.length;
+    if(a||n)showToast(tx("Google Calendar: {a} added, {n} renamed",{a,n}));
+    else if(!quiet)showToast(left.length?tx("Google Calendar: nothing changed — {n} to look at",{n:left.length}):tx("Google Calendar already has these weeks"));
+  }catch(e){
+    if(e.message!=="NO_TOKEN"){
+      GCW.err=e.message==="NO_CLIENT_ID"?tx("Add the OAuth client ID in Settings → Google Calendar first."):e.message==="NO_WRITE"?tx("Google did not give permission to add calendar entries. Press the button again and tick the calendar permission."):e.message;
+      if(!quiet)showToast(tx("Google Calendar was not updated: {m}",{m:GCW.err}));
+    }
+  }finally{
+    GCW.busy=false;gcwPaint();
+    gcwCheck();   // the curriculum may have changed while this ran
+  }
+}
+// Called whenever the curriculum is drawn. Where this session is already signed in to Google, a change
+// goes to the calendar a few seconds later by itself; otherwise the line under This week says the
+// calendar is behind and the button there signs in (Google only opens its window after a press).
+function gcwCheck(){
+  if(!gcwOn()||GCW.busy)return;
+  if(gcwSig(gcwNow())===gcwState().sig)return;
+  gcwPaint();
+  if(!gcalTokenGet(true))return;
+  clearTimeout(GCW.timer);GCW.timer=setTimeout(()=>gcwSync(true),4000);
+}
+function gcwLineHtml(){
+  if(!gcwOn())return "";
+  const e=escapeHTMLBasic,st=gcwState(),behind=gcwSig(gcwNow())!==st.sig,left=(st.left||[]).length;
+  const when=st.at?new Date(st.at).toLocaleString(LANG==="ko"?"ko-KR":"en-GB",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}):"";
+  const msg=GCW.busy?tx("Updating Google Calendar…"):GCW.err?tx("Google Calendar was not updated: {m}",{m:GCW.err}):
+    behind?tx("Google Calendar does not have these weeks yet."):tx("Google Calendar has these weeks · {t}",{t:when});
+  return `<div class="curr-now-gcw${behind&&!GCW.busy?" behind":""}" id="gcw-line"><i class="ti ti-calendar-event"></i><span>${e(msg)}</span>`+
+    (left&&!behind?`<button type="button" class="btn btn-sm" onclick="gcwLeft()">${e(tx("{n} left as they are",{n:left}))}</button>`:"")+
+    `<button type="button" class="btn btn-sm${behind?" btn-p":""}" onclick="gcwSync()"${GCW.busy?" disabled":""}><i class="ti ti-refresh"></i> ${e(tx("Update Google Calendar"))}</button></div>`;
+}
+function gcwPaint(){const el=document.getElementById("gcw-line");if(el)el.outerHTML=gcwLineHtml()||'<span id="gcw-line" hidden></span>';}
+function gcwLeft(){alert((gcwState().left||[]).join("\n\n"));}
+function gcwCopy(btn){
+  const name=btn.dataset.name||"";
+  const done=()=>showToast(tx("Copied: {n}",{n:name}));
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(name).then(done,()=>prompt(tx("Copy this name"),name));
+  else prompt(tx("Copy this name"),name);
+}
+function gcwToggle(on){
+  settings.gcalWeeks=!!on;save();
+  if(!on){clearTimeout(GCW.timer);GCW.err="";showToast(tx("Curriculum weeks are no longer sent to Google Calendar. The entries already there stay."));}
+  else if(!(settings.gcalClientId||"").trim())showToast(tx("Add the OAuth client ID above first."));
+  else gcwSync();
+  if(typeof currNowRender==="function")currNowRender();
 }
 </script>
 </body>
