@@ -4835,7 +4835,6 @@ const I18N={ko:{
   "Classes marked ✓ already have the new fee and stay as they are.":"✓ 표시된 수업은 이미 새 수업료라서 그대로 둡니다.",
   "{n} students cannot be changed here. The reason is under each name.":"{n}명은 여기서 바꿀 수 없습니다. 이유는 이름 아래에 있습니다.",
   "Not changed ({n}):":"바뀌지 않은 학생 ({n}명):",
-  "A different fee from {date} is already set, so this student starts unticked. Tick to change that fee as well.":"{date}부터 다른 수업료가 이미 입력돼 있어 선택이 꺼진 채로 시작합니다. 그 수업료도 함께 바꾸려면 선택하세요.",
   "A change from {date} is already set. The classes until then and the classes from then both get the new fee.":"{date}부터 적용되는 변경이 이미 예약돼 있습니다. 그 전 수업과 그 뒤 수업 모두 새 수업료가 적용됩니다.",
   "The schedule also changes on this day. The new schedule gets the new fee.":"이 날짜에 시간표도 바뀝니다. 새 시간표에 새 수업료가 적용됩니다.",
   "{n} of them already had a change set for another day. For those, Undo works now; later, correct the fee in the student's own window.":"그중 {n}명은 다른 날짜의 변경이 이미 예약돼 있던 학생입니다. 이 학생들은 지금 되돌리기로 취소할 수 있고, 나중에는 학생 수정 창에서 수업료를 고치세요.",
@@ -6490,7 +6489,6 @@ function feeRaiseRender(){
     const parts=off?"":(r.parts||[]).map(p=>p.slots.map(sl=>'<div class="fr-slot fr-part"><span class="fr-cls"><i>'+esc(tx("until {date}",{date:p.until.slice(5).replace("-","/")}))+"</i> · <i>"+esc(schedLabel(sl.sched)||"—")+"</i> · <i>"+esc(tx("{n}hr",{n:sl.dur}))+"</i>"+
       '</span><span class="fr-n">'+esc(won(sl.old))+'</span><span class="fr-n fr-new">'+esc(won(sl.next))+(sl.done?" ✓":"")+"</span></div>").join("")).join("");
     const note=off?why(r):redo?tx("Changed from this day before (now {amt}). The percentage is counted again from the fee before that.",{amt:r.slots.map(sl=>won(sl.now)).join(" + ")})
-      :r.hold?tx("A different fee from {date} is already set, so this student starts unticked. Tick to change that fee as well.",{date:r.holdFrom})
       :r.how==="later"?tx("A change from {date} is already set. The classes until then and the classes from then both get the new fee.",{date:r.since})
       :r.how==="live"?tx("The schedule also changes on this day. The new schedule gets the new fee."):"";
     // v223: classes that already charge the new fee (✓) are left as they are
