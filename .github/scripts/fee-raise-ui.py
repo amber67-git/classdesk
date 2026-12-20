@@ -1,4 +1,4 @@
-# A fee change for many students from a date (v219, v220, v222). Synthetic students only, an isolated browser, no network.
+# A fee change for many students from a date (v219, v220, v223). Synthetic students only, an isolated browser, no network.
 # The browser's clock is held at 17 December 2026 (KST), so "next month" is January 2027 on every run.
 # Run: CHROMIUM_PATH=… python .github/scripts/fee-raise-ui.py [directory to serve] [directory for screenshots]
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
@@ -304,14 +304,14 @@ def december_edit(pw):
  assert not q.errors,q.errors
  q.close();return 'Thu 18:00 at 60,000 from 21 Dec, 75,000 from 1 Jan; an ordinary edit unchanged'
 
-# v222: the fee was raised from 1 January by v219 (no day of the change kept), then the class was moved to Monday
+# v223: the fee was raised from 1 January by v219 (no day of the change kept), then the class was moved to Monday
 # 4 January in the student's own window and the new timetable was saved at the fee from before
 MONDAY=dict(SEED,students=SEED['students']+[[s for s in LATER['students'] if s['id']=='s10'][0],
  dict(id='s12',name='Fixture Twelve',k='가상 열둘',sched='Mon 16:00',dur=1.5,rate=60000,schedFrom='2027-01-04',
       slotHistory=[dict(until='2026-12-31',slots=[dict(sched='Wed 16:00',dur=1.5,rate=60000,freq='weekly',biweekFrom='')]),
                    dict(until='2027-01-03',slots=[dict(sched='Wed 16:00',dur=1.5,rate=75000,freq='weekly',biweekFrom='')])])])
 def monday_after_raise(pw):
- """v222: a later timetable saved at the old fee after the fee was already changed is raised, the days already changed
+ """v223: a later timetable saved at the old fee after the fee was already changed is raised, the days already changed
  stay as they are, held-back students are counted at the top and named in the result, and the student window counts a
  new length at the student's own hourly fee."""
  q=Page(pw,seed=MONDAY);m=q.window(pct=25);by={r['id']:r for r in q.rows()};said=m.inner_text()

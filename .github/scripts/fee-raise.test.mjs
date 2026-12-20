@@ -166,7 +166,7 @@ test("the timetable changes on the start day itself: included at the same hourly
   const bare={...out};delete bare.feeFrom;
   assert.deepEqual([api.feeRaisePlan([bare],OPT).rows[0].state,api.feeRaisePlan([bare],OPT).rows[0].why],["blocked","same-day"]);
 });
-// ── v222: a later timetable saved at the fee from before, after the fee was already changed ──
+// ── v223: a later timetable saved at the fee from before, after the fee was already changed ──
 // The fee was raised from 1 January by an app that kept no day of the change (v219), and the class was then moved
 // to Monday 4 January in the student's own window, where the new length was counted at Settings' rate: the days
 // up to 3 January have the new fee and the Mondays from the 4th the old one.
@@ -191,7 +191,7 @@ test("a later timetable at the fee from before, after the fee was changed from t
   const bare={...out};delete bare.feeFrom;
   assert.deepEqual([api.feeRaisePlan([bare],OPT).rows[0].state,api.feeRaisePlan([bare],OPT).rows[0].why],["blocked","already"]);
 });
-test("v222: the fee already changed from the start day is told apart from a fee typed by hand",()=>{
+test("v223: the fee already changed from the start day is told apart from a fee typed by hand",()=>{
   // the later timetable at the raised fee, while the days before it were changed too: nothing left to do
   assert.deepEqual((r=>[r.state,r.why])(api.feeRaisePlan([movedAfter({rate:75000})],OPT).rows[0]),["blocked","already"]);
   // a later timetable at yet another fee: held back, as in v220, and the days already changed stay as they are
