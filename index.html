@@ -2732,6 +2732,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>What's new — recent changes</h3>
         <p>Newest first. Only changes that affect how you use the app are listed. The version you are running is shown at the bottom of the sidebar; if it is older than the top entry here, close the app fully and open it again.</p>
         <dl>
+          <dt>v225 · 2026-12-22</dt><dd><b>Fees across a rate change.</b> New lessons use the fee for the lesson date, even when you choose the student first or enter a past lesson. A cancelled payment can move only to an unpaid lesson of the same amount. Otherwise it stays on the original date as Cancelled (Paid). Review the difference in Payments.</dd>
           <dt>v224 · 2026-12-21</dt><dd><b>Change fees: lessons already recorded and not yet paid get the new fee too.</b> A lesson recorded ahead for a day on or after the start day (planned in advance, say) kept the amount it was recorded with, so the payment calendar still showed the old fee on that day. Now <b>Students → Change fees</b> also changes the amount of each such lesson that is <b>not yet paid</b> and still at exactly the fee of the day before the start — for the students ticked, and for students whose fee already is the new one (the button then reads "Change N recorded lessons"). Paid, part-paid and cancelled lessons, and amounts you typed by hand, keep their amount. Undo puts the lessons back as well. Students whose fee already is the new one are no longer listed under "Not changed".</dd>
           <dt>v223 · 2026-12-21</dt><dd><b>Change fees: every class of every student, with no exceptions.</b> <b>Students → Change fees</b> now follows one rule for everyone: from the start day, every class costs what that class cost the day before, changed by the percentage — counted at its own length (1.5 hours at 40,000 an hour becomes 75,000 with 25%). This includes students with a timetable change already set for a later day, a new time or a new class from some day in the month, a timetable that changes on the start day itself, and a fee typed by hand for a later day: all of them are ticked and changed. Classes that already have the new fee are marked ✓ and stay as they are, so pressing it again with the same percentage changes nothing; another percentage replaces it, and 0 puts back the fee of the day before. Students with <b>App Payment</b> still start unticked. After you press the button, the result names every student whose fee was <b>not changed</b>. In the student's own window, changing the length of a class now counts the fee at <b>that student's own hourly fee</b>, not the hourly rate for new students in Settings, so moving a student whose fee was raised no longer puts the old fee back. A new student still starts from Settings.</dd>
           <dt>v222 · 2026-12-20</dt><dd><b>Google Calendar: "Use Google time" now works on a lesson that is already paid.</b> When a paid lesson had the same start time as Google but a different length (1.25h in the app, 1h in Google), the button said "Applied" and changed nothing, and the same row came back every time. Now the lesson takes Google's <b>length</b> and the row is settled; the <b>fee received is not touched</b> ("paid — fee kept"). The same goes for a paid lesson moved to another day. A lesson not yet paid is as before: its length and its fee both follow Google. If the app's length is the right one, change the event in Google instead.</dd>
@@ -2851,7 +2852,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <!-- Maintainers: every release that changes how the app is used adds a line under "What's new" above
              and sets the version below to APP_VERSION. validate.mjs fails when the two drift apart. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          Guide written against version: <b>v224</b> · FAQ current as of: <b>2026-12-21</b><br/>
+          Guide written against version: <b>v225</b> · FAQ current as of: <b>2026-12-21</b><br/>
           (Each release that changes how the app is used adds a "What's new" line and updates this version)
         </p>
 
@@ -3060,6 +3061,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>새로운 기능 — 최근 변경 사항</h3>
         <p>최신순입니다. 앱을 쓰는 방법이 달라진 변경만 적었습니다. 지금 쓰는 버전은 사이드바 맨 아래에 나옵니다. 여기 맨 위 항목보다 낮다면 앱을 완전히 닫았다가 다시 여세요.</p>
         <dl>
+          <dt>v225 · 2026-12-22</dt><dd><b>수업료 변경 전후의 정산.</b> 학생을 먼저 고르거나 지난 수업을 뒤늦게 입력해도 새 수업은 수업일의 단가를 사용합니다. 취소한 수업의 선납금은 금액이 같은 미납 수업으로만 이월됩니다. 금액이 다르면 원래 날짜에 납부한 취소 수업으로 남습니다. 수업료 화면에서 차액을 확인해 주세요.</dd>
           <dt>v224 · 2026-12-21</dt><dd><b>수업료 일괄 변경: 이미 기록된 미납 수업도 새 수업료로 바꿉니다.</b> 시작일 이후 날짜로 미리 기록해 둔 수업(미리 준비한 수업 등)은 기록할 때의 금액이 남아서, 결제 달력에 그날만 이전 수업료로 보였습니다. 이제 <b>학생 → 수업료 일괄 변경</b>이 <b>아직 납부되지 않았고</b> 금액이 시작일 전날 수업료와 정확히 같은 기록도 함께 바꿉니다. 선택된 학생과, 이미 새 수업료인 학생 모두 해당합니다(이 경우 버튼에 "기록된 수업 N건 변경"이 나옵니다). 납부·일부 납부·취소된 수업과 직접 입력한 금액은 그대로입니다. 되돌리기는 수업 금액도 함께 되돌립니다. 이미 새 수업료인 학생은 더 이상 "바뀌지 않은 학생"에 나오지 않습니다.</dd>
           <dt>v223 · 2026-12-21</dt><dd><b>수업료 일괄 변경: 모든 학생의 모든 수업을 예외 없이 바꿉니다.</b> <b>학생 → 수업료 일괄 변경</b>이 이제 모든 학생에게 같은 규칙을 씁니다. 시작일부터 모든 수업은 그 수업의 시작일 전날 수업료에 인상률을 적용한 금액이 되며, 수업 시간에 맞춰 계산합니다(시간당 40,000원인 1.5시간 수업은 25%면 75,000원). 나중 날짜의 시간표 변경이 예약된 학생, 달 중간부터 시간이나 수업이 바뀐 학생, 시작일 당일에 시간표가 바뀌는 학생, 나중 날짜에 수업료를 직접 입력한 학생도 모두 선택된 채로 함께 바뀝니다. 이미 새 수업료인 수업에는 ✓가 붙고 그대로 두므로, 같은 인상률로 다시 눌러도 아무것도 바뀌지 않습니다. 다른 인상률은 그 값으로 바꾸고, 0은 전날 수업료로 되돌립니다. <b>앱 결제</b> 학생은 전처럼 선택이 꺼진 채로 시작합니다. 버튼을 누른 뒤 결과 화면에 수업료가 <b>바뀌지 않은</b> 학생 이름이 모두 나옵니다. 학생 수정 창에서 수업 시간(시간 수)을 바꾸면 이제 설정의 새 학생 시간당 수업료가 아니라 <b>그 학생의 시간당 수업료</b>로 금액을 계산하므로, 수업료를 올린 학생의 시간표를 옮겨도 이전 수업료로 돌아가지 않습니다. 새 학생은 전처럼 설정 값에서 시작합니다.</dd>
           <dt>v222 · 2026-12-20</dt><dd><b>Google 캘린더: 이미 납부된 수업에서도 "Google 시간 사용"이 동작합니다.</b> 납부된 수업의 시작 시간은 Google과 같고 길이만 다를 때(앱 1.25시간, Google 1시간), 버튼을 누르면 "적용했습니다"라고 나오지만 아무것도 바뀌지 않고 같은 줄이 계속 다시 나타났습니다. 이제 수업 <b>길이</b>가 Google에 맞춰지고 그 줄이 정리됩니다. <b>받은 수업료는 건드리지 않습니다</b>("납부됨 — 수업료 유지"). 다른 날로 옮겨진 납부 수업도 같습니다. 아직 납부되지 않은 수업은 전과 같이 길이와 수업료가 모두 Google을 따릅니다. 앱의 길이가 맞는 경우에는 Google의 일정을 고치세요.</dd>
@@ -3178,7 +3180,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 
         <!-- Maintainers: keep this Korean copy in step with the English one above. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          설명서 기준 버전: <b>v224</b> · 자주 묻는 질문 기준일: <b>2026-12-21</b><br/>
+          설명서 기준 버전: <b>v225</b> · 자주 묻는 질문 기준일: <b>2026-12-21</b><br/>
           (앱 사용 방법이 바뀌는 릴리스마다 "새로운 기능"에 한 줄을 더하고 이 버전을 올립니다)
         </p>
 
@@ -4310,6 +4312,7 @@ const I18N={ko:{
   "Click any event chip in the calendar to edit it.":"달력의 수업 칩을 클릭하면 수정할 수 있습니다.",
   // lesson dialog
   "Add Lesson":"수업 추가","Edit Lesson":"수업 수정","Student *":"학생 *","Date *":"날짜 *","Start time":"시작 시간","Amount ({cur})":"금액 ({cur})","{cur}":"{cur}",
+  "The next class has a different fee or a partial payment. {amt} stays on the original date as Cancelled (Paid). Review in Payments.":"다음 수업의 금액이 다르거나 일부 납부된 수업입니다. {amt}은 원래 날짜에 납부된 취소 수업으로 남습니다. 수업료 화면에서 확인하세요.",
   "The fee was already paid — move it to the next class":"수업료를 이미 받았음 — 다음 수업으로 넘기기","Reset to usual time":"원래 시간으로 되돌리기",
   "Schedule (this student has multiple) — pick to auto-fill duration and amount":"시간표 (이 학생은 여러 개) — 고르면 시간과 금액이 채워집니다",
   "20 min":"20분","▶ Start":"▶ 시작","⏸ Pause":"⏸ 일시정지","■ Stop":"■ 정지","Add workbook":"교재 추가","Add book":"책 추가","School / Academy HW":"학교 / 학원 숙제",
@@ -5374,7 +5377,7 @@ const gs=id=>students.find(s=>s.id===id);
 // the device's own timezone or system clock setting — this app is for a Korea-based class
 // schedule, so dates shouldn't shift depending on where/how the computer is configured.
 // Bumped on every release; rendered bottom-left so the running version is always visible.
-const APP_VERSION="v224";
+const APP_VERSION="v225";
 // Korean (and other IME) typing: the Enter that finishes a syllable arrives as a keydown with
 // isComposing (Safari: keyCode 229). Every Enter-to-save/search handler checks this first so the
 // half-typed word is not saved or searched early.
@@ -6006,8 +6009,7 @@ function calcM(sid,month){
   const cancOccs=occ.filter(o=>o.status==="cancelled"||o.status==="cancelpaid");
   const cancHours=cancOccs.reduce((s,o)=>s+(o.dur||0),0);
   const stdForRate=gs(sid);
-  const stdHr=(stdForRate&&stdForRate.rate>0&&stdForRate.dur>0)?stdForRate.rate/stdForRate.dur:hourlyRate();
-  const cancAmt=cancOccs.reduce((acc,o)=>acc+(o.amt||o.dur*stdHr||0),0); // fee the slot would have earned
+  const cancAmt=cancOccs.reduce((acc,o)=>acc+(o.amt||o.dur*datedHourlyRate(stdForRate,o.date,o.dur,o.workflowSlot?.sched)||0),0); // fee the slot would have earned
   return{exp,paidT,diff,count:act.length,hours,cancelled,cancHours,cancAmt,ov};
 }
 
@@ -6665,12 +6667,20 @@ function openLessonModal(id){
   const set=(eid,v)=>{const e=document.getElementById(eid);if(e)e.value=v??"";};
   set("lm-sid",l?.sid);set("lm-date",l?.date||td());set("lm-amt",l?.amt??hourlyRate());
   set("lm-time",l?.time||(l?.slotSched?schedToHHMM(l.slotSched):""));
+  // A retained credit has a state outside the three usual choices. Preserve it on later edits.
+  const statusPicker=document.getElementById("lm-status");
+  statusPicker.querySelector("[data-saved-status]")?.remove();
+  if(l?.status&&SM_LEGACY[l.status]&&![...statusPicker.options].some(o=>o.value===l.status)){
+    const option=new Option(SM_LEGACY[l.status].lbl,l.status);
+    option.dataset.savedStatus="1";
+    statusPicker.add(option);
+  }
   set("lm-status",l?.status??"unpaid");set("lm-topic",l?.topic);
   lessonOpenStatus=l?.status??"unpaid";
   const cc=document.getElementById("lm-credit");if(cc)cc.checked=true;   // the modal is reused — never inherit the last answer
   lessonOpenAmt=+(l?.amt??0)||0;
   showCreditNote(l);
-  lmStatusChanged();
+  updateCreditRow();
   // Track the date/slot this lesson "naturally" belongs to (its recurring slot's date for this
   // week), so we can tell if the person has moved it elsewhere and show/save that accordingly.
   lessonNaturalDate=l?.movedFrom||l?.date||null;
@@ -6911,11 +6921,19 @@ function addShwRow(name){
   document.getElementById("lm-schoolhw-rows").appendChild(div);
 }
 function getAllSlots(s){
-  if(!s)return[];
-  // v219: a timetable (and fee) set to start on a later day is not offered for a lesson dated before that day
-  const d=document.getElementById("lm-date")?.value||td();
-  if(feeNotYet(s)&&d<s.schedFrom)return getSlotsForStudent(s,d);
-  return[{sched:s.sched,dur:s.dur,rate:s.rate},...(s.extraSlots||[])];
+  const date=document.getElementById("lm-date").value||td();
+  return s?getSlotsForStudent(s,date):[];
+}
+function fillLessonSlots(slots,index){
+  const sel=document.getElementById("lm-slot");
+  document.getElementById("lm-slot-wrap").style.display=slots.length>1?"":"none";
+  sel.replaceChildren(...slots.map((sl,i)=>{
+    const label=schedLabel(sl.sched)+" — "+tx("{n}hr",{n:sl.dur})+", "+won(sl.rate);
+    const option=new Option(label,String(i));
+    option.dataset.sched=sl.sched||"";
+    return option;
+  }));
+  sel.selectedIndex=slots[index]?index:0;
 }
 // Finds the most recent saved lesson for a student, strictly before the given date.
 // Date comparison is lexicographic on "YYYY-MM-DD" strings, which sorts correctly.
@@ -6928,19 +6946,11 @@ function findLastLesson(sid,beforeDate){
 function lessonAutoFill(){
   // Fired when the user manually changes the student dropdown — overrides amount + duration.
   const s=gs(document.getElementById("lm-sid")?.value);
-  const wrap=document.getElementById("lm-slot-wrap");
-  const sel=document.getElementById("lm-slot");
-  if(!s){if(wrap)wrap.style.display="none";return;}
-  const allSlots=getAllSlots(s);
-  if(allSlots.length>1&&wrap&&sel){
-    sel.innerHTML=allSlots.map((sl,i)=>'<option value="'+i+'">'+schedLabel(sl.sched)+' — '+tx("{n}hr",{n:sl.dur})+', '+won(sl.rate)+'</option>').join("");
-    wrap.style.display="";
-    sel.value="0";
-    applySlot(allSlots[0]);
-  } else {
-    if(wrap)wrap.style.display="none";
-    applySlot(allSlots[0]);
-  }
+  const slots=getAllSlots(s);
+  fillLessonSlots(slots,0);
+  if(!s)return;
+  applySlot(slots[0]);
+  updateCreditRow();
   // Only for lessons that aren't an already-saved real record (brand-new, or a virtual/empty
   // calendar slot not yet materialized): pull in Workbook + School HW from this student's most
   // recent past lesson, so repeat info doesn't need re-typing every week.
@@ -6974,30 +6984,23 @@ function lessonSlotPicked(){
 }
 function applySlot(slot){
   if(!slot)return;
-  const a=document.getElementById("lm-amt");if(a)a.value=slot.rate;
+  const a=document.getElementById("lm-amt");a.value=slot.rate;
+  delete a.dataset.touched;
+  delete document.getElementById("lm-dur").dataset.touched;
   const d=document.getElementById("lm-dur-hidden");if(d)d.value=slot.dur;
   const dv=document.getElementById("lm-dur");if(dv)dv.value=slot.dur;
 }
 function setupSlotPickerForEdit(s,l){
-  // Used when opening an existing lesson — populate the picker for reference without overriding saved amt.
-  const wrap=document.getElementById("lm-slot-wrap");
-  const sel=document.getElementById("lm-slot");
-  const d=document.getElementById("lm-dur-hidden");
-  if(!s){if(wrap)wrap.style.display="none";return;}
-  const allSlots=getAllSlots(s);
-  if(d)d.value=l?.dur??s.dur;
-  const dv=document.getElementById("lm-dur");if(dv){dv.value=l?.dur??s.dur??"";delete dv.dataset.touched;}
-  const av=document.getElementById("lm-amt");if(av)delete av.dataset.touched;
-  if(allSlots.length>1&&wrap&&sel){
-    sel.innerHTML=allSlots.map((sl,i)=>'<option value="'+i+'">'+schedLabel(sl.sched)+' — '+tx("{n}hr",{n:sl.dur})+', '+won(sl.rate)+'</option>').join("");
-    wrap.style.display="";
-    // Best-effort match to lesson\'s saved amount, else default to first
-    let matchIdx=allSlots.findIndex(sl=>sl.rate===(l?.amt??-1));
-    if(matchIdx<0)matchIdx=0;
-    sel.value=String(matchIdx);
-  } else {
-    if(wrap)wrap.style.display="none";
-  }
+  const slots=getAllSlots(s);
+  const sched=l?.slotSched||l?.workflowSlot?.sched;
+  let index=slots.findIndex(sl=>sched&&sl.sched===sched);
+  if(index<0)index=slots.findIndex(sl=>sl.rate===l?.amt&&sl.dur===l?.dur);
+  fillLessonSlots(slots,index);
+  const dur=document.getElementById("lm-dur");
+  dur.value=l?.dur??s?.dur??1;
+  document.getElementById("lm-dur-hidden").value=dur.value;
+  delete dur.dataset.touched;
+  delete document.getElementById("lm-amt").dataset.touched;
 }
 // The recurring slot a lesson belongs to — the "usual" reference when showing/reverting a moved
 // class. Only a slot that really falls on the lesson's natural date counts (its weekday, and the
@@ -7026,6 +7029,20 @@ function naturalTimeLabel(slot){
 // recurring date, this is a "moved" class — flag it so saving records movedFrom correctly.
 function lessonDateChanged(){
   const s=gs(document.getElementById("lm-sid")?.value);
+  if(s&&document.getElementById("lm-date").value){
+    const picker=document.getElementById("lm-slot");
+    const sched=picker.selectedOptions[0]?.dataset.sched;
+    const slots=getAllSlots(s);
+    const index=slots.findIndex(sl=>sched&&sl.sched===sched);
+    fillLessonSlots(slots,index>=0?index:picker.selectedIndex);
+    const amount=document.getElementById("lm-amt");
+    const dur=document.getElementById("lm-dur");
+    // Only a suggestion follows the date. A saved fee or an explicit amount (including zero) wins.
+    if((!editLid||isVirtualLesson)&&!amount.dataset.touched){
+      if(dur.dataset.touched||isVirtualLesson)amount.value=feeRound(Number(dur.value)*lessonHourlyRate(),0,CUR_DIGITS);
+      else applySlot(slots[picker.selectedIndex]);
+    }
+  }
   const l=editLid?lessons.find(x=>x.id===editLid):null;
   updateMovedNotice(s,l);
 }
@@ -7059,11 +7076,9 @@ function schedToHHMM(sched){
   return String(Math.floor(mins/60)).padStart(2,"0")+":"+String(mins%60).padStart(2,"0");
 }
 function revertLessonMove(){
-  const s=gs(document.getElementById("lm-sid")?.value);
-  const l=editLid?lessons.find(x=>x.id===editLid):null;
-  if(lessonNaturalDate){const d=document.getElementById("lm-date");if(d)d.value=lessonNaturalDate;}
-  const t=document.getElementById("lm-time");if(t)t.value="";
-  updateMovedNotice(s,l);
+  if(lessonNaturalDate)document.getElementById("lm-date").value=lessonNaturalDate;
+  document.getElementById("lm-time").value="";
+  lessonDateChanged();updateCreditRow();renderHomeworkCheck();
 }
 function stepTime(fid,delta){
   const inp=document.getElementById(fid);const disp=document.getElementById(fid+"-disp");
@@ -7074,21 +7089,19 @@ function setTime(fid,val){
   const inp=document.getElementById(fid);const disp=document.getElementById(fid+"-disp");
   if(inp)inp.value=val;if(disp)disp.textContent=tx("{n} min",{n:val});
 }
-// Hours ↔ Amount stay in lockstep at the flat rate (HR = ₩40,000/h): typing 1.5 fills ₩60,000,
-// typing ₩80,000 fills 2. The legacy hidden dur field is kept in sync because slot-picking code
-// still writes to it.
-// The hourly rate isn't always ₩40,000 — one-off students bill at ₩24,000/h, etc. Derive it from
-// the selected student's stored rate÷duration so each student's Hours↔Amount sync uses their own
-// price. Falls back to the house rate when the student has no usable rate yet.
+// Reuse the slot in force on the lesson date, including a separate price for an extra class.
+function datedHourlyRate(s,date,dur,sched){
+  if(!s||!date)return hourlyRate();
+  const slots=getSlotsForStudent(s,date);
+  const slot=slots.find(sl=>sched&&sl.sched===sched)||pickSlotForDate(slots,date,dur);
+  return slot?.dur>0&&slot.rate>0?slot.rate/slot.dur:hourlyRate();
+}
 function lessonHourlyRate(){
   const sid=document.getElementById("lm-sid")?.value;
   const s=sid?gs(sid):null;
-  const first=s?getAllSlots(s)[0]:null;      // v219: the fee in force on the day of the lesson in the window
-  if(first&&first.rate>0&&first.dur>0){
-    const r=first.rate/first.dur;
-    if(r>0&&isFinite(r))return r;
-  }
-  return hourlyRate();
+  const slots=getAllSlots(s);
+  const slot=slots[document.getElementById("lm-slot").selectedIndex]||slots[0];
+  return slot?.rate>0&&slot.dur>0?slot.rate/slot.dur:hourlyRate();
 }
 // A class that was already paid for and then cancelled: the money stays with the student as credit
 // for their next class, rather than being billed twice or quietly disappearing from the month.
@@ -7108,6 +7121,13 @@ function nextUnsettledOccurrence(sid,afterDate,limitDays=120){
   }
   return null;
 }
+// The ledger's paid flag always credits the entire fee. Keep mismatches on the source.
+function canCarryLessonFee(next,amount){
+  return next?.status==="unpaid"&&Number(next.amt)===amount;
+}
+function creditMismatchText(amount){
+  return tx("The next class has a different fee or a partial payment. {amt} stays on the original date as Cancelled (Paid). Review in Payments.",{amt:won(amount)});
+}
 function creditIsOffered(){
   return document.getElementById("lm-status")?.value==="cancelled"
     && PAID_STATUSES.includes(lessonOpenStatus)
@@ -7122,6 +7142,11 @@ function updateCreditRow(){
   const date=document.getElementById("lm-date")?.value||td();
   const nxt=sid?nextUnsettledOccurrence(sid,date):null;
   const hint=document.getElementById("lm-credit-hint");
+  const blocked=nxt&&!canCarryLessonFee(nxt,lessonOpenAmt);
+  const credit=document.getElementById("lm-credit");
+  credit.disabled=!!blocked;
+  credit.closest("label").style.display=blocked?"none":"";
+  if(blocked){hint.textContent=creditMismatchText(lessonOpenAmt);return;}
   if(hint)hint.textContent=nxt
     ?tx("{amt} moves to {when}, which will show as paid.",{amt:won(lessonOpenAmt),when:nxt.date+(occTimeLabel(nxt)?" "+occTimeLabel(nxt):"")})
     :tx("No unpaid class found in the next 4 months — the fee stays on this date instead (Cancelled, paid).");
@@ -7193,7 +7218,8 @@ function saveLesson(){
   shwRows.forEach(inp=>{const name=(inp.value||"").trim();if(name)schoolHwItems.push({name:name});});
   const newDate=g("lm-date")||td();
   const newTime=g("lm-time");
-  const carryCredit=creditIsOffered()&&!!document.getElementById("lm-credit")?.checked;
+  const credit=document.getElementById("lm-credit");
+  const carryCredit=creditIsOffered()&&(credit.checked||credit.disabled);
   const carriedAmt=lessonOpenAmt;
   const obj={
     sid:sid,date:newDate,
@@ -7248,11 +7274,10 @@ function saveLesson(){
   let creditMsg="";
   if(carryCredit){
     const nxt=nextUnsettledOccurrence(obj.sid,obj.date);
-    if(nxt){
+    if(canCarryLessonFee(nxt,carriedAmt)){
       const real=materializeOccurrence(nxt);
       real.status="paid";
       real.creditFrom=obj.date;
-      if(!(real.amt>0))real.amt=carriedAmt;
       const mine=newLessonId?lessons.find(l=>l.id===newLessonId):lessons.find(l=>l.id===editLid);
       if(mine)mine.creditTo=real.date;
       creditMsg=tx("{amt} moved to {date}",{amt:won(carriedAmt),date:real.date});
@@ -7260,7 +7285,7 @@ function saveLesson(){
       // Nowhere to put it — keep the money on this date rather than dropping it.
       const mine=newLessonId?lessons.find(l=>l.id===newLessonId):lessons.find(l=>l.id===editLid);
       if(mine){mine.status="cancelpaid";mine.amt=carriedAmt;}
-      creditMsg=tx("No upcoming class — kept as Cancelled (paid)");
+      creditMsg=nxt?creditMismatchText(carriedAmt):tx("No upcoming class — kept as Cancelled (paid)");
     }
   }
   const stored=save();closeModal("mo-lesson");rerender();
@@ -7307,9 +7332,11 @@ function toggleCancelLesson(){
     editLid=newId;
   }
 
-  // Simplified to 3 states: unpaid / paid / cancelled.
-  const isCancelled=l.status==="cancelled";
-  if(isCancelled){
+  if(l.status==="cancelpaid"){
+    l.status="paid";l.cancel="";
+  }else if(l.status==="paid"||l.status==="prepaid"){
+    l.status="cancelpaid";
+  }else if(l.status==="cancelled"){
     l.status="unpaid";
     const slots=getSlotsForStudent(s,l.date);   // v219: the fee in force on the lesson's own day
     const matchSlot=slots.find(sl=>Math.abs(sl.dur-l.dur)<0.01)||slots[0];
@@ -7958,7 +7985,7 @@ function recalcDurationsFromAmounts(){
     // Use the lesson's own student hourly rate (rate÷dur), not a fixed ₩40,000 — this correctly
     // handles one-off students billed at ₩24,000/h as well as standard ones.
     const s=gs(l.sid);
-    const hr=(s&&s.rate>0&&s.dur>0)?s.rate/s.dur:hourlyRate();
+    const hr=datedHourlyRate(s,l.date,l.dur,l.workflowSlot?.sched);
     if(!hr||!isFinite(hr))return;
     const want=Math.round(l.amt/hr*4)/4;      // quarter-hour precision
     if(want>0&&want!==l.dur){l.dur=want;changed++;}
@@ -9493,6 +9520,19 @@ function toggleOccCompleted(id,checked){
   save();
   renderCalendar();
 }
+// Moving a suggestion across a fee boundary keeps its original slot and duration.
+// A saved class already has its own amount.
+function movedLessonAmount(occ,targetDate){
+  if(!occ.isVirtual)return occ.amt;
+  const s=gs(occ.sid);
+  const original=getSlotsForStudent(s,occ.date);
+  const index=original.findIndex(sl=>sl.sched===occ.slotSched&&Number(sl.dur)===Number(occ.dur));
+  if(index<0)return occ.amt;
+  const target=getSlotsForStudent(s,targetDate);
+  const slot=target.find(sl=>sl.sched===occ.slotSched)||target[index]||target[0];
+  if(!(slot?.dur>0)||slot.rate==null)return occ.amt;
+  return feeRound(slot.rate/slot.dur*occ.dur,0,CUR_DIGITS);
+}
 function calDayDrop(ev,targetDate){
   ev.preventDefault();
   let data;
@@ -9507,6 +9547,7 @@ function calDayDrop(ev,targetDate){
   const row=materializeOccurrence(source);
   row.movedFrom=row.movedFrom||data.date;
   row.movedDur=row.movedDur??row.dur;
+  row.amt=movedLessonAmount(source,targetDate);
   row.date=targetDate;
   save();
   renderCalendar();
@@ -20194,8 +20235,12 @@ function gcalSetTitleOwner(title,value){
   showToast('"'+String(title).slice(0,24)+'" → '+label);
   gcalRun(false);
 }
-function gcalStudentHourly(s){const r=s&&s.rate>0&&s.dur>0?s.rate/s.dur:0;return r>0&&isFinite(r)?r:hourlyRate();}
-function gcalAmountFor(s,colorId,dur){const rule=gcalRule(colorId);const h=rule&&rule.mode==="hourly"&&rule.hourly>0?rule.hourly:gcalStudentHourly(s);return Math.round(h*dur);}
+
+function gcalAmountFor(s,colorId,dur,date){
+  const rule=gcalRule(colorId);
+  if(rule?.mode==="hourly"&&rule.hourly>0)return Math.round(rule.hourly*dur);
+  return feeRound(datedHourlyRate(s,date,dur)*dur,0,CUR_DIGITS);
+}
 function gcalDayLabel(d){return d.slice(5).replace("-","/")+" ("+DAY_SHORT[["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(d+"T00:00:00").getDay()]]+")";}
 function gcalTimeLbl(mins){if(mins>=1440)return "?";const h=Math.floor(mins/60),m=mins%60;return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");}
 // Build the comparison for one month. Google events → (date, student); app occurrences → (date, student).
@@ -20437,7 +20482,7 @@ function renderGcal(){
   const aLbl=occ=>`<span class="cell-main">${gcalTimeLbl(getLessonTimeKey(occ))}</span> <span class="cell-muted2">${occ.dur}h</span>${occ.status==="cancelled"||occ.status==="cancelpaid"?' <span class="badge bc">'+tx("Cancelled")+'</span>':""}`;
   // What a different length does to the fee: shown as old → new, or, for a lesson already paid, a
   // note that the money received is left alone — only the length changes (see gcalSetLength).
-  const feeNote=d=>gcalPaid(d.occ)?` <span class="cell-muted2">(${d.occ.status==="partial"?tx("partly paid — fee kept"):tx("paid — fee kept")})</span>`:` <span class="gc-money">${won(d.occ.amt||0)} → ${won(gcalAmountFor(d.s,d.ev.colorId,d.ev.dur))}</span>`;
+  const feeNote=d=>gcalPaid(d.occ)?` <span class="cell-muted2">(${d.occ.status==="partial"?tx("partly paid — fee kept"):tx("paid — fee kept")})</span>`:` <span class="gc-money">${won(d.occ.amt||0)} → ${won(gcalAmountFor(d.s,d.ev.colorId,d.ev.dur,d.toDate||d.date))}</span>`;
   r.diffs.forEach((d,i)=>{
     let g="",a="",act="";
     if(d.type==="add"){g=gLbl(d.ev)+owner(d.ev.title);a=`<span class="cell-muted2">${tx("not in app")}</span>`;act=`<button class="btn btn-xs btn-p" onclick="gcalApply(${i})" title="${tx("Create this lesson in the app")}"><i class="ti ti-plus"></i> ${tx("Add lesson")}</button>`;}
@@ -20445,6 +20490,10 @@ function renderGcal(){
     else if(d.type==="uncancel"){g=gLbl(d.ev)+owner(d.ev.title);a=aLbl(d.occ);act=`<button class="btn btn-xs" onclick="gcalApply(${i})" title="${tx("The app says cancelled but Google still has it — restore")}"><i class="ti ti-arrow-back-up"></i> ${tx("Restore")}</button>`;}
     else if(d.type==="move"){
       g=gLbl(d.ev)+owner(d.ev.title);a=aLbl(d.occ)+` <span class="cell-muted2">${tx("on {date}",{date:gcalDayLabel(d.date)})}</span>`;
+      if(!d.durDiff){
+        const amount=movedLessonAmount(d.occ,d.toDate);
+        if(amount!==d.occ.amt)a+=' <span class="gc-money">'+won(d.occ.amt)+' → '+won(amount)+'</span>';
+      }
       if(d.durDiff){
         a+=feeNote(d);
         act=`<button class="btn btn-xs" onclick="gcalApply(${i})" title="${gcalPaid(d.occ)?tx("Move the app lesson to {date} with Google's length; it is already paid, so the fee received stays",{date:d.toDate}):tx("Move the app lesson to {date} with Google's length — this changes the fee",{date:d.toDate})}"><i class="ti ti-arrow-right"></i> ${tx("Move in app")}</button>`;
@@ -20490,19 +20539,20 @@ function gcalAssignStudent(title,sid){if(sid)gcalSetTitleOwner(title,sid);}
 function gcalApplyOne(d){
   if(d.type==="add"){
     materialiseUnclaimedSlots(d.sid,d.date);   // the day's own class keeps its slot
-    lessons.push({id:uid(),sid:d.sid,date:d.date,dur:d.ev.dur,amt:gcalAmountFor(d.s,d.ev.colorId,d.ev.dur),status:"unpaid",topic:"",
+    lessons.push({id:uid(),sid:d.sid,date:d.date,dur:d.ev.dur,amt:gcalAmountFor(d.s,d.ev.colorId,d.ev.dur,d.toDate||d.date),status:"unpaid",topic:"",
       workbooks:[],wbTime:20,books:[],bTime:20,schoolHW:[],shwTime:20,bract:[],brTime:20,note:"",cancel:"",time:d.ev.time,movedFrom:""});
   }else if(d.type==="cancel"){
     const real=materializeOccurrence(d.occ);real.status="cancelled";
   }else if(d.type==="uncancel"){
     const real=materializeOccurrence(d.occ);real.status="unpaid";
-    if(!(real.amt>0))real.amt=gcalAmountFor(d.s,d.ev.colorId,real.dur||d.ev.dur);
+    if(!(real.amt>0))real.amt=gcalAmountFor(d.s,d.ev.colorId,real.dur||d.ev.dur,d.date);
   }else if(d.type==="move"){
     // Same record a drag in Classes makes: the lesson sits on the new day and remembers where it
     // came from, so its usual day stays empty for that week and nothing is counted as cancelled.
     materialiseUnclaimedSlots(d.sid,d.toDate);   // the new day's own class keeps its slot
     const real=materializeOccurrence(d.occ);
     if(!real.movedFrom)real.movedFrom=d.date;
+    if(!d.durDiff&&d.occ.isVirtual&&!gcalPaid(real))real.amt=movedLessonAmount(d.occ,d.toDate);
     real.date=d.toDate;real.time=d.ev.time;
     // The usual day matches a moved class to its slot by length, so when Google's length differs the
     // length it left with is kept on the record (movedDur) and only that slot stays empty.
@@ -20525,13 +20575,20 @@ function gcalPaid(occ){return ["paid","prepaid","partial","cancelpaid"].includes
 function gcalSetLength(real,d){
   real.dur=d.ev.dur;
   if(gcalPaid(real))return;
-  real.amt=gcalAmountFor(d.s,d.ev.colorId,d.ev.dur);
+  real.amt=gcalAmountFor(d.s,d.ev.colorId,d.ev.dur,d.toDate||d.date);
 }
 function gcalApply(i){const d=gcalResult?.diffs[i];if(!d)return;gcalApplyOne(d);save();showToast(tx("Applied to the app"));gcalRun(false);}
 // "Apply all" only covers changes that add a missing lesson, move a start time, or move a class to
 // another day. A different length (and the fee that follows it) or a cancellation is always one
 // deliberate click.
-function gcalSafeDiffs(){return (gcalResult?.diffs||[]).filter(d=>!d.inSuggestion&&(d.type==="add"||((d.type==="time"||d.type==="move")&&!d.durDiff)));}
+function gcalSafeDiffs(){
+  return (gcalResult?.diffs||[]).filter(d=>{
+    if(d.inSuggestion)return false;
+    if(d.type==="add")return true;
+    if(d.durDiff)return false;
+    return d.type==="time"||(d.type==="move"&&movedLessonAmount(d.occ,d.toDate)===d.occ.amt);
+  });
+}
 function gcalApplyAll(){const list=gcalSafeDiffs();if(!list.length)return;if(!confirm(tx("Apply {n} additions / time changes / moves to the app? (Lessons missing from Google are left alone — cancel those one by one.)",{n:list.length})))return;list.forEach(gcalApplyOne);save();showToast(tx("{n} changes applied",{n:list.length}));gcalRun(false);}
 function gcalToggleMatches(on){gcalShowMatches=!!on;renderGcal();}
 // ── Settings card ──
