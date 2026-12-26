@@ -49,7 +49,7 @@ def load(name):
 
 qa = load("worksheet-qa")
 fitz.TOOLS.mupdf_display_errors(False)      # a damaged file is reported as a result, not as console noise
-RULES, ART, PACK = qa.RULES, qa.RULES["artifact"], qa.RULES["completePack"]
+RULES, ART, PACK, PLAN = qa.RULES, qa.RULES["artifact"], qa.RULES["completePack"], qa.RULES["vocabularyPlan"]
 
 # What no file measurement can decide. Printed with every run so that a green run is never read as approval.
 HUMAN = [
@@ -57,15 +57,18 @@ HUMAN = [
     ("VOC-01", "The core words are distinct in meaning; near-synonyms are not counted as two targets."),
     ("VOC-02", "Each picture shows the taught sense of its word and is clear at print size."),
     ("VOC-03", "Each question has one defensible answer; the taught sense and part of speech match; no language or fact error."),
-    ("LVL-01", "Difficulty rises from A/B to C to D/E and suits the learner's age."),
+    ("LVL-01", "Difficulty rises from A/B to C to D/E and suits the learner's age; each level was compared with its recent packs, and the roles, rationales and expected "
+               "outcomes of the vocabulary plan agree with the exported pages."),
     ("HW-01", "Each homework page is substantive, usable at home, and not a copy of classwork."),
     ("PARA-01", "Paragraph writing, when assigned, is organized for the level: A/B oral, drawn or labelled with supported sentences; C guided topic sentence, details and closing; D/E planned, drafted and revised."),
     ("TYPO-01", "Page balance and page breaks are sound; nothing looks squeezed to fit."),
     ("HWS-01", "Writing room fits the expected answer length and realistic child handwriting at the print size; question text is clear of the writing lines."),
     ("TPL-01", "Every text role has the size, spacing and position of the owner-approved template, the same as in earlier weeks."),
     ("HDR-01", "The topic header is small and unobtrusive and reads as this week's topic."),
-    ("IMG-01", "No neighbouring fragments, clipped faces or limbs, confusing or frightening scenes; one art direction across the pack."),
-    ("AST-01", "The illustration plan was made before layout and covers everything the pack teaches; defective pictures were regenerated, not rescued by cropping."),
+    ("IMG-01", "No neighbouring fragments, clipped faces or limbs, confusing or frightening scenes; one art direction across the pack; the rendered pages were compared "
+               "side by side with the approved reference and keep its illustration quality and style."),
+    ("AST-01", "The illustration plan was made before layout and covers everything the pack teaches; every picture is finished artwork that was inspected on its own before "
+               "the pages were built; defective pictures were regenerated, not rescued by cropping."),
     ("MODE-01", "Colour on activity material serves the activity; the standard learning pages were not made colourful to match."),
     ("CUT-01", "A printed duplex proof: cut-outs have a clean back and the menu folds the right way."),
     ("ACT-01", "No duplicated common activity; speaking cards kept only with a real interactive purpose."),
@@ -810,6 +813,52 @@ def compare_previous(rep, manifest, previous):
                     " · whether these are the same packs is for a person to confirm")
 
 
+def compare_vocabulary(rep, manifest, previous):
+    """The vocabulary plan against the plans of earlier packs (Core Principles §4.1). Flags only, and only about
+    the record: an id that changed what it stands for, and a target recorded as new that an earlier pack already
+    has at this level. How hard a word is, and whether the step from the earlier packs is too large, is not
+    measured here: the mix of each earlier pack is printed for the person who reviews LVL-01."""
+    if manifest.get("vocabularyPlan") is None or qa.vocabulary_plan_errors(manifest):
+        return
+    say = lambda mix: " / ".join(f"{r.capitalize()} {mix[r]}" for r in PLAN["roles"])
+    for i, old in enumerate(previous, 1):
+        label = qa.worksheet_file(old) or f"earlier manifest {i}"
+        if old.get("vocabularyPlan") is None or qa.vocabulary_plan_errors(old):
+            rep.info.append(f"vocabulary plan · {label} records no usable plan, so its vocabulary was not compared: a missing baseline is recorded, not invented")
+            continue
+        meaning = {t["id"]: t for level in RULES["levels"] for t in qa.plan_targets(old, level)}
+        for level in RULES["levels"]:
+            then = qa.plan_targets(old, level)
+            taught = {qa.target_sense(t) for t in then}
+            for t in qa.plan_targets(manifest, level):
+                o = meaning.get(t["id"])
+                if o is not None and qa.target_sense(o) != qa.target_sense(t):
+                    rep.r("VOC-01/target-id-means-something-else", level, f"target id {t['id']} is “{t['lemma']}: {t['sense']}” ({t['pos']}) here and "
+                          f"“{o['lemma']}: {o['sense']}” ({o['pos']}) in {label}; an id keeps one lemma and sense")
+                elif t["status"] == "new" and qa.target_sense(t) in taught:
+                    rep.r("VOC-01/recorded-new-but-in-earlier-pack", level, f"“{t['word']}” is recorded as new, but {label} has the same lemma and sense for this level; "
+                          "record it as review with its history, or confirm it is new to these learners")
+            rep.info.append(f"vocabulary mix · {level} · {label}: {say(qa.role_mix(then, qa.study_words(old, level)))}")
+
+
+def vocabulary_summary(rep, manifest):
+    """What the plan records, in one line per level, for the person who reviews it. No judgement."""
+    start = PLAN["appliesFrom"]
+    since = f"{start['year']}-{start['month']:02d} W{start['week']:02d}"
+    if manifest.get("vocabularyPlan") is None:
+        if not qa.plan_required(manifest):
+            rep.info.append(f"vocabulary plan · not recorded: the pack is dated before {since}, so none is owed, and nothing about its vocabulary calibration was checked")
+        return
+    if qa.vocabulary_plan_errors(manifest):
+        return
+    say = lambda mix: " / ".join(f"{r.capitalize()} {mix[r]}" for r in PLAN["roles"])
+    for level in RULES["levels"]:
+        targets = qa.plan_targets(manifest, level)
+        new = sum(1 for t in targets if t["status"] == "new")
+        rep.info.append(f"vocabulary plan · {level} · {say(qa.role_mix(targets, qa.study_words(manifest, level)))} (planning default {say(PLAN['planningMix'][level])})"
+                        f" · {new} new, {len(targets) - new} review · the record is complete; whether the roles, rationales and expected outcomes are right is for a person")
+
+
 def check_headers(state):
     """The topic header has one style and one place on every page of the same paper format."""
     groups = collections.defaultdict(list)
@@ -830,6 +879,10 @@ def evidence(rep, manifest):
     """One line per check: what the files showed, and what a person recorded. Neither replaces the other.
     A failure or a flag is shown first; PASS is shown only for a check whose measurements all ran."""
     reviews = manifest.get("reviews", {}) if isinstance(manifest, dict) and isinstance(manifest.get("reviews"), dict) else {}
+    try:
+        uncalibrated = set(PLAN["calibrationReviewIds"]) if isinstance(manifest, dict) and qa.vocabulary_plan_errors(manifest) else set()
+    except (KeyError, TypeError, AttributeError, ValueError):
+        uncalibrated = set(PLAN["calibrationReviewIds"])     # a plan that cannot be read supports nothing
     for rid in RULES["requiredReviewIds"]:
         if any(x["code"].startswith(rid + "/") for x in rep.fail):
             auto = "FAIL"
@@ -838,6 +891,8 @@ def evidence(rep, manifest):
         else:
             auto = "PASS" if rid in rep.checked else "NOT CHECKED"      # TPL-01: only compare_template marks it checked
         status = reviews.get(rid, {}).get("status") if isinstance(reviews.get(rid), dict) else None
+        if rid in uncalibrated and status == "PASS":    # a recorded PASS without the plan it rests on is not a PASS (Core §4.1);
+            status = "NOT CHECKED"                      # a FAIL a person recorded stays a FAIL
         rep.evidence.append({"id": rid, "automated": auto, "person": status if status in RULES["reviewStatuses"] else "NOT CHECKED"})
 
 
@@ -984,6 +1039,7 @@ def measure_pack(rep, manifest, root, approved_ref, previous, candidate_ref=None
             rep.checked |= set(AUTOMATED)
     if previous:
         compare_previous(rep, manifest, previous)
+        compare_vocabulary(rep, manifest, previous)
     else:
         named = ", ".join(manifest.get("variety", {}).get("previousPacks", [])) or "none"
         rep.info.append(f"earlier packs · not compared: no --previous manifest was given (the manifest names: {named})")
@@ -997,8 +1053,11 @@ def measure_pack(rep, manifest, root, approved_ref, previous, candidate_ref=None
             rep.info.append(f"print range · {s['bookmark']} · {audience} · p.{first}–{start[s['file']]} · {s['orientation']} · {s['duplex']}")
         else:
             rep.info.append(f"print range · {s.get('label', 'segment')} · {s['file']} p.{first}–{start[s['file']]}")
-    for code, where, message in qa.pack_flags(manifest):
+    for code, where, message in qa.pack_flags(manifest) + qa.vocabulary_flags(manifest):
         rep.r(code, where, message)
+    vocabulary_summary(rep, manifest)
+    rep.info.append("artwork · the files were measured for presence, placement, resolution, proportion and clipping only. An automated PASS under IMG-01, AST-01 or VOC-02 "
+                    "says nothing about illustration quality, fidelity to the approved reference or meaning: those are a person's side-by-side review (Core §§5.1, 6.1)")
     if complete:
         rep.info.append("teacher pages · file integrity, page size and style tokens were measured; the header, Name and Date and colour-mode rules "
                         "are rules of student pages and were not applied; whether the answers and the teaching notes are right is for a person")

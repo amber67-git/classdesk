@@ -34,6 +34,7 @@ def load(name):
 artifact, fixtures = load("worksheet-artifact-qa"), load("worksheet-fixtures")
 REVIEWS = {i: {"status": "PASS", "evidence": "synthetic fixture only"} for i in artifact.RULES["requiredReviewIds"]}
 
+PLAN = "MANIFEST: VOC-01: vocabulary plan: "
 # fault → the code the checker must report ("MANIFEST: …" = caught by the manifest rules before any file is opened)
 FAULTS = {
     "five-words": "MANIFEST: AB: core words",
@@ -116,11 +117,22 @@ FAULTS = {
     "turned-vocabulary-picture-right": "VOC-01/study-layout",
     "turned-topic-moved": "HDR-01/topic-inconsistent",
     "turned-name-date-left": "HDR-01/name-date-line",
+    # The recorded vocabulary plan (Core §4.1): an incomplete or self-contradicting record, and a pack that owes one and has none.
+    "plan-target-missing": PLAN + "AB: every core word needs exactly one target",
+    "plan-challenge-assessed": PLAN + "DE: a Challenge target is optional: not assessment-eligible, no required spelling",
+    "plan-review-without-history": PLAN + "AB: a review target names the earlier packs in reviewHistory; a new target has none",
+    "plan-id-two-senses": PLAN + "target id wolf.n.01 stands for another lemma, sense or part of speech in another level",
+    "plan-rationale-missing": PLAN + "AB: difficulty rationale",
+    "plan-missing-when-required": "MANIFEST: VOC-01: vocabulary plan missing: packs from 2026-12 W04 on record it (Core §4.1); without it VOC-01, VOC-03, LVL-01 are NOT CHECKED, not PASS",
 }
 # The restaurant pack already has a page without the topic (its menu), so a second one proves nothing there.
 # A shortened topic needs a topic of several words.
 ONLY = {"menu-split": {"restaurant"}, "homework-task-in-other-file": {"restaurant"}, "page-purpose-left-out": {"wolf", "float"}, "topic-in-body-only": {"wolf", "float"},
         "topic-shortened": {"float", "restaurant"}}
+# The plan lives in the manifest alone, so one unit carries its faults (the id in the expected line is a Wolf word).
+PLAN_VARIANTS = ("plan-target-missing", "plan-challenge-assessed", "plan-review-without-history", "plan-id-two-senses", "plan-rationale-missing", "plan-missing-when-required",
+                 "plan-mix-differs", "plan-mix-reason-recorded", "plan-topic-spelling", "plan-study-slot-from-topic", "plan-absent", "plan-recorded-when-required")
+ONLY.update({k: {"wolf"} for k in PLAN_VARIANTS})
 # Warning signs: the pack must NOT fail, and the named line must be handed to a person.
 FLAGS = {
     "picture-low-resolution": "IMG-01/low-ppi",
@@ -143,13 +155,20 @@ FLAGS = {
     "page-purpose-left-out": "HDR-01/topic-not-on-activity-page",
     "topic-in-body-only": "HDR-01/topic-not-on-activity-page",
     "newspaper-mode-page": "MODE-01/non-standard-mode-on-learning-page",
+    # The mix of roles is a planning default, never a quota: another mix is shown to a person, with or without its reason.
+    "plan-mix-differs": "VOC-01/mix-differs-from-planning-default",
+    "plan-mix-reason-recorded": "VOC-01/mix-differs-from-planning-default",
+    "plan-topic-spelling": "VOC-03/topic-spelling-required",
+    "plan-study-slot-from-topic": "VOC-01/study-slot-not-from-book",
 }
 if fixtures.SAME_NAME is None:                  # no such pair in the registry today: main() still tests the warning with made-up names
     del FLAGS["same-name-pair"]
 if fixtures.SIBLING is None:                    # no two activities share a family today: the manifest self-test still covers the count
     del FLAGS["three-families"]
 # Variants that are not faults: the pack must come out like the clean pack, plus the flags named here.
-MUST_PASS = {"korean-meaning-lines": set(), "vocabulary-page-saved-turned": {"IMG-01/rotated"}, "name-date-drawn-rule": set()}
+# A pack dated before the plan is owed may leave it out; a pack dated in the first week it is owed passes with it.
+MUST_PASS = {"korean-meaning-lines": set(), "vocabulary-page-saved-turned": {"IMG-01/rotated"}, "name-date-drawn-rule": set(),
+             "plan-absent": set(), "plan-recorded-when-required": set()}
 
 # ---- the complete pack (schemaVersion 2) ---------------------------------------------------------
 NAME, COUPLED = "MANIFEST: filename", "MANIFEST: a language level is not a grade or an age: record age and grade suitability per task, with evidence"
@@ -221,7 +240,9 @@ CP_FAULTS.update({"cp+" + k: FAULTS[k] for k in CP_SPLIT})
 # "cp" is the clean complete pack. The others are not faults either: language target and thinking are recorded apart,
 # and "not assessed" is a valid answer for age and grade.
 # A second sheet of the same cards inside one print segment is not a copy made for another level: nothing is measured against it.
-CP_MUST_PASS = {"cp": set(), "cp-targets-differ": set(), "cp-age-grade-unknown": set(), "cp-age-grade-recorded": set(), "cp-card-sheet-twice-in-one-segment": set()}
+# A standalone pack has no book, so a study slot filled from the topic is not an exception there.
+CP_MUST_PASS = {"cp": set(), "cp-targets-differ": set(), "cp-age-grade-unknown": set(), "cp-age-grade-recorded": set(), "cp-card-sheet-twice-in-one-segment": set(),
+                "cp-plan-topic-word-standalone": set()}
 # No cut-out lies on an even page of a file that is printed as one job, so the Float or Sink flag of the split pack is not raised.
 CP_CLEAN_FLAGS = {"wolf": set(), "float": set(), "restaurant": {"HDR-01/topic-not-on-activity-page"}}
 CP_ONLY = {"restaurant"}                        # one unit carries the faults of the contract; the clean pack is built for all three
@@ -631,6 +652,62 @@ def main():
             lines = {x["code"]: x["message"] for x in rep.review}
             if rep.fail or expect not in lines or absent in lines or phrase not in lines[expect]:
                 problems.append(f"earlier packs · {label}: failures {reported(rep)}, flags {lines}")
+        # The vocabulary plan against earlier packs (Core §4.1): the record is compared, never the difficulty.
+        taught = json.loads(json.dumps(wolf))                       # an earlier pack with the same targets at every level
+        other_sense = json.loads(json.dumps(wolf))                  # the same id, standing for another lemma and sense there
+        moved = other_sense["vocabularyPlan"]["levels"]["AB"]["targets"][1]["id"]
+        for d in other_sense["vocabularyPlan"]["levels"].values():   # in every level, or the earlier plan would contradict itself
+            for t in d["targets"]:
+                if t["id"] == moved:
+                    t.update(lemma="other", sense="another synthetic sense")
+        unplanned = json.loads(json.dumps(wolf))
+        del unplanned["vocabularyPlan"]
+        across = {"VOC-01/recorded-new-but-in-earlier-pack", "VOC-01/target-id-means-something-else"}
+        for label, previous, expect, phrase in (
+                ("same targets", [taught], "VOC-01/recorded-new-but-in-earlier-pack", "recorded as new"),
+                ("an id with another sense", [other_sense], "VOC-01/target-id-means-something-else", "an id keeps one lemma and sense")):
+            rep = artifact.run(wolf, good, previous=previous)
+            lines = {x["code"]: x["message"] for x in rep.review}
+            if rep.fail or expect not in lines or phrase not in lines[expect] or not any(x.startswith("vocabulary mix · AB · ") for x in rep.info):
+                problems.append(f"vocabulary across packs · {label}: failures {reported(rep)}, flags {lines}")
+        review_words = {x["message"].split("”")[0].lstrip("“") for x in artifact.run(wolf, good, previous=[taught]).review if x["code"] == "VOC-01/recorded-new-but-in-earlier-pack"}
+        if wolf["vocabularyPlan"]["levels"]["AB"]["targets"][0]["word"] in review_words:
+            problems.append(f"vocabulary across packs: a target recorded as review was flagged as new: {sorted(review_words)}")
+        for label, this, previous, note in (
+                ("an earlier pack without a plan", wolf, [unplanned], "records no usable plan"),
+                ("an earlier pack with other words", wolf, [earlier], "vocabulary mix · AB · "),
+                ("this pack without a plan", unplanned, [taught], "vocabulary plan · not recorded")):
+            rep = artifact.run(this, good, previous=previous)
+            if rep.fail or across & {x["code"] for x in rep.review} or not any(note in x for x in rep.info):
+                problems.append(f"vocabulary across packs · {label}: failures {reported(rep)}, flags {sorted(x['code'] for x in rep.review)}")
+        # What the plan records is printed for the reviewer; a measured PASS under the picture checks is never artwork approval.
+        rep = artifact.run(wolf, good)
+        if not any(x.startswith("vocabulary plan · AB · Core 4 / Topic 2 / Challenge 0 (planning default Core 4 / Topic 2 / Challenge 0) · 5 new, 1 review") for x in rep.info) \
+                or not any(x.startswith("artwork · ") and "says nothing about illustration quality" in x for x in rep.info):
+            problems.append(f"vocabulary plan: the summary or the artwork note is missing: {rep.info}")
+        # A pack that owes the plan and has none: the three calibration reviews read NOT CHECKED whatever the manifest claims,
+        # and the files are measured all the same.
+        owed = base / "wolf" / "plan-missing-when-required"
+        rep = artifact.run(json.loads((owed / "manifest.json").read_text()), owed)
+        shown = {e["id"]: (e["automated"], e["person"]) for e in rep.evidence}
+        calibration = set(artifact.RULES["vocabularyPlan"]["calibrationReviewIds"])
+        if len(rep.fail) != 1 or {k for k, v in shown.items() if v[1] == "NOT CHECKED"} != calibration or shown["PDF-01"] != ("PASS", "PASS"):
+            problems.append(f"vocabulary plan owed and missing: {rep.fail} {shown}")
+        # A faulty plan supports nothing either, in a pack of any date.
+        broken = base / "wolf" / "plan-rationale-missing"
+        rep = artifact.run(json.loads((broken / "manifest.json").read_text()), broken)
+        if {e["id"] for e in rep.evidence if e["person"] == "NOT CHECKED"} != calibration:
+            problems.append(f"faulty vocabulary plan: evidence {[(e['id'], e['person']) for e in rep.evidence]}")
+        failed = json.loads((broken / "manifest.json").read_text())      # what a person recorded as failed is never softened
+        failed["reviews"]["LVL-01"]["status"] = "FAIL"
+        shown = {e["id"]: e["person"] for e in artifact.run(failed, broken).evidence}
+        if shown["LVL-01"] != "FAIL" or shown["VOC-01"] != "NOT CHECKED":
+            problems.append(f"faulty vocabulary plan: a recorded FAIL was shown as {shown['LVL-01']}")
+        # The manifest check alone prints the same lines for a person.
+        mixed = base / "wolf" / "plan-mix-reason-recorded" / "manifest.json"
+        out = subprocess.run([sys.executable, str(HERE / "worksheet-qa.py"), str(mixed)], capture_output=True, text=True)
+        if out.returncode != 0 or "REVIEW  VOC-01/mix-differs-from-planning-default  AB: " not in out.stdout or "reason in the plan: synthetic" not in out.stdout:
+            problems.append("manifest check: another mix with its reason was not printed for a person\n" + out.stdout[-600:] + out.stderr[-300:])
         # The template line says PASS only after the pack's text roles were compared with the measured template in the
         # rules file. Agreeing with an earlier pack is never that: both can share the same wrong size. While the token
         # table is proposed there is no template to compare with. And an empty file is not an earlier pack.
@@ -804,8 +881,9 @@ def main():
         print(f"of these, the complete pack (schemaVersion 2): {len(CP_FAULTS)} kinds of fault, {len(CP_FLAGS)} warning signs, built on {', '.join(sorted(CP_ONLY))}; "
               f"the clean complete pack on every unit")
         print(f"{len(MUST_PASS) - len(CP_MUST_PASS)} variant(s) of the split pack that must pass like the clean pack (Korean text in an embedded font; a page saved turned; "
-              f"Name and Date with a drawn rule), checked on every unit; {len(CP_MUST_PASS) - 1} of the complete pack (language and thinking targets that differ; "
-              f"age and grade not assessed; age and grade recorded with evidence; a card sheet twice in one print segment)")
+              f"Name and Date with a drawn rule, on every unit; no vocabulary plan in a pack dated before it is owed; a plan in the first week it is owed), "
+              f"{len(CP_MUST_PASS) - 1} of the complete pack (language and thinking targets that differ; "
+              f"age and grade not assessed; age and grade recorded with evidence; a card sheet twice in one print segment; a topic word in a study slot of a standalone pack)")
         if problems:
             print("\n".join(problems))
             return 1

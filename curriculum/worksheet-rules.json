@@ -215,6 +215,69 @@
     "NOT CHECKED",
     "NA"
   ],
+  "vocabularyPlan": {
+    "note": "Core Principles §4.1: the recorded vocabulary plan (manifest field vocabularyPlan, read in both schema versions). The checkers test that the record is complete and agrees with itself, with the core words and with earlier packs. They never judge whether a role, a difficulty rationale or an expected outcome is right: that is the review a person records under calibrationReviewIds. planningMix is a planning default per level, not a quota: another mix is handed to a person with its recorded reason and never fails. A pack dated before appliesFrom may leave the plan out; from appliesFrom on, a pack without it cannot be shown as ready.",
+    "appliesFrom": {
+      "year": 2026,
+      "month": 12,
+      "week": 4
+    },
+    "calibrationReviewIds": [
+      "VOC-01",
+      "VOC-03",
+      "LVL-01"
+    ],
+    "roles": [
+      "core",
+      "topic",
+      "challenge"
+    ],
+    "optionalRoles": [
+      "challenge"
+    ],
+    "planningMix": {
+      "AB": {
+        "core": 4,
+        "topic": 2,
+        "challenge": 0
+      },
+      "C": {
+        "core": 6,
+        "topic": 3,
+        "challenge": 1
+      },
+      "DE": {
+        "core": 7,
+        "topic": 3,
+        "challenge": 2
+      }
+    },
+    "provenances": [
+      "book",
+      "topic",
+      "newspaper"
+    ],
+    "partsOfSpeech": [
+      "noun",
+      "verb",
+      "adjective",
+      "adverb",
+      "phrase",
+      "other"
+    ],
+    "expectedOutcomes": [
+      "recognition",
+      "comprehension",
+      "recall",
+      "guided-use",
+      "independent-use",
+      "transfer"
+    ],
+    "statuses": [
+      "new",
+      "review"
+    ]
+  },
   "artifact": {
     "note": "Measuring tolerances for worksheet-artifact-qa.py. They say how exactly a file is measured, not what a worksheet should teach; the teaching rules are the values above and the narrative documents.",
     "pageSizePt": [

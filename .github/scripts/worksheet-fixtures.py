@@ -43,6 +43,8 @@ TURNED = ("vocabulary-page-saved-turned", "turned-vocabulary-picture-right", "tu
 
 
 REGISTRY = json.loads((Path(__file__).resolve().parents[2] / "curriculum/activity-registry.json").read_text(encoding="utf-8"))
+PLAN = json.loads((Path(__file__).resolve().parents[2] / "curriculum/worksheet-rules.json").read_text(encoding="utf-8"))["vocabularyPlan"]
+REQUIRED = "2026_DEC_04"                        # a pack name from the week the vocabulary plan is owed (appliesFrom in the rules file)
 # What a pack needs from the registry: six detailed activities under six different Worksheet(HM)
 # families, and one more family used by its broad code. Named here by the IDs that usually play them.
 ROLES = ("VOC-03", "WRT-01", "SPL-01", "SPL-02", "SPK-01", "WRT-02")
@@ -641,10 +643,46 @@ class Pack:
                 toc.append([1, s["bookmark"], s["range"][0] + (1 if self.is_("cp-bookmark-stale") and s["id"] == "student-C" else 0)])
         self.docs[files[0]].set_toc(toc)
 
+    def plan(self):
+        """The recorded vocabulary plan of Core Principles §4.1: one target per core word, in the planning-default mix
+        of its level. The first word of each level was taught before; the others are new. Placeholder text throughout."""
+        def target(word, role, first):
+            return {"id": word + ".n.01", "word": word, "lemma": word, "sense": "synthetic sense of " + word, "pos": "noun", "instructionalRole": role,
+                    "provenance": "book", "sourceLocation": "synthetic source, p. 1", "difficultyRationale": "synthetic rationale, not a judgement",
+                    "expectedOutcome": {"core": "recall", "topic": "comprehension", "challenge": "recognition"}[role],
+                    "spellingRequired": role == "core", "assessmentEligible": role not in PLAN["optionalRoles"],
+                    **({"status": "review", "reviewHistory": [{"pack": "synthetic earlier pack 1"}]} if first else {"status": "new"})}
+        levels = {}
+        for level, d in self.levels.items():
+            words = [w["word"] for w in d["coreWords"]]
+            roles = [r for r in PLAN["roles"] for _ in range(PLAN["planningMix"][level][r])]
+            roles += [PLAN["roles"][0]] * (len(words) - len(roles))
+            levels[level] = {"targets": [target(w, r, i == 0) for i, (w, r) in enumerate(zip(words, roles))]}
+        plan = {"version": "1", "comparedPacks": ["synthetic earlier pack 1", "synthetic earlier pack 2"], "levels": levels}
+        ab, c, de = (levels[k]["targets"] for k in ("AB", "C", "DE"))
+        changes = {
+            "plan-target-missing": lambda: ab.pop(1),
+            "plan-challenge-assessed": lambda: de[-1].update(assessmentEligible=True),
+            "plan-review-without-history": lambda: ab[0].pop("reviewHistory"),
+            "plan-id-two-senses": lambda: c[0].update(sense="another synthetic sense"),
+            "plan-rationale-missing": lambda: ab[1].update(difficultyRationale=" "),
+            "plan-mix-differs": lambda: ab[1].update(instructionalRole="topic", spellingRequired=False),
+            "plan-mix-reason-recorded": lambda: (ab[1].update(instructionalRole="topic", spellingRequired=False),
+                                                 levels["AB"].update(mixReason="synthetic: the source has few high-utility words")),
+            "plan-topic-spelling": lambda: ab[-1].update(spellingRequired=True),
+            "plan-study-slot-from-topic": lambda: ab[2].update(provenance="topic"),
+            "cp-plan-topic-word-standalone": lambda: ab[2].update(provenance="topic"),
+        }
+        if self.fault in changes:
+            changes[self.fault]()
+        return plan
+
     def rename(self, name):
         """The name the export is saved under: the fault that is a wrong file name."""
         if self.is_("bad-file-name"):
             return name.replace("_JAN_", "_jan_").replace("_01_W", "_1_W")
+        if self.is_("plan-missing-when-required") or self.is_("plan-recorded-when-required"):
+            return name.replace(self.stem[:11], REQUIRED)       # the same pack, dated in the week the plan is owed
         for fault, (old, new) in {"cp-bad-month": (r"_01_W", "_13_W"), "cp-month-as-word": (r"_01_W", "_JAN_W"), "cp-bad-week": (r"_W0\d_", "_W06_"),
                                   "cp-week-without-w": (r"_W(0\d)_", r"_\1_"), "cp-bad-status": ("Revised", "Final"), "cp-two-statuses": ("_Revised", "_Revised_Verified"),
                                   "cp-no-status": ("_Revised", ""), "cp-status-mismatch": ("Revised", "Draft"), "cp-verified-without-evidence": ("Revised", "Verified"),
@@ -726,6 +764,8 @@ class Pack:
                                      "pages": [{"page": n} for n in self.prompt_pages]}],
                     "files": [], "printSegments": self.segments,
                     "reviews": {}}
+        if not (self.is_("plan-absent") or self.is_("plan-missing-when-required")):
+            manifest["vocabularyPlan"] = self.plan()
         if self.is_("undeclared-picture"):
             del manifest["extraAssets"]
         if self.is_("topic-not-declared"):

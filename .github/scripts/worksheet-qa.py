@@ -34,6 +34,8 @@ PAGE_PURPOSES = {"vocabulary", "classwork", "homework", "activity", "other"}
 PACK = RULES["completePack"]                    # manifest schemaVersion 2: one PDF per topic (Core Principles §2.1)
 TEACHER_SECTIONS = {k for k, audience in PACK["sections"].items() if audience == "teacher"}     # their pages are never learning pages
 ID_SHAPE = r"[A-Za-z0-9][A-Za-z0-9._-]*"        # a stable ID: ASCII, no spaces, never a page number
+PLAN = RULES["vocabularyPlan"]                  # Core Principles §4.1: the recorded plan a person reviews; nothing here judges difficulty
+MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
 
 
 def active(k, reg=None):
@@ -335,6 +337,19 @@ def docs_sync_errors():
     refused = re.search(r"A legacy manifest that carries one of these fields is refused[^\n]*", readme)
     if not refused or set(re.findall(r"`(\w+)`", refused.group(0))) != {k for v in PACK["fieldsRefusedInLegacy"].values() for k in v}:
         errors.append("curriculum/README.md: the fields refused in a legacy manifest differ from completePack.fieldsRefusedInLegacy in worksheet-rules.json")
+    # The vocabulary plan (Core §4.1): the mix quoted in the principles is the one the rules file holds, and the README
+    # explains every value a plan may carry and the week from which a plan is owed.
+    quoted = {k: {"core": int(a), "topic": int(b), "challenge": int(c)} for k, a, b, c in re.findall(r"\b(AB|C|DE) Core (\d+) / Topic (\d+) / Challenge (\d+)", core)}
+    if quoted != PLAN["planningMix"]:
+        errors.append("WORKSHEET_CORE_PRINCIPLES.md: the planning mix of §4.1 differs from vocabularyPlan.planningMix in worksheet-rules.json")
+    section = re.search(r"^### Vocabulary plan.*?(?=^### )", readme, re.M | re.S)
+    told = section.group(0) if section else ""
+    start = PLAN["appliesFrom"]
+    for word in [*PLAN["roles"], *PLAN["provenances"], *PLAN["partsOfSpeech"], *PLAN["expectedOutcomes"], *PLAN["statuses"], *PLAN["calibrationReviewIds"],
+                 f"{start['year']}-{start['month']:02d} W{start['week']:02d}",
+                 *(" / ".join(str(PLAN["planningMix"][k][r]) for r in PLAN["roles"]) for k in RULES["levels"])]:
+        if word not in told:
+            errors.append(f"curriculum/README.md: the vocabulary plan section does not explain “{word}” of worksheet-rules.json")
     if not all(f"`{ref}`" in readme for ref in RULES["approvedRefs"]):
         errors.append("curriculum/README.md: the approved branch of --approved-ref differs from approvedRefs in worksheet-rules.json")
     for example in re.findall(r"`(\d{4}_[A-Za-z0-9_]+\.pdf)`", core):
@@ -435,6 +450,148 @@ def worksheet_file(m):
         return names[0] if len(names) == 1 and isinstance(names[0], str) and names[0] else None
     names = [f.get("name", "") for f in m.get("files", []) if str(f.get("name", "")).endswith("_Worksheet.pdf")]
     return names[0] if len(names) == 1 else None
+
+
+def pack_period(m):
+    """(year, month, week of the month) as the name of the worksheet file gives them, or None when the
+    name is not one of the two name shapes."""
+    name = worksheet_file(m) if isinstance(m, dict) and isinstance(m.get("files"), list) and all(isinstance(f, dict) for f in m["files"]) else None
+    if not isinstance(name, str) or not re.fullmatch(PACK["filenamePattern"] if schema(m) == 2 else RULES["filenamePattern"], name):
+        return None
+    year, month, week = name.split("_")[:3]
+    return int(year), MONTHS.index(month) + 1 if month in MONTHS else int(month), int(week.lstrip("W"))
+
+
+def plan_required(m):
+    """The vocabulary plan is owed from the week the owner set (Core §4.1). Earlier packs are read as they are:
+    nothing is asked of them, and nothing about their vocabulary calibration is certified either."""
+    start, period = PLAN["appliesFrom"], pack_period(m)
+    return period is not None and period >= (start["year"], start["month"], start["week"])
+
+
+def plan_targets(m, level):
+    """The recorded targets of one level, or None when the manifest carries no plan for it."""
+    plan = m.get("vocabularyPlan") if isinstance(m, dict) else None
+    d = plan.get("levels", {}).get(level) if isinstance(plan, dict) and isinstance(plan.get("levels"), dict) else None
+    return [t for t in d["targets"] if isinstance(t, dict)] if isinstance(d, dict) and isinstance(d.get("targets"), list) else None
+
+
+def target_sense(t):
+    """What a target id stands for: lemma, sense and part of speech, compared without case or stray spaces."""
+    return tuple(" ".join(str(t.get(k, "")).split()).casefold() for k in ("lemma", "sense", "pos"))
+
+
+def study_words(m, level):
+    """The core words of a level (the book-study slots), as the plan must name them."""
+    d = m.get("levels", {}).get(level) if isinstance(m.get("levels"), dict) else None
+    words = d.get("coreWords") if isinstance(d, dict) else None
+    return [str(w.get("word", "")).strip().casefold() for w in words if isinstance(w, dict)] if isinstance(words, list) else []
+
+
+def vocabulary_plan_errors(m):
+    """The recorded vocabulary plan of Core Principles §4.1: every core word has one target, each target says
+    what it is (lemma, sense, part of speech), where it comes from, which instructional role it has, why it
+    is at this difficulty, what the learner is expected to do with it, whether it is new, and whether it may
+    be assessed. This checks that the record is complete and does not contradict itself. Whether a role, a
+    rationale or an expected outcome is right is the review of a person (VOC-01, VOC-03, LVL-01).
+
+    Every line starts with VOC-01, the check the record belongs to: a faulty plan keeps the pack NOT READY,
+    and the files can still be measured."""
+    plan = m.get("vocabularyPlan")
+    if plan is None:
+        return [f"VOC-01: vocabulary plan missing: packs from {PLAN['appliesFrom']['year']}-{PLAN['appliesFrom']['month']:02d} W{PLAN['appliesFrom']['week']:02d} on record it (Core §4.1); "
+                f"without it {', '.join(PLAN['calibrationReviewIds'])} are NOT CHECKED, not PASS"] if plan_required(m) else []
+    errors = []
+
+    def check(ok, msg):
+        if not ok and "VOC-01: vocabulary plan: " + msg not in errors:
+            errors.append("VOC-01: vocabulary plan: " + msg)
+
+    def text(v):
+        return isinstance(v, str) and v.strip() != ""
+
+    if not isinstance(plan, dict):
+        return ["VOC-01: vocabulary plan: must be an object with version, comparedPacks and levels"]
+    check(text(plan.get("version")), "version")
+    compared = plan.get("comparedPacks")
+    check(isinstance(compared, list) and all(text(p) for p in compared)
+          and (len({" ".join(p.split()).casefold() for p in compared}) >= RULES["minPreviousPacksReviewed"] or text(plan.get("baselineNote"))),
+          "name the earlier packs each level was compared with, or record in baselineNote why fewer exist")
+    levels = plan.get("levels") if isinstance(plan.get("levels"), dict) else {}
+    check(set(levels) == set(RULES["levels"]), "one entry per level")
+    meaning = {}                                # target id → what it stands for, across the levels of this pack
+    for level in RULES["levels"]:
+        d = levels.get(level) if isinstance(levels.get(level), dict) else {}
+        listed = d.get("targets")
+        targets = plan_targets(m, level) or []
+        check(isinstance(listed, list) and len(targets) == len(listed), level + ": targets")
+        check(all(d.get(k) is None or text(d.get(k)) for k in ("mixReason", "sourceException")), level + ": mixReason and sourceException are sentences when recorded")
+        core = study_words(m, level)
+        extension = m.get("levels", {}).get(level, {}).get("extensionWords", []) if isinstance(m.get("levels"), dict) and isinstance(m["levels"].get(level), dict) else []
+        extra = {str(w).strip().casefold() for w in (extension if isinstance(extension, list) else [])}
+        words = [str(t.get("word", "")).strip().casefold() for t in targets]
+        check(all(words.count(w) == 1 for w in core), level + ": every core word needs exactly one target")
+        check(len(set(words)) == len(words) and all(w in core or w in extra for w in words),
+              level + ": a target that is not a core word must be one of the level's extensionWords, once")
+        ids = [t.get("id") for t in targets]
+        check(all(isinstance(i, str) and re.fullmatch(ID_SHAPE, i) for i in ids) and len(set(ids)) == len(ids), level + ": every target needs its own stable id")
+        senses = [target_sense(t) for t in targets]
+        check(len(set(senses)) == len(senses), level + ": two targets carry the same lemma and sense")
+        for t in targets:
+            check(text(t.get("lemma")) and text(t.get("sense")) and t.get("pos") in PLAN["partsOfSpeech"], level + ": lemma, sense and part of speech")
+            check(t.get("instructionalRole") in PLAN["roles"], level + ": instructional role")
+            check(t.get("provenance") in PLAN["provenances"] and (t.get("provenance") != "book" or text(t.get("sourceLocation"))),
+                  level + ": provenance, and for a book word where it is in the book")
+            check(text(t.get("difficultyRationale")), level + ": difficulty rationale")
+            check(t.get("expectedOutcome") in PLAN["expectedOutcomes"], level + ": expected outcome")
+            check(isinstance(t.get("spellingRequired"), bool) and isinstance(t.get("assessmentEligible"), bool), level + ": spellingRequired and assessmentEligible are true or false")
+            history = t.get("reviewHistory", [])
+            recorded = isinstance(history, list) and all(isinstance(h, dict) and text(h.get("pack")) for h in history)
+            check(t.get("status") in PLAN["statuses"] and recorded and bool(history) == (t.get("status") == "review"),
+                  level + ": a review target names the earlier packs in reviewHistory; a new target has none")
+            if t.get("instructionalRole") in PLAN["optionalRoles"]:
+                check(t.get("assessmentEligible") is False and t.get("spellingRequired") is False,
+                      level + ": a Challenge target is optional: not assessment-eligible, no required spelling")
+            if isinstance(t.get("id"), str) and meaning.setdefault(t["id"], target_sense(t)) != target_sense(t):
+                check(False, f"target id {t['id']} stands for another lemma, sense or part of speech in another level")
+    return errors
+
+
+def role_mix(targets, core):
+    """How many study-slot targets carry each instructional role, in the order of the rules file."""
+    slot = [t for t in targets if str(t.get("word", "")).strip().casefold() in core]
+    return {r: sum(1 for t in slot if t.get("instructionalRole") == r) for r in PLAN["roles"]}
+
+
+def vocabulary_flags(m):
+    """Lines for a person about a recorded vocabulary plan: (code, level, message). Nothing here is a failure,
+    and nothing here says a word is too hard or too easy.
+
+    The mix of roles is a planning default: another mix is shown with its recorded reason. A study slot
+    filled from outside the book needs the owner's exception. Spelling is not the default for a Topic word."""
+    flags = []
+    if not isinstance(m, dict) or m.get("vocabularyPlan") is None or vocabulary_plan_errors(m):
+        return flags
+    levels = m["vocabularyPlan"]["levels"]
+    standalone = schema(m) == 2 and isinstance(m.get("pack"), dict) and m["pack"].get("dependency") == "STANDALONE"
+    for level in RULES["levels"]:
+        targets, core = plan_targets(m, level), study_words(m, level)
+        mix, default = role_mix(targets, core), PLAN["planningMix"][level]
+        say = lambda x: " / ".join(f"{r.capitalize()} {x[r]}" for r in PLAN["roles"])
+        if mix != default:
+            reason = levels[level].get("mixReason")
+            flags.append(("VOC-01/mix-differs-from-planning-default", level, f"the study list is {say(mix)}; the planning default is {say(default)} — "
+                          + (f"reason in the plan: {reason}" if reason else "no reason is recorded in mixReason: record it before approval")))
+        outside = sorted(t["word"] for t in targets if str(t["word"]).strip().casefold() in core and t["provenance"] != "book")
+        if outside and not standalone:
+            why = levels[level].get("sourceException")
+            flags.append(("VOC-01/study-slot-not-from-book", level, f"{', '.join(outside)}: a study slot is filled from outside the book — "
+                          + (f"exception in the plan: {why}" if why else "no owner-approved exception is recorded in sourceException: record it before approval")))
+        spelled = sorted(t["word"] for t in targets if t["instructionalRole"] == "topic" and t["spellingRequired"])
+        if spelled:
+            flags.append(("VOC-03/topic-spelling-required", level, f"{', '.join(spelled)}: spelling is required for a Topic target; the default is comprehension without compulsory spelling — "
+                          "confirm it is assigned on purpose"))
+    return flags
 
 
 def complete_pack_errors(m, layout, main):
@@ -728,6 +885,8 @@ def validate(m):
         # An old manifest is read as what it is. Fields of the new contract in it mean someone began a
         # migration by hand: say so, rather than read half of each contract.
         check(not legacy_only_fields(m), "complete-pack fields in a legacy manifest: declare schemaVersion 2; nothing is converted silently")
+    # The vocabulary plan is evidence for a person's review, not a page map: its faults are reported under VOC-01.
+    errors += vocabulary_plan_errors(m)
     for rid in RULES["requiredReviewIds"]:
         r = m.get("reviews", {}).get(rid, {})
         check(r.get("status") == "PASS" or (rid in RULES["conditionalReviewIds"] and r.get("status") == "NA"), rid + ": status")
@@ -1027,6 +1186,116 @@ def self_test():
     cp = complete()
     assert not validate(cp), validate(cp)
     assert "candidate contract" in contract(cp) and not pack_flags(cp) and not pack_flags(m)
+
+    # ---- the recorded vocabulary plan (Core §4.1): the record is checked, never the difficulty ----------------
+    assert set(PLAN["calibrationReviewIds"]) <= set(RULES["requiredReviewIds"]) and set(PLAN["optionalRoles"]) <= set(PLAN["roles"])
+    assert all(set(PLAN["planningMix"][k]) == set(PLAN["roles"]) and sum(PLAN["planningMix"][k].values()) == r["coreWords"] for k, r in RULES["levels"].items()), \
+        "the planning mix of each level fills exactly its study slots"
+
+    def planned(x, source="book"):
+        """A copy of x with a complete plan in the planning-default mix; the first target of each level was taught before."""
+        x = copy.deepcopy(x)
+        levels = {}
+        for k in RULES["levels"]:
+            words = [w["word"] for w in x["levels"][k]["coreWords"]]
+            roles = [r for r in PLAN["roles"] for _ in range(PLAN["planningMix"][k][r])]
+            levels[k] = {"targets": [{"id": w + ".n.01", "word": w, "lemma": w, "sense": "synthetic sense of " + w, "pos": "noun", "instructionalRole": r, "provenance": source,
+                                      **({"sourceLocation": "synthetic p. 1"} if source == "book" else {}), "difficultyRationale": "synthetic",
+                                      "expectedOutcome": "recall" if r == "core" else "recognition", "spellingRequired": r == "core",
+                                      "assessmentEligible": r not in PLAN["optionalRoles"],
+                                      **({"status": "review", "reviewHistory": [{"pack": "2026_NOV_04_One"}]} if i == 0 else {"status": "new"})}
+                                     for i, (w, r) in enumerate(zip(words, roles))]}
+        x["vocabularyPlan"] = {"version": "1", "comparedPacks": ["2026_NOV_04_One", "2026_DEC_01_Two"], "levels": levels}
+        return x
+
+    assert pack_period(m) == pack_period(cp) == (2026, 12, 3) and pack_period({}) is None and pack_period({"files": "x"}) is None and pack_period({"files": [{"name": "notes.pdf"}]}) is None
+    for base in (m, cp):
+        assert not validate(base) and not plan_required(base) and not vocabulary_flags(base), "a pack dated before the plan is owed may leave it out"
+        assert not validate(planned(base)) and not vocabulary_flags(planned(base)), (validate(planned(base)), vocabulary_flags(planned(base)))
+    aim = lambda x, k="AB", i=1: x["vocabularyPlan"]["levels"][k]["targets"][i]
+    more = lambda x, **fields: x["vocabularyPlan"]["levels"]["AB"]["targets"].append(dict(aim(x), **fields))
+    VP = "VOC-01: vocabulary plan: "
+    history = VP + "AB: a review target names the earlier packs in reviewHistory; a new target has none"
+    optional = VP + "DE: a Challenge target is optional: not assessment-eligible, no required spelling"
+    source = VP + "AB: provenance, and for a book word where it is in the book"
+    for change, message in (
+            (lambda x: x.update(vocabularyPlan=[]), VP + "must be an object with version, comparedPacks and levels"),
+            (lambda x: x["vocabularyPlan"].pop("version"), VP + "version"),
+            (lambda x: x["vocabularyPlan"].update(comparedPacks=["One", " one "]), VP + "name the earlier packs each level was compared with, or record in baselineNote why fewer exist"),
+            (lambda x: x["vocabularyPlan"]["levels"].pop("C"), VP + "one entry per level"),
+            (lambda x: x["vocabularyPlan"]["levels"]["AB"].update(targets={}), VP + "AB: targets"),
+            (lambda x: x["vocabularyPlan"]["levels"]["AB"]["targets"].pop(), VP + "AB: every core word needs exactly one target"),
+            (lambda x: more(x, id="twice.n.01"), VP + "AB: every core word needs exactly one target"),
+            (lambda x: more(x, id="extra.n.01", word="unlisted", lemma="unlisted"), VP + "AB: a target that is not a core word must be one of the level's extensionWords, once"),
+            (lambda x: aim(x).update(id="has space"), VP + "AB: every target needs its own stable id"),
+            (lambda x: aim(x).update(id=aim(x, i=0)["id"]), VP + "AB: every target needs its own stable id"),
+            (lambda x: aim(x).update(lemma=aim(x, i=0)["lemma"].upper(), sense=" " + aim(x, i=0)["sense"]), VP + "AB: two targets carry the same lemma and sense"),
+            (lambda x: aim(x).update(pos="thing"), VP + "AB: lemma, sense and part of speech"),
+            (lambda x: aim(x).update(sense=" "), VP + "AB: lemma, sense and part of speech"),
+            (lambda x: aim(x).update(instructionalRole="Core"), VP + "AB: instructional role"),
+            (lambda x: aim(x).pop("sourceLocation"), source),
+            (lambda x: aim(x).update(provenance="internet"), source),
+            (lambda x: aim(x).update(difficultyRationale=""), VP + "AB: difficulty rationale"),
+            (lambda x: aim(x).update(expectedOutcome="mastery"), VP + "AB: expected outcome"),
+            (lambda x: aim(x).update(assessmentEligible="yes"), VP + "AB: spellingRequired and assessmentEligible are true or false"),
+            (lambda x: aim(x).update(status="review"), history),                                # taught before, but where?
+            (lambda x: aim(x).update(reviewHistory=[{"pack": "2026_NOV_04_One"}]), history),    # new, yet with a history
+            (lambda x: aim(x, i=0).update(reviewHistory=[{"pack": " "}]), history),
+            (lambda x: aim(x).update(status="known"), history),
+            (lambda x: aim(x, "DE", -1).update(assessmentEligible=True), optional),
+            (lambda x: aim(x, "DE", -1).update(spellingRequired=True), optional),
+            (lambda x: aim(x, "C", 0).update(sense="another sense"), VP + "target id word0.n.01 stands for another lemma, sense or part of speech in another level"),
+            (lambda x: x["vocabularyPlan"]["levels"]["AB"].update(mixReason=""), VP + "AB: mixReason and sourceException are sentences when recorded")):
+        for base in (m, cp):
+            p = planned(base)
+            change(p)
+            assert message in validate(p), (message, validate(p))
+            assert not vocabulary_flags(p), "a faulty plan is reported as faulty; nothing is flagged on top of it"
+            assert all(re.match(r"[A-Z]+-\d+: ", e) for e in validate(p)), "a plan fault is a review fault: the files can still be measured"
+    p = planned(m)                              # a supplemental word outside the study slots: allowed once it is an extension word, and not part of the mix
+    p["levels"]["AB"]["extensionWords"] = ["Bonus"]
+    more(p, id="bonus.n.01", word="bonus", lemma="bonus", sense="synthetic sense of bonus", instructionalRole="challenge", spellingRequired=False, assessmentEligible=False)
+    assert not validate(p) and not vocabulary_flags(p), (validate(p), vocabulary_flags(p))
+    p = planned(m)                              # no comparable history yet: said in words, not invented
+    p["vocabularyPlan"].update(comparedPacks=[], baselineNote="the first packs of a new group")
+    assert not validate(p), validate(p)
+    # From the week the owner set, a pack owes the plan; the name of the worksheet file says which week it is.
+    missing = VP[:-2] + " missing: packs from 2026-12 W04 on record it (Core §4.1); without it VOC-01, VOC-03, LVL-01 are NOT CHECKED, not PASS"
+    for base, old, stamps in ((m, "2026_DEC_03", (("2026_NOV_05", False), ("2026_DEC_03", False), ("2026_DEC_04", True), ("2026_DEC_06", True), ("2027_JAN_01", True))),
+                              (cp, "2026_12_W03", (("2026_11_W05", False), ("2026_12_W03", False), ("2026_12_W04", True), ("2027_01_W01", True)))):
+        for stamp, owed in stamps:
+            x = copy.deepcopy(base)
+            x["files"][0]["name"] = x["files"][0]["name"].replace(old, stamp)
+            for s in x["printSegments"]:
+                s["file"] = x["files"][0]["name"]
+            assert plan_required(x) is owed and validate(x) == ([missing] if owed else []), (stamp, validate(x))
+            assert not validate(planned(x)), (stamp, validate(planned(x)))
+
+    def raised(x):
+        return {(code, level): message for code, level, message in vocabulary_flags(x)}
+
+    # The mix is a planning default: another mix is shown to a person with its reason, and never fails.
+    p = planned(m)
+    aim(p).update(instructionalRole="topic", spellingRequired=False)
+    r = raised(p)
+    assert not validate(p) and set(r) == {("VOC-01/mix-differs-from-planning-default", "AB")}, (validate(p), r)
+    assert "Core 3 / Topic 3 / Challenge 0" in r["VOC-01/mix-differs-from-planning-default", "AB"] and "no reason is recorded" in r["VOC-01/mix-differs-from-planning-default", "AB"]
+    p["vocabularyPlan"]["levels"]["AB"]["mixReason"] = "the source has few high-utility words"
+    assert "reason in the plan: the source has few" in raised(p)["VOC-01/mix-differs-from-planning-default", "AB"] and not validate(p)
+    # A study slot filled from outside the book is an exception the owner approves, except where there is no book.
+    p = planned(m, source="topic")
+    r = raised(p)
+    assert not validate(p) and set(r) == {("VOC-01/study-slot-not-from-book", k) for k in RULES["levels"]} and "no owner-approved exception" in r["VOC-01/study-slot-not-from-book", "C"], r
+    p["vocabularyPlan"]["levels"]["C"]["sourceException"] = "owner approved on a synthetic date"
+    assert "exception in the plan: owner approved" in raised(p)["VOC-01/study-slot-not-from-book", "C"]
+    p = planned(cp, source="topic")
+    assert set(raised(p)) == {("VOC-01/study-slot-not-from-book", k) for k in RULES["levels"]}
+    p["pack"]["dependency"] = "STANDALONE"
+    assert not validate(p) and not raised(p), raised(p)
+    p = planned(m)
+    aim(p, "AB", -1).update(spellingRequired=True)          # the last A/B study slot is a Topic word in the default mix
+    assert not validate(p) and set(raised(p)) == {("VOC-03/topic-spelling-required", "AB")}, raised(p)
+    assert vocabulary_flags({}) == [] and vocabulary_flags({"vocabularyPlan": []}) == [] and vocabulary_flags(None) == []
     end = complete(key_at_end=True)             # all answer keys after the activity pack: valid, and handed to a person
     assert not validate(end), validate(end)
     assert [f[0] for f in pack_flags(end)] == ["PDF-02/answer-key-placement"], pack_flags(end)
@@ -1356,7 +1625,7 @@ if __name__ == "__main__":
             if errors:
                 print("\n".join(errors))
                 sys.exit(1)
-            for code, where, message in family_flags(manifest) + pack_flags(manifest):
+            for code, where, message in family_flags(manifest) + pack_flags(manifest) + vocabulary_flags(manifest):
                 print(f"REVIEW  {code}  {where}: {message}")
             print("CONTRACT  " + contract(manifest))
             print("STRUCTURAL MANIFEST PASS — independent artifact QA required")
