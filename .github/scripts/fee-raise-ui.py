@@ -400,6 +400,72 @@ def lesson_window(pw):
  assert not q.errors,q.errors
  q.close();return '30,000 in December and 37,500 in January for the same student'
 
+def fee_date_order(pw):
+ """The teacher can choose the student first, or record December after the change takes effect."""
+ q=Page(pw);q.window(pct=25,start=JAN);q.apply();q.p.locator('#fr-close').click()
+ try:
+  q.ev("openLessonModal()")
+  q.p.locator('#lm-sid').select_option('s2')
+  date=q.p.locator('#lm-date')
+  amount=q.p.locator('#lm-amt')
+  assert amount.input_value()=='60000'
+  date.fill('2027-01-05')
+  assert amount.input_value()=='75000',amount.input_value()
+  q.p.locator('#lm-slot').select_option('1')
+  assert amount.input_value()=='50000'
+  q.p.locator('#lm-dur').fill('2')
+  date.fill('2026-12-26')
+  assert amount.input_value()=='80000' and q.p.locator('#lm-dur').input_value()=='2'
+  amount.fill('81000')
+  date.fill('2027-01-02')
+  assert amount.input_value()=='81000'
+  q.ev("closeModal('mo-lesson')")
+  q.p.clock.set_fixed_time(datetime(2027,1,8,3,tzinfo=timezone.utc))
+  q.p.reload()
+  q.ev("openLessonModal()")
+  date.fill('2026-12-29')
+  q.p.locator('#lm-sid').select_option('s2')
+  assert amount.input_value()=='60000',amount.input_value()
+  assert q.ev("gcalAmountFor(gs('s2'),'0',1.5,'2026-12-29')")==60000
+  assert q.ev("gcalAmountFor(gs('s2'),'0',1.5,'2027-01-05')")==75000
+  assert q.ev("movedLessonAmount(getOccurrencesForDate('2026-12-29','s2')[0],'2027-01-06')")==75000
+  assert q.ev("movedLessonAmount(getOccurrencesForDate('2027-01-02','s2')[0],'2026-12-23')")==40000
+  assert q.ev("movedLessonAmount(lessons.find(l=>l.id==='l1'),'2027-01-06')")==30000
+  assert not q.errors,q.errors
+ finally:q.close()
+ return 'lesson date, duration, manual amount, backdating and Google fee'
+
+def fee_credit_boundary(pw):
+ """A December payment cannot clear a higher bill, or replace an existing part payment."""
+ student=dict(id='regular',name='Fee fixture',sched='Fri 16:00',dur=1.5,rate=60000,ptype='prepay')
+ paid=dict(lesson('dec','regular','2026-12-25',60000),dur=1.5)
+ q=Page(pw,seed=dict(SEED,students=[student],lessons=[paid]))
+ try:
+  q.window(pct=25,start=JAN);q.apply();q.p.locator('#fr-close').click()
+  q.ev("openLessonModal('dec')")
+  q.p.locator('#lm-status').select_option('cancelled')
+  q.ev('saveLesson()')
+  q.p.reload()
+  assert q.ev("calcM('regular','2027-01').paidT")==0,q.ev("calcM('regular','2027-01').paidT")
+  assert q.ev("calcM('regular','2026-12').paidT")==60000
+  assert q.ev("lessons.find(l=>l.id==='dec').status")=='cancelpaid'
+  q.ev("openLessonModal('dec');saveLesson()")
+  assert q.ev("calcM('regular','2026-12').paidT")==60000
+  assert q.ev("lessons.every(l=>!l.creditFrom&&!l.creditTo)")
+  assert not q.ev("canCarryLessonFee({amt:60000,status:'partial'},60000)")
+  q.ev("openLessonModal('dec');toggleCancelLesson()")
+  assert q.ev("lessons.find(l=>l.id==='dec').status")=='paid'
+  q.ev("openLessonModal(getOccurrencesForDate('2027-01-01','regular')[0].id)")
+  q.p.locator('#lm-status').select_option('paid')
+  q.ev("saveLesson();openLessonModal(getOccurrencesForDate('2027-01-01','regular')[0].id)")
+  q.p.locator('#lm-status').select_option('cancelled')
+  q.ev("saveLesson()")
+  assert q.ev("calcM('regular','2027-01').paidT")==75000
+  assert q.ev("getOccurrencesForDate('2027-01-08','regular')[0].creditFrom")=='2027-01-01'
+  assert not q.errors,q.errors
+ finally:q.close()
+ return '60,000 stays collected in December, no 75,000 payment appears in January'
+
 def cannot_save(pw):
  """If the device cannot store the students, nothing is half changed."""
  q=Page(pw);before=q.raw('mc_students');q.window(pct=25);q.p.evaluate(REFUSE)
@@ -427,7 +493,7 @@ def phone_and_language(pw):
  q.close();return '390px wide without sideways scroll; English without Korean, Korean without English'
 
 ONLY=os.getenv('FEE_ONLY')            # one scenario by name, for working on it
-SCENARIOS=[raise_everyone,some_students_and_rounding,app_payment,said_no,undo,again_for_the_same_day,change_already_set,january_calendar,recorded_after_the_start,recorded_unpaid,december_edit,lesson_window,cannot_save,phone_and_language]
+SCENARIOS=[raise_everyone,some_students_and_rounding,app_payment,said_no,undo,again_for_the_same_day,change_already_set,january_calendar,recorded_after_the_start,recorded_unpaid,december_edit,lesson_window,fee_date_order,fee_credit_boundary,cannot_save,phone_and_language]
 if ONLY:SCENARIOS=[s for s in SCENARIOS if s.__name__==ONLY]
 failed=0
 with sync_playwright() as pw:
