@@ -1,0 +1,1285 @@
+{
+  "version": "1.0",
+  "idPolicy": "IDs are permanent. Add a new entry with the next free number in its collection; never renumber, reuse or delete an ID. Withdraw an entry with \"status\": \"retired\"; when a name is corrected, keep the old one in \"formerNames\". Entry counts are not rules: tests check the shape of the registry, not its size.",
+  "skills": {
+    "VOC": "Vocabulary",
+    "SPL": "Spelling",
+    "GRM": "Grammar",
+    "RDG": "Reading",
+    "SPK": "Speaking",
+    "WRT": "Writing",
+    "CT": "Critical Thinking"
+  },
+  "detail": [
+    {
+      "id": "VOC-01",
+      "skill": "VOC",
+      "name": "Picture Matching",
+      "primaryFamily": "A03",
+      "alternativeFamilies": []
+    },
+    {
+      "id": "VOC-02",
+      "skill": "VOC",
+      "name": "Word Sorting",
+      "primaryFamily": "A06",
+      "alternativeFamilies": []
+    },
+    {
+      "id": "VOC-03",
+      "skill": "VOC",
+      "name": "Definition Matching",
+      "primaryFamily": "A03",
+      "alternativeFamilies": [
+        "A35"
+      ]
+    },
+    {
+      "id": "VOC-04",
+      "skill": "VOC",
+      "name": "Meaning Selection",
+      "primaryFamily": "A01",
+      "alternativeFamilies": [
+        "A35"
+      ]
+    },
+    {
+      "id": "VOC-05",
+      "skill": "VOC",
+      "name": "Context Clues",
+      "primaryFamily": "A35",
+      "alternativeFamilies": [
+        "A16"
+      ]
+    },
+    {
+      "id": "VOC-06",
+      "skill": "VOC",
+      "name": "Synonyms",
+      "primaryFamily": "A35",
+      "alternativeFamilies": []
+    },
+    {
+      "id": "VOC-07",
+      "skill": "VOC",
+      "name": "Antonyms",
+      "primaryFamily": "A35",
+      "alternativeFamilies": []
+    },
+    {
+      "id": "VOC-08",
+      "skill": "VOC",
+      "name": "Parts of Speech",
+      "primaryFamily": "A06",
+      "alternativeFamilies": [
+        "A35"
+      ]
+    },
+    {
+      "id": "VOC-09",
+      "skill": "VOC",
+      "name": "Word Families",
+      "primaryFamily": "A35",
+      "alternativeFamilies": [
+        "A17"
+      ]
+    },
+    {
+      "id": "VOC-10",
+      "skill": "VOC",
+      "name": "Multiple Meanings",
+      "primaryFamily": "A35",
+      "alternativeFamilies": []
+    },
+    {
+      "id": "VOC-11",
+      "skill": "VOC",
+      "name": "Odd One Out",
+      "primaryFamily": "A06",
+      "alternativeFamilies": []
+    },
+    {
+      "id": "VOC-12",
+      "skill": "VOC",
+      "name": "Categorization",
+      "primaryFamily": "A06",
+      "alternativeFamilies": []
+    },
+    {
+      "id": "VOC-13",
+      "skill": "VOC",
+      "name": "Label the Diagram",
+      "primaryFamily": "A05",
+      "alternativeFamilies": [
+        "A33"
+      ]
+    },
+    {
+      "id": "SPL-01",
+      "skill": "SPL",
+      "name": "Missing Letters",
+      "primaryFamily": "A07",
+      "alternativeFamilies": []
+    },
+    {
+      "id": "SPL-02",
+      "skill": "SPL",
+      "name": "Unscramble",
+      "primaryFamily": "A08",
+      "alternativeFamilies": [
+        "A07"
+      ]
+    },
+    {
+      "id": "SPL-03",
+      "skill": "SPL",
+      "name": "Correct Spelling",
+      "primaryFamily": "A07",
+      "alternativeFamilies": [
+        "A01"
+      ]
+    },
+    {
+      "id": "SPL-04",
+      "skill": "SPL",
+      "name": "First Letter",
+      "primaryFamily": "A07",
+      "alternativeFamilies": [
+        "A30"
+      ]
+    },
+    {
+      "id": "SPL-05",
+      "skill": "SPL",
+      "name": "Look & Write",
+      "primaryFamily": "A05",
+      "alternativeFamilies": [
+        "A07"
+      ]
+    },
+    {
+      "id": "SPL-06",
+      "skill": "SPL",
+      "name": "Picture Dictation",
+      "primaryFamily": "A07",
+      "alternativeFamilies": [
+        "A05"
+      ]
+    },
+    {
+      "id": "SPL-07",
+      "skill": "SPL",
+      "name": "Word Building",
+      "primaryFamily": "A07",
+      "alternativeFamilies": [
+        "A11",
+        "A30"
+      ]
+    },
+    {
+      "id": "SPL-08",
+      "skill": "SPL",
+      "name": "Spelling Test",
+      "primaryFamily": "A07",
+      "alternativeFamilies": [
+        "A32"
+      ]
+    },
+    {
+      "id": "GRM-01",
+      "skill": "GRM",
+      "name": "Sentence or Fragment",
+      "primaryFamily": "A06",
+      "alternativeFamilies": [
+        "A14"
+      ]
+    },
+    {
+      "id": "GRM-02",
+      "skill": "GRM",
+      "name": "Capitalization",
+      "primaryFamily": "A18",
+      "alternativeFamilies": [
+        "A17"
+      ]
+    },
+    {
+      "id": "GRM-03",
+      "skill": "GRM",
+      "name": "Punctuation",
+      "primaryFamily": "A18",
+      "alternativeFamilies": [
+        "A17"
+      ]
+    },
+    {
+      "id": "GRM-04",
+      "skill": "GRM",
+      "name": "Sentence Scramble",
+      "primaryFamily": "A08",
+      "alternativeFamilies": [
+        "A17"
+      ]
+    },
+    {
+      "id": "GRM-05",
+      "skill": "GRM",
+      "name": "Subject and Verb",
+      "primaryFamily": "A06",
+      "alternativeFamilies": [
+        "A17"
+      ]
+    },
+    {
+      "id": "GRM-06",
+      "skill": "GRM",
+      "name": "Nouns and Verbs",
+      "primaryFamily": "A06",
+      "alternativeFamilies": [
+        "A17"
+      ]
+    },
+    {
+      "id": "GRM-07",
+      "skill": "GRM",
+      "name": "Adjectives",
+      "primaryFamily": "A17",
+      "alternativeFamilies": [
+        "A06"
+      ]
+    },
+    {
+      "id": "GRM-08",
+      "skill": "GRM",
+      "name": "Prepositions",
+      "primaryFamily": "A17",
+      "alternativeFamilies": [
+        "A02"
+      ]
+    },
+    {
+      "id": "GRM-09",
+      "skill": "GRM",
+      "name": "Question Formation",
+      "primaryFamily": "A17",
+      "alternativeFamilies": [
+        "A21"
+      ]
+    },
+    {
+      "id": "GRM-10",
+      "skill": "GRM",
+      "name": "Comparative and Superlative",
+      "primaryFamily": "A17",
+      "alternativeFamilies": [
+        "A02"
+      ]
+    },
+    {
+      "id": "GRM-11",
+      "skill": "GRM",
+      "name": "Past and Present Tense",
+      "primaryFamily": "A17",
+      "alternativeFamilies": [
+        "A02"
+      ]
+    },
+    {
+      "id": "GRM-12",
+      "skill": "GRM",
+      "name": "Conjunctions",
+      "primaryFamily": "A17",
+      "alternativeFamilies": [
+        "A02"
+      ]
+    },
+    {
+      "id": "RDG-01",
+      "skill": "RDG",
+      "name": "Multiple Choice",
+      "primaryFamily": "A01",
+      "alternativeFamilies": [
+        "A13"
+      ]
+    },
+    {
+      "id": "RDG-02",
+      "skill": "RDG",
+      "name": "True or False",
+      "primaryFamily": "A14",
+      "alternativeFamilies": [
+        "A13"
+      ]
+    },
+    {
+      "id": "RDG-03",
+      "skill": "RDG",
+      "name": "Story Sequencing",
+      "primaryFamily": "A08",
+      "alternativeFamilies": [
+        "A13"
+      ]
+    },
+    {
+      "id": "RDG-04",
+      "skill": "RDG",
+      "name": "Main Idea",
+      "primaryFamily": "A13",
+      "alternativeFamilies": []
+    },
+    {
+      "id": "RDG-05",
+      "skill": "RDG",
+      "name": "Supporting Details",
+      "primaryFamily": "A13",
+      "alternativeFamilies": []
+    },
+    {
+      "id": "RDG-06",
+      "skill": "RDG",
+      "name": "Inference",
+      "primaryFamily": "A16",
+      "alternativeFamilies": [
+        "A13"
+      ]
+    },
+    {
+      "id": "RDG-07",
+      "skill": "RDG",
+      "name": "Cause and Effect",
+      "primaryFamily": "A16",
+      "alternativeFamilies": [
+        "A13"
+      ]
+    },
+    {
+      "id": "RDG-08",
+      "skill": "RDG",
+      "name": "Cause-and-Effect Chain",
+      "primaryFamily": "A16",
+      "alternativeFamilies": [
+        "A08",
+        "A33"
+      ]
+    },
+    {
+      "id": "RDG-09",
+      "skill": "RDG",
+      "name": "Problem and Solution",
+      "primaryFamily": "A13",
+      "alternativeFamilies": [
+        "A16",
+        "A25"
+      ]
+    },
+    {
+      "id": "RDG-10",
+      "skill": "RDG",
+      "name": "Best Summary",
+      "primaryFamily": "A13",
+      "alternativeFamilies": [
+        "A01"
+      ]
+    },
+    {
+      "id": "RDG-11",
+      "skill": "RDG",
+      "name": "Compare and Contrast",
+      "primaryFamily": "A13",
+      "alternativeFamilies": [
+        "A33"
+      ]
+    },
+    {
+      "id": "RDG-12",
+      "skill": "RDG",
+      "name": "Fact and Opinion",
+      "primaryFamily": "A13",
+      "alternativeFamilies": [
+        "A06"
+      ]
+    },
+    {
+      "id": "RDG-13",
+      "skill": "RDG",
+      "name": "Text Evidence",
+      "primaryFamily": "A16",
+      "alternativeFamilies": [
+        "A13"
+      ]
+    },
+    {
+      "id": "RDG-14",
+      "skill": "RDG",
+      "name": "Diagram Interpretation",
+      "primaryFamily": "A13",
+      "alternativeFamilies": [
+        "A33"
+      ]
+    },
+    {
+      "id": "SPK-01",
+      "skill": "SPK",
+      "name": "Question and Answer",
+      "primaryFamily": "A21",
+      "alternativeFamilies": []
+    },
+    {
+      "id": "SPK-02",
+      "skill": "SPK",
+      "name": "Role-play",
+      "primaryFamily": "A26",
+      "alternativeFamilies": []
+    },
+    {
+      "id": "SPK-03",
+      "skill": "SPK",
+      "name": "Interview",
+      "primaryFamily": "A27",
+      "alternativeFamilies": [
+        "A21"
+      ]
+    },
+    {
+      "id": "SPK-04",
+      "skill": "SPK",
+      "name": "Hot Seat",
+      "primaryFamily": "A21",
+      "alternativeFamilies": [
+        "A27"
+      ]
+    },
+    {
+      "id": "SPK-05",
+      "skill": "SPK",
+      "name": "Picture Description",
+      "primaryFamily": "A28",
+      "alternativeFamilies": []
+    },
+    {
+      "id": "SPK-06",
+      "skill": "SPK",
+      "name": "Prediction",
+      "primaryFamily": "A21",
+      "alternativeFamilies": [
+        "A16"
+      ]
+    },
+    {
+      "id": "SPK-07",
+      "skill": "SPK",
+      "name": "Show & Tell",
+      "primaryFamily": "A22",
+      "alternativeFamilies": [
+        "A28"
+      ]
+    },
+    {
+      "id": "SPK-08",
+      "skill": "SPK",
+      "name": "Story Retelling",
+      "primaryFamily": "A22",
+      "alternativeFamilies": [
+        "A19"
+      ]
+    },
+    {
+      "id": "SPK-09",
+      "skill": "SPK",
+      "name": "Science Talk",
+      "primaryFamily": "A21",
+      "alternativeFamilies": [
+        "A16",
+        "A28"
+      ]
+    },
+    {
+      "id": "SPK-10",
+      "skill": "SPK",
+      "name": "Discussion",
+      "primaryFamily": "A21",
+      "alternativeFamilies": [
+        "A25"
+      ]
+    },
+    {
+      "id": "SPK-11",
+      "skill": "SPK",
+      "name": "Presentation",
+      "primaryFamily": "A22",
+      "alternativeFamilies": []
+    },
+    {
+      "id": "SPK-12",
+      "skill": "SPK",
+      "name": "Debate",
+      "primaryFamily": "A20",
+      "alternativeFamilies": [
+        "A25"
+      ]
+    },
+    {
+      "id": "WRT-01",
+      "skill": "WRT",
+      "name": "Sentence Completion",
+      "primaryFamily": "A02",
+      "alternativeFamilies": [
+        "A17"
+      ]
+    },
+    {
+      "id": "WRT-02",
+      "skill": "WRT",
+      "name": "Guided Writing",
+      "primaryFamily": "A17",
+      "alternativeFamilies": [
+        "A20"
+      ]
+    },
+    {
+      "id": "WRT-03",
+      "skill": "WRT",
+      "name": "Story Retelling",
+      "primaryFamily": "A19",
+      "alternativeFamilies": [
+        "A17"
+      ]
+    },
+    {
+      "id": "WRT-04",
+      "skill": "WRT",
+      "name": "Summary",
+      "primaryFamily": "A17",
+      "alternativeFamilies": [
+        "A13"
+      ]
+    },
+    {
+      "id": "WRT-05",
+      "skill": "WRT",
+      "name": "Personal Response",
+      "primaryFamily": "A20",
+      "alternativeFamilies": [
+        "A17"
+      ]
+    },
+    {
+      "id": "WRT-06",
+      "skill": "WRT",
+      "name": "Letter Writing",
+      "primaryFamily": "A17",
+      "alternativeFamilies": []
+    },
+    {
+      "id": "WRT-07",
+      "skill": "WRT",
+      "name": "Advice Letter",
+      "primaryFamily": "A17",
+      "alternativeFamilies": [
+        "A20",
+        "A36"
+      ]
+    },
+    {
+      "id": "WRT-08",
+      "skill": "WRT",
+      "name": "Opinion Writing",
+      "primaryFamily": "A20",
+      "alternativeFamilies": []
+    },
+    {
+      "id": "WRT-09",
+      "skill": "WRT",
+      "name": "Creative Writing",
+      "primaryFamily": "A19",
+      "alternativeFamilies": []
+    },
+    {
+      "id": "WRT-10",
+      "skill": "WRT",
+      "name": "Science Report",
+      "primaryFamily": "A33",
+      "alternativeFamilies": [
+        "A16",
+        "A17"
+      ]
+    },
+    {
+      "id": "WRT-11",
+      "skill": "WRT",
+      "name": "Evidence-based Writing",
+      "primaryFamily": "A20",
+      "alternativeFamilies": [
+        "A16"
+      ]
+    },
+    {
+      "id": "CT-01",
+      "skill": "CT",
+      "name": "Prediction",
+      "primaryFamily": "A16",
+      "alternativeFamilies": [
+        "A21"
+      ]
+    },
+    {
+      "id": "CT-02",
+      "skill": "CT",
+      "name": "Comparison",
+      "primaryFamily": "A33",
+      "alternativeFamilies": [
+        "A13"
+      ]
+    },
+    {
+      "id": "CT-03",
+      "skill": "CT",
+      "name": "Classification",
+      "primaryFamily": "A06",
+      "alternativeFamilies": []
+    },
+    {
+      "id": "CT-04",
+      "skill": "CT",
+      "name": "Hypothesis",
+      "primaryFamily": "A16",
+      "alternativeFamilies": [
+        "A33"
+      ]
+    },
+    {
+      "id": "CT-05",
+      "skill": "CT",
+      "name": "Observation",
+      "primaryFamily": "A33",
+      "alternativeFamilies": [
+        "A28"
+      ]
+    },
+    {
+      "id": "CT-06",
+      "skill": "CT",
+      "name": "Logical Reasoning",
+      "primaryFamily": "A16",
+      "alternativeFamilies": [
+        "A25"
+      ]
+    },
+    {
+      "id": "CT-07",
+      "skill": "CT",
+      "name": "Cause and Effect",
+      "primaryFamily": "A16",
+      "alternativeFamilies": []
+    },
+    {
+      "id": "CT-08",
+      "skill": "CT",
+      "name": "Problem Solving",
+      "primaryFamily": "A25",
+      "alternativeFamilies": [
+        "A16"
+      ]
+    },
+    {
+      "id": "CT-09",
+      "skill": "CT",
+      "name": "Decision Making",
+      "primaryFamily": "A25",
+      "alternativeFamilies": []
+    },
+    {
+      "id": "CT-10",
+      "skill": "CT",
+      "name": "Evaluation",
+      "primaryFamily": "A25",
+      "alternativeFamilies": [
+        "A32"
+      ]
+    },
+    {
+      "id": "CT-11",
+      "skill": "CT",
+      "name": "Redesign",
+      "primaryFamily": "A12",
+      "alternativeFamilies": [
+        "A25"
+      ]
+    },
+    {
+      "id": "CT-12",
+      "skill": "CT",
+      "name": "Reflection",
+      "primaryFamily": "A32",
+      "alternativeFamilies": [
+        "A20"
+      ]
+    }
+  ],
+  "family": [
+    {
+      "id": "A01",
+      "name": "Multiple Choice / Picture Quiz",
+      "ko": "객관식·선택"
+    },
+    {
+      "id": "A02",
+      "name": "Fill in the Blank / Cloze",
+      "ko": "빈칸 채우기"
+    },
+    {
+      "id": "A03",
+      "name": "Matching",
+      "ko": "짝 맞추기"
+    },
+    {
+      "id": "A04",
+      "name": "Riddles / Guessing",
+      "ko": "수수께끼·추론 퀴즈"
+    },
+    {
+      "id": "A05",
+      "name": "Label / Recall",
+      "ko": "단어·그림 라벨링"
+    },
+    {
+      "id": "A06",
+      "name": "Sort / Classify",
+      "ko": "분류·범주화"
+    },
+    {
+      "id": "A07",
+      "name": "Spelling / Letter Completion",
+      "ko": "철자·글자 채우기"
+    },
+    {
+      "id": "A08",
+      "name": "Sequencing / Unscramble",
+      "ko": "순서·배열"
+    },
+    {
+      "id": "A09",
+      "name": "Tracing / Copying",
+      "ko": "따라 쓰기·필사"
+    },
+    {
+      "id": "A10",
+      "name": "I Spy / Word Search",
+      "ko": "그림·낱말 탐색"
+    },
+    {
+      "id": "A11",
+      "name": "Cut / Paste / Manipulate",
+      "ko": "오려 붙이기·조작"
+    },
+    {
+      "id": "A12",
+      "name": "Draw / Color / Design",
+      "ko": "그림·색칠·디자인"
+    },
+    {
+      "id": "A13",
+      "name": "Reading Comprehension",
+      "ko": "읽기 이해"
+    },
+    {
+      "id": "A14",
+      "name": "True or False",
+      "ko": "참·거짓 판단"
+    },
+    {
+      "id": "A15",
+      "name": "Story / Fluency Reading",
+      "ko": "읽기 유창성·이야기"
+    },
+    {
+      "id": "A16",
+      "name": "Evidence / Cause & Effect",
+      "ko": "근거 찾기·인과"
+    },
+    {
+      "id": "A17",
+      "name": "Sentence Production",
+      "ko": "문장 만들기·전환"
+    },
+    {
+      "id": "A18",
+      "name": "Error Correction",
+      "ko": "오류 수정"
+    },
+    {
+      "id": "A19",
+      "name": "Creative Storytelling",
+      "ko": "이야기·창작"
+    },
+    {
+      "id": "A20",
+      "name": "Opinion / Persuasive Writing",
+      "ko": "의견·설득·글쓰기"
+    },
+    {
+      "id": "A21",
+      "name": "Q&A / Sentence Frames",
+      "ko": "말하기 문답·패턴"
+    },
+    {
+      "id": "A22",
+      "name": "Speaking Cards / Presentation",
+      "ko": "말하기 카드·발표"
+    },
+    {
+      "id": "A23",
+      "name": "Timed Retrieval",
+      "ko": "속도 게임"
+    },
+    {
+      "id": "A24",
+      "name": "Board Games",
+      "ko": "보드게임"
+    },
+    {
+      "id": "A25",
+      "name": "Would You Rather / Decision",
+      "ko": "선택·의사결정"
+    },
+    {
+      "id": "A26",
+      "name": "Role Play / Dialogue",
+      "ko": "역할극·대화"
+    },
+    {
+      "id": "A27",
+      "name": "Information Gap / Interview",
+      "ko": "정보차·인터뷰"
+    },
+    {
+      "id": "A28",
+      "name": "Describe / Picture Talk",
+      "ko": "묘사·그림 설명"
+    },
+    {
+      "id": "A29",
+      "name": "TPR / Action",
+      "ko": "몸으로 하는 영어"
+    },
+    {
+      "id": "A30",
+      "name": "Phonological Skills",
+      "ko": "음운·발음"
+    },
+    {
+      "id": "A31",
+      "name": "Reference / Word Bank",
+      "ko": "참고 자료·포스터"
+    },
+    {
+      "id": "A32",
+      "name": "Review / Self-assessment",
+      "ko": "자기 점검·평가"
+    },
+    {
+      "id": "A33",
+      "name": "Record / Organize",
+      "ko": "자료·표·기록"
+    },
+    {
+      "id": "A34",
+      "name": "Math Integration",
+      "ko": "수학 통합"
+    },
+    {
+      "id": "A35",
+      "name": "Context / Word Relationships",
+      "ko": "문맥·의미 관계"
+    },
+    {
+      "id": "A36",
+      "name": "Moral / Perspective",
+      "ko": "교훈·관점"
+    },
+    {
+      "id": "A37",
+      "name": "Translation",
+      "ko": "번역"
+    }
+  ],
+  "ideas": [
+    {
+      "id": "I01",
+      "name": "Sound Switch Lab",
+      "primaryFamily": "A30",
+      "alternativeFamilies": [
+        "A11"
+      ]
+    },
+    {
+      "id": "I02",
+      "name": "Listen, Build & Check",
+      "primaryFamily": "A27",
+      "alternativeFamilies": [
+        "A29"
+      ]
+    },
+    {
+      "id": "I03",
+      "name": "Read Like a Detective",
+      "primaryFamily": "A16",
+      "alternativeFamilies": [
+        "A13"
+      ]
+    },
+    {
+      "id": "I04",
+      "name": "Two Sources, One Question",
+      "primaryFamily": "A13",
+      "alternativeFamilies": [
+        "A16",
+        "A33"
+      ]
+    },
+    {
+      "id": "I05",
+      "name": "Ask, Listen & Retell",
+      "primaryFamily": "A27",
+      "alternativeFamilies": [
+        "A21",
+        "A22"
+      ]
+    },
+    {
+      "id": "I06",
+      "name": "Design & Defend",
+      "primaryFamily": "A25",
+      "alternativeFamilies": [
+        "A20",
+        "A12"
+      ]
+    },
+    {
+      "id": "I07",
+      "name": "The Great Train Race – My Science Log",
+      "primaryFamily": "A33",
+      "alternativeFamilies": [
+        "A16",
+        "A34"
+      ]
+    },
+    {
+      "id": "I08",
+      "name": "Write It, Then Try It",
+      "primaryFamily": "A17",
+      "alternativeFamilies": [
+        "A29"
+      ]
+    },
+    {
+      "id": "I09",
+      "name": "My Writing Makeover",
+      "primaryFamily": "A18",
+      "alternativeFamilies": [
+        "A17"
+      ]
+    },
+    {
+      "id": "I10",
+      "name": "One Story, Many Perspectives",
+      "primaryFamily": "A36",
+      "alternativeFamilies": [
+        "A19",
+        "A20"
+      ]
+    }
+  ],
+  "expansion": [
+    {
+      "id": "WRT-12",
+      "skill": "WRT",
+      "name": "Draw, Label and Tell",
+      "recommendedLevels": [
+        "AB"
+      ],
+      "primaryFamily": "A12",
+      "alternativeFamilies": [
+        "A05",
+        "A28"
+      ],
+      "paragraph": false,
+      "paragraphPrecursor": true,
+      "added": "2026-12-15"
+    },
+    {
+      "id": "WRT-13",
+      "skill": "WRT",
+      "name": "Guided Paragraph",
+      "recommendedLevels": [
+        "C"
+      ],
+      "primaryFamily": "A17",
+      "alternativeFamilies": [
+        "A20"
+      ],
+      "paragraph": true,
+      "added": "2026-12-15"
+    },
+    {
+      "id": "WRT-14",
+      "skill": "WRT",
+      "name": "Paragraph Ordering",
+      "recommendedLevels": [
+        "C"
+      ],
+      "primaryFamily": "A08",
+      "alternativeFamilies": [
+        "A13"
+      ],
+      "paragraph": true,
+      "added": "2026-12-15"
+    },
+    {
+      "id": "WRT-15",
+      "skill": "WRT",
+      "name": "Paragraph Frame",
+      "recommendedLevels": [
+        "C"
+      ],
+      "primaryFamily": "A02",
+      "alternativeFamilies": [
+        "A17"
+      ],
+      "paragraph": true,
+      "added": "2026-12-15"
+    },
+    {
+      "id": "WRT-16",
+      "skill": "WRT",
+      "name": "Paragraph Planning",
+      "recommendedLevels": [
+        "DE"
+      ],
+      "primaryFamily": "A33",
+      "alternativeFamilies": [
+        "A20"
+      ],
+      "paragraph": true,
+      "added": "2026-12-15"
+    },
+    {
+      "id": "WRT-17",
+      "skill": "WRT",
+      "name": "Paragraph Drafting",
+      "recommendedLevels": [
+        "DE"
+      ],
+      "primaryFamily": "A17",
+      "alternativeFamilies": [
+        "A19",
+        "A20"
+      ],
+      "paragraph": true,
+      "added": "2026-12-15"
+    },
+    {
+      "id": "WRT-18",
+      "skill": "WRT",
+      "name": "Multi-paragraph Writing",
+      "recommendedLevels": [
+        "DE"
+      ],
+      "primaryFamily": "A17",
+      "alternativeFamilies": [
+        "A19",
+        "A20"
+      ],
+      "paragraph": true,
+      "added": "2026-12-15"
+    }
+  ],
+  "expansionNote": "Owner-approved additions made after the recovered catalog (owner clarification on PR #92, 2026-12-15 KST): level-appropriate paragraph writing. The names are the maintainer's wording of the owner's list and the family mappings are proposed, like the rest of the crosswalk. Existing entries cover the other parts of that list and were not duplicated: RDG-04 Main Idea, WRT-01 Sentence Completion, WRT-02 Guided Writing, WRT-11 Evidence-based Writing, I09 My Writing Makeover (plan, draft, revise, edit). Education review of 2026-12-15 (forwarded by the owner, final approval pending): the additions stay; recommendedLevels is the level an activity is recommended for, not a limit on who may use it; WRT-12 Draw, Label and Tell is a step before paragraph writing (paragraphPrecursor), not paragraph writing itself.",
+  "bookReport": [
+    {
+      "id": "BR-01",
+      "name": "About the Book",
+      "primaryFamily": null,
+      "proposedFamily": "A33",
+      "proposedAlternatives": []
+    },
+    {
+      "id": "BR-02",
+      "name": "Character Stars",
+      "primaryFamily": null,
+      "proposedFamily": null,
+      "proposedAlternatives": []
+    },
+    {
+      "id": "BR-03",
+      "name": "Character Chart",
+      "primaryFamily": null,
+      "proposedFamily": "A33",
+      "proposedAlternatives": []
+    },
+    {
+      "id": "BR-04",
+      "name": "Favorite Part",
+      "primaryFamily": null,
+      "proposedFamily": "A20",
+      "proposedAlternatives": [
+        "A12"
+      ]
+    },
+    {
+      "id": "BR-05",
+      "name": "Story Beginning",
+      "primaryFamily": null,
+      "proposedFamily": null,
+      "proposedAlternatives": []
+    },
+    {
+      "id": "BR-06",
+      "name": "Story Map",
+      "primaryFamily": null,
+      "proposedFamily": "A33",
+      "proposedAlternatives": []
+    },
+    {
+      "id": "BR-07",
+      "name": "Setting",
+      "primaryFamily": null,
+      "proposedFamily": "A28",
+      "proposedAlternatives": []
+    },
+    {
+      "id": "BR-08",
+      "name": "ABC Order",
+      "primaryFamily": null,
+      "proposedFamily": "A08",
+      "proposedAlternatives": []
+    },
+    {
+      "id": "BR-09",
+      "name": "New Words",
+      "primaryFamily": null,
+      "proposedFamily": "A05",
+      "proposedAlternatives": []
+    },
+    {
+      "id": "BR-10",
+      "name": "Fantastic Adjectives",
+      "primaryFamily": null,
+      "proposedFamily": "A17",
+      "proposedAlternatives": [
+        "A28"
+      ]
+    },
+    {
+      "id": "BR-11",
+      "name": "Super Sentence",
+      "primaryFamily": null,
+      "proposedFamily": "A17",
+      "proposedAlternatives": []
+    },
+    {
+      "id": "BR-12",
+      "name": "Book Award",
+      "primaryFamily": null,
+      "proposedFamily": "A20",
+      "proposedAlternatives": []
+    },
+    {
+      "id": "BR-13",
+      "name": "Ask the Author",
+      "primaryFamily": null,
+      "proposedFamily": "A17",
+      "proposedAlternatives": [
+        "A21"
+      ]
+    },
+    {
+      "id": "BR-14",
+      "name": "Design a New Cover",
+      "primaryFamily": null,
+      "proposedFamily": "A12",
+      "proposedAlternatives": []
+    },
+    {
+      "id": "BR-15",
+      "name": "Describe the Main Character",
+      "primaryFamily": null,
+      "proposedFamily": "A28",
+      "proposedAlternatives": []
+    },
+    {
+      "id": "BR-16",
+      "name": "Advice for a Character",
+      "primaryFamily": null,
+      "proposedFamily": "A17",
+      "proposedAlternatives": [
+        "A36"
+      ]
+    },
+    {
+      "id": "BR-17",
+      "name": "Friends with a Character",
+      "primaryFamily": null,
+      "proposedFamily": "A20",
+      "proposedAlternatives": [
+        "A36"
+      ]
+    },
+    {
+      "id": "BR-18",
+      "name": "Problem and Solution",
+      "primaryFamily": null,
+      "proposedFamily": "A13",
+      "proposedAlternatives": [
+        "A16"
+      ]
+    },
+    {
+      "id": "BR-19",
+      "name": "Cause and Effect",
+      "primaryFamily": null,
+      "proposedFamily": "A16",
+      "proposedAlternatives": [
+        "A13"
+      ]
+    },
+    {
+      "id": "BR-20",
+      "name": "A New Ending",
+      "primaryFamily": null,
+      "proposedFamily": "A19",
+      "proposedAlternatives": []
+    },
+    {
+      "id": "BR-21",
+      "name": "Story Pyramid",
+      "primaryFamily": null,
+      "proposedFamily": "A33",
+      "proposedAlternatives": []
+    },
+    {
+      "id": "BR-22",
+      "name": "Summary",
+      "primaryFamily": null,
+      "proposedFamily": "A17",
+      "proposedAlternatives": [
+        "A13"
+      ]
+    },
+    {
+      "id": "BR-23",
+      "name": "Personal Connection",
+      "primaryFamily": null,
+      "proposedFamily": "A20",
+      "proposedAlternatives": []
+    }
+  ],
+  "sourceStatus": "Original detailed entries, audit families and proposed ideas as recovered; Book Report activity names from the December modular design catalog; earlier Weekly Learning Pack v2 not fully recovered; expansion entries added on the owner's decision and kept apart from the recovered detail entries",
+  "crosswalk": {
+    "status": "proposed pedagogical crosswalk; not an original HM source classification",
+    "semantics": "primaryFamily is the default suggested format; alternativeFamilies are conditional on the actual exercise implementation, not automatically assigned or counted. Explicitly select one applicable family per exercise and use extra tags only for genuine additional operations. Preserve stable detail IDs; families without detail entries remain valid HM formats.",
+    "version": "1.0",
+    "bookReport": "Book Report entries have stable IDs but no approved family mapping (primaryFamily is null). proposedFamily and proposedAlternatives are the maintainer's suggestion for owner review, given only where the activity name settles the operation; they are not used by any check. Book Report is a separate opt-in module and is not accepted as a weekly-pack task type until the owner approves a mapping. The suggestions are kept as they are; they will be settled after the Writing textbook analysis and an educational review, not before.",
+    "sameName": "Activities that carry one name under two skills (Speaking, Writing, Reading, Critical Thinking) keep their own permanent IDs; they are not merged. Counting is by learning operation: two such IDs recorded under the same family count once, and when they are recorded under different families a person confirms that they really are two different activities in that pack."
+  }
+}
