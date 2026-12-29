@@ -328,6 +328,10 @@ def docs_sync_errors():
     m = re.search(r"^\| Homework \| At least (\d+) ", core, re.M)
     if not m or int(m.group(1)) != RULES["minHomeworkPages"]:
         errors.append("WORKSHEET_CORE_PRINCIPLES.md: homework minimum differs from worksheet-rules.json")
+    af, said = RULES["levelSchemes"]["af-v1"], {"above word": "image-above-word", "on left": "image-left-of-word"}
+    m = re.search(r"A as legacy A/B \(image (above word|on left)\), D as legacy C \(image (above word|on left)\), F as legacy D/E \(image (above word|on left), (\d+) pages, (\d+) words each\)\. B, C and E have no legacy counterpart", core)
+    if not m or dict(zip("ADF", (said[x] for x in m.groups()[:3]))) != af["vocabularyStudyLayout"] or [int(m.group(4)), int(m.group(5))] != [af["levels"]["F"].get("vocabularyPages"), af["levels"]["F"].get("wordsPerVocabularyPage")]:
+        errors.append("WORKSHEET_CORE_PRINCIPLES.md: the A–F vocabulary study layout differs from worksheet-rules.json")
     number = {w: n for n, w in enumerate("one two three four five six seven eight nine ten eleven twelve".split(), 1)}
     m = re.search(r"at least (\w+) distinct task types across classwork/homework per level and (\w+) distinct substantive homework page purposes", core)
     if not m or [number.get(w, w) for w in m.groups()] != [RULES["minDistinctTaskTypes"], RULES["minHomeworkPurposes"]]:
@@ -1714,6 +1718,12 @@ def self_test():
     af_bad("level keys", lambda c: c.update(levelScheme="af-v1"), base=cp)                  # a legacy pack is not renamed into an A–F pack
     af_bad("level scheme: af-v1 is recorded as a complete pack (schemaVersion 2); a legacy split pack keeps the legacy levels", lambda c: c.update(levelScheme="af-v1"), base=m)
     af_bad("A: core words", lambda c: (c["levels"]["A"]["coreWords"].pop(), c["levels"]["A"]["vocabularyPages"][0].pop()))
+    # What the legacy scheme fixed carries over to the level it is compared with; a level without a counterpart is left open.
+    assert af_rules["vocabularyStudyLayout"] == {"A": RULES["vocabularyStudyLayout"]["AB"], "D": RULES["vocabularyStudyLayout"]["C"], "F": RULES["vocabularyStudyLayout"]["DE"]}
+    assert {k: af_rules["levels"]["F"][k] for k in ("vocabularyPages", "wordsPerVocabularyPage")} == {k: RULES["levels"]["DE"][k] for k in ("vocabularyPages", "wordsPerVocabularyPage")}
+    assert not any("wordsPerVocabularyPage" in af_rules["levels"][k] or "vocabularyPages" in af_rules["levels"][k] for k in "ABCDE")
+    af_bad("F: words per page", lambda c: c["levels"]["F"].update(vocabularyPages=[c["levels"]["F"]["vocabularyPages"][0] + c["levels"]["F"]["vocabularyPages"][1][:1], c["levels"]["F"]["vocabularyPages"][1][1:]]))
+    af_bad("F: vocabulary page count", lambda c: c["levels"]["F"].update(vocabularyPages=[c["levels"]["F"]["vocabularyPages"][0] + c["levels"]["F"]["vocabularyPages"][1]]))
     af_bad("F: vocabulary page count", lambda c: c["levels"]["F"].update(vocabularyPages=[c["levels"]["F"]["vocabularyPages"][0][:4], c["levels"]["F"]["vocabularyPages"][0][4:], c["levels"]["F"]["vocabularyPages"][1]]))
     pages = "student segment: each level has exactly 8 instructional pages, blank backs not counted"
     af_bad(pages, lambda c: student(c)["pages"].pop())

@@ -603,8 +603,9 @@ def check_levels(rep, root, manifest, layout, state):
     assets = {}
     senses = {}
     layouts = qa.scheme(manifest)["vocabularyStudyLayout"]
-    if not layouts:
-        rep.info.append(f"study layout · not decided for the level scheme {qa.scheme_id(manifest)}: where the picture stands beside its word was not measured; a person checks it")
+    open_levels = [k for k in qa.tiers(manifest) if k not in layouts]
+    if open_levels:
+        rep.info.append(f"study layout · not decided for {', '.join(open_levels)} of the level scheme {qa.scheme_id(manifest)}: where the picture stands beside its word was not measured there; a person checks it")
     for level in qa.tiers(manifest):
         d = manifest["levels"][level]
         pages = [(n, p) for n, p in enumerate(layout.get(main, []), 1) if level in qa.page_levels(p)]       # also a page shared by levels
@@ -636,7 +637,7 @@ def check_levels(rep, root, manifest, layout, state):
                     rep.f("VOC-02/asset-not-placed", where, f"the illustration of “{w}” is not on its vocabulary page")
             if len(placed) < len(words):
                 rep.f("VOC-02/too-few-illustrations", where, f"{len(placed)} pictures for {len(words)} words")
-            # The study layout of a level is fixed: picture above the word (A/B) or to its left (C, D/E).
+            # The study layout of a level is fixed: picture above the word (A/B; A of A–F) or to its left (C, D/E; D and F of A–F).
             rule, tol, shown = layouts.get(level), ART["layoutTolerancePt"], []
             for w in words if rule else ():     # a scheme that has not fixed the layout of a level is not measured for it
                 mark = prints.get(norm(w))

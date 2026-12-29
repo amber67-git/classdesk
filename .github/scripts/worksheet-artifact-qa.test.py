@@ -268,10 +268,15 @@ AF_FAULTS = {
     "af-role-label-on-student-page": "VOC-01/role-label-on-student-page",
     "af-unknown-history-with-packs": PLAN + "A: a review target names the earlier packs in reviewHistory; a new target, or one with unknown history, has none",
     "role-label-on-student-page": "VOC-01/role-label-on-student-page",      # the same rule on a legacy split pack
+    # The study layout of the levels that have a legacy counterpart: A as A/B, D as C, F as D/E.
+    "af-a-word-above-picture": "VOC-01/study-layout",
+    "af-d-picture-right": "VOC-01/study-layout",
+    "af-f-split-7-5": "MANIFEST: F: words per page",
 }
 AF_FLAGS = {"af-plan-mix-differs": "VOC-01/mix-differs-from-planning-default"}
 # The clean A–F pack on every unit; history recorded as unknown; one prop shared by all bands; a role label on a teacher page.
-AF_MUST_PASS = {"af": set(), "af-history-unknown": set(), "af-prop-shared-by-all-bands": set(), "cp-role-label-in-teacher-guide": set()}
+# B has no legacy counterpart: its study layout is open, so picture cards there are not a failure.
+AF_MUST_PASS = {"af": set(), "af-history-unknown": set(), "af-prop-shared-by-all-bands": set(), "af-b-picture-above": set(), "cp-role-label-in-teacher-guide": set()}
 FAULTS.update(AF_FAULTS)
 FLAGS.update(AF_FLAGS)
 MUST_PASS.update(AF_MUST_PASS)
@@ -690,8 +695,8 @@ def main():
         info = [i for i in artifact.run(unsure, six_dir).info if i.startswith("vocabulary plan · B")]
         if not info or "2 with unknown history" not in info[0]:
             problems.append(f"level schemes · the summary does not count unknown history: {info}")
-        if not any(i.startswith("study layout · not decided for the level scheme af-v1") for i in artifact.run(six, six_dir).info):
-            problems.append("level schemes · the A–F report does not say that the study layout was not measured")
+        if not any(i.startswith("study layout · not decided for B, C, E of the level scheme af-v1") for i in artifact.run(six, six_dir).info):
+            problems.append("level schemes · the A–F report does not say for which levels the study layout was not measured")
 
         # Earlier packs: repeating a plan or changing a text role is handed to a person, never failed.
         earlier = json.loads((base / "float" / "clean" / "manifest.json").read_text())
@@ -939,7 +944,7 @@ def main():
         print(f"of these, the complete pack (schemaVersion 2): {len(CP_FAULTS)} kinds of fault, {len(CP_FLAGS)} warning signs, built on {', '.join(sorted(CP_ONLY))}; "
               f"the clean complete pack on every unit")
         print(f"of these, the A–F level scheme (af-v1): {len(AF_FAULTS) - 1} kinds of fault, {len(AF_FLAGS)} warning sign, built on wolf; the clean A–F pack on every unit; "
-              f"{len(AF_MUST_PASS) - 1} variants that must pass (history recorded as unknown; one prop shared by all bands; a role label on a teacher page)")
+              f"{len(AF_MUST_PASS) - 1} variants that must pass (history recorded as unknown; one prop shared by all bands; picture cards on B, whose study layout is open; a role label on a teacher page)")
         print(f"{len(MUST_PASS) - len(CP_MUST_PASS) - len(AF_MUST_PASS)} variant(s) of the split pack that must pass like the clean pack (Korean text in an embedded font; a page saved turned; "
               f"Name and Date with a drawn rule, on every unit; no vocabulary plan in a pack dated before it is owed; a plan in the first week it is owed), "
               f"{len(CP_MUST_PASS) - 1} of the complete pack (language and thinking targets that differ; "
