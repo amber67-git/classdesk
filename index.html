@@ -2045,7 +2045,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
       <option value="SEP">SEP</option><option value="OCT">OCT</option><option value="NOV">NOV</option><option value="DEC">DEC</option>
     </select>
     <input type="text" id="curr-sf" placeholder="Search…" data-i18n-ph oninput="renderCurriculum()" style="width:200px"/>
-    <div style="margin-left:auto;display:flex;gap:8px"><button class="btn" onclick="openWeeklyPrint()" data-i18n>Weekly print</button><button class="btn" onclick="newsOpen()" title="Find an article in your printed newspapers" data-i18n data-i18n-title><i class="ti ti-news"></i> Newspapers</button><button class="btn" onclick="openCurrNote()" title="A month's plan for one student, as a message for the parents" data-i18n data-i18n-title><i class="ti ti-message-2"></i> Monthly note</button><button class="btn" onclick="openCurrImport()" title="Bring in topics from a spreadsheet" data-i18n data-i18n-title><i class="ti ti-file-import"></i> Import</button><button class="btn btn-p" onclick="openCurrModal()" data-i18n><i class="ti ti-plus"></i> Add topic</button></div>
+    <div style="margin-left:auto;display:flex;gap:8px"><button class="btn" onclick="openWeeklyPrint()" data-i18n>Weekly print</button><button class="btn" id="vb-open" onclick="vbOpen()" title="Words by meaning and level, and the weekly packs each was used in" data-i18n data-i18n-title><i class="ti ti-books"></i> Vocabulary bank</button><button class="btn" onclick="newsOpen()" title="Find an article in your printed newspapers" data-i18n data-i18n-title><i class="ti ti-news"></i> Newspapers</button><button class="btn" onclick="openCurrNote()" title="A month's plan for one student, as a message for the parents" data-i18n data-i18n-title><i class="ti ti-message-2"></i> Monthly note</button><button class="btn" onclick="openCurrImport()" title="Bring in topics from a spreadsheet" data-i18n data-i18n-title><i class="ti ti-file-import"></i> Import</button><button class="btn btn-p" onclick="openCurrModal()" data-i18n><i class="ti ti-plus"></i> Add topic</button></div>
   </div>
   <div class="pc">
     <div id="curr-plan" class="curr-plan" hidden></div>
@@ -2164,7 +2164,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 
 <!-- LEVEL TEST (v145) -->
 <div id="page-leveltest" class="page">
-  <div class="fbar"><div id="lt-sum" class="tag-list"></div><div class="fbar-right"><button class="btn" onclick="ltOpenTrial()" title="A test without a student — for a trial lesson, or to see the test yourself" data-i18n data-i18n-title><i class="ti ti-player-play"></i> Sample test</button><button class="btn" onclick="ltOpenScript()" title="What to read aloud and the answers, on this screen" data-i18n data-i18n-title><i class="ti ti-message-2"></i> Teacher's script</button><button class="btn" onclick="ltOpenSheets()" title="Test sheets and the answer key, for a test on paper" data-i18n data-i18n-title><i class="ti ti-printer"></i> Print sheets</button><button class="btn" onclick="ltOpenLevels()" title="Each student's start level — where their test begins and which sheets are printed for them" data-i18n data-i18n-title><i class="ti ti-stairs-up"></i> Start levels</button><button class="btn" onclick="ltOpenGroups()" title="The middle level and score of each group, skill by skill" data-i18n data-i18n-title><i class="ti ti-users-group"></i> Group summary</button><button class="btn" onclick="ltOpenRPaste()" title="Put in ratings from a list — for example one made from photos of the writing" data-i18n data-i18n-title><i class="ti ti-clipboard-text"></i> Paste ratings</button><button class="btn" onclick="ltOpenJPaste()" title="Put in the wording of the parents' reports from a file checked elsewhere — for many students at once" data-i18n data-i18n-title><i class="ti ti-file-text"></i> Paste report text</button><button class="btn" onclick="openModal('mo-lt-export')" title="Save the test records as a spreadsheet file" data-i18n data-i18n-title><i class="ti ti-download"></i> Save as CSV</button></div></div>
+  <div class="fbar"><div id="lt-sum" class="tag-list"></div><div class="fbar-right"><button class="btn" onclick="ltOpenTrial()" title="A test without a student — for a trial lesson, or to see the test yourself" data-i18n data-i18n-title><i class="ti ti-player-play"></i> Sample test</button><button class="btn" onclick="ltOpenScript()" title="What to read aloud and the answers, on this screen" data-i18n data-i18n-title><i class="ti ti-message-2"></i> Teacher's script</button><button class="btn" onclick="ltOpenSheets()" title="Test sheets and the answer key, for a test on paper" data-i18n data-i18n-title><i class="ti ti-printer"></i> Print sheets</button><button class="btn" id="af-open" onclick="afOpen()" title="The A–F level of each student, for the new weekly materials. Separate from the A–E levels of the test." data-i18n data-i18n-title><i class="ti ti-stairs"></i> A–F levels</button><button class="btn" onclick="ltOpenLevels()" title="Each student's start level — where their test begins and which sheets are printed for them" data-i18n data-i18n-title><i class="ti ti-stairs-up"></i> Start levels</button><button class="btn" onclick="ltOpenGroups()" title="The middle level and score of each group, skill by skill" data-i18n data-i18n-title><i class="ti ti-users-group"></i> Group summary</button><button class="btn" onclick="ltOpenRPaste()" title="Put in ratings from a list — for example one made from photos of the writing" data-i18n data-i18n-title><i class="ti ti-clipboard-text"></i> Paste ratings</button><button class="btn" onclick="ltOpenJPaste()" title="Put in the wording of the parents' reports from a file checked elsewhere — for many students at once" data-i18n data-i18n-title><i class="ti ti-file-text"></i> Paste report text</button><button class="btn" onclick="openModal('mo-lt-export')" title="Save the test records as a spreadsheet file" data-i18n data-i18n-title><i class="ti ti-download"></i> Save as CSV</button></div></div>
 <div class="pc">
   <div class="curr-plan" id="lt-nosync" hidden></div>
   <div class="seg" id="lt-tabs">
@@ -2732,6 +2732,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>What's new — recent changes</h3>
         <p>Newest first. Only changes that affect how you use the app are listed. The version you are running is shown at the bottom of the sidebar; if it is older than the top entry here, close the app fully and open it again.</p>
         <dl>
+          <dt>v226 · 2026-12-29</dt><dd><b>A–F levels and a vocabulary bank.</b> <b>Level test → A–F levels</b> sets each student's level for the new weekly materials, from A (Pre-K) to F (Grade 4). It is a separate scale: A–E levels, test results and past records are not converted or changed, and a change can be taken back. Weekly print chooses the pages of an A–F pack by that level; older AB / C / DE packs work as before. <b>Curriculum → Vocabulary bank</b> keeps each word by meaning, with the packs it was used in. It starts empty, and a word with no earlier use recorded shows its history as not known.</dd>
           <dt>v225 · 2026-12-22</dt><dd><b>Fees across a rate change.</b> New lessons use the fee for the lesson date, even when you choose the student first or enter a past lesson. A cancelled payment can move only to an unpaid lesson of the same amount. Otherwise it stays on the original date as Cancelled (Paid). Review the difference in Payments.</dd>
           <dt>v224 · 2026-12-21</dt><dd><b>Change fees: lessons already recorded and not yet paid get the new fee too.</b> A lesson recorded ahead for a day on or after the start day (planned in advance, say) kept the amount it was recorded with, so the payment calendar still showed the old fee on that day. Now <b>Students → Change fees</b> also changes the amount of each such lesson that is <b>not yet paid</b> and still at exactly the fee of the day before the start — for the students ticked, and for students whose fee already is the new one (the button then reads "Change N recorded lessons"). Paid, part-paid and cancelled lessons, and amounts you typed by hand, keep their amount. Undo puts the lessons back as well. Students whose fee already is the new one are no longer listed under "Not changed".</dd>
           <dt>v223 · 2026-12-21</dt><dd><b>Change fees: every class of every student, with no exceptions.</b> <b>Students → Change fees</b> now follows one rule for everyone: from the start day, every class costs what that class cost the day before, changed by the percentage — counted at its own length (1.5 hours at 40,000 an hour becomes 75,000 with 25%). This includes students with a timetable change already set for a later day, a new time or a new class from some day in the month, a timetable that changes on the start day itself, and a fee typed by hand for a later day: all of them are ticked and changed. Classes that already have the new fee are marked ✓ and stay as they are, so pressing it again with the same percentage changes nothing; another percentage replaces it, and 0 puts back the fee of the day before. Students with <b>App Payment</b> still start unticked. After you press the button, the result names every student whose fee was <b>not changed</b>. In the student's own window, changing the length of a class now counts the fee at <b>that student's own hourly fee</b>, not the hourly rate for new students in Settings, so moving a student whose fee was raised no longer puts the old fee back. A new student still starts from Settings.</dd>
@@ -2852,7 +2853,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <!-- Maintainers: every release that changes how the app is used adds a line under "What's new" above
              and sets the version below to APP_VERSION. validate.mjs fails when the two drift apart. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          Guide written against version: <b>v225</b> · FAQ current as of: <b>2026-12-21</b><br/>
+          Guide written against version: <b>v226</b> · FAQ current as of: <b>2026-12-21</b><br/>
           (Each release that changes how the app is used adds a "What's new" line and updates this version)
         </p>
 
@@ -3061,6 +3062,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>새로운 기능 — 최근 변경 사항</h3>
         <p>최신순입니다. 앱을 쓰는 방법이 달라진 변경만 적었습니다. 지금 쓰는 버전은 사이드바 맨 아래에 나옵니다. 여기 맨 위 항목보다 낮다면 앱을 완전히 닫았다가 다시 여세요.</p>
         <dl>
+          <dt>v226 · 2026-12-29</dt><dd><b>A–F 레벨과 어휘 은행.</b> <b>레벨 테스트 → A–F 레벨</b>에서 새 주간 자료에 쓸 학생별 레벨을 A(Pre-K)부터 F(Grade 4)까지 정합니다. A–E와는 별개의 기준이어서 A–E 레벨, 테스트 결과, 지난 기록은 변환하거나 바꾸지 않으며, 변경은 되돌릴 수 있습니다. 주간 자료 인쇄는 A–F 자료의 쪽을 이 레벨로 고르고, 예전 AB / C / DE 자료는 전과 같이 동작합니다. <b>커리큘럼 → 어휘 은행</b>은 단어를 뜻별로, 사용한 자료와 함께 보관합니다. 처음에는 비어 있으며, 이전 사용 기록이 없는 단어는 이력을 ‘모름’으로 표시합니다.</dd>
           <dt>v225 · 2026-12-22</dt><dd><b>수업료 변경 전후의 정산.</b> 학생을 먼저 고르거나 지난 수업을 뒤늦게 입력해도 새 수업은 수업일의 단가를 사용합니다. 취소한 수업의 선납금은 금액이 같은 미납 수업으로만 이월됩니다. 금액이 다르면 원래 날짜에 납부한 취소 수업으로 남습니다. 수업료 화면에서 차액을 확인해 주세요.</dd>
           <dt>v224 · 2026-12-21</dt><dd><b>수업료 일괄 변경: 이미 기록된 미납 수업도 새 수업료로 바꿉니다.</b> 시작일 이후 날짜로 미리 기록해 둔 수업(미리 준비한 수업 등)은 기록할 때의 금액이 남아서, 결제 달력에 그날만 이전 수업료로 보였습니다. 이제 <b>학생 → 수업료 일괄 변경</b>이 <b>아직 납부되지 않았고</b> 금액이 시작일 전날 수업료와 정확히 같은 기록도 함께 바꿉니다. 선택된 학생과, 이미 새 수업료인 학생 모두 해당합니다(이 경우 버튼에 "기록된 수업 N건 변경"이 나옵니다). 납부·일부 납부·취소된 수업과 직접 입력한 금액은 그대로입니다. 되돌리기는 수업 금액도 함께 되돌립니다. 이미 새 수업료인 학생은 더 이상 "바뀌지 않은 학생"에 나오지 않습니다.</dd>
           <dt>v223 · 2026-12-21</dt><dd><b>수업료 일괄 변경: 모든 학생의 모든 수업을 예외 없이 바꿉니다.</b> <b>학생 → 수업료 일괄 변경</b>이 이제 모든 학생에게 같은 규칙을 씁니다. 시작일부터 모든 수업은 그 수업의 시작일 전날 수업료에 인상률을 적용한 금액이 되며, 수업 시간에 맞춰 계산합니다(시간당 40,000원인 1.5시간 수업은 25%면 75,000원). 나중 날짜의 시간표 변경이 예약된 학생, 달 중간부터 시간이나 수업이 바뀐 학생, 시작일 당일에 시간표가 바뀌는 학생, 나중 날짜에 수업료를 직접 입력한 학생도 모두 선택된 채로 함께 바뀝니다. 이미 새 수업료인 수업에는 ✓가 붙고 그대로 두므로, 같은 인상률로 다시 눌러도 아무것도 바뀌지 않습니다. 다른 인상률은 그 값으로 바꾸고, 0은 전날 수업료로 되돌립니다. <b>앱 결제</b> 학생은 전처럼 선택이 꺼진 채로 시작합니다. 버튼을 누른 뒤 결과 화면에 수업료가 <b>바뀌지 않은</b> 학생 이름이 모두 나옵니다. 학생 수정 창에서 수업 시간(시간 수)을 바꾸면 이제 설정의 새 학생 시간당 수업료가 아니라 <b>그 학생의 시간당 수업료</b>로 금액을 계산하므로, 수업료를 올린 학생의 시간표를 옮겨도 이전 수업료로 돌아가지 않습니다. 새 학생은 전처럼 설정 값에서 시작합니다.</dd>
@@ -3180,7 +3182,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 
         <!-- Maintainers: keep this Korean copy in step with the English one above. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          설명서 기준 버전: <b>v225</b> · 자주 묻는 질문 기준일: <b>2026-12-21</b><br/>
+          설명서 기준 버전: <b>v226</b> · 자주 묻는 질문 기준일: <b>2026-12-21</b><br/>
           (앱 사용 방법이 바뀌는 릴리스마다 "새로운 기능"에 한 줄을 더하고 이 버전을 올립니다)
         </p>
 
@@ -4196,6 +4198,10 @@ let income=lg("mc_income",[]);
 // the app's result and the teacher's confirmation. See "LEVEL TEST" below.
 let assessments=lg("mc_assessments",[]);
 if(!Array.isArray(assessments))assessments=[];
+// The vocabulary bank (v226): entries (a word in one sense) and their uses in weekly packs. No student in it.
+// Changed in place only (push / splice), like every synced collection. Rules: level-scheme-code.
+let vocab=lg("mc_vocab",[]);
+if(!Array.isArray(vocab))vocab=[];
 let settings=lg("mc_settings",DSET);
 
 // ═══════════════════════════════════════════════
@@ -4217,6 +4223,8 @@ let settings=lg("mc_settings",DSET);
 /* i18n-dict-start */
 const I18N={ko:{
   "Weekly print":"주간 자료 인쇄",
+  "A–F levels":"A–F 레벨","The A–F level of each student, for the new weekly materials. Separate from the A–E levels of the test.":"새 주간 자료에 쓰는 학생별 A–F 레벨. 테스트의 A–E 레벨과는 별개입니다.",
+  "Vocabulary bank":"어휘 은행","Words by meaning and level, and the weekly packs each was used in":"뜻과 레벨별 단어, 그리고 각 단어를 쓴 주간 자료",
   // ── pages, sidebar, topbar
   "Dashboard":"대시보드","Students":"학생","Classes":"수업","Reading":"독서","Payments":"수업료","Reports":"보고서",
   "Curriculum":"커리큘럼","Workbooks":"교재","Books":"도서","Material":"교구","Settings":"설정",
@@ -5249,13 +5257,13 @@ const _lastSaved={};
 // importer below no longer trips over them.
 let _uidN=0;
 const uid=()=>"id"+Date.now()+Math.random().toString(36).slice(2,8)+(_uidN++).toString(36);
-const SYNC_KEYS=["students","lessons","homework","curriculum","books","booklib","materials","todos","income","assessments","settings"];
+const SYNC_KEYS=["students","lessons","homework","curriculum","books","booklib","materials","todos","income","assessments","vocab","settings"];
 // The unpaid-fee reminder needs last month's figures, not the level test: a test collection that
 // cannot be read (or is slow) must not hold the reminder back.
-const FEE_SYNC_KEYS=SYNC_KEYS.filter(k=>k!=="assessments");
+const FEE_SYNC_KEYS=SYNC_KEYS.filter(k=>k!=="assessments"&&k!=="vocab");
 const SYNC_VARS={
   students:()=>students, lessons:()=>lessons, homework:()=>homework, curriculum:()=>curriculum,
-  books:()=>books, booklib:()=>bookLib, materials:()=>materials, todos:()=>todos, income:()=>income, assessments:()=>assessments,
+  books:()=>books, booklib:()=>bookLib, materials:()=>materials, todos:()=>todos, income:()=>income, assessments:()=>assessments, vocab:()=>vocab,
   settings:()=>settings,
 };
 // JSON without the sync stamp — what "did this record change?" is judged on.
@@ -5371,13 +5379,13 @@ function cloudJson(rec){
 initLastSaved();
 // Did this browser start on the untouched built-in samples? (See localIsSample() in the sync code.)
 const startedWithSamples=JSON.stringify(students)===JSON.stringify(DS)&&lessons.length===0;
-async function resetData(){if(!confirm(tx("Reset to sample data?")))return;["mc_students","mc_lessons","mc_homework","mc_curriculum","mc_books","mc_booklib","mc_materials","mc_todos","mc_income","mc_assessments","mc_settings"].forEach(k=>localStorage.removeItem(k));location.reload();}
+async function resetData(){if(!confirm(tx("Reset to sample data?")))return;["mc_students","mc_lessons","mc_homework","mc_curriculum","mc_books","mc_booklib","mc_materials","mc_todos","mc_income","mc_assessments","mc_vocab","mc_settings"].forEach(k=>localStorage.removeItem(k));location.reload();}
 const gs=id=>students.find(s=>s.id===id);
 // "Today" and "this month" are always computed in Korea Standard Time (UTC+9), regardless of
 // the device's own timezone or system clock setting — this app is for a Korea-based class
 // schedule, so dates shouldn't shift depending on where/how the computer is configured.
 // Bumped on every release; rendered bottom-left so the running version is always visible.
-const APP_VERSION="v225";
+const APP_VERSION="v226";
 // Korean (and other IME) typing: the Enter that finishes a syllable arrives as a keydown with
 // isComposing (Safari: keyCode 229). Every Enter-to-save/search handler checks this first so the
 // half-typed word is not saved or searched early.
@@ -6225,6 +6233,7 @@ function studentPlanHtml(s){
   const parts=[];
   if(s.offPlan)parts.push(offPlanBadge(s));
   if(PLAN_LEVELS.includes(s.group))parts.push('<span class="lv-badge">'+tx("Level {l}",{l:s.group})+"</span>");
+  if(afLevel(s,"overall"))parts.push('<span class="lv-badge" data-af="'+afLevel(s,"overall")+'">A–F '+afLevel(s,"overall")+"</span>");
   const mods=Array.isArray(s.mods)?s.mods:[];
   PLAN_MODS.forEach(([k,label])=>{
     if(!mods.includes(k))return;
@@ -7841,6 +7850,9 @@ function importBackupFile(inp){
           localStorage.setItem(k,payload.data[k]);
         }
       });
+      // v226: a backup from before the vocabulary bank has no bank in it. That is "says nothing", not "empty":
+      // keep the bank of this browser, or the restore would delete it here and then on every signed-in device.
+      if(!("mc_vocab" in payload.data)&&snapshot.mc_vocab!=null)localStorage.setItem("mc_vocab",snapshot.mc_vocab);
     }catch(e){
       console.error("Import failed, rolling back:",e);
       try{
@@ -22696,6 +22708,199 @@ function flowPrintExtra(kind,options={}) {
     "@page{size:A4 portrait}header{text-align:right}h3{text-align:center;color:#a71919;font-weight:bold}h1{text-align:center;color:black}.fw-line{height:16mm;border-bottom:1px solid black}table{width:100%;border-collapse:collapse}th,td{border:1px solid black}td{height:24mm}td:first-child{width:20%}");
 }
 </script>
+<script id="level-scheme-code">
+/* ClassDesk level schemes (v226) and the vocabulary bank: rules only, no page and no storage access.
+   The tests load this block on its own.
+
+   Two level schemes live side by side. "abcde-v1" is every level written before v226: student.group,
+   student.lv, the level test and the AB / C / DE curriculum columns and weekly packs. Its meaning never
+   changes. "af-v1" is the six production levels A to F (Core Principles §4.3). An A–F level is only ever
+   what a teacher confirmed for a student; it is never worked out from an A–E level, an age or a book level. */
+const LS_LEGACY="abcde-v1",LS_AF="af-v1";
+const LS_AF_LEVELS=["A","B","C","D","E","F"];
+// anchor = US grade the materials of the level are designed against; words = weekly study targets;
+// mix = planning default core / topic / challenge; band = the activity material the level shares.
+const LS_AF_INFO={
+  A:{anchor:"Pre-K",words:4,mix:[3,1,0],band:"AB"},
+  B:{anchor:"Kindergarten",words:6,mix:[4,2,0],band:"AB"},
+  C:{anchor:"Grade 1",words:8,mix:[6,2,0],band:"CD"},
+  D:{anchor:"Grade 2",words:10,mix:[7,2,1],band:"CD"},
+  E:{anchor:"Grade 3",words:10,mix:[7,2,1],band:"EF"},
+  F:{anchor:"Grade 4",words:12,mix:[8,2,2],band:"EF"}};
+const LS_AF_PAGES={student:8,homework:2};
+const LS_SKILLS=["overall","phonics","vocabulary","listening","reading","grammar","speaking","writing","story"];
+const LS_LOG_MAX=100;
+const afOk=v=>LS_AF_LEVELS.includes(v);
+const lsLevels=scheme=>scheme===LS_AF?LS_AF_LEVELS:scheme===LS_LEGACY?["AB","C","DE"]:[];
+function afRecord(s){
+  const a=s&&s.af;
+  return a&&typeof a==="object"&&!Array.isArray(a)&&a.scheme===LS_AF&&a.lv&&typeof a.lv==="object"&&!Array.isArray(a.lv)?a:null;
+}
+// The level set for exactly this skill ("overall" included), or "".
+function afOwn(s,skill){
+  const a=afRecord(s),o=a?a.lv[skill||"overall"]:null;
+  return o&&typeof o==="object"&&afOk(o.l)?o.l:"";
+}
+// The A–F level that applies to a skill: its own, else the overall one, else none. Never an A–E level.
+function afLevel(s,skill){return afOwn(s,skill)||afOwn(s,"overall");}
+// choices: [{id, skill, level}] where level "" takes the level away. legacy(s, skill) names the A–E level the
+// student had at that moment: kept beside the change as a note of what the teacher saw, never used to decide.
+// Changes the student records in place and returns what changed and how to take it back.
+function afApply(list,choices,when,legacy){
+  const changed=[],undo=[],seen=new Set();
+  for(const c of Array.isArray(choices)?choices:[]){
+    const s=list.find(x=>String(x.id)===String(c&&c.id)),skill=c&&c.skill||"overall",to=c&&c.level||"";
+    if(!s||!LS_SKILLS.includes(skill)||!(to===""||afOk(to)))continue;
+    const from=afOwn(s,skill);
+    if(from===to)continue;
+    if(!seen.has(s.id)){seen.add(s.id);undo.push({id:s.id,had:"af" in s,before:"af" in s?JSON.stringify(s.af):null});}
+    const a=afRecord(s)||(s.af={scheme:LS_AF,lv:{},log:[]});
+    const was=typeof legacy==="function"?String(legacy(s,skill)||""):"";
+    if(to)a.lv[skill]={l:to,at:when,...(was?{legacy:was}:{})};else delete a.lv[skill];
+    a.log=[...(Array.isArray(a.log)?a.log:[]),{skill,from,to,at:when,...(was?{legacy:was}:{})}].slice(-LS_LOG_MAX);
+    changed.push({id:s.id,skill,from,to});
+  }
+  for(const u of undo)u.after=JSON.stringify(list.find(x=>x.id===u.id).af);
+  return {changed,undo};
+}
+// Takes afApply back. A student whose A–F record was changed again since (here or on another device) is left alone.
+function afUndo(list,undo){
+  const done=[],skipped=[];
+  for(const u of Array.isArray(undo)?undo:[]){
+    const s=list.find(x=>x.id===u.id);
+    if(!s||JSON.stringify(s.af)!==u.after){skipped.push(u.id);continue;}
+    if(u.had)s.af=JSON.parse(u.before);else delete s.af;
+    done.push(u.id);
+  }
+  return {done,skipped};
+}
+
+/* ---- the vocabulary bank -------------------------------------------------------------------------
+   One collection, three kinds of record, each with its own id:
+   entry      one lemma in one sense and part of speech. It carries no history and no student.
+   occurrence one use of an entry in one weekly pack at one level: what was printed, where it came from,
+              its private teaching role, and whether it was new there, a review, or not known.
+   Observations of learners are not bank records: they stay in the lesson records and are only counted.
+   "new" is never worked out. A word with no earlier occurrence in the bank has an unknown history
+   until a teacher says it is new. */
+const VB_FORMAT="ClassDesk vocabulary bank 1";
+const VB_POS=["noun","verb","adjective","adverb","phrase","other"];
+const VB_ROLES=["core","topic","challenge"];
+const VB_PROVENANCE=["book","topic","newspaper"];
+const VB_OUTCOMES=["recognition","comprehension","recall","guided-use","independent-use","transfer"];
+const VB_STATUS=["new","review","unknown"];
+const VB_LICENSE=["own","licensed","public-domain","unknown"];
+const VB_REVIEW=["draft","reviewed","approved"];
+const VB_LEGACY_TIERS=["AB","C","DE"];
+const VB_MAX=20000;
+const vbText=(v,max)=>(typeof v==="string"?v:v==null?"":String(v)).replace(/\s+/g," ").trim().slice(0,max||300);
+const vbNorm=v=>vbText(v).toLowerCase().normalize("NFC");
+const vbKey=(lemma,pos,sense)=>[vbNorm(lemma),pos,vbNorm(sense)].join("|");
+const vbEntryKey=e=>vbKey(e.lemma,e.pos,e.sense);
+// What was typed or read from a file, as an entry. Returns {entry} or {error}.
+function vbEntry(raw){
+  if(!raw||typeof raw!=="object"||Array.isArray(raw))return {error:"not a record"};
+  const headword=vbText(raw.headword,80),lemma=vbText(raw.lemma,80)||headword,sense=vbText(raw.sense,200);
+  if(!headword)return {error:"headword missing"};
+  if(!VB_POS.includes(raw.pos))return {error:"part of speech"};
+  if(!sense)return {error:"sense missing"};                 // a word without its sense cannot be told from its other meanings
+  const band=raw.band==null?"":String(raw.band),tier=raw.legacyTier==null?"":String(raw.legacyTier);
+  if(band&&!afOk(band))return {error:"band"};
+  if(tier&&!VB_LEGACY_TIERS.includes(tier))return {error:"legacy tier"};
+  const src=raw.source&&typeof raw.source==="object"?raw.source:{},ev=raw.evidence&&typeof raw.evidence==="object"?raw.evidence:{};
+  const license=src.license==null||src.license===""?"unknown":String(src.license),review=raw.review==null||raw.review===""?"draft":String(raw.review);
+  if(!VB_LICENSE.includes(license))return {error:"license"};
+  if(!VB_REVIEW.includes(review))return {error:"review status"};
+  return {entry:{kind:"entry",headword,lemma,pos:raw.pos,sense,def:vbText(raw.def,300),band,legacyTier:tier,rationale:vbText(raw.rationale,500),
+    example:vbText(raw.example,300),asset:vbText(raw.asset,200),evidence:{name:vbText(ev.name,120),version:vbText(ev.version,60)},
+    source:{name:vbText(src.name,160),license},review}};
+}
+// One use of an entry in a pack. Returns {occ} or {error}. The entry is named by entryId or by its key.
+function vbOcc(raw){
+  if(!raw||typeof raw!=="object"||Array.isArray(raw))return {error:"not a record"};
+  const scheme=raw.scheme==null||raw.scheme===""?LS_AF:String(raw.scheme),pack=vbText(raw.pack,120);
+  if(!lsLevels(scheme).length)return {error:"level scheme"};
+  if(!lsLevels(scheme).includes(raw.level))return {error:"level"};          // an A–F level in an A–F pack, a tier in an old one
+  if(!pack)return {error:"pack missing"};
+  if(!VB_ROLES.includes(raw.role))return {error:"role"};
+  if(!VB_PROVENANCE.includes(raw.provenance))return {error:"provenance"};
+  const outcome=raw.outcome==null||raw.outcome===""?"":String(raw.outcome),status=raw.status==null||raw.status===""?"unknown":String(raw.status);
+  if(outcome&&!VB_OUTCOMES.includes(outcome))return {error:"expected outcome"};
+  if(!VB_STATUS.includes(status))return {error:"history"};
+  const spelling=raw.spelling===true,assess=raw.assess===true;
+  // Optional stretch words are never required spelling and never assessed.
+  if(raw.role==="challenge"&&(spelling||assess))return {error:"a challenge word is not required spelling and is not assessed"};
+  const date=vbText(raw.date,10);
+  if(date&&!/^\d{4}-\d{2}-\d{2}$/.test(date))return {error:"date"};
+  return {occ:{kind:"occ",pack,date,week:vbText(raw.week,20),scheme,level:raw.level,printed:vbText(raw.printed,80),provenance:raw.provenance,
+    sourceLocation:vbText(raw.sourceLocation,160),role:raw.role,outcome,spelling,assess,status}};
+}
+const vbEntries=recs=>recs.filter(r=>r&&r.kind==="entry");
+const vbOccs=(recs,entryId)=>recs.filter(r=>r&&r.kind==="occ"&&(entryId===undefined||r.entryId===entryId));
+const vbOccKey=o=>[o.entryId,vbNorm(o.pack),o.scheme,o.level].join("|");
+// Earlier uses of an entry: the same scheme only, because a level of one scheme is not a level of the other.
+// Returns what the bank can show. It says "review" when an earlier use is recorded and "unknown" otherwise.
+function vbHistory(recs,entryId,scheme,before){
+  const seen=vbOccs(recs,entryId).filter(o=>o.scheme===scheme&&(!before||!o.date||o.date<before)).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  const other=vbOccs(recs,entryId).filter(o=>o.scheme!==scheme).length;
+  return {status:seen.length?"review":"unknown",seen,otherScheme:other};
+}
+// A file against the bank. Nothing is changed: the result says what an import would add and what it would not.
+// Entries are the same when lemma, part of speech and sense are the same. An entry already in the bank is never
+// overwritten: if the file says something else about it, that is listed under conflicts and left to the teacher.
+function vbPlan(recs,file){
+  const out={entries:[],occs:[],sameEntries:0,sameOccs:0,conflicts:[],bad:[]};
+  if(!file||file.format!==VB_FORMAT||!Array.isArray(file.entries)){out.bad.push({row:"file",why:"not a vocabulary bank file"});return out;}
+  const have=new Map(vbEntries(recs).map(e=>[vbEntryKey(e),e])),fresh=new Map(),occHave=new Set(vbOccs(recs).map(vbOccKey));
+  const fields=["headword","def","band","legacyTier","rationale","example","asset","review"];
+  file.entries.slice(0,VB_MAX).forEach((raw,i)=>{
+    const r=vbEntry(raw);
+    if(r.error){out.bad.push({row:"entry "+(i+1),why:r.error});return;}
+    const key=vbEntryKey(r.entry),old=have.get(key);
+    if(old){
+      const diff=fields.filter(f=>r.entry[f]&&(old[f]||"")!==r.entry[f]);
+      if(diff.length)out.conflicts.push({key,headword:old.headword,fields:diff});else out.sameEntries++;
+    }else if(fresh.has(key))out.sameEntries++;
+    else{fresh.set(key,r.entry);out.entries.push({key,entry:r.entry});}
+  });
+  (Array.isArray(file.occurrences)?file.occurrences:[]).slice(0,VB_MAX).forEach((raw,i)=>{
+    const r=vbOcc(raw),key=raw&&typeof raw.entry==="string"?raw.entry:"";
+    if(r.error){out.bad.push({row:"occurrence "+(i+1),why:r.error});return;}
+    const old=have.get(key);
+    if(!old&&!fresh.has(key)){out.bad.push({row:"occurrence "+(i+1),why:"its entry is not in the file or the bank"});return;}
+    const id=old?[old.id,vbNorm(r.occ.pack),r.occ.scheme,r.occ.level].join("|"):"new|"+key+"|"+vbNorm(r.occ.pack)+"|"+r.occ.scheme+"|"+r.occ.level;
+    if(occHave.has(id)){out.sameOccs++;return;}
+    occHave.add(id);out.occs.push({key,occ:r.occ});
+  });
+  return out;
+}
+// Puts the additions of a plan into the bank (in place). newId() gives each record its id.
+function vbCommit(recs,plan,newId,when){
+  const ids=new Map(vbEntries(recs).map(e=>[vbEntryKey(e),e.id]));
+  for(const {key,entry} of plan.entries){const id=newId();ids.set(key,id);recs.push({id,...entry,at:when});}
+  for(const {key,occ} of plan.occs)if(ids.has(key))recs.push({id:newId(),entryId:ids.get(key),...occ,at:when});
+  return plan.entries.length+plan.occs.length;
+}
+// The bank as a file: entries and their uses in packs. No student, no lesson record, no device or sync field.
+function vbExport(recs,when){
+  const byId=new Map(vbEntries(recs).map(e=>[e.id,e])),strip=({id,kind,at,_u,_a,entryId,...rest})=>rest;
+  return {format:VB_FORMAT,exportedAt:when,
+    entries:vbEntries(recs).map(strip),
+    occurrences:vbOccs(recs).filter(o=>byId.has(o.entryId)).map(o=>({entry:vbEntryKey(byId.get(o.entryId)),...strip(o)}))};
+}
+// A pack against the weekly targets of its levels: how many words each level has, by role.
+function vbPackCount(recs,pack,scheme){
+  const out={};
+  for(const L of lsLevels(scheme)){
+    const occs=vbOccs(recs).filter(o=>o.scheme===scheme&&o.level===L&&vbNorm(o.pack)===vbNorm(pack));
+    out[L]={n:occs.length,mix:VB_ROLES.map(r=>occs.filter(o=>o.role===r).length),target:scheme===LS_AF?LS_AF_INFO[L].words:null};
+  }
+  return out;
+}
+// The level a weekly pack page is chosen by for a student: an A–F pack goes by the A–F level a teacher
+// confirmed (none: no page is chosen, the teacher picks), an older pack by the A–E level as before.
+function weeklyScheme(pack){return pack&&pack.levelScheme===LS_AF?LS_AF:LS_LEGACY;}
+</script>
 <script id="weekly-print-code">
 /* ClassDesk weekly printing. Only explicit assignment/default actions persist student choices. */
 function weeklyDuplex(pages) {
@@ -22725,16 +22930,19 @@ function weeklyPlan(pack, levels, purposes) {
 }
 function weeklyValidate(pack) {
   const ids = new Set();
+  // v226: a pack names its level scheme, or none. None is the older AB / C / DE pack, exactly as before.
+  if (pack?.levelScheme !== undefined && pack.levelScheme !== LS_AF) throw Error("Invalid weekly pack");
+  const levels = lsLevels(weeklyScheme(pack));
   if (pack?.format !== "ClassDesk weekly pack 1" || typeof pack.topic !== "string" ||
       typeof pack.version !== "string" || !Array.isArray(pack.pages) || !pack.pages.length || pack.pages.length>160) throw Error("Invalid weekly pack");
   for(const p of pack.pages) {
     if (!p || typeof p.id!=="string" || ids.has(p.id) || !p.id || typeof p.title!=="string" ||
-        !["AB","C","DE"].includes(p.level) || !["reading","story","phonics","vocabulary","grammar","listening","speaking","writing"].includes(p.skill) ||
+        !levels.includes(p.level) || !["reading","story","phonics","vocabulary","grammar","listening","speaking","writing"].includes(p.skill) ||
         !["study","classwork","cards","homework","assessment"].includes(p.purpose) ||
         typeof p.image!=="string" || !/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]+$/.test(p.image)) throw Error("Invalid worksheet page");
     ids.add(p.id);
   }
-  for(const group of ["AB","C","DE"]) {
+  for(const group of levels) {
     if(!Array.isArray(pack.words?.[group]) || pack.words[group].length>100 || pack.words[group].some(w=>typeof w!=="string"||w.length>100)) throw Error("Invalid word list");
   }
 }
@@ -22816,6 +23024,7 @@ function openWeeklyPrint(context=null) {
   if(startWeek&&[...week.options].some(o=>o.value===startWeek))week.value=startWeek;
   const who=select(dialog,t("Student / common pack","학생 / 공통 자료"));
   for(const g of ["AB","C","DE"])who.add(new Option(g+" · "+t("common","공통"),"base:"+g));
+  for(const g of LS_AF_LEVELS)who.add(new Option("A–F "+g+" · "+t("common","공통"),"base:af:"+g));
   for(const s of students.filter(s=>onPlan(s)||s.id===context?.sid))who.add(new Option(s.name||s.k||s.id,"student:"+s.id));
   if(currViewStudent())who.value="student:"+currViewStudent().id;
   if(context?.week){week.value=context.week;who.value="student:"+context.sid;week.disabled=who.disabled=true;}
@@ -22828,13 +23037,17 @@ function openWeeklyPrint(context=null) {
   const batch=new Map();
   let importSequence=0;
   let generation=0,pack,hash,choices=[],purposes=[],snapshots=[];
+  // The common pack of a level: "base:AB" of the older tiers, "base:af:C" of the A–F levels. The two are never mixed.
+  const baseLevel=person=>person.startsWith("base:af:")?(weeklyScheme(pack)===LS_AF?person.slice(8):""):(weeklyScheme(pack)===LS_AF?"":person.slice(5));
+  // The level a student's pages are chosen by. An A–F pack goes by the A–F level a teacher set; without one, nothing is chosen for them.
+  const autoLevel=(s,skill)=>weeklyScheme(pack)===LS_AF?afLevel(s,skill):lvSet(lvApplied(s,skill)).toUpperCase();
   const currentStudent=()=>who.value.startsWith("student:")?students.find(s=>(onPlan(s)||s.id===context?.sid)&&String(s.id)===who.value.slice(8)):null;
   function chosen(){
     if(!active()||!pack)throw Error(t("Select a weekly pack.","주간 자료를 선택하세요."));
     const s=currentStudent();
     if(!s&&!who.value.startsWith("base:"))throw Error(t("Select a student.","학생을 선택하세요."));
     const enabled=purposes.filter(x=>x.input.checked).map(x=>x.key);
-    const levels=Object.fromEntries(choices.map(({skill,input})=>[skill,input.value==="auto"?(s?lvSet(lvApplied(s,skill)).toUpperCase():who.value.slice(5)):input.value]));
+    const levels=Object.fromEntries(choices.map(({skill,input})=>[skill,input.value==="auto"?(s?autoLevel(s,skill):baseLevel(who.value)):input.value]));
     const vocabularyOnly=fields.querySelector("[data-purpose]")?.value==="vocabulary";
     const pages=weeklyPlan(vocabularyOnly?{...pack,pages:pack.pages.filter(p=>p.skill==="vocabulary")}:pack,levels,enabled);
     if(!pages.length)throw Error(t("Select at least one page.","한 쪽 이상 선택하세요."));
@@ -22859,10 +23072,10 @@ function openWeeklyPrint(context=null) {
     hash=digest;pack=loaded;
     if(!pack){message.textContent=t("Import the pack for this week.","이 주차의 자료를 불러오세요.");return;}
     const student=currentStudent(),defaults=student?.weeklyPrintDefaults;
-    const scope=student?pack.pages:pack.pages.filter(p=>p.level===person.slice(5));
+    const scope=student?pack.pages:pack.pages.filter(p=>p.level===baseLevel(person));
     for(const skill of new Set(scope.map(p=>p.skill))){
       const menu=select(fields,lvName(skill));
-      const level=student?lvSet(lvApplied(student,skill)).toUpperCase():person.slice(5);
+      const level=student?autoLevel(student,skill):baseLevel(person);
       menu.add(new Option(t("Applied","적용 레벨")+" · "+(level||"—"),"auto"));
       menu.add(new Option(t("Skip","제외"),"skip"));
       for(const g of new Set(pack.pages.filter(p=>p.skill===skill).map(p=>p.level)))menu.add(new Option(g,g));
@@ -22929,6 +23142,303 @@ function openWeeklyPrint(context=null) {
     ltPrintDoc("Word dictation",snap.words.join(" · "),pages,"header{text-align:right}h1,h3{text-align:center}.sh-page p{font-size:16pt;margin:17pt 0}");
   });
   dialog.showModal();reload();
+}
+</script>
+<script id="level-scheme-ui">
+/* v226 — the two windows of the level schemes: A–F levels (Level test page) and the vocabulary bank (Curriculum page).
+   Both are built here and removed when closed. The rules they go by are in level-scheme-code above. */
+const lsT=(en,ko)=>LANG==="ko"?ko:en;
+function lsDialog(id,width){
+  document.getElementById(id)?.remove();
+  const d=document.createElement("dialog");
+  d.id=id;d.className="ls-dialog";
+  d.style.cssText="width:min("+width+"px,96vw);max-height:90vh;overflow:auto;border:1px solid var(--bdr);border-radius:10px;padding:20px;background:var(--surf);color:var(--txt)";
+  document.body.append(d);
+  d.addEventListener("close",()=>d.remove(),{once:true});
+  return d;
+}
+function lsEl(tag,parent,text,css){
+  const n=document.createElement(tag);
+  if(text!==undefined&&text!==null)n.textContent=text;
+  if(css)n.style.cssText=css;
+  parent.append(n);return n;
+}
+function lsButton(parent,text,fn,id){
+  const b=lsEl("button",parent,text);b.type="button";b.className="btn btn-sm";if(id)b.id=id;b.onclick=fn;return b;
+}
+function lsSelect(parent,options,value){
+  const s=lsEl("select",parent);s.style.width="auto";
+  for(const [v,label] of options)s.add(new Option(label,v));
+  s.value=value;return s;
+}
+// position:static — the page's table headings stick to the top of the page, which is wrong inside a window that scrolls by itself
+const LS_CELL="padding:5px 8px;border-bottom:1px solid var(--bdr);text-align:left;vertical-align:top;position:static";
+
+// ---- A–F levels -----------------------------------------------------------------------------------
+let AF_LAST=null;          // the last change of this visit, so that it can be taken back
+function afOpen(){
+  const t=lsT,d=lsDialog("af-dialog",880),staged=new Map(),open=new Set();
+  const head=lsEl("h2",d,t("A–F levels","A–F 레벨"),"display:flex;justify-content:space-between;align-items:center;gap:12px");
+  lsButton(head,t("Close","닫기"),()=>d.close());
+  lsEl("p",d,t("A to F are the six levels of the new weekly materials. They are a separate scale from the A–E levels of the level test: nothing here is worked out from an A–E level, and nothing you set here changes one. Choose each student's level yourself.",
+    "A–F는 새 주간 자료의 여섯 레벨입니다. 레벨 테스트의 A–E와는 다른 기준이어서, 여기 값은 A–E에서 자동으로 계산되지 않고 여기서 정한 값이 A–E를 바꾸지도 않습니다. 학생별 레벨은 직접 골라 주세요."));
+  const ref=lsEl("details",d);lsEl("summary",ref,t("What each level is designed for","레벨별 설계 기준"),"cursor:pointer;font-weight:600");
+  const rt=lsEl("table",ref,null,"border-collapse:collapse;margin:8px 0;font-size:13px");
+  const rh=lsEl("tr",rt);
+  for(const h of [t("Level","레벨"),t("Designed against (US grade)","설계 기준(미국 학년)"),t("Words a week","주간 어휘"),t("Core / Topic / Challenge","Core / Topic / Challenge"),t("Activity material","활동 자료")])lsEl("th",rh,h,LS_CELL);
+  for(const L of LS_AF_LEVELS){
+    const i=LS_AF_INFO[L],r=lsEl("tr",rt);
+    for(const v of [L,i.anchor,String(i.words),i.mix.join(" / "),i.band])lsEl("td",r,v,LS_CELL);
+  }
+  lsEl("p",ref,t("Each level has "+LS_AF_PAGES.student+" student pages a week, "+LS_AF_PAGES.homework+" of them homework. The grade is what the materials are written against; it does not place a student. Go by what the student can do.",
+    "레벨마다 학생용 주간 자료는 "+LS_AF_PAGES.student+"쪽이고 그중 "+LS_AF_PAGES.homework+"쪽이 숙제입니다. 학년은 자료를 만드는 기준일 뿐 학생을 배치하는 기준이 아닙니다. 학생이 실제로 할 수 있는 것을 보고 정해 주세요."),"font-size:13px;color:var(--txt2)");
+  const table=lsEl("table",d,null,"border-collapse:collapse;width:100%;margin-top:12px"),status=lsEl("p",d),bar=lsEl("div",d,null,"display:flex;gap:8px;flex-wrap:wrap;align-items:center");
+  status.setAttribute("role","status");status.id="af-status";
+  const rows=()=>students.filter(s=>!s.archived);
+  const options=none=>[["",none],...LS_AF_LEVELS.map(L=>[L,L+" · "+LS_AF_INFO[L].anchor])];
+  const now=(s,skill)=>staged.has(s.id+"|"+skill)?staged.get(s.id+"|"+skill):afOwn(s,skill);
+  function stage(s,skill,level){
+    if(level===afOwn(s,skill))staged.delete(s.id+"|"+skill);else staged.set(s.id+"|"+skill,level);
+    count();
+  }
+  function count(){
+    apply.textContent=t("Save "+staged.size+" change"+(staged.size===1?"":"s"),"변경 "+staged.size+"건 저장");
+    apply.disabled=!staged.size;undo.style.display=AF_LAST?"":"none";
+  }
+  function draw(){
+    table.replaceChildren();
+    const h=lsEl("tr",table);
+    for(const x of [t("Student","학생"),t("A–E now (level test scale)","현재 A–E (레벨 테스트 기준)"),t("A–F level","A–F 레벨"),""])lsEl("th",h,x,LS_CELL);
+    if(!rows().length)lsEl("td",lsEl("tr",table),t("No students yet.","학생이 없습니다."),LS_CELL).colSpan=4;
+    for(const s of rows()){
+      const r=lsEl("tr",table);r.dataset.sid=s.id;
+      lsEl("td",r,s.name||s.k||String(s.id),LS_CELL);
+      lsEl("td",r,lvApplied(s,"overall")||"—",LS_CELL);
+      const sel=lsSelect(lsEl("td",r,null,LS_CELL),options(t("Not set","정하지 않음")),now(s,"overall"));
+      sel.dataset.af="overall";sel.onchange=()=>stage(s,"overall",sel.value);
+      const own=LS_SKILLS.filter(k=>k!=="overall"&&now(s,k)).length;
+      lsButton(lsEl("td",r,null,LS_CELL),t("By skill","영역별")+(own?" · "+own:""),()=>{open.has(s.id)?open.delete(s.id):open.add(s.id);draw();}).dataset.af="skills";
+      if(!open.has(s.id))continue;
+      const cell=lsEl("td",lsEl("tr",table),null,LS_CELL+";background:var(--bg)");cell.colSpan=4;
+      lsEl("div",cell,t("Set a skill only where it differs from the level above. A–E beside each skill is the level in use today.","위 레벨과 다른 영역만 정하세요. 영역 옆의 A–E는 지금 쓰는 레벨입니다."),"font-size:12px;color:var(--txt2);margin-bottom:6px");
+      const grid=lsEl("div",cell,null,"display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px");
+      for(const k of LS_SKILLS.filter(k=>k!=="overall")){
+        const lab=lsEl("label",grid,lvName(k)+" (A–E "+(lvApplied(s,k)||"—")+") ","font-size:13px");
+        const ss=lsSelect(lab,options(t("Same as above","위와 같음")),now(s,k));ss.dataset.af=k;ss.onchange=()=>stage(s,k,ss.value);
+      }
+    }
+    count();
+  }
+  lsButton(bar,t("Save a backup file first","먼저 백업 파일 저장"),()=>exportBackup());
+  const apply=lsButton(bar,"",()=>{
+    const choices=[...staged].map(([k,level])=>{const i=k.lastIndexOf("|");return {id:k.slice(0,i),skill:k.slice(i+1),level};});
+    const who=new Set(choices.map(c=>c.id)).size;
+    if(!confirm(t("Save the A–F levels of "+who+" student"+(who===1?"":"s")+"?\n\nTheir A–E levels, test results and past records stay as they are.","학생 "+who+"명의 A–F 레벨을 저장할까요?\n\nA–E 레벨, 테스트 결과, 지난 기록은 그대로 둡니다.")))return;
+    const r=afApply(students,choices,new Date().toISOString(),(s,skill)=>lvApplied(s,skill));
+    if(!saveKey("students")){afUndo(students,r.undo);status.textContent=ltSaveFailed();draw();return;}
+    AF_LAST=r;staged.clear();draw();
+    status.textContent=t("Saved: "+r.changed.length+" level"+(r.changed.length===1?"":"s")+" set. You can take this back below.","저장했습니다: 레벨 "+r.changed.length+"건. 아래에서 되돌릴 수 있습니다.");
+  },"af-apply");
+  const undo=lsButton(bar,t("Take back the last change","마지막 변경 되돌리기"),()=>{
+    if(!AF_LAST)return;
+    const copy=students.filter(s=>AF_LAST.undo.some(u=>u.id===s.id)).map(s=>({s,had:"af" in s,af:"af" in s?JSON.stringify(s.af):null}));
+    const r=afUndo(students,AF_LAST.undo);
+    if(!saveKey("students")){for(const c of copy){if(c.had)c.s.af=JSON.parse(c.af);else delete c.s.af;}status.textContent=ltSaveFailed();draw();return;}
+    AF_LAST=null;staged.clear();draw();
+    status.textContent=t("Taken back for "+r.done.length+" student"+(r.done.length===1?"":"s")+"."+(r.skipped.length?" "+r.skipped.length+" changed again since and were left as they are.":""),
+      "학생 "+r.done.length+"명을 되돌렸습니다."+(r.skipped.length?" 그 뒤 다시 바뀐 "+r.skipped.length+"명은 그대로 두었습니다.":""));
+  },"af-undo");
+  draw();d.showModal();
+}
+
+// ---- vocabulary bank -------------------------------------------------------------------------------
+// How often a word was recorded in lessons. Read from the lesson records, never copied into the bank.
+function vbObserved(headword){
+  const key=flowWordKey(headword),who=new Set();let n=0;
+  for(const l of lessons){
+    const words=l&&l.workflow&&Array.isArray(l.workflow.words)?l.workflow.words:[];
+    if(words.some(w=>w&&flowWordKey(w.w)===key)){n++;who.add(l.sid);}
+  }
+  return {lessons:n,students:who.size};
+}
+function vbOpen(){
+  const t=lsT,d=lsDialog("vb-dialog",980);
+  let pick=null,pending=null;
+  const head=lsEl("h2",d,t("Vocabulary bank","어휘 은행"),"display:flex;justify-content:space-between;align-items:center;gap:12px");
+  lsButton(head,t("Close","닫기"),()=>d.close());
+  lsEl("p",d,t("One entry is one word in one meaning. Each use of it in a weekly pack is recorded under it, so you can see whether a word is new for a level or was taught before. The bank only knows what was entered: a word with no earlier use recorded has an unknown history, not a new one.",
+    "항목 하나는 한 가지 뜻의 단어 하나입니다. 주간 자료에 쓸 때마다 그 아래에 기록되어, 그 레벨에서 처음 나온 단어인지 전에 가르친 단어인지 볼 수 있습니다. 은행은 입력된 것만 압니다. 이전 사용 기록이 없는 단어는 ‘새 단어’가 아니라 ‘이력 모름’입니다."),"font-size:13px;color:var(--txt2)");
+  const tools=lsEl("div",d,null,"display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0");
+  const find=lsEl("input",tools);find.type="search";find.placeholder=t("Search a word","단어 검색");find.style.width="180px";find.id="vb-find";
+  const band=lsSelect(tools,[["",t("Every level","모든 레벨")],...LS_AF_LEVELS.map(L=>[L,L]),["-",t("No level yet","레벨 없음")]],"");
+  lsButton(tools,t("Add a word","단어 추가"),()=>{pick={};form();},"vb-add");
+  const file=lsEl("input",tools);file.type="file";file.accept=".json";file.hidden=true;file.id="vb-file";
+  lsButton(tools,t("Import a bank file","은행 파일 가져오기"),()=>file.click());
+  lsButton(tools,t("Export","내보내기"),()=>{
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(vbExport(vocab,new Date().toISOString()),null,1)],{type:"application/json"}));
+    a.download="classdesk-vocabulary-bank-"+td()+".json";a.click();URL.revokeObjectURL(a.href);
+  },"vb-export");
+  const sum=lsEl("p",d,null,"font-size:13px"),status=lsEl("p",d);status.setAttribute("role","status");status.id="vb-status";
+  const packRow=lsEl("div",d,null,"display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px");
+  lsEl("span",packRow,t("Check a pack:","자료 확인:"));
+  const packBox=lsEl("input",packRow);packBox.placeholder=t("pack name","자료 이름");packBox.style.width="220px";packBox.id="vb-pack";
+  const packOut=lsEl("span",packRow);packOut.id="vb-pack-out";
+  const table=lsEl("table",d,null,"border-collapse:collapse;width:100%;margin-top:8px;font-size:13px"),panel=lsEl("div",d,null,"margin-top:14px");
+  panel.id="vb-panel";
+  const fail=()=>{status.textContent=ltSaveFailed();};
+  function packCheck(){
+    const name=packBox.value.trim();packOut.textContent="";
+    if(!name)return;
+    const c=vbPackCount(vocab,name,LS_AF),used=LS_AF_LEVELS.filter(L=>c[L].n);
+    packOut.textContent=used.length?LS_AF_LEVELS.map(L=>L+" "+c[L].n+"/"+c[L].target+" ("+c[L].mix.join("/")+")").join(" · "):t("No A–F use of this pack is recorded.","이 자료의 A–F 사용 기록이 없습니다.");
+  }
+  function list(){
+    const q=vbNorm(find.value),all=vbEntries(vocab);
+    const shown=all.filter(e=>(!q||vbNorm(e.headword).includes(q)||vbNorm(e.lemma).includes(q))&&(!band.value||(band.value==="-"?!e.band:e.band===band.value)))
+      .sort((a,b)=>vbNorm(a.headword).localeCompare(vbNorm(b.headword)));
+    sum.textContent=t(all.length+" entr"+(all.length===1?"y":"ies")+" · "+vbOccs(vocab).length+" uses in packs","항목 "+all.length+"개 · 자료 사용 기록 "+vbOccs(vocab).length+"건")+(shown.length>200?" · "+t("first 200 shown","처음 200개 표시"):"");
+    table.replaceChildren();
+    const h=lsEl("tr",table);
+    for(const x of [t("Word","단어"),t("Part of speech","품사"),t("Meaning","뜻"),t("Level","레벨"),t("Review","검토"),t("Uses","사용"),""])lsEl("th",h,x,LS_CELL);
+    if(!all.length)lsEl("td",lsEl("tr",table),t("The bank is empty. Add words as you plan each week, or import a bank file. Nothing was filled in for you.","은행이 비어 있습니다. 주차를 계획하면서 단어를 추가하거나 은행 파일을 가져오세요. 자동으로 채운 내용은 없습니다."),LS_CELL).colSpan=7;
+    for(const e of shown.slice(0,200)){
+      const r=lsEl("tr",table);r.dataset.id=e.id;
+      for(const v of [e.headword,e.pos,e.sense,e.band||(e.legacyTier?e.legacyTier+" (A–E)":"—"),e.review,String(vbOccs(vocab,e.id).length)])lsEl("td",r,v,LS_CELL);
+      lsButton(lsEl("td",r,null,LS_CELL),t("Open","열기"),()=>{pick=e;form();});
+    }
+    packCheck();
+  }
+  function field(parent,label,value,id,wide){
+    const lab=lsEl("label",parent,label,"display:block;font-size:12px;color:var(--txt2)"+(wide?";grid-column:1/-1":""));
+    const i=lsEl("input",lab);i.value=value||"";i.id=id;i.style.cssText="display:block;width:100%";return i;
+  }
+  function choice(parent,label,options,value,id){
+    const lab=lsEl("label",parent,label,"display:block;font-size:12px;color:var(--txt2)");
+    const s=lsSelect(lab,options,value);s.id=id;s.style.cssText="display:block;width:100%";return s;
+  }
+  function form(){
+    panel.replaceChildren();status.textContent="";
+    if(!pick)return;
+    const e=pick,isNew=!e.id;
+    lsEl("h3",panel,isNew?t("New word","새 단어"):e.headword);
+    const g=lsEl("div",panel,null,"display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px");
+    const f={headword:field(g,t("Word as taught","가르치는 형태"),e.headword,"vb-headword"),lemma:field(g,t("Base form (if different)","기본형(다를 때)"),e.lemma&&e.lemma!==e.headword?e.lemma:"","vb-lemma"),
+      pos:choice(g,t("Part of speech","품사"),VB_POS.map(p=>[p,p]),e.pos||"noun","vb-pos"),sense:field(g,t("Meaning taught (one sense)","가르치는 뜻(한 가지)"),e.sense,"vb-sense",true),
+      def:field(g,t("Short definition a child can follow","아이가 이해할 짧은 풀이"),e.def,"vb-def",true),
+      band:choice(g,t("Proposed A–F level","제안 A–F 레벨"),[["",t("Not decided","미정")],...LS_AF_LEVELS.map(L=>[L,L+" · "+LS_AF_INFO[L].anchor])],e.band||"","vb-band"),
+      legacyTier:choice(g,t("Older tier it was taught in (A–E)","예전에 가르친 묶음(A–E)"),[["",t("None / not known","없음 / 모름")],...VB_LEGACY_TIERS.map(x=>[x,x])],e.legacyTier||"","vb-tier"),
+      review:choice(g,t("Review status","검토 상태"),[["draft",t("Draft","초안")],["reviewed",t("Reviewed","검토함")],["approved",t("Approved","승인")]],e.review||"draft","vb-review"),
+      rationale:field(g,t("Why this level (what you observed or checked)","이 레벨인 이유(관찰·확인한 것)"),e.rationale,"vb-rationale",true),
+      example:field(g,t("Example sentence","예문"),e.example,"vb-example",true),asset:field(g,t("Picture file or reference","그림 파일·참조"),e.asset,"vb-asset"),
+      evName:field(g,t("Reference checked (name)","확인한 기준 자료(이름)"),e.evidence&&e.evidence.name,"vb-evname"),evVersion:field(g,t("Its edition or date","판·날짜"),e.evidence&&e.evidence.version,"vb-evver"),
+      srcName:field(g,t("Where the word comes from","단어 출처"),e.source&&e.source.name,"vb-src"),
+      license:choice(g,t("Right to use the source","출처 사용 권한"),[["unknown",t("Not known","모름")],["own",t("My own material","직접 만든 자료")],["licensed",t("Licensed","허가받음")],["public-domain",t("Public domain","공유 저작물")]],(e.source&&e.source.license)||"unknown","vb-license")};
+    const acts=lsEl("div",panel,null,"display:flex;gap:8px;margin:10px 0");
+    lsButton(acts,t("Save word","단어 저장"),()=>{
+      const r=vbEntry({headword:f.headword.value,lemma:f.lemma.value,pos:f.pos.value,sense:f.sense.value,def:f.def.value,band:f.band.value,legacyTier:f.legacyTier.value,review:f.review.value,
+        rationale:f.rationale.value,example:f.example.value,asset:f.asset.value,evidence:{name:f.evName.value,version:f.evVersion.value},source:{name:f.srcName.value,license:f.license.value}});
+      if(r.error){status.textContent=t("Not saved: ","저장하지 않았습니다: ")+r.error;return;}
+      const twin=vbEntries(vocab).find(x=>x.id!==e.id&&vbEntryKey(x)===vbEntryKey(r.entry));
+      if(twin){status.textContent=t("This word with this meaning is already in the bank. Open that entry instead.","같은 뜻의 이 단어가 이미 은행에 있습니다. 그 항목을 여세요.");return;}
+      if(isNew){
+        if(vocab.length>=VB_MAX){status.textContent=t("The bank is full.","은행이 가득 찼습니다.");return;}
+        const rec={id:uid(),...r.entry,at:new Date().toISOString()};vocab.push(rec);
+        if(!saveKey("vocab")){vocab.splice(vocab.indexOf(rec),1);return fail();}
+        pick=rec;
+      }else{
+        const before={...e};Object.assign(e,r.entry);
+        if(!saveKey("vocab")){for(const k of Object.keys(e))delete e[k];Object.assign(e,before);return fail();}
+      }
+      list();form();status.textContent=t("Saved.","저장했습니다.");
+    },"vb-save");
+    if(isNew)return;
+    lsButton(acts,t("Delete word","단어 삭제"),()=>{
+      if(vbOccs(vocab,e.id).length){status.textContent=t("This word has uses recorded. Delete those first if the entry is a mistake.","사용 기록이 있는 단어입니다. 잘못 만든 항목이면 사용 기록부터 지우세요.");return;}
+      if(!confirm(t("Delete “"+e.headword+"” from the bank?","“"+e.headword+"”을(를) 은행에서 삭제할까요?")))return;
+      const i=vocab.indexOf(e);vocab.splice(i,1);
+      if(!saveKey("vocab")){vocab.splice(i,0,e);return fail();}
+      pick=null;list();form();
+    });
+    const seen=vbObserved(e.headword);
+    lsEl("p",panel,t("Lesson records with this word: "+seen.lessons+" (of "+seen.students+" student"+(seen.students===1?"":"s")+"). They stay in the lesson records and are not part of a bank file.",
+      "이 단어가 있는 수업 기록: "+seen.lessons+"건(학생 "+seen.students+"명). 수업 기록에만 있고 은행 파일에는 들어가지 않습니다."),"font-size:12px;color:var(--txt2)");
+    lsEl("h4",panel,t("Uses in weekly packs","주간 자료 사용 기록"));
+    const ot=lsEl("table",panel,null,"border-collapse:collapse;width:100%;font-size:13px");ot.id="vb-occs";
+    const oh=lsEl("tr",ot);
+    for(const x of [t("Pack","자료"),t("Date","날짜"),t("Level","레벨"),t("Role (private)","역할(비공개)"),t("From","출처"),t("History","이력"),""])lsEl("th",oh,x,LS_CELL);
+    for(const o of vbOccs(vocab,e.id).sort((a,b)=>(a.date||"").localeCompare(b.date||""))){
+      const r=lsEl("tr",ot);
+      for(const v of [o.pack,o.date||"—",(o.scheme===LS_AF?"":"A–E ")+o.level,o.role+(o.spelling?" · "+t("spelling","철자"):"")+(o.assess?" · "+t("assessed","평가"):""),o.provenance+(o.sourceLocation?" · "+o.sourceLocation:""),
+        {new:t("new","새 단어"),review:t("review","복습"),unknown:t("not known","모름")}[o.status]])lsEl("td",r,v,LS_CELL);
+      lsButton(lsEl("td",r,null,LS_CELL),t("Delete","삭제"),()=>{
+        if(!confirm(t("Delete this use?","이 사용 기록을 삭제할까요?")))return;
+        const i=vocab.indexOf(o);vocab.splice(i,1);
+        if(!saveKey("vocab")){vocab.splice(i,0,o);return fail();}
+        list();form();
+      });
+    }
+    const og=lsEl("div",panel,null,"display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:8px");
+    const o={pack:field(og,t("Pack name","자료 이름"),"","vb-o-pack"),date:field(og,t("Date (YYYY-MM-DD)","날짜(YYYY-MM-DD)"),"","vb-o-date"),
+      scheme:choice(og,t("Level scale","레벨 기준"),[[LS_AF,"A–F"],[LS_LEGACY,t("older AB / C / DE","예전 AB / C / DE")]],LS_AF,"vb-o-scheme"),
+      level:choice(og,t("Level","레벨"),LS_AF_LEVELS.map(L=>[L,L]),e.band||"A","vb-o-level"),
+      role:choice(og,t("Role (never printed for students)","역할(학생 자료에 인쇄하지 않음)"),VB_ROLES.map(x=>[x,x]),"core","vb-o-role"),
+      provenance:choice(og,t("Comes from","출처 종류"),[["book",t("the book","교재")],["topic",t("the topic","주제")],["newspaper",t("the newspaper","신문")]],"book","vb-o-prov"),
+      sourceLocation:field(og,t("Where in the source","출처 위치"),"","vb-o-where"),
+      outcome:choice(og,t("Expected of the student","기대 수준"),[["",t("Not set","미정")],...VB_OUTCOMES.map(x=>[x,x])],"","vb-o-outcome"),
+      status:choice(og,t("History for this level","이 레벨에서의 이력"),[["unknown",t("Not known","모름")],["new",t("New (I know it was not taught before)","새 단어(전에 가르치지 않은 것을 앎)")],["review",t("Review (taught before)","복습(전에 가르침)")]],"unknown","vb-o-status")};
+    const sp=lsEl("label",og,null,"font-size:12px"),spBox=lsEl("input",sp);spBox.type="checkbox";spBox.style.width="auto";spBox.id="vb-o-spelling";sp.append(" "+t("Required spelling","철자 필수"));
+    const as=lsEl("label",og,null,"font-size:12px"),asBox=lsEl("input",as);asBox.type="checkbox";asBox.style.width="auto";asBox.id="vb-o-assess";as.append(" "+t("May be assessed","평가 대상"));
+    const hint=lsEl("p",panel,null,"font-size:12px;color:var(--txt2)");hint.id="vb-o-hint";
+    function levels(){
+      const keep=o.level.value;o.level.replaceChildren();
+      for(const L of lsLevels(o.scheme.value))o.level.add(new Option(L,L));
+      if([...o.level.options].some(x=>x.value===keep))o.level.value=keep;
+      history();
+    }
+    function history(){
+      const h=vbHistory(vocab,e.id,o.scheme.value,o.date.value.trim()||undefined);
+      hint.textContent=h.seen.length?t("Recorded earlier on this scale: ","이 기준의 이전 기록: ")+h.seen.map(x=>x.pack+" ("+x.level+(x.date?", "+x.date:"")+")").join(" · ")
+        :t("No earlier use on this scale is recorded. Leave the history as not known unless you know the word is new.","이 기준의 이전 사용 기록이 없습니다. 새 단어인 것을 알 때만 ‘새 단어’로 바꾸세요.")+(h.otherScheme?" "+t("It has "+h.otherScheme+" use(s) on the other scale, which is not the same level.","다른 기준의 사용 기록이 "+h.otherScheme+"건 있지만 같은 레벨이 아닙니다."):"");
+      if(h.seen.length&&o.status.value==="unknown")o.status.value="review";
+    }
+    o.scheme.onchange=levels;o.date.onchange=history;history();
+    lsButton(panel,t("Add this use","사용 기록 추가"),()=>{
+      const r=vbOcc({pack:o.pack.value,date:o.date.value.trim(),scheme:o.scheme.value,level:o.level.value,role:o.role.value,provenance:o.provenance.value,sourceLocation:o.sourceLocation.value,
+        outcome:o.outcome.value,status:o.status.value,spelling:spBox.checked,assess:asBox.checked,printed:e.headword});
+      if(r.error){status.textContent=t("Not added: ","추가하지 않았습니다: ")+r.error;return;}
+      const rec={id:uid(),entryId:e.id,...r.occ,at:new Date().toISOString()};
+      if(vbOccs(vocab).some(x=>vbOccKey(x)===vbOccKey(rec))){status.textContent=t("This pack and level are already recorded for the word.","이 단어에 같은 자료·레벨이 이미 기록되어 있습니다.");return;}
+      if(vocab.length>=VB_MAX){status.textContent=t("The bank is full.","은행이 가득 찼습니다.");return;}
+      vocab.push(rec);
+      if(!saveKey("vocab")){vocab.splice(vocab.indexOf(rec),1);return fail();}
+      list();form();status.textContent=t("Use added.","사용 기록을 추가했습니다.");
+    },"vb-o-add");
+  }
+  file.onchange=async()=>{
+    const f=file.files[0];file.value="";panel.replaceChildren();pick=null;pending=null;
+    if(!f)return;
+    let data;
+    try{if(f.size>20*1024*1024)throw Error("too large");data=JSON.parse(await f.text());}catch{status.textContent=t("This file cannot be read as a bank file.","은행 파일로 읽을 수 없는 파일입니다.");return;}
+    const plan=vbPlan(vocab,data);pending=plan;
+    lsEl("h3",panel,t("Import","가져오기"));
+    const ul=lsEl("ul",panel,null,"font-size:13px");ul.id="vb-import";
+    lsEl("li",ul,t("To add: "+plan.entries.length+" words, "+plan.occs.length+" uses","추가: 단어 "+plan.entries.length+"개, 사용 기록 "+plan.occs.length+"건"));
+    lsEl("li",ul,t("Already in the bank: "+plan.sameEntries+" words, "+plan.sameOccs+" uses (left as they are)","이미 있음: 단어 "+plan.sameEntries+"개, 사용 기록 "+plan.sameOccs+"건(그대로 둠)"));
+    if(plan.conflicts.length)lsEl("li",ul,t("In the bank with other details (not changed): ","내용이 다른 기존 항목(바꾸지 않음): ")+plan.conflicts.slice(0,12).map(c=>c.headword+" ["+c.fields.join(", ")+"]").join(" · ")+(plan.conflicts.length>12?" …":""));
+    if(plan.bad.length)lsEl("li",ul,t("Not usable: ","쓸 수 없음: ")+plan.bad.slice(0,12).map(b=>b.row+" ("+b.why+")").join(" · ")+(plan.bad.length>12?" …":""));
+    const n=plan.entries.length+plan.occs.length;
+    if(!n){lsEl("p",panel,t("Nothing to add.","추가할 것이 없습니다."));return;}
+    lsButton(panel,t("Add "+n+" records","기록 "+n+"건 추가"),()=>{
+      if(pending!==plan)return;
+      if(vocab.length+n>VB_MAX){status.textContent=t("The bank is full.","은행이 가득 찼습니다.");return;}
+      const size=vocab.length;vbCommit(vocab,plan,uid,new Date().toISOString());
+      if(!saveKey("vocab")){vocab.splice(size);return fail();}
+      pending=null;panel.replaceChildren();list();status.textContent=t("Added "+n+" records.","기록 "+n+"건을 추가했습니다.");
+    },"vb-import-go");
+  };
+  find.oninput=band.onchange=list;packBox.oninput=packCheck;
+  list();d.showModal();
 }
 </script>
 <script id="week-sync-code">
