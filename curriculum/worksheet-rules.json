@@ -1,0 +1,430 @@
+{
+  "version": "1.0",
+  "levels": {
+    "AB": {
+      "coreWords": 6,
+      "vocabularyPages": 1
+    },
+    "C": {
+      "coreWords": 10,
+      "vocabularyPages": 1
+    },
+    "DE": {
+      "coreWords": 12,
+      "vocabularyPages": 2,
+      "wordsPerVocabularyPage": 6
+    }
+  },
+  "minHomeworkPages": 4,
+  "minHomeworkPurposes": 4,
+  "minDistinctTaskTypes": 4,
+  "recommendedDistinctFamilies": 4,
+  "targetDistinctFamilies": 6,
+  "varietyExceptionRules": [
+    "families"
+  ],
+  "minPreviousPacksReviewed": 2,
+  "homeworkColor": "#C22126",
+  "classworkColor": "#000000",
+  "requiredReviewIds": [
+    "SRC-01",
+    "VOC-01",
+    "VOC-02",
+    "VOC-03",
+    "LVL-01",
+    "PARA-01",
+    "HW-01",
+    "HW-02",
+    "TYPO-01",
+    "HWS-01",
+    "TPL-01",
+    "HDR-01",
+    "IMG-01",
+    "AST-01",
+    "MODE-01",
+    "CUT-01",
+    "ACT-01",
+    "VAR-01",
+    "NEWS-01",
+    "RP-01",
+    "PDF-01",
+    "PDF-02",
+    "REG-01"
+  ],
+  "conditionalReviewIds": [
+    "NEWS-01",
+    "RP-01",
+    "REG-01",
+    "PARA-01"
+  ],
+  "filenamePattern": "^[0-9]{4}_(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)_0[1-6]_[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*_(Worksheet|Roleplay|Teacher_Guide)\\.pdf$",
+  "approvedRefs": [
+    "origin/main"
+  ],
+  "completePack": {
+    "note": "Manifest schemaVersion 2: one PDF per topic (Core Principles §2.1). A candidate contract until the owner approves it on main. Schema 1, the split pack with filenamePattern above, stays readable and is never converted silently; a schema-1 result says nothing about a complete-pack export.",
+    "filenamePattern": "^[0-9]{4}_(0[1-9]|1[0-2])_W0[1-5]_[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*_Complete_Pack_(Draft|Under_Review|Revised|Verified|Publication_Ready)\\.pdf$",
+    "lifecycleStatuses": [
+      "Draft",
+      "Under_Review",
+      "Revised",
+      "Verified",
+      "Publication_Ready"
+    ],
+    "verifiedStatuses": [
+      "Verified",
+      "Publication_Ready"
+    ],
+    "verifiedEvidence": [
+      "educationalReview",
+      "technicalCheck",
+      "artifactSha256"
+    ],
+    "publicationEvidence": [
+      "rightsClearance",
+      "distributionConditions"
+    ],
+    "sections": {
+      "teacher-guide": "teacher",
+      "student": "student",
+      "answer-key": "teacher",
+      "activity": "student"
+    },
+    "fieldsRefusedInLegacy": {
+      "manifest": [
+        "pack",
+        "spreads"
+      ],
+      "segment": [
+        "section",
+        "bookmark",
+        "range",
+        "duplex"
+      ],
+      "level": [
+        "moduleId"
+      ],
+      "task": [
+        "languageTarget",
+        "cognitiveOperation",
+        "prerequisites",
+        "gradeSuitability"
+      ],
+      "coreWord": [
+        "assetId"
+      ]
+    },
+    "answerKeyPlacement": "after-level",
+    "answerKeyPlacementNote": "Candidate default, to be reviewed by the owner before the merge: each level's Answer Key & Teaching Notes directly after that level's student segment. Any other place after the student segment is flagged for a person, not failed.",
+    "editionKinds": [
+      "teaching",
+      "original",
+      "localized"
+    ],
+    "dependencyStatuses": [
+      "BOOK_DEPENDENT",
+      "BOOK_OPTIONAL",
+      "STANDALONE"
+    ],
+    "rightsScopes": [
+      "classroom",
+      "freePublic",
+      "commercial",
+      "digital"
+    ],
+    "rightsStatuses": [
+      "cleared",
+      "not-cleared",
+      "unknown"
+    ],
+    "duplexModes": [
+      "long-edge",
+      "short-edge",
+      "simplex"
+    ],
+    "teacherMarkers": [
+      "Answer Key",
+      "Teaching Notes",
+      "Teacher Guide"
+    ],
+    "parentNoteMarkers": [
+      "Parent Note",
+      "학부모 안내"
+    ],
+    "levelKeysRefused": [
+      "grade",
+      "grades",
+      "gradeEquivalent",
+      "schoolGrade",
+      "cefr",
+      "age",
+      "ageRange"
+    ],
+    "proposedPublicAliases": {
+      "status": "proposed",
+      "AB": "Level 1 — Foundations",
+      "C": "Level 2 — Developing",
+      "DE": "Level 3 — Extending"
+    }
+  },
+  "labels": {
+    "homework": "HOMEWORK",
+    "classwork": "CLASSWORK",
+    "name": "Name",
+    "date": "Date"
+  },
+  "topicHeader": {
+    "requiredOnPurposes": [
+      "vocabulary",
+      "classwork",
+      "homework"
+    ],
+    "reviewOnPurposes": [
+      "activity",
+      "other"
+    ],
+    "topBandShare": 0.15
+  },
+  "vocabularyStudyLayout": {
+    "AB": "image-above-word",
+    "C": "image-left-of-word",
+    "DE": "image-left-of-word"
+  },
+  "templateTokens": {
+    "status": "proposed",
+    "reference": "owner-approved Wolf worksheet PDF",
+    "note": "proposed = the token table in WORKSHEET_DESIGN_SYSTEM.md holds starting values that were not measured from the reference; measured = the owner approved values read from the reference with --measure, and they are listed here as tokens (role, font, size, color). While the status is proposed there is no tokens list and no run reports the template check (TPL-01) as passed."
+  },
+  "designModes": [
+    "standard",
+    "activity",
+    "newspaper"
+  ],
+  "assetPurposes": [
+    "extra-vocabulary",
+    "action",
+    "situation",
+    "speaking-prompt",
+    "roleplay-prop",
+    "science",
+    "other"
+  ],
+  "reviewStatuses": [
+    "PASS",
+    "FAIL",
+    "NOT CHECKED",
+    "NA"
+  ],
+  "levelSchemes": {
+    "note": "Which levels a pack is built for. A manifest names its scheme in levelScheme; a manifest that names none is a legacy pack. The legacy scheme is the three production tiers AB / C / DE with the thresholds at the top of this file (levels, minHomeworkPages, minHomeworkPurposes, vocabularyStudyLayout, vocabularyPlan.planningMix). af-v1 is the six-level scheme of Core Principles §4.3. Nothing is translated between schemes: a legacy pack is never read as an A–F pack, a level letter of one scheme never stands for the letter of the other, and earlier packs under another scheme are named as such when compared. A new scheme gets a new id; an existing id never changes its levels.",
+    "legacy": "abcde-v1",
+    "abcde-v1": {
+      "status": "approved",
+      "levels": [
+        "AB",
+        "C",
+        "DE"
+      ]
+    },
+    "af-v1": {
+      "status": "candidate",
+      "note": "Owner direction 2026-12-29 (Core §4.3): six independent production levels, anchored to US grade-level language and literacy outcomes and to observed skills, not to the difficulty of earlier AB / C / DE worksheets. Candidate until the owner approves a reviewed real pack: a result under this scheme is a check against the candidate contract. An A–F pack is a complete pack (schemaVersion 2). Not decided for A–F, so not measured and left to a person: the vocabulary study layout (image above or beside the word) and how many words a vocabulary page holds.",
+      "requiresSchemaVersion": 2,
+      "levels": {
+        "A": {
+          "coreWords": 4,
+          "gradeAnchor": "Pre-K",
+          "activityBand": "AB"
+        },
+        "B": {
+          "coreWords": 6,
+          "gradeAnchor": "Kindergarten",
+          "activityBand": "AB"
+        },
+        "C": {
+          "coreWords": 8,
+          "gradeAnchor": "Grade 1",
+          "activityBand": "CD"
+        },
+        "D": {
+          "coreWords": 10,
+          "gradeAnchor": "Grade 2",
+          "activityBand": "CD"
+        },
+        "E": {
+          "coreWords": 10,
+          "gradeAnchor": "Grade 3",
+          "activityBand": "EF"
+        },
+        "F": {
+          "coreWords": 12,
+          "gradeAnchor": "Grade 4",
+          "activityBand": "EF",
+          "vocabularyPages": 2,
+          "wordsPerVocabularyPage": 6
+        }
+      },
+      "maxVocabularyPages": 2,
+      "studentPages": 8,
+      "homeworkPages": 2,
+      "minHomeworkPurposes": 2,
+      "activityBands": {
+        "AB": [
+          "A",
+          "B"
+        ],
+        "CD": [
+          "C",
+          "D"
+        ],
+        "EF": [
+          "E",
+          "F"
+        ]
+      },
+      "planningMix": {
+        "A": {
+          "core": 3,
+          "topic": 1,
+          "challenge": 0
+        },
+        "B": {
+          "core": 4,
+          "topic": 2,
+          "challenge": 0
+        },
+        "C": {
+          "core": 6,
+          "topic": 2,
+          "challenge": 0
+        },
+        "D": {
+          "core": 7,
+          "topic": 2,
+          "challenge": 1
+        },
+        "E": {
+          "core": 7,
+          "topic": 2,
+          "challenge": 1
+        },
+        "F": {
+          "core": 8,
+          "topic": 2,
+          "challenge": 2
+        }
+      },
+      "vocabularyStudyLayoutNote": "Owner direction 2026-12-30: what the legacy scheme fixed carries over to the A–F level it is compared with in Core §4.3, and a level without a legacy counterpart is left open. A follows legacy A/B, D follows legacy C, F follows legacy D/E (two pages, six words each). B, C and E are not listed: their study layout and words per page are not decided and are not measured.",
+      "vocabularyStudyLayout": {
+        "A": "image-above-word",
+        "D": "image-left-of-word",
+        "F": "image-left-of-word"
+      }
+    }
+  },
+  "roleLabels": {
+    "note": "Core §4.2: Core, Topic and Challenge are private instructional roles. A student, homework or activity page that prints one of these phrases fails; teacher pages may print them. Only printed wording is measured: role groups shown by colour, badges or position are a person's review.",
+    "phrases": [
+      "Core Word",
+      "Core Words",
+      "Core Vocabulary",
+      "Topic Word",
+      "Topic Words",
+      "Topic Vocabulary",
+      "Challenge Word",
+      "Challenge Words",
+      "Challenge Vocabulary",
+      "Optional Challenge",
+      "Stretch Word",
+      "Stretch Words"
+    ]
+  },
+  "vocabularyPlan": {
+    "note": "Core Principles §4.1: the recorded vocabulary plan (manifest field vocabularyPlan, read in both schema versions). The checkers test that the record is complete and agrees with itself, with the core words and with earlier packs. They never judge whether a role, a difficulty rationale or an expected outcome is right: that is the review a person records under calibrationReviewIds. planningMix is a planning default per level, not a quota: another mix is handed to a person with its recorded reason and never fails. A pack dated before appliesFrom may leave the plan out; from appliesFrom on, a pack without it cannot be shown as ready.",
+    "appliesFrom": {
+      "year": 2026,
+      "month": 12,
+      "week": 4
+    },
+    "calibrationReviewIds": [
+      "VOC-01",
+      "VOC-03",
+      "LVL-01"
+    ],
+    "roles": [
+      "core",
+      "topic",
+      "challenge"
+    ],
+    "optionalRoles": [
+      "challenge"
+    ],
+    "planningMix": {
+      "AB": {
+        "core": 4,
+        "topic": 2,
+        "challenge": 0
+      },
+      "C": {
+        "core": 6,
+        "topic": 3,
+        "challenge": 1
+      },
+      "DE": {
+        "core": 7,
+        "topic": 3,
+        "challenge": 2
+      }
+    },
+    "provenances": [
+      "book",
+      "topic",
+      "newspaper"
+    ],
+    "partsOfSpeech": [
+      "noun",
+      "verb",
+      "adjective",
+      "adverb",
+      "phrase",
+      "other"
+    ],
+    "expectedOutcomes": [
+      "recognition",
+      "comprehension",
+      "recall",
+      "guided-use",
+      "independent-use",
+      "transfer"
+    ],
+    "statuses": [
+      "new",
+      "review",
+      "unknown"
+    ],
+    "statusNote": "unknown = whether the learners met this lemma and sense before was not verified. It is never written as new to fill the field, and it carries no review history."
+  },
+  "artifact": {
+    "note": "Measuring tolerances for worksheet-artifact-qa.py. They say how exactly a file is measured, not what a worksheet should teach; the teaching rules are the values above and the narrative documents.",
+    "pageSizePt": [
+      595.28,
+      841.89
+    ],
+    "pageSizeTolerancePt": 1.5,
+    "colorTolerance": 6,
+    "fontSizeTolerancePt": 0.3,
+    "imageAspectTolerance": 0.02,
+    "reviewBelowPpi": 300,
+    "reviewEdgeMarginPt": 14,
+    "blankWhiteLevel": 250,
+    "textOverlapShare": 0.25,
+    "textOnImageShare": 0.2,
+    "boxOverflowShare": 0.15,
+    "hiddenImageShare": 0.05,
+    "assetEdgeShare": 0.01,
+    "assetMatchDistance": 6,
+    "headerPositionTolerancePt": 2,
+    "layoutTolerancePt": 2,
+    "greyTolerance": 12
+  }
+}

@@ -1,0 +1,35 @@
+name: Worksheet governance QA
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  manifest-regression:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - run: python3 .github/scripts/worksheet-qa.py --self-test
+      - name: Activity IDs already on main keep their meaning
+        run: |
+          git fetch --no-tags --depth=1 origin main
+          if git cat-file -e FETCH_HEAD:curriculum/activity-registry.json 2>/dev/null; then
+            git show FETCH_HEAD:curriculum/activity-registry.json > "$RUNNER_TEMP/registry-on-main.json"
+            python3 .github/scripts/worksheet-qa.py --check-stability "$RUNNER_TEMP/registry-on-main.json"
+          else
+            echo "main has no activity registry yet: nothing to compare"
+          fi
+  artifact-regression:
+    name: Check synthetic packs, clean and deliberately broken
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Build synthetic packs and check their PDFs and pictures
+        run: |
+          python3 -m venv "$RUNNER_TEMP/worksheet-qa"
+          source "$RUNNER_TEMP/worksheet-qa/bin/activate"
+          python -m pip install --disable-pip-version-check Pillow==11.3.0 PyMuPDF==1.26.6
+          python .github/scripts/worksheet-artifact-qa.test.py
