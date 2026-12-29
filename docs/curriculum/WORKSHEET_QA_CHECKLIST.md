@@ -4,6 +4,8 @@ Version 1.0 proposal. Mandatory checks; machine gate is only structural evidence
 
 ## 12. Mandatory QA release gate
 
+**Rights-first preflight (owner direction, 2026-12-30; human check):** Before content or artwork production, record the eligibility of each incorporated element for intended classroom, free-public and paid print/PDF distribution under [CONTENT_PRODUCTIZATION.md §1.1](CONTENT_PRODUCTIZATION.md#11-mandatory-rights-and-independence-preflight--before-production). Unknown or insufficient rights require exclusion and independent replacement before production, not deferred cleanup. At final review, compare the actual artifact with that inventory, record rights evidence and any excluded sources; do not mark rights clearance PASS without evidence. External read-aloud references are distinct from incorporated assets. This human gate does not create a new automated checker result code; the existing lifecycle/rights fields and final publication gate remain in force.
+
 Before calling any PDF “final”, complete ALL applicable checks. `FAIL` or `NOT CHECKED` on a mandatory check means `NOT READY`. Record evidence, not just a checkmark.
 
 | ID | Check | Validation method |
