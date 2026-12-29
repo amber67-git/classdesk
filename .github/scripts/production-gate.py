@@ -407,7 +407,7 @@ def g2(p):
             for part in ("definition", "example"):
                 if told(a.get(part)) and norm(a[part]) == norm(b.get(part)):
                     p.bad("EDU-05/same-wording-at-two-levels", f"{low} and {high} · {word}", f"a {part} of its own at each level", a[part])
-        if len(same) > FIT["sharedWordsMax"] and FIT["status"] == "approved":
+        if len(same) > FIT["sharedWordsMax"] and FIT["status"]["sharedWords"] == "approved":
             p.bad("EDU-05/shared-words", f"{low} and {high}", f"at most {FIT['sharedWordsMax']} words of the level below", ", ".join(same))
     if not p.problems:
         review(p, "design")
@@ -938,10 +938,10 @@ def writing_room(p, pdf):
         good = sum(1 for mm, _ in lines if mm >= least - FIT["toleranceMm"])
         tight = [mm for mm, box in lines if not box and FIT["ruleOnlyBelowMm"] <= mm < least - FIT["toleranceMm"]]
         said = f"{good} of the {page['writingLines']} planned lines have {least} mm or more to write in" + (f"; {len(tight)} have less, from {min(tight):.1f} mm" if tight else "")
-        if good < page["writingLines"] and FIT["status"] == "approved":
+        if good < page["writingLines"] and FIT["status"]["lineSpace"] == "approved":
             p.bad("BLD-05/writing-room", f"{pid} (p.{n})", f"{page['writingLines']} lines with {least} mm above them", said)
         elif good < page["writingLines"] or tight or (page["writingLines"] == 0 and page["writing"] not in ("none", "trace")):
-            p.asides[f"flag/ROOM/{pid}"] = f"Page {pid}: {said} (measured; {least} mm is {FIT['status']} for level {page['level']}). Is there room for a child's writing here?"
+            p.asides[f"flag/ROOM/{pid}"] = f"Page {pid}: {said} (measured; {least} mm is {FIT['status']['lineSpace']} for level {page['level']}). Is there room for a child's writing here?"
 
 
 def repeats(p, printed):
@@ -1063,7 +1063,7 @@ def questions(p, kind):
     """{question id: (scope, text)} for one kind of review."""
     if kind == "design":
         out = {f"{k}/{q}": (k, text) for k in p.levels for q, text in REVIEW["designPerLevel"].items()}
-        if FIT["status"] != "approved":         # a number the owner has not approved asks, it does not fail
+        if FIT["status"]["sharedWords"] != "approved":      # a number the owner has not approved asks, it does not fail
             out.update({f"flag/WORDS/{a}-{b}": ("pack", f"Levels {a} and {b} share {len(same)} words ({', '.join(same)}); proposed are at most {FIT['sharedWordsMax']}. Is each repeat needed, and does {b} ask more of it?")
                         for (a, b), same in shared_words(p).items() if len(same) > FIT["sharedWordsMax"]})
         return {**out, **{f"pack/{q}": ("pack", text) for q, text in REVIEW["designPack"].items()}}

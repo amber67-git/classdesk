@@ -128,8 +128,11 @@
     "homework"
   ],
   "levelFit": {
-    "status": "proposed",
-    "basis": "Core §4.3. While the status is proposed, its numbers raise a question for the reviewer; once the owner approves them, they fail the gate.",
+    "status": {
+      "sharedWords": "approved",
+      "lineSpace": "proposed"
+    },
+    "basis": "Core §4.3. The owner approved sharedWordsMax on 2026-12-30; lineSpaceMm waits for approval. A number that is proposed raises a question for the reviewer; one that is approved fails the gate.",
     "exerciseKinds": [
       "reading",
       "classwork",
