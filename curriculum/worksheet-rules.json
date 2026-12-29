@@ -259,7 +259,9 @@
         "F": {
           "coreWords": 12,
           "gradeAnchor": "Grade 4",
-          "activityBand": "EF"
+          "activityBand": "EF",
+          "vocabularyPages": 2,
+          "wordsPerVocabularyPage": 6
         }
       },
       "maxVocabularyPages": 2,
@@ -324,7 +326,12 @@
           "challenge": 2
         }
       },
-      "vocabularyStudyLayout": {}
+      "vocabularyStudyLayoutNote": "Owner direction 2026-12-30: what the legacy scheme fixed carries over to the A–F level it is compared with in Core §4.3, and a level without a legacy counterpart is left open. A follows legacy A/B, D follows legacy C, F follows legacy D/E (two pages, six words each). B, C and E are not listed: their study layout and words per page are not decided and are not measured.",
+      "vocabularyStudyLayout": {
+        "A": "image-above-word",
+        "D": "image-left-of-word",
+        "F": "image-left-of-word"
+      }
     }
   },
   "roleLabels": {

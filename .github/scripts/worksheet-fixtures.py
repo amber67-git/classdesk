@@ -355,13 +355,14 @@ class Pack:
         # Some programs save a page turned a quarter and mark it "show upright": the reader sees the same page.
         pg = self.page(file, purpose="vocabulary", level=level, title=title, label="CLASSWORK", stored_upright=level == "C" and self.fault in TURNED)
         printed = [w for w in words if not (self.is_("word-missing-on-page") and level == "DE" and w == words[-1])]
-        if level in ("AB", "A"):               # picture above the word; every other level, picture to the left
+        # Picture above the word (A/B; A of A–F); every other level, picture to the left. B of A–F is open: either is accepted.
+        if level in ("AB", "A") or self.is_("af-b-picture-above") and level == "B":
             for i, w in enumerate(words):
                 x, y = 60 + (i % 2) * 250, 140 + (i // 2) * 210
                 side = 120 if self.is_("vocabulary-picture-size-varies") and i == 0 else 150
                 self.image(pg, fitz.Rect(x, y, x + side, y + side), w, level)
                 if w in printed:
-                    above = self.is_("vocabulary-word-above-picture") and i == 0
+                    above = (self.is_("vocabulary-word-above-picture") or self.is_("af-a-word-above-picture") and level == "A") and i == 0
                     self.text(pg, (x + 20, y - 8 if above else y + (80 if self.is_("text-on-picture") and i == 0 else 178)), w, 14, bold=True)
         else:
             dense = level == "C" or len(words) > 6     # more than six words on a page: smaller pictures, closer rows
@@ -369,7 +370,8 @@ class Pack:
             side = 54 if dense else 90
             for i, w in enumerate(words):
                 y = 130 + i * step
-                x = 440 if (self.is_("vocabulary-picture-right") or self.is_("turned-vocabulary-picture-right")) and level == "C" and i == 0 else 50
+                wrong = (self.is_("vocabulary-picture-right") or self.is_("turned-vocabulary-picture-right")) and level == "C" or self.is_("af-d-picture-right") and level == "D"
+                x = 440 if wrong and i == 0 else 50
                 self.image(pg, fitz.Rect(x, y, x + side, y + side), w, level)
                 if w in printed:
                     self.text(pg, (160, y + 22), w, 14, bold=True)
@@ -505,7 +507,7 @@ class Pack:
                 words = words[:3]
             self.segment(ws, self.label[level] + (" Student Pages" if self.complete else ""), "student-" + level, "student", level)
             groups = [words] if level != "DE" and not (self.af and count > 10) else [words[:6], words[6:]]
-            if self.is_("de-split-7-5") and level == "DE":
+            if self.is_("de-split-7-5") and level == "DE" or self.is_("af-f-split-7-5") and level == "F":
                 groups = [words[:7], words[7:]]
             self.homework_started = False
             # In the complete pack the cards are shared activity material: once, in their own print segment.
