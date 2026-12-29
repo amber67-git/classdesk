@@ -1,0 +1,50 @@
+# Runs the ClassDesk production gates on the pack of a pull request. The rules and the checker come from the public
+# classdesk repository at the commit below, never from the pull request, so a pack cannot change what it is checked with.
+name: Production gates
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+  issue_comment:
+    types: [created]
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  statuses: write
+concurrency:
+  group: pack-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: false
+env:
+  CLASSDESK_REPO: amber67-git/classdesk
+  CLASSDESK_COMMIT: "@CLASSDESK_COMMIT@"
+jobs:
+  gates:
+    if: >-
+      github.actor != 'github-actions[bot]' &&
+      (github.event_name == 'pull_request_target' || github.event.issue.pull_request != null)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Get the rules and the checker at the pinned commit
+        run: |
+          git clone --quiet "https://github.com/$CLASSDESK_REPO.git" "$RUNNER_TEMP/classdesk"
+          git -C "$RUNNER_TEMP/classdesk" checkout --quiet --detach "$CLASSDESK_COMMIT"
+      - name: Get the pack
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number || github.event.issue.number }}
+        run: |
+          gh auth setup-git
+          git clone --quiet "https://github.com/$GITHUB_REPOSITORY.git" "$RUNNER_TEMP/pack"
+          git -C "$RUNNER_TEMP/pack" fetch --quiet origin "pull/$PR/head"
+          git -C "$RUNNER_TEMP/pack" checkout --quiet --detach FETCH_HEAD
+      - name: Check it, prepare the next review, say who is next
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number || github.event.issue.number }}
+          CLASSDESK_SEAL_KEY: ${{ secrets.CLASSDESK_SEAL_KEY }}
+        run: |
+          test -n "$CLASSDESK_SEAL_KEY" || { echo "Set the secret CLASSDESK_SEAL_KEY first (README.md)."; exit 1; }
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install --quiet --disable-pip-version-check Pillow==11.3.0 PyMuPDF==1.26.6 pypdfium2==5.15.2
+          "$RUNNER_TEMP/venv/bin/python" -I "$RUNNER_TEMP/classdesk/.github/scripts/production-step.py" --repo "$GITHUB_REPOSITORY" --pr "$PR" --checkout "$RUNNER_TEMP/pack"

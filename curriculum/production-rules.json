@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "status": "candidate",
+  "ownerLogin": "amber67-git",
+  "providers": {
+    "chatgpt": {
+      "githubApp": "chatgpt-codex-connector"
+    },
+    "claude": {
+      "githubApp": "claude"
+    }
+  },
+  "roles": {
+    "producer": "chatgpt",
+    "reviewer": "claude"
+  },
+  "packetMaker": "github-actions[bot]",
+  "gates": [
+    {
+      "id": "G0",
+      "name": "Policy and production preflight"
+    },
+    {
+      "id": "G1",
+      "name": "Sources and commercial rights"
+    },
+    {
+      "id": "G2",
+      "name": "Educational and content design"
+    },
+    {
+      "id": "G3",
+      "name": "Illustrations"
+    },
+    {
+      "id": "G4",
+      "name": "A4 proof"
+    },
+    {
+      "id": "G5",
+      "name": "Complete build"
+    },
+    {
+      "id": "G6",
+      "name": "Independent review of the final PDF"
+    },
+    {
+      "id": "G7",
+      "name": "Owner decision"
+    }
+  ],
+  "policyFiles": [
+    "AGENTS.md",
+    "docs/curriculum/WORKSHEET_CORE_PRINCIPLES.md",
+    "docs/curriculum/WORKSHEET_DESIGN_SYSTEM.md",
+    "docs/curriculum/MASTER_ACTIVITY_LIBRARY.md",
+    "docs/curriculum/BOOK_REPORT_ACTIVITY_LIBRARY.md",
+    "docs/curriculum/WORKSHEET_QA_CHECKLIST.md",
+    "docs/curriculum/CONTENT_PRODUCTIZATION.md",
+    "docs/curriculum/AI_OPERATING_MODEL.md",
+    "docs/curriculum/PRODUCTION_PIPELINE.md",
+    "curriculum/README.md",
+    "curriculum/worksheet-rules.json",
+    "curriculum/production-rules.json",
+    "curriculum/activity-registry.json"
+  ],
+  "intents": [
+    "ASK",
+    "REVIEW",
+    "PROPOSE",
+    "EXECUTE",
+    "POLICY_CHANGE"
+  ],
+  "executingIntents": [
+    "EXECUTE",
+    "POLICY_CHANGE"
+  ],
+  "accessStates": [
+    "located",
+    "retrieved",
+    "opened",
+    "reviewed"
+  ],
+  "openedStates": [
+    "opened",
+    "reviewed"
+  ],
+  "ownerQuestionCategories": [
+    "conflicting-policy",
+    "approved-design-change",
+    "commercial-commitment",
+    "source-access",
+    "scope-change",
+    "release",
+    "retry-limit"
+  ],
+  "rights": {
+    "origins": [
+      "original",
+      "ai-generated",
+      "public-domain",
+      "third-party"
+    ],
+    "uses": [
+      "content",
+      "font",
+      "style-reference",
+      "reading-resource",
+      "calibration"
+    ],
+    "commercialUse": [
+      "cleared",
+      "incompatible",
+      "unknown"
+    ],
+    "usesThatEnterThePack": [
+      "content",
+      "font"
+    ]
+  },
+  "workedExampleLevels": [
+    "A",
+    "B",
+    "C"
+  ],
+  "workedExampleKinds": [
+    "classwork",
+    "homework"
+  ],
+  "pageKinds": [
+    "vocabulary",
+    "reading",
+    "classwork",
+    "homework"
+  ],
+  "art": {
+    "minShortSidePx": 600,
+    "edgeTouchShare": 0.04,
+    "backgroundTolerance": 24,
+    "minContentShare": 0.05,
+    "samePictureDistance": 6,
+    "samePictureColorDiff": 14,
+    "primitiveMaxColors": 5,
+    "primitiveMaxDetail": 0.035,
+    "tileSideShare": 0.3,
+    "straightSideShare": 0.2
+  },
+  "placement": {
+    "matchMaxDiff": 22,
+    "aspectTolerance": 0.03,
+    "minPpi": 150,
+    "a4Pt": [
+      595.28,
+      841.89
+    ],
+    "a4TolerancePt": 2,
+    "unlistedMinSidePt": 24,
+    "pageChangeShare": 0.0005,
+    "spotPx": 24,
+    "spotChangeShare": 0.03,
+    "plantedMinShare": 0.0015
+  },
+  "retry": {
+    "diagnosisAfter": 2,
+    "escalateAfter": 3
+  },
+  "review": {
+    "codeLength": 7,
+    "sealRounds": 60000,
+    "controlsFromCards": 8,
+    "minObservedWords": 4,
+    "minQuoteLength": 6,
+    "designPerLevel": {
+      "level-fit": "Do the words, sentences and tasks of this level fit its grade anchor in Core §4.3, for a child working alone?",
+      "vocabulary": "Is each word useful, its sense and definition right, and its source really where the plan says it is?",
+      "tasks": "Is every question answerable in one intended way, with a worked example or starter where a beginner needs one?",
+      "concept": "Is the central idea of the unit kept while the language is simplified, without teaching a wrong idea?"
+    },
+    "designPack": {
+      "progression": "Does each level ask for clearly more than the level before it, without a jump or a repeat?",
+      "variety": "Are the activities varied within each level, and does the written homework have answers that can be checked?",
+      "originality": "Is every question, text and activity original or cleared, with nothing imitating a protected work?"
+    },
+    "cardChecks": {
+      "artwork": [
+        "meaning",
+        "complete",
+        "style",
+        "finish"
+      ],
+      "proof": [
+        "instructions",
+        "pictures",
+        "layout",
+        "fidelity"
+      ],
+      "final": [
+        "instructions",
+        "pictures",
+        "layout",
+        "language"
+      ]
+    },
+    "finalPerLevel": {
+      "answers": "Solve every item of this level yourself from the printed page. Does each result agree with the answer key, with no second right answer?",
+      "usability": "Can a child of this level follow each page alone, with enough room to write?"
+    },
+    "finalPack": {
+      "guide": "Do the page numbers and print ranges in the Teacher Guide match the pages of this file?",
+      "rights": "Does the pack contain nothing that the rights inventory excludes or leaves unclear?"
+    }
+  }
+}

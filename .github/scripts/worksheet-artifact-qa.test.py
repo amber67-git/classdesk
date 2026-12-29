@@ -255,6 +255,7 @@ AF_FAULTS = {
     "af-three-words": "MANIFEST: A: core words",
     "af-seven-student-pages": "MANIFEST: student segment: each level has exactly 8 instructional pages, blank backs not counted",
     "af-nine-student-pages": "MANIFEST: student segment: each level has exactly 8 instructional pages, blank backs not counted",
+    "af-ten-pages-unrecorded": "MANIFEST: student segment: each level has exactly 8 instructional pages, blank backs not counted",
     "af-three-homework-pages": "MANIFEST: A: homework pages",
     "af-one-homework-page": "MANIFEST: A: homework pages",
     "af-band-missing": "MANIFEST: activity pack: activity material for each band: AB, CD, EF",
@@ -271,7 +272,7 @@ AF_FAULTS = {
 }
 AF_FLAGS = {"af-plan-mix-differs": "VOC-01/mix-differs-from-planning-default"}
 # The clean A–F pack on every unit; history recorded as unknown; one prop shared by all bands; a role label on a teacher page.
-AF_MUST_PASS = {"af": set(), "af-history-unknown": set(), "af-prop-shared-by-all-bands": set(), "cp-role-label-in-teacher-guide": set()}
+AF_MUST_PASS = {"af": set(), "af-history-unknown": set(), "af-prop-shared-by-all-bands": set(), "af-ten-pages-recorded": set(), "cp-role-label-in-teacher-guide": set()}
 FAULTS.update(AF_FAULTS)
 FLAGS.update(AF_FLAGS)
 MUST_PASS.update(AF_MUST_PASS)

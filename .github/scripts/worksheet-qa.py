@@ -222,7 +222,8 @@ def stability_errors(old, new=None):
 
 
 POLICY_PATHS = ("curriculum", "docs/curriculum", "AGENTS.md")       # everything that states a rule
-CHECKER_PATHS = (".github/scripts/worksheet-qa.py", ".github/scripts/worksheet-artifact-qa.py")     # what applies the rules
+CHECKER_PATHS = (".github/scripts/worksheet-qa.py", ".github/scripts/worksheet-artifact-qa.py", ".github/scripts/production-gate.py",
+                 ".github/scripts/production-step.py")     # what applies the rules
 
 
 def policy_commit_errors(sha, ref="origin/main", root=None, candidate=False):
@@ -380,11 +381,12 @@ def docs_sync_errors():
         got = {r[0]: (r[1], *(int(x) for x in r[3].split(" / ")), int(r[2]), r[4]) for r in rows if r[0] in want and len(r) == 5 and r[2].isdigit()}
         if got != {k: (*v, sch["levels"][k]["activityBand"]) for k, v in want.items()}:
             errors.append(f"curriculum/README.md: the level scheme table differs from levelSchemes.{sid} in worksheet-rules.json")
-        for word in (f'"{sid}"', str(sch["studentPages"]), "levelScheme", *sch["activityBands"], "roleLabels"):
+        for word in (f'"{sid}"', str(sch["studentPages"]), "levelScheme", *sch["activityBands"], "roleLabels", *(["pageExtension", *sch["pageExtension"]["uses"]] if "pageExtension" in sch else [])):
             if word not in (part.group(0) if part else ""):
                 errors.append(f"curriculum/README.md: the level scheme section does not explain {word} of worksheet-rules.json")
         if any(sum(sch["planningMix"][k].values()) != v["coreWords"] or k not in sch["activityBands"].get(v["activityBand"], []) for k, v in sch["levels"].items()) \
-                or sorted(x for b in sch["activityBands"].values() for x in b) != sorted(sch["levels"]) or sch["homeworkPages"] >= sch["studentPages"]:
+                or sorted(x for b in sch["activityBands"].values() for x in b) != sorted(sch["levels"]) or sch["homeworkPages"] >= sch["studentPages"] \
+                or not set(sch.get("pageExtension", {}).get("levels", [])) <= set(sch["levels"]):
             errors.append(f"worksheet-rules.json: levelSchemes.{sid} contradicts itself (planning mix, activity bands or page counts)")
     section = re.search(r"^### Vocabulary plan.*?(?=^### )", readme, re.M | re.S)
     told = section.group(0) if section else ""
@@ -714,8 +716,24 @@ def complete_pack_errors(m, layout, main):
                 check(page_levels(p) in ([], [s.get("level")]), "student segment: a page is marked for another level than its segment")
         if section == "student" and rules.get("studentPages"):
             # Blank backs for duplex printing are not instructional pages; teacher pages, keys and the shared activity material are other segments.
-            check(sum(1 for p in pages if p.get("kind") != "blank") == rules["studentPages"],
-                  f"student segment: each level has exactly {rules['studentPages']} instructional pages, blank backs not counted")
+            taught = sum(1 for p in pages if p.get("kind") != "blank")
+            level, rule = s.get("level"), rules.get("pageExtension", {})
+            record = m["levels"].get(level, {}) if isinstance(m.get("levels"), dict) and isinstance(level, str) else {}
+            if isinstance(record, dict) and "pageExtension" in record:
+                # More pages are allowed only where the scheme says so, with the reason and the use of every added page written down.
+                more = record["pageExtension"] if isinstance(record["pageExtension"], dict) else {}
+                added = more.get("addedPages") if isinstance(more.get("addedPages"), list) else []
+                first = s["range"][0] if isinstance(s.get("range"), list) and s["range"] and isinstance(s["range"][0], int) else 0
+                learning = {first + i for i, p in enumerate(pages) if p.get("kind") != "blank" and p.get("purpose") != "homework"}
+                numbers = [x.get("page") if isinstance(x, dict) and type(x.get("page")) is int else None for x in added]
+                check(level in rule.get("levels", []), f"page extension: only levels {', '.join(rule.get('levels', []))} may have more than {rules['studentPages']} instructional pages")
+                check(isinstance(more.get("reason"), str) and len(more["reason"].split()) >= 4, "page extension: the pedagogical reason is recorded in a sentence")
+                check(len(added) > 0 and taught == rules["studentPages"] + len(added) and len(set(numbers)) == len(numbers) and set(numbers) <= learning
+                      and all(isinstance(x, dict) and x.get("use") in rule.get("uses", []) for x in added),
+                      "page extension: every page above the standard number is listed once with its use (" + ", ".join(rule.get("uses", [])) + "); homework is not extended")
+            else:
+                check(taught == rules["studentPages"],
+                      f"student segment: each level has exactly {rules['studentPages']} instructional pages, blank backs not counted")
         if section == "activity":
             named_bands = s["bands"] if isinstance(s.get("bands"), list) else [s.get("band")] if "band" in s else []
             if bands:
@@ -1670,7 +1688,8 @@ def self_test():
     af_rules = SCHEMES["af-v1"]
     assert scheme_id(m) == scheme_id(cp) == LEGACY_SCHEME and scheme(m) is LEGACY and list(tiers(m)) == ["AB", "C", "DE"]
     assert scheme_id({"levelScheme": "af-v9"}) is None and scheme_id({"levelScheme": ["af-v1"]}) is None and scheme_id("x") == LEGACY_SCHEME
-    assert [v["coreWords"] for v in af_rules["levels"].values()] == [4, 6, 8, 10, 10, 12] and af_rules["studentPages"] == 8 and af_rules["homeworkPages"] == 2
+    assert [v["coreWords"] for v in af_rules["levels"].values()] == [4, 6, 8, 10, 10, 12] and af_rules["studentPages"] == 8 and af_rules["homeworkPages"] == 2 \
+        and af_rules["pageExtension"]["levels"] == ["E", "F"]
 
     def six():
         """A synthetic A–F complete pack: eight instructional pages a level, two of them homework, activity material in three bands."""
@@ -1719,6 +1738,31 @@ def self_test():
     af_bad(pages, lambda c: student(c)["pages"].pop())
     af_bad(pages, lambda c: student(c)["pages"].append({"kind": "normal"}))
     af_bad(pages, lambda c: student(c)["pages"][1].update(kind="blank"))                    # a blank back is not an instructional page
+    # Levels E and F may grow when the reason and the use of every added page are recorded; A to D never do, and homework stays at two pages.
+    def longer(k="F", more=2, uses=("reading", "writing"), **change):
+        c = copy.deepcopy(af)
+        seg, at = student(c, k), 0
+        at = seg["range"][0] + 5
+        seg["pages"][5:5] = [{"kind": "normal"} for _ in range(more)]
+        moved = lambda n: n + more if n >= at else n
+        for x in c["printSegments"]:
+            x["range"] = [x["range"][0] if x is seg else moved(x["range"][0]), moved(x["range"][1])]
+        for d in c["levels"].values():
+            for row in [*d["homework"], *d["tasks"]]:
+                row["page"] = moved(row["page"])
+        c["files"][0]["pages"] += more
+        c["levels"][k]["pageExtension"] = {"reason": "The longer text needs its own reading page and a planning page.",
+                                           "addedPages": [{"page": at + i, "use": u} for i, u in enumerate(uses)], **change}
+        return c
+
+    assert not validate(longer()) and not validate(longer("E", 3, ("vocabulary", "reasoning", "reading"))), validate(longer())
+    assert "page extension: only levels E, F may have more than 8 instructional pages" in validate(longer("C")), validate(longer("C"))
+    assert "page extension: the pedagogical reason is recorded in a sentence" in validate(longer(reason="more practice"))
+    each = "page extension: every page above the standard number is listed once with its use (vocabulary, reading, reasoning, writing); homework is not extended"
+    assert each in validate(longer(uses=("reading",))) and each in validate(longer(uses=("reading", "homework"))) and each in validate(longer(addedPages=[]))
+    silent = longer()
+    silent["levels"]["F"].pop("pageExtension")
+    assert pages in validate(silent), "ten pages without a record are refused"
     af_bad("A: homework pages", lambda c: c["levels"]["A"]["homework"].append({"page": 5, "purpose": "third"}))
     af_bad("A: homework pages", lambda c: c["levels"]["A"]["homework"].pop())
     af_bad("B: homework purposes", lambda c: c["levels"]["B"]["homework"][1].update(purpose=c["levels"]["B"]["homework"][0]["purpose"]))
