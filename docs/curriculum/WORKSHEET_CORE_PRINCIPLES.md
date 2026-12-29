@@ -12,6 +12,7 @@
 - MUST distinguish `Book Vocabulary`, `Role-play / Topic Vocabulary`, and `Newspaper Vocabulary`. Do not count topic or newspaper words as book vocabulary unless verified in the book.
 - MUST reuse approved common activities instead of duplicating them inside each level's worksheet. Shared activities are produced once and remain independent print segments; the approved delivery target is the single-PDF pack in §2.1.
 - MUST use the latest explicit user decision when it supersedes an earlier rule. No silent redesign, scope change, or claim of verification.
+- MUST apply the owner-directed rights-first, reusable-by-design gate (2026-12-30) in [CONTENT_PRODUCTIZATION.md §1.1](CONTENT_PRODUCTIZATION.md#11-mandatory-rights-and-independence-preflight--before-production) before selecting worksheet/activity content or generating artwork. Exclude incorporated third-party content with unknown or insufficient rights for the intended public/free and commercial print/PDF use from the first classroom draft; never plan to remove it only during productization. Independently author alternatives from learning objectives. Separately identified lawfully used read-aloud sources remain possible; source verification is not reproduction permission. Record human preflight evidence and retain the final distribution rights audit. This is a human production/release requirement, not an assertion of implemented automatic rights checks.
 
 ## 2. File naming & deliverables (legacy checker compatibility)
 
