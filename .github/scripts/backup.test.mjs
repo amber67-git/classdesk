@@ -101,3 +101,31 @@ test("inspecting changes neither the file nor what the browser holds",()=>{
   assert.equal(api.backupHash("abc"),api.backupHash("abc"));assert.notEqual(api.backupHash("abc"),api.backupHash("abd"));
   assert.equal(api.backupCount("mc_lessons",J(lessons)),3);assert.equal(api.backupCount("mc_settings","{}"),null);assert.equal(api.backupCount("mc_lessons",undefined),null);
 });
+
+test("a file from before the vocabulary bank keeps the bank of this browser; a file that has one replaces it",()=>{
+  const bank=J([{id:"v1",kind:"entry",headword:"fixture"},{id:"v2",kind:"occ",entryId:"v1"}]);
+  const here={...now,mc_vocab:bank};
+  const older=api.backupInspect(v1({mc_students:J(students)}),here);
+  assert.equal(older.ok,true);
+  assert.equal(older.data.mc_vocab,bank);                       // written back exactly as it is
+  assert.deepEqual(Array.from(older.kept),["vocab"]);
+  assert.deepEqual(row(older,"vocab"),[2,2,false]);
+  assert.equal(Array.from(older.emptied).includes("vocab"),false);
+  // A file that carries a bank replaces it, and an empty one has to be confirmed by name like any other list.
+  const empty=api.backupInspect(v1({mc_students:J(students),mc_vocab:"[]"}),here);
+  assert.equal(empty.data.mc_vocab,"[]");
+  assert.deepEqual(Array.from(empty.kept),[]);
+  assert.equal(Array.from(empty.emptied).includes("vocab"),true);
+  // Nothing is invented on a browser that has no bank.
+  const none=api.backupInspect(v1({mc_students:J(students)}),now);
+  assert.equal("mc_vocab" in none.data,false);
+  assert.equal(row(none,"vocab"),undefined);
+  // The copy a browser made of itself goes back exactly, bank or no bank.
+  const own=api.backupInspect(v1({mc_students:J(students)}),here,true);
+  assert.equal("mc_vocab" in own.data,false);
+  assert.equal(Array.from(own.emptied).includes("vocab"),true);
+  // A version 2 file that lists a bank and lost it is incomplete, not "says nothing".
+  const full=api.backupPayload({mc_students:J(students),mc_vocab:bank},"2026-12-29T00:00:00.000Z","v226");
+  delete full.data.mc_vocab;
+  assert.deepEqual(codes(api.backupInspect(full,here)),["missing:mc_vocab"]);
+});

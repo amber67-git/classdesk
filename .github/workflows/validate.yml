@@ -52,3 +52,8 @@ jobs:
         run: |
           source "$RUNNER_TEMP/classdesk-qa/bin/activate"
           python .github/scripts/gcal-compare-ui.py
+      - name: Test A–F levels, the vocabulary bank and A–F weekly packs, with made-up students and words
+        timeout-minutes: 10
+        run: |
+          source "$RUNNER_TEMP/classdesk-qa/bin/activate"
+          python .github/scripts/level-scheme-ui.py
