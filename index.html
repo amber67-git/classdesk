@@ -1081,7 +1081,7 @@ textarea{height:auto;padding:8px 10px;resize:vertical}
 /* MODAL */
 .mo{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:999;align-items:center;justify-content:center;backdrop-filter:blur(2px);padding:0 16px}
 .mo.show{display:flex}
-/* v217: restore preview, unfinished restore, copies kept before a restore */
+/* v228: restore preview, unfinished restore, copies kept before a restore */
 .rs-box{width:560px}
 .rs-src{font-size:13px;color:var(--txt2);margin:0 0 12px;line-height:1.5;overflow-wrap:anywhere}
 .rs-err{border:1px solid var(--red);background:var(--red-l);color:var(--chip-red-t);border-radius:var(--r);padding:12px 14px;margin-bottom:14px;font-size:13px;line-height:1.5}
@@ -1144,7 +1144,7 @@ textarea{height:auto;padding:8px 10px;resize:vertical}
   .fr-head .fr-who{display:none}
   .fr-slot{grid-template-columns:minmax(0,1fr) 76px 84px}
 }
-/* v218: values two devices wrote into the same field */
+/* v228: values two devices wrote into the same field */
 .as-lead{margin-bottom:12px}
 .as-item{border:1px solid var(--bdr);border-radius:10px;padding:12px;margin-bottom:10px}
 .as-where{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:13px;margin-bottom:8px}
@@ -2657,7 +2657,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <p>Sign in with your Google Account in Settings → Account and <b>all your devices (PC, phone, tablet) share the same data in real time</b>. It runs automatically — no extra buttons.</p>
         <dl>
           <dt>How do I turn it on?</dt><dd>Sign in once on each device — that's all. Your cloud data appears within a few seconds and from then on every change made anywhere shows up everywhere.</dd>
-          <dt>What if two devices edit at the same time?</dt><dd>Each student, lesson and book is synced on its own, so changes to different items never interfere. If the very same item is changed on two devices before they have synced, the two copies are merged: fields changed on one device each are all kept. A field both devices wrote into keeps the text saved later, and the other text stays with the record until you choose — a bar at the top (and Settings → Account) opens <b>Check now</b>, which shows both. Every device needs v218 or later for this; an older one still replaces the whole item with the more recent copy. Deleted items stay deleted — an old copy on another device can't bring them back; if an item is deleted on one device and edited on another, the later of the two wins.</dd>
+          <dt>What if two devices edit at the same time?</dt><dd>Each student, lesson and book is synced on its own, so changes to different items never interfere. If the very same item is changed on two devices before they have synced, the two copies are merged: fields changed on one device each are all kept. A field both devices wrote into keeps the text saved later, and the other text stays with the record until you choose — a bar at the top (and Settings → Account) opens <b>Check now</b>, which shows both. Every device needs v228 or later for this; an older one still replaces the whole item with the more recent copy. Deleted items stay deleted — an old copy on another device can't bring them back; if an item is deleted on one device and edited on another, the later of the two wins.</dd>
           <dt>Where are covers and PDFs stored?</dt><dd>In Firebase Storage (the cloud); only the link stays in the browser. That's why you can register hundreds of books and PDFs without worrying about space. For older data, click <b>Move covers & PDFs to cloud</b> in Settings → Backup once.</dd>
           <dt>What if my internet goes down?</dt><dd>The app keeps working as usual. Changes are saved to this browser first and queued; they upload automatically when the connection returns — even if you closed the app in between.</dd>
           <dt>Where do I see sync status?</dt><dd>Settings → Account shows "✓ Synced (time)". If a sync failure message persists, check your sign-in status and internet connection.</dd>
@@ -2783,6 +2783,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>What's new — recent changes</h3>
         <p>Newest first. Only changes that affect how you use the app are listed. The version you are running is shown at the bottom of the sidebar; if it is older than the top entry here, close the app fully and open it again.</p>
         <dl>
+          <dt>v228 · 2026-12-30</dt><dd><b>Restoring a backup can no longer wipe your records.</b> Until now, Settings → Backup → Import replaced everything on the browser with whatever the file held, so a file that was incomplete (one with the settings only, for example) left the browser with the sample students and no lessons — and, when signed in, the cloud followed. Now the file is <b>checked first</b>. A file without its student list, with a part that is damaged or cut short, or changed after it was made is not restored, and nothing on the browser changes. A file that passes opens <b>Check before restoring</b>: for students, lessons, homework and the rest, how many records are on this browser now and how many there would be afterwards. If a list would end up empty, you tick a line that names it before the button works. Just before the data is replaced, a <b>copy of the data as it was</b> is kept on this browser; the last two are under Settings → Backup → <b>Copies kept before a restore</b>, where each can be put back, downloaded or deleted. If the browser runs out of room part-way, the old data is written back and checked. If a restore is ever cut off in the middle, the app says so the next time it opens, keeps sync off until you choose, and offers that copy. New backup files also carry a list of their own contents, which is how a damaged file is recognised; backups made by earlier versions still restore. This update changes neither your records nor the backup files you already have.<br><br><b>The same lesson changed on two devices: both changes are kept.</b> Until now, when a lesson (or a student, a homework item, any record) was changed on two devices before they had synced — on the tablet in class without a connection and on the computer at home, for example — the copy saved later replaced the other one whole, and what the other device had written was gone without a word. Now the two copies are <b>merged field by field</b>: an observation written on the tablet and a topic changed on the computer are both there afterwards, whichever device comes back online first. If both devices wrote into the <b>same field</b>, the text saved later is the one in use and the other is <b>kept with the record</b>: a bar at the top says so, and <b>Check now</b> (also in Settings → Account) shows both texts side by side with <b>Keep what is in use</b> and <b>Use the other one</b>. The lesson stays one lesson; nothing is copied or doubled. Deleting, restoring a backup and the settings work as before. This needs v228 on <b>every</b> device: a device still on an older version overwrites as before, so open the app on each device once while online to update it.</dd>
           <dt>v227 · 2026-12-30</dt><dd><b>Curriculum: a column for each A–F level.</b> Writing, Speaking and Grammar now have six columns each, A to F, instead of three. Nothing you wrote was changed: what stood under <b>A·B</b> is under <b>A</b>, the old <b>C</b> is under <b>D</b>, and <b>D·E</b> is under <b>F</b> — the levels they compare with. <b>B, C and E are empty</b> and are yours to fill. A text that ran across the three columns runs across all six. The buttons above the sheet are <b>A–F</b>; a student's button shows the column of their A–F level, or, until you set one (Level test → A–F levels), the column of their older level with a *. The monthly note and the lesson record read the same column. A sheet you paste or import with the older headings (Writing A·B, C, D·E) is still read. A device on an older version keeps showing its three columns with the same texts; what is written under B, C and E is not shown there.</dd>
           <dt>v226 · 2026-12-29</dt><dd><b>A–F levels and a vocabulary bank.</b> <b>Level test → A–F levels</b> sets each student's level for the new weekly materials, from A (Pre-K) to F (Grade 4). It is a separate scale: A–E levels, test results and past records are not converted or changed, and a change can be taken back. Weekly print chooses the pages of an A–F pack by that level; older AB / C / DE packs work as before. <b>Curriculum → Vocabulary bank</b> keeps each word by meaning, with the packs it was used in. It starts empty, and a word with no earlier use recorded shows its history as not known.</dd>
           <dt>v225 · 2026-12-22</dt><dd><b>Fees across a rate change.</b> New lessons use the fee for the lesson date, even when you choose the student first or enter a past lesson. A cancelled payment can move only to an unpaid lesson of the same amount. Otherwise it stays on the original date as Cancelled (Paid). Review the difference in Payments.</dd>
@@ -2792,8 +2793,6 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>v221 · 2026-12-18</dt><dd><b>One name for a week, and the weeks in Google Calendar.</b> A curriculum week now has one name everywhere, in the form of the Drive folders: <b>26.12_3rd Week_At the Restaurant</b> (year.month, which week, the English topic; “:” and “/” become “ - ” so the name also works as a folder name). The <b>This week</b> card shows it under <b>Week name</b>, with <b>Copy</b> for the Drive folder. New and optional — Settings → API Keys → Google Calendar → <b>Curriculum weeks</b>: turn it on and each week from this one to twelve weeks ahead gets one all-day entry in Google Calendar, Monday to Sunday, with that name. When you change a topic or move it to another week in Curriculum, the entry is renamed to match — by itself while this session is signed in to Google, otherwise the This week card says the calendar is behind and <b>Update Google Calendar</b> brings it up to date (Google only lets its sign-in window open after a press). Entries you made or renamed by hand are never changed: they are listed under “left as they are”. Nothing is deleted, and with the setting off the app only reads the calendar, as before. Google asks for permission once more the first time, because adding entries needs more than reading.</dd>
           <dt>v220 · 2026-12-18</dt><dd><b>Change fees: students who already have a change set for another day are included.</b> Until now a student with a timetable change already set for a later day (a new class time from 4 January, for example) was left out of <b>Students → Change fees</b> and had to be changed in the student's own window. Now that student is in the list like everyone else: the classes up to that later day and the classes from it both get the new fee, each shown on its own line. If the later change is itself a <b>different fee</b> typed by hand, the student starts <b>unticked</b> with a note, so that a fee already raised is not raised twice unless you tick it. A student whose timetable changes on the start day itself, at the same hourly fee, is included too. Nothing before the start day changes, as before. For these students a second run for the same day is refused (use <b>Undo</b> right away, or the student's own window later).</dd>
           <dt>v219 · 2026-12-17</dt><dd><b>Change the fee of many students at once, from a day you choose.</b> Students → <b>Change fees</b>: type the percentage (25, for example), pick the first day of the new fee (next month's first day is filled in) and, if you like, a rounding step. The list shows every class of every active student with the fee <b>before</b> and the fee <b>from that day</b>; untick anyone the change is not for, then press the button. <b>Nothing before the start day changes</b>: lessons already recorded keep the amount in their record, classes not yet recorded up to the day before are counted at the old fee (the same way as a schedule change with a start date), and payments are not touched. Students with <b>App Payment</b> start <b>unticked</b>, because the app sets that price, and the box at the top does not tick them; tick one by hand to include it. Left out, with the reason: students with no fee, students whose end date is earlier, and students who already have a change set for a later day. Lessons already recorded on or after the start day are counted for you and keep their amount. Right after, the result has <b>Undo</b>. Later, open the window again with the same date: the percentage is counted from the fee before the change, so the same number changes nothing, another number replaces it and 0 puts the old fee back. The hourly rate for new students in Settings is not changed. Until the start day, the Students list shows "from (date) · until then (old fee)" under the fee, and the student's window says the same. Editing that student's schedule before the start day keeps the old fee up to the day before (the "apply to everything" button is hidden meanwhile), and a new lesson dated before the start is filled with the old fee.</dd>
-          <dt>v218 · 2026-12-08</dt><dd><b>The same lesson changed on two devices: both changes are kept.</b> Until now, when a lesson (or a student, a homework item, any record) was changed on two devices before they had synced — on the tablet in class without a connection and on the computer at home, for example — the copy saved later replaced the other one whole, and what the other device had written was gone without a word. Now the two copies are <b>merged field by field</b>: an observation written on the tablet and a topic changed on the computer are both there afterwards, whichever device comes back online first. If both devices wrote into the <b>same field</b>, the text saved later is the one in use and the other is <b>kept with the record</b>: a bar at the top says so, and <b>Check now</b> (also in Settings → Account) shows both texts side by side with <b>Keep what is in use</b> and <b>Use the other one</b>. The lesson stays one lesson; nothing is copied or doubled. Deleting, restoring a backup and the settings work as before. This needs v218 on <b>every</b> device: a device still on an older version overwrites as before, so open the app on each device once while online to update it.</dd>
-          <dt>v217 · 2026-12-08</dt><dd><b>Restoring a backup can no longer wipe your records.</b> Until now, Settings → Backup → Import replaced everything on the browser with whatever the file held, so a file that was incomplete (one with the settings only, for example) left the browser with the sample students and no lessons — and, when signed in, the cloud followed. Now the file is <b>checked first</b>. A file without its student list, with a part that is damaged or cut short, or changed after it was made is not restored, and nothing on the browser changes. A file that passes opens <b>Check before restoring</b>: for students, lessons, homework and the rest, how many records are on this browser now and how many there would be afterwards. If a list would end up empty, you tick a line that names it before the button works. Just before the data is replaced, a <b>copy of the data as it was</b> is kept on this browser; the last two are under Settings → Backup → <b>Copies kept before a restore</b>, where each can be put back, downloaded or deleted. If the browser runs out of room part-way, the old data is written back and checked. If a restore is ever cut off in the middle, the app says so the next time it opens, keeps sync off until you choose, and offers that copy. New backup files also carry a list of their own contents, which is how a damaged file is recognised; backups made by earlier versions still restore. This update changes neither your records nor the backup files you already have.</dd>
           <dt>v216 · 2026-12-07</dt><dd><b>Words and speaking patterns that come back.</b> A curriculum week can now name, under <b>Words and patterns to recycle (optional)</b> in its editor: the week's target words, words from earlier weeks to meet again, speaking patterns to recycle ("What do you think?", "Let's try again."), and a monthly theme that is shared by every week of that month. None of it is required, and the weekly topics stay as they are. The <b>This week</b> card shows them. In the lesson record, <b>Words and patterns — new and review (optional)</b> (under 2. Today's activities) lists this week's words (with the words given through Weekly print), the words to meet again, the patterns, and the words that are <b>due for review from earlier lessons</b>. You pick a result only for what you checked: Introduced today · Recognised it · Recalled with help · Recalled on their own · Used it in a sentence · Did not recall. A word that was given or introduced is "met", never counted as known. The next review follows what the student did: it moves out to two weeks, a month and three months only after a recall without help in a later lesson, stays where it is after a recall with help, and comes back to the next lesson when a word is not recalled. It goes by the student's real lesson dates, so a student with two lessons a week meets a word again sooner. Reports → Learning, with a student chosen, has <b>Words and patterns — review history</b>: first met, lessons met, last check, times not recalled and the next review for every word. Nothing here goes into the parent note.</dd>
           <dt>v215 · 2026-12-07</dt><dd><b>Teaching methods, English at home, 0–3 on the goal, and an overview in Reports.</b> Three optional parts in the lesson record, all closed until you open them. <b>Teaching methods and skills</b> (under 2. Today's activities): each ticked activity is given its methods (Direct Instruction, Play-based, Experiential, Inquiry-based, Story-based, Communicative Language Teaching, Role-play, Project-based, Game-based, Scaffolding, Retrieval Practice, Spaced Repetition, Repeated Reading, Independent Practice, Guided Practice, Incidental Language Learning), related skills and the language used. They are filled in from the curriculum — you press <b>Change</b> only when one is wrong, and what you set is used for the same activity in every later lesson. Tags are counted per activity, never in minutes, so lesson time is not counted twice. <b>English at home since the last lesson</b> (under 1. Previous homework): books read alone and with a parent, days they read, listening minutes, speaking and vocabulary practice, workbook chapters, other English, and who told you. An empty box means "not told" and is never counted as zero. <b>Performance on today's goal — 0 to 3</b> (under 6. Class memo): your own classroom scale for twelve areas, with Not observed and Not applicable kept apart from 0; it is separate from levels A–E. None of these three goes into the parent note. Reports → Learning, with a student chosen, now starts with an <b>Overview</b> that puts this period beside the period before it, then <b>Learning in lessons and at home</b> (each line with where its number comes from — the lines are not added into one "input time"), <b>Teaching methods and activities</b> and <b>Performance on lesson goals</b>.</dd>
           <dt>v214 · 2026-12-07</dt><dd><b>Time by area and homework times.</b> The lesson record has a new part, <b>3. Time by area</b>: Listening, Vocabulary, Spelling &amp; Phonics, Reading, Speaking, Grammar, Writing, Workbook, Main Activity, Play-based Learning and School / Academy Homework, each moved 5 minutes at a time with − and + (or typed). The total is shown against the lesson's length, with the minutes over or not placed; a thin bar shows each share. Minutes filled in from a default are only a plan — they count as the lesson's time after you tick <b>These times are how the lesson went</b>. Under <b>Defaults and areas</b>: load the previous lesson, reset to the default, save the times as the student's default or as the default for that weekday's lesson, add a break, and choose the areas this student uses. Lessons already recorded keep their own times. In <b>5. Homework given today</b> each ticked piece of homework takes times a week, minutes each time and an amount; the estimated minutes a week and a day are added up, can be saved as the student's usual homework times, and go into the parent note only when you tick it (always called an estimate). In <b>1. Previous homework</b> you can write down the time the family or the student said it took. Reports → Learning shows <b>Time by area</b> from checked lessons only, and the homework card shows estimated and reported minutes apart.</dd>
@@ -2907,7 +2906,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <!-- Maintainers: every release that changes how the app is used adds a line under "What's new" above
              and sets the version below to APP_VERSION. validate.mjs fails when the two drift apart. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          Guide written against version: <b>v227</b> · FAQ current as of: <b>2026-12-21</b><br/>
+          Guide written against version: <b>v228</b> · FAQ current as of: <b>2026-12-21</b><br/>
           (Each release that changes how the app is used adds a "What's new" line and updates this version)
         </p>
 
@@ -2991,7 +2990,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <p>설정 → 계정에서 Google 계정으로 로그인하면 <b>모든 기기(PC, 휴대폰, 태블릿)가 같은 데이터를 실시간으로 공유</b>합니다. 자동으로 동작하며 따로 누를 버튼은 없습니다.</p>
         <dl>
           <dt>어떻게 켜나요?</dt><dd>기기마다 한 번씩 로그인하면 끝입니다. 몇 초 안에 클라우드 데이터가 나타나고, 그 뒤로는 어느 기기에서 바꾸든 모든 기기에 반영됩니다.</dd>
-          <dt>두 기기에서 동시에 고치면 어떻게 되나요?</dt><dd>학생, 수업, 책은 하나하나 따로 동기화되므로 서로 다른 항목을 고치면 부딪히지 않습니다. 같은 항목을 두 기기가 서로 동기화되기 전에 각각 고치면 두 사본을 합칩니다. 기기마다 다른 칸을 고쳤다면 모두 남습니다. 두 기기가 같은 칸을 고쳤다면 나중에 저장한 내용이 쓰이고, 다른 쪽 내용은 고를 때까지 기록과 함께 보관됩니다. 화면 위의 알림(또는 설정 → 계정)에서 <b>지금 확인</b>을 누르면 두 내용을 볼 수 있습니다. 모든 기기가 v218 이상이어야 하며, 이전 버전인 기기는 여전히 나중에 고친 쪽으로 항목 전체를 바꿉니다. 삭제한 항목은 삭제된 채로 유지되며, 다른 기기에 남은 옛 사본이 되살리지 않습니다. 한 기기에서 삭제하고 다른 기기에서 고친 경우에는 둘 중 나중에 한 쪽이 남습니다.</dd>
+          <dt>두 기기에서 동시에 고치면 어떻게 되나요?</dt><dd>학생, 수업, 책은 하나하나 따로 동기화되므로 서로 다른 항목을 고치면 부딪히지 않습니다. 같은 항목을 두 기기가 서로 동기화되기 전에 각각 고치면 두 사본을 합칩니다. 기기마다 다른 칸을 고쳤다면 모두 남습니다. 두 기기가 같은 칸을 고쳤다면 나중에 저장한 내용이 쓰이고, 다른 쪽 내용은 고를 때까지 기록과 함께 보관됩니다. 화면 위의 알림(또는 설정 → 계정)에서 <b>지금 확인</b>을 누르면 두 내용을 볼 수 있습니다. 모든 기기가 v228 이상이어야 하며, 이전 버전인 기기는 여전히 나중에 고친 쪽으로 항목 전체를 바꿉니다. 삭제한 항목은 삭제된 채로 유지되며, 다른 기기에 남은 옛 사본이 되살리지 않습니다. 한 기기에서 삭제하고 다른 기기에서 고친 경우에는 둘 중 나중에 한 쪽이 남습니다.</dd>
           <dt>표지와 PDF는 어디에 저장되나요?</dt><dd>Firebase Storage(클라우드)에 저장되고 브라우저에는 링크만 남습니다. 그래서 책과 PDF를 수백 개 등록해도 용량 걱정이 없습니다. 예전 데이터는 설정 → 백업에서 <b>표지와 PDF를 클라우드로 옮기기</b>를 한 번 누르세요.</dd>
           <dt>인터넷이 끊기면요?</dt><dd>앱은 평소처럼 동작합니다. 바뀐 내용은 먼저 이 브라우저에 저장되어 대기하다가, 연결이 돌아오면 자동으로 올라갑니다 — 그 사이에 앱을 닫았더라도 마찬가지입니다.</dd>
           <dt>동기화 상태는 어디서 보나요?</dt><dd>설정 → 계정에 "✓ 동기화됨 (시각)"이 표시됩니다. 동기화 실패 메시지가 계속 보이면 로그인 상태와 인터넷 연결을 확인하세요.</dd>
@@ -3117,6 +3116,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>새로운 기능 — 최근 변경 사항</h3>
         <p>최신순입니다. 앱을 쓰는 방법이 달라진 변경만 적었습니다. 지금 쓰는 버전은 사이드바 맨 아래에 나옵니다. 여기 맨 위 항목보다 낮다면 앱을 완전히 닫았다가 다시 여세요.</p>
         <dl>
+          <dt>v228 · 2026-12-30</dt><dd><b>백업을 복원하다가 기록이 사라지는 일을 막았습니다.</b> 지금까지 설정 → 백업 → 가져오기는 파일에 든 내용으로 브라우저의 모든 데이터를 그대로 바꿨습니다. 그래서 내용이 빠진 파일(예: 설정만 든 파일)을 복원하면 브라우저에 예시 학생만 남고 수업 기록이 사라졌고, 로그인된 상태라면 클라우드도 따라 바뀌었습니다. 이제는 파일을 <b>먼저 검사</b>합니다. 학생 목록이 없는 파일, 일부가 손상되었거나 중간에 잘린 파일, 만든 뒤에 내용이 바뀐 파일은 복원하지 않으며 브라우저의 데이터는 그대로입니다. 검사를 통과한 파일은 <b>복원 전 확인</b> 창이 열려 학생·수업·숙제 등 항목마다 지금 이 브라우저의 기록 수와 복원 후 기록 수를 보여 줍니다. 복원하면 비게 되는 항목이 있으면 그 항목 이름이 적힌 줄에 체크해야 버튼이 눌립니다. 데이터를 바꾸기 직전에 <b>바꾸기 전 데이터의 복사본</b>을 이 브라우저에 보관합니다. 최근 2개가 설정 → 백업 → <b>복원 전 복사본</b>에 있고, 거기서 되돌리거나 내려받거나 삭제할 수 있습니다. 복원 도중 저장 공간이 모자라면 원래 데이터를 다시 써 넣고 확인합니다. 복원이 중간에 끊긴 경우에는 다음에 앱을 열 때 알려 주고, 선택하실 때까지 동기화를 꺼 두며, 그 복사본으로 되돌릴 수 있습니다. 새로 만드는 백업 파일에는 파일 안의 내용 목록이 함께 들어가 손상된 파일을 알아볼 수 있습니다. 이전 버전에서 만든 백업도 그대로 복원됩니다. 이번 업데이트로 선생님의 기록이나 이미 가지고 계신 백업 파일이 바뀌지는 않습니다.<br><br><b>같은 수업을 두 기기에서 고쳐도 양쪽 내용이 모두 남습니다.</b> 지금까지는 두 기기가 서로 동기화되기 전에 같은 수업(또는 학생·숙제 등 모든 기록)을 각각 고치면 — 예를 들어 수업 중 인터넷이 끊긴 태블릿과 집의 컴퓨터에서 — 나중에 저장된 쪽이 다른 쪽을 통째로 덮어써서, 한쪽에서 적은 내용이 아무 알림 없이 사라졌습니다. 이제는 두 사본을 <b>칸별로 합칩니다</b>. 태블릿에서 적은 관찰 메모와 컴퓨터에서 바꾼 주제가, 어느 기기가 먼저 다시 연결되든 둘 다 남습니다. 두 기기가 <b>같은 칸</b>을 고쳤다면 나중에 저장한 내용이 쓰이고, 다른 쪽 내용은 <b>기록과 함께 보관</b>됩니다. 화면 위에 알림이 뜨고, <b>지금 확인</b>(설정 → 계정에도 있음)을 누르면 두 내용을 나란히 보면서 <b>지금 내용 유지</b> 또는 <b>다른 쪽 내용으로 바꾸기</b>를 고를 수 있습니다. 수업은 하나 그대로이고, 복사되거나 두 개로 늘어나지 않습니다. 삭제, 백업 복원, 설정은 전과 같이 동작합니다. <b>모든</b> 기기가 v228이어야 합니다. 이전 버전인 기기는 전처럼 덮어쓰므로, 기기마다 인터넷에 연결된 상태로 앱을 한 번 열어 업데이트해 주세요.</dd>
           <dt>v227 · 2026-12-30</dt><dd><b>커리큘럼: A–F 레벨마다 한 칸.</b> 쓰기·말하기·문법이 세 칸에서 A~F 여섯 칸이 되었습니다. 써 둔 내용은 바뀌지 않았습니다. <b>A·B</b>에 있던 내용은 <b>A</b>에, 예전 <b>C</b>는 <b>D</b>에, <b>D·E</b>는 <b>F</b>에 있습니다(서로 대응하는 레벨). <b>B·C·E는 빈칸</b>이며 직접 채우시면 됩니다. 세 칸에 걸쳐 있던 내용은 여섯 칸에 걸쳐 보입니다. 표 위의 버튼은 <b>A–F</b>이고, 학생 버튼에는 그 학생의 A–F 레벨 칸이 나옵니다. 아직 정하지 않았으면(레벨 테스트 → A–F 레벨) 예전 레벨의 칸이 * 표시와 함께 나옵니다. 월간 안내문과 수업 기록도 같은 칸을 읽습니다. 예전 제목(Writing A·B, C, D·E)으로 된 표를 붙여 넣거나 가져와도 읽습니다. 예전 버전 기기는 세 칸을 같은 내용으로 계속 보여 주며, B·C·E에 쓴 내용은 그 기기에 나오지 않습니다.</dd>
           <dt>v226 · 2026-12-29</dt><dd><b>A–F 레벨과 어휘 은행.</b> <b>레벨 테스트 → A–F 레벨</b>에서 새 주간 자료에 쓸 학생별 레벨을 A(Pre-K)부터 F(Grade 4)까지 정합니다. A–E와는 별개의 기준이어서 A–E 레벨, 테스트 결과, 지난 기록은 변환하거나 바꾸지 않으며, 변경은 되돌릴 수 있습니다. 주간 자료 인쇄는 A–F 자료의 쪽을 이 레벨로 고르고, 예전 AB / C / DE 자료는 전과 같이 동작합니다. <b>커리큘럼 → 어휘 은행</b>은 단어를 뜻별로, 사용한 자료와 함께 보관합니다. 처음에는 비어 있으며, 이전 사용 기록이 없는 단어는 이력을 ‘모름’으로 표시합니다.</dd>
           <dt>v225 · 2026-12-22</dt><dd><b>수업료 변경 전후의 정산.</b> 학생을 먼저 고르거나 지난 수업을 뒤늦게 입력해도 새 수업은 수업일의 단가를 사용합니다. 취소한 수업의 선납금은 금액이 같은 미납 수업으로만 이월됩니다. 금액이 다르면 원래 날짜에 납부한 취소 수업으로 남습니다. 수업료 화면에서 차액을 확인해 주세요.</dd>
@@ -3126,8 +3126,6 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>v221 · 2026-12-18</dt><dd><b>주차 이름 하나, 그리고 Google 캘린더의 주차 일정.</b> 커리큘럼의 한 주는 이제 어디서나 이름이 하나입니다. 드라이브 폴더와 같은 형식: <b>26.12_3rd Week_At the Restaurant</b>(연.월, 몇째 주, 영어 주제. 폴더 이름으로도 쓸 수 있게 “:”와 “/”는 “ - ”로 바뀝니다). <b>이번 주</b> 카드의 <b>주차 이름</b>에 나오고 <b>복사</b>로 드라이브 폴더 이름에 붙여 넣을 수 있습니다. 새 선택 기능 — 설정 → API 키 → Google 캘린더 → <b>커리큘럼 주차 일정</b>: 켜면 이번 주부터 12주 뒤까지 주마다 월요일–일요일 종일 일정이 그 이름으로 Google 캘린더에 생깁니다. 커리큘럼에서 주제를 고치거나 다른 주로 옮기면 일정 이름도 따라 바뀝니다 — 이 세션이 Google에 로그인돼 있으면 저절로, 아니면 이번 주 카드에 캘린더가 아직 반영되지 않았다고 나오고 <b>Google 캘린더에 반영</b>을 누르면 맞춰집니다(Google 로그인 창은 버튼을 눌렀을 때만 열 수 있습니다). 직접 만들었거나 제목을 손으로 고친 일정은 바꾸지 않고 “그대로 둔 일정”으로 알려 줍니다. 어떤 일정도 지우지 않으며, 이 설정을 끄면 앱은 전처럼 캘린더를 읽기만 합니다. 일정을 넣는 것은 읽기보다 큰 권한이라 처음 한 번 Google이 허락을 다시 묻습니다.</dd>
           <dt>v220 · 2026-12-18</dt><dd><b>수업료 일괄 변경: 다른 날짜의 변경이 이미 예약된 학생도 함께 바꿉니다.</b> 지금까지는 나중 날짜의 시간표 변경(예: 1월 4일부터 새 수업 시간)이 이미 예약된 학생은 <b>학생 → 수업료 일괄 변경</b>에서 빠지고 학생 수정 창에서 따로 바꿔야 했습니다. 이제 그런 학생도 목록에 함께 나옵니다. 그 날짜 전의 수업과 그 날짜부터의 수업 모두 새 수업료가 적용되고, 각각 한 줄씩 표시됩니다. 예약된 변경이 직접 입력한 <b>다른 수업료</b>인 경우에는 안내와 함께 <b>선택이 꺼진 채로</b> 시작합니다. 이미 올린 수업료가 두 번 오르지 않게 하기 위한 것이고, 직접 선택하면 함께 바뀝니다. 시작일 당일에 시간표가 바뀌는 학생도 시간당 수업료가 같으면 포함됩니다. 시작일 전의 내용은 전과 같이 바뀌지 않습니다. 이런 학생은 같은 날짜로 두 번째 실행이 되지 않습니다(바로 <b>되돌리기</b>를 쓰거나, 나중에는 학생 수정 창에서 고치세요).</dd>
           <dt>v219 · 2026-12-17</dt><dd><b>여러 학생의 수업료를 고른 날짜부터 한 번에 바꿉니다.</b> 학생 → <b>수업료 일괄 변경</b>: 인상률(예: 25)을 입력하고, 새 수업료가 시작되는 날짜(다음 달 1일이 미리 들어 있습니다)와 필요하면 반올림 단위를 고릅니다. 목록에 재원 중인 학생의 수업마다 <b>변경 전</b> 수업료와 <b>그날부터</b>의 수업료가 나옵니다. 해당하지 않는 학생은 선택을 끄고 버튼을 누르세요. <b>시작일 전의 내용은 바뀌지 않습니다.</b> 이미 기록한 수업은 기록에 든 금액 그대로이고, 시작일 전날까지 아직 기록하지 않은 수업은 이전 수업료로 계산하며(시작일을 정해 시간표를 바꿀 때와 같은 방식), 입금 내역은 건드리지 않습니다. <b>앱 결제</b> 학생은 앱에서 단가를 정하므로 선택이 <b>꺼진 채로</b> 시작하고, 맨 위의 모두 선택 상자로도 켜지지 않습니다. 함께 바꾸려면 그 학생을 직접 선택하세요. 수업료가 없는 학생, 종료일이 더 이른 학생, 더 나중 날짜부터의 변경이 이미 있는 학생은 이유와 함께 제외됩니다. 시작일 이후 날짜로 이미 기록된 수업은 몇 건인지 알려 주며 금액은 그대로입니다. 적용 직후 결과 화면에 <b>되돌리기</b>가 있습니다. 나중에 고치려면 같은 시작일로 창을 다시 여세요. 인상률은 변경 전 수업료에서 계산하므로 같은 숫자는 아무것도 바꾸지 않고, 다른 숫자는 그 값으로 바꾸며, 0은 원래 수업료로 되돌립니다. 설정의 새 학생 시간당 수업료는 바뀌지 않습니다. 시작일 전까지 학생 목록의 수업료 아래에 "(날짜)부터 · 그 전까지 (이전 수업료)"가 보이고, 학생 수정 창에도 같은 안내가 나옵니다. 시작일 전에 그 학생의 시간표를 고치면 전날까지는 이전 수업료가 유지되고(그동안 "전체 기간에 적용" 버튼은 숨겨집니다), 시작일 전 날짜의 새 수업에는 이전 수업료가 채워집니다.</dd>
-          <dt>v218 · 2026-12-08</dt><dd><b>같은 수업을 두 기기에서 고쳐도 양쪽 내용이 모두 남습니다.</b> 지금까지는 두 기기가 서로 동기화되기 전에 같은 수업(또는 학생·숙제 등 모든 기록)을 각각 고치면 — 예를 들어 수업 중 인터넷이 끊긴 태블릿과 집의 컴퓨터에서 — 나중에 저장된 쪽이 다른 쪽을 통째로 덮어써서, 한쪽에서 적은 내용이 아무 알림 없이 사라졌습니다. 이제는 두 사본을 <b>칸별로 합칩니다</b>. 태블릿에서 적은 관찰 메모와 컴퓨터에서 바꾼 주제가, 어느 기기가 먼저 다시 연결되든 둘 다 남습니다. 두 기기가 <b>같은 칸</b>을 고쳤다면 나중에 저장한 내용이 쓰이고, 다른 쪽 내용은 <b>기록과 함께 보관</b>됩니다. 화면 위에 알림이 뜨고, <b>지금 확인</b>(설정 → 계정에도 있음)을 누르면 두 내용을 나란히 보면서 <b>지금 내용 유지</b> 또는 <b>다른 쪽 내용으로 바꾸기</b>를 고를 수 있습니다. 수업은 하나 그대로이고, 복사되거나 두 개로 늘어나지 않습니다. 삭제, 백업 복원, 설정은 전과 같이 동작합니다. <b>모든</b> 기기가 v218이어야 합니다. 이전 버전인 기기는 전처럼 덮어쓰므로, 기기마다 인터넷에 연결된 상태로 앱을 한 번 열어 업데이트해 주세요.</dd>
-          <dt>v217 · 2026-12-08</dt><dd><b>백업을 복원하다가 기록이 사라지는 일을 막았습니다.</b> 지금까지 설정 → 백업 → 가져오기는 파일에 든 내용으로 브라우저의 모든 데이터를 그대로 바꿨습니다. 그래서 내용이 빠진 파일(예: 설정만 든 파일)을 복원하면 브라우저에 예시 학생만 남고 수업 기록이 사라졌고, 로그인된 상태라면 클라우드도 따라 바뀌었습니다. 이제는 파일을 <b>먼저 검사</b>합니다. 학생 목록이 없는 파일, 일부가 손상되었거나 중간에 잘린 파일, 만든 뒤에 내용이 바뀐 파일은 복원하지 않으며 브라우저의 데이터는 그대로입니다. 검사를 통과한 파일은 <b>복원 전 확인</b> 창이 열려 학생·수업·숙제 등 항목마다 지금 이 브라우저의 기록 수와 복원 후 기록 수를 보여 줍니다. 복원하면 비게 되는 항목이 있으면 그 항목 이름이 적힌 줄에 체크해야 버튼이 눌립니다. 데이터를 바꾸기 직전에 <b>바꾸기 전 데이터의 복사본</b>을 이 브라우저에 보관합니다. 최근 2개가 설정 → 백업 → <b>복원 전 복사본</b>에 있고, 거기서 되돌리거나 내려받거나 삭제할 수 있습니다. 복원 도중 저장 공간이 모자라면 원래 데이터를 다시 써 넣고 확인합니다. 복원이 중간에 끊긴 경우에는 다음에 앱을 열 때 알려 주고, 선택하실 때까지 동기화를 꺼 두며, 그 복사본으로 되돌릴 수 있습니다. 새로 만드는 백업 파일에는 파일 안의 내용 목록이 함께 들어가 손상된 파일을 알아볼 수 있습니다. 이전 버전에서 만든 백업도 그대로 복원됩니다. 이번 업데이트로 선생님의 기록이나 이미 가지고 계신 백업 파일이 바뀌지는 않습니다.</dd>
           <dt>v216 · 2026-12-07</dt><dd><b>다시 돌아오는 단어와 말하기 표현.</b> 커리큘럼 주 편집 창의 <b>반복할 단어와 표현 (선택)</b>에서 그 주의 목표 단어, 이전 주에서 다시 만날 단어, 반복해서 쓸 말하기 표현("What do you think?", "Let's try again."), 그리고 그 달의 모든 주가 함께 쓰는 월간 대주제를 정할 수 있습니다. 모두 선택 사항이며 기존 주간 주제는 그대로입니다. <b>이번 주</b> 카드에도 나옵니다. 수업 기록의 <b>단어와 표현 — 새 단어와 복습 (선택)</b>(2. 오늘 활동 아래)에는 이번 주 단어(주간 인쇄로 배부한 단어 포함), 다시 만날 단어, 말하기 표현, 그리고 <b>이전 수업에서 넘어온 복습 단어</b>가 나옵니다. 확인한 것만 결과를 고릅니다: 오늘 소개함 · 보고(듣고) 알아봄 · 도움을 받아 기억함 · 혼자 기억함 · 문장에서 사용함 · 기억하지 못함. 배부했거나 소개한 단어는 "만난" 단어일 뿐 아는 단어로 세지 않습니다. 다음 복습은 학생이 실제로 한 결과를 따릅니다. 이후 수업에서 도움 없이 기억했을 때만 2주, 한 달, 3개월로 늘어나고, 도움을 받아 기억하면 그대로이며, 기억하지 못하면 다음 수업으로 돌아옵니다. 학생의 실제 수업 날짜 기준이라 주 2회 학생은 더 빨리 다시 만납니다. 리포트 → 학습에서 학생을 고르면 <b>단어와 표현 — 복습 이력</b>에 단어마다 처음 만난 날, 만난 수업 수, 최근 확인, 기억 못 한 횟수, 다음 복습이 나옵니다. 이 내용은 학부모 안내문에 들어가지 않습니다.</dd>
           <dt>v215 · 2026-12-07</dt><dd><b>교육 방법, 가정에서의 영어, 목표 수행 기준(0–3), 리포트 한눈에 보기.</b> 수업 기록에 선택 항목 세 가지가 생겼습니다. 모두 열기 전에는 접혀 있습니다. <b>교육 방법과 영역</b>(2. 오늘 활동 아래): 체크한 활동마다 교육 방법(직접 교수, 놀이 기반, 체험, 탐구 기반, 스토리 기반, 의사소통 중심 교수, 역할극, 프로젝트 기반, 게임 기반, 스캐폴딩, 인출 연습, 간격 반복, 반복 읽기, 혼자 연습, 안내된 연습, 우연적 언어 학습), 관련 영역, 사용 언어가 붙습니다. 커리큘럼에서 자동으로 채워지므로 틀린 것만 <b>변경</b>을 누르면 되고, 한 번 정한 내용은 이후 수업의 같은 활동에도 쓰입니다. 태그는 분이 아니라 활동 수로만 세므로 수업 시간을 두 번 세지 않습니다. <b>지난 수업 이후 가정에서의 영어</b>(1. 지난 숙제 아래): 혼자 읽은 책, 부모와 함께 읽은 책, 책 읽은 날, 영어 듣기 시간, 말하기·단어 연습 횟수, 워크북 챕터, 그 밖의 영어, 그리고 누가 알려 줬는지를 적습니다. 빈칸은 "전달받지 못함"이며 0으로 세지 않습니다. <b>오늘 목표 수행 기준 — 0~3</b>(6. 수업 메모 아래): 12개 영역에 대한 선생님의 수업 내 기준입니다. "관찰하지 않음"과 "해당 없음"은 0과 구분되며, 레벨 A–E와는 별개입니다. 이 세 가지는 학부모 안내문에 들어가지 않습니다. 리포트 → 학습에서 학생을 고르면 맨 위에 이번 기간과 직전 기간을 나란히 보여 주는 <b>한눈에 보기</b>가 나오고, 이어서 <b>수업과 가정에서의 학습</b>(줄마다 숫자의 출처 표시, "영어 노출 시간"으로 합치지 않음), <b>교육 방법과 활동</b>, <b>수업 목표 수행 기준</b> 카드가 나옵니다.</dd>
           <dt>v214 · 2026-12-07</dt><dd><b>영역별 시간과 숙제 시간.</b> 수업 기록에 <b>3. 영역별 시간</b>이 생겼습니다. 듣기, 어휘, 철자·파닉스, 독서, 말하기, 문법, 쓰기, 교재, 메인 활동, 놀이 기반 학습, 학교·학원 숙제를 −와 +로 5분씩 바꾸거나 직접 입력합니다. 합계가 수업 시간과 나란히 보이고, 넘친 시간이나 배정하지 않은 시간도 표시됩니다. 영역마다 가는 막대로 비중을 보여 줍니다. 기본값으로 불러온 시간은 예정일 뿐이며, <b>실제 수업이 이 시간대로 진행됨</b>에 표시해야 그 수업의 시간으로 집계됩니다. <b>기본값과 영역</b>에서 지난 수업 불러오기, 기본값으로 되돌리기, 학생 기본값 또는 그 요일 수업의 기본값으로 저장, 휴식 추가, 이 학생이 쓰는 영역 선택을 할 수 있습니다. 이미 기록한 수업의 시간은 바뀌지 않습니다. <b>5. 오늘 배부한 숙제</b>에서는 표시한 숙제마다 주당 횟수, 1회 시간, 분량을 정합니다. 주간·하루 예상 시간이 자동으로 합산되고, 학생의 평소 숙제 시간으로 저장할 수 있으며, 표시했을 때만 학부모 안내문에 들어갑니다(항상 예상 시간이라고 적습니다). <b>1. 지난 숙제</b>에는 가정이나 학생이 알려 준 실제 시간을 적을 수 있습니다. 리포트 → 학습에는 시간을 확인한 수업만으로 <b>영역별 시간</b>이 나오고, 숙제 카드에는 예상 시간과 알려 준 시간이 따로 나옵니다.</dd>
@@ -3240,7 +3238,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 
         <!-- Maintainers: keep this Korean copy in step with the English one above. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          설명서 기준 버전: <b>v227</b> · 자주 묻는 질문 기준일: <b>2026-12-21</b><br/>
+          설명서 기준 버전: <b>v228</b> · 자주 묻는 질문 기준일: <b>2026-12-21</b><br/>
           (앱 사용 방법이 바뀌는 릴리스마다 "새로운 기능"에 한 줄을 더하고 이 버전을 올립니다)
         </p>
 
@@ -3875,7 +3873,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
   </div>
 </div>
 
-<!-- v217: what a restore would do, shown before anything changes -->
+<!-- v228: what a restore would do, shown before anything changes -->
 <div class="mo" id="mo-restore">
   <div class="mb rs-box">
     <div class="mt"><span data-i18n>Check before restoring</span><button class="bic" onclick="closeModal('mo-restore')" title="Close" data-i18n-title><i class="ti ti-x"></i></button></div>
@@ -3899,7 +3897,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
     <div class="mf"><button class="btn" id="fr-cancel" onclick="closeModal('mo-feeraise')" data-i18n>Cancel</button><button class="btn btn-p" id="fr-go" onclick="feeRaiseGo()"></button><button class="btn" id="fr-undo" onclick="feeRaiseUndo()" data-i18n>Undo</button><button class="btn btn-p" id="fr-close" onclick="closeModal('mo-feeraise')" data-i18n>Close</button></div>
   </div>
 </div>
-<!-- v218: values two devices wrote into the same field of one record -->
+<!-- v228: values two devices wrote into the same field of one record -->
 <div class="mo" id="mo-aside">
   <div class="mb rs-box">
     <div class="mt"><span data-i18n>Changed on two devices</span><button class="bic" onclick="closeModal('mo-aside')" title="Close" data-i18n-title><i class="ti ti-x"></i></button></div>
@@ -3907,7 +3905,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
     <div class="mf"><button class="btn" onclick="closeModal('mo-aside')" data-i18n>Close</button></div>
   </div>
 </div>
-<!-- v217: a restore that did not finish. No Close button and no closing by a click outside: one of the choices has to be made. -->
+<!-- v228: a restore that did not finish. No Close button and no closing by a click outside: one of the choices has to be made. -->
 <div class="mo" id="mo-restore-back" data-stay="1">
   <div class="mb rs-box">
     <div class="mt"><span data-i18n>A restore did not finish</span></div>
@@ -3922,7 +3920,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 </div>
 
 <script id="backup-code">
-// BACKUP CHECKS (v217). A backup file is {app:"classdesk", version, exportedAt, data:{storage key: stored text}}.
+// BACKUP CHECKS (v228). A backup file is {app:"classdesk", version, exportedAt, data:{storage key: stored text}}.
 // Version 1 (up to v216) is the stored texts and nothing else. Version 2 adds the app version and a list of
 // contents — for every key its length, a checksum and, for a list, how many records — so a file that lost a
 // part is seen as incomplete before anything on this browser is touched. Nothing in this block reads or writes
@@ -4029,12 +4027,12 @@ function backupInspect(payload,current,own){
 }
 </script>
 <script id="sync-merge-code">
-// ONE RECORD CHANGED ON TWO DEVICES (v218). Until now the copy with the newer stamp replaced the other whole,
+// ONE RECORD CHANGED ON TWO DEVICES (v228). Until now the copy with the newer stamp replaced the other whole,
 // so what the other device had written was gone without a word. Now every copy carries a note (_a on the way to
 // the cloud, cd_sync_lin on the device) that says three things:
 //   v  which edits the copy contains: for each device, the stamp of that device's last edit in it. A copy that
 //      contains everything another does came after it; two copies that each lack something were written apart.
-//      ("_" stands for the last copy from before v218 it was made from.)
+//      ("_" stands for the last copy from before v228 it was made from.)
 //   f  for each field changed since, the edit that wrote it ("device:stamp") — for a field that holds a set of
 //      named values, such as a lesson's workflow, one level down.
 //   w  for the fields not named in f: an upper bound of the edits that wrote them.
@@ -4066,7 +4064,7 @@ function syncVvLe(a,b){for(const d in a)if(a[d]>(b[d]||0))return false;return tr
 function syncVvMax(a,b){const o=Object.assign({},a);for(const d in b)if(!(o[d]>=b[d]))o[d]=b[d];return o;}
 function syncVvTop(vv){let m=0;for(const d in vv)if(vv[d]>m)m=vv[d];return m;}
 // The note as it is stored and sent, and back. A note counts only for the copy with that very stamp: an app before
-// v218 that edits a v218 record sends the old note on, and it is then not believed.
+// v228 that edits a v228 record sends the old note on, and it is then not believed.
 function syncMetaPack(u,meta){
   const o={u,v:syncVvText(meta.v)},w=syncVvText(meta.w);
   if(w)o.w=w;
@@ -5752,7 +5750,7 @@ function initLastSaved(){
     const val=SYNC_VARS[key]();
     if(key==="settings"){_lastSaved.settings=cmpJson(val);continue;}
     const m=new Map();
-    val.forEach(r=>{if(!r.id)r.id=uid();if(r._a!==undefined)delete r._a;m.set(r.id,cmpJson(r));});   // _a: the note a v218 copy travels with, left in the record by an app before v218
+    val.forEach(r=>{if(!r.id)r.id=uid();if(r._a!==undefined)delete r._a;m.set(r.id,cmpJson(r));});   // _a: the note a v228 copy travels with, left in the record by an app before v228
     _lastSaved[key]=m;
   }
 }
@@ -5783,7 +5781,7 @@ const saveKey=key=>{save();return !saveFailedKeys.includes(key);};
 // copy it replaces — so an edit made meanwhile on another device still outranks it.
 // {key, rec(record,now) → stamp, del(id,now) → stamp}; null the rest of the time.
 let saveStampHook=null;
-// ── ONE RECORD CHANGED ON TWO DEVICES (v218) — the half that touches storage; the rules are in sync-merge-code ──
+// ── ONE RECORD CHANGED ON TWO DEVICES (v228) — the half that touches storage; the rules are in sync-merge-code ──
 // This device's name in the notes that records carry. Device bookkeeping like cd_tomb: not data, not in a backup.
 const SYNC_DEV=(()=>{
   let d="";try{d=localStorage.getItem("cd_sync_dev")||"";}catch(e){}
@@ -5835,7 +5833,7 @@ function syncLinNote(key,wrote,deleted){
   syncLinSave();
 }
 // One record as it goes to the cloud: cloudJson plus its note (_a, inside the text — the document's own fields
-// stay id, j, u, d). An app before v218 keeps _a as a field it does not know and sends it on unchanged with its
+// stay id, j, u, d). An app before v228 keeps _a as a field it does not know and sends it on unchanged with its
 // next edit; the stamp in it then no longer matches, and the note is not believed.
 function syncDoc(key,rec){
   const note=rec._u&&syncLin[key]?syncLin[key][rec.id]:null;
@@ -5843,7 +5841,7 @@ function syncDoc(key,rec){
   if(note&&note.u===rec._u&&syncMetaOpen(note,rec._u))j=j.slice(0,-1)+(j.length>2?",":"")+'"_a":'+JSON.stringify(note)+"}";
   return {id:rec.id,j,u:rec._u};
 }
-// v217 (restore): nothing is saved while a restore is swapping storage, nor while one that did not
+// v228 (restore): nothing is saved while a restore is swapping storage, nor while one that did not
 // finish waits for the teacher's choice — see BACKUP & RESTORE. Read here, before anything can save.
 let backupBusy=false;
 let restoreInterrupted=(()=>{
@@ -5882,7 +5880,7 @@ function save(){
         // never outranks a content edit made on another device. Other devices take the new ord from
         // a copy with the same _u (applyRemoteRecord). A record never synced (no _u) is stamped.
         if(!(key==="curriculum"&&rec._u&&prev.has(rec.id)&&sameButOrd(prev.get(rec.id),c))){
-          // v218: the copy written now carries a note of what it contains and which fields this edit wrote.
+          // v228: the copy written now carries a note of what it contains and which fields this edit wrote.
           // A record put back without its stamp (Ctrl+Z in the curriculum sheet) is still the copy its note is of.
           const kept=!rec._u&&prev.has(rec.id)&&syncLin[key]?syncLin[key][rec.id]:null;
           const before=rec._u||(kept&&typeof kept.u==="number"?kept.u:0);
@@ -5939,7 +5937,7 @@ const gs=id=>students.find(s=>s.id===id);
 // the device's own timezone or system clock setting — this app is for a Korea-based class
 // schedule, so dates shouldn't shift depending on where/how the computer is configured.
 // Bumped on every release; rendered bottom-left so the running version is always visible.
-const APP_VERSION="v227";
+const APP_VERSION="v228";
 // Korean (and other IME) typing: the Enter that finishes a syllable arrives as a keydown with
 // isComposing (Safari: keyCode 229). Every Enter-to-save/search handler checks this first so the
 // half-typed word is not saved or searched early.
@@ -8347,7 +8345,7 @@ function compressImageDataUrl(src,maxDim=520,quality=0.85){
   });
 }
 // ══════════════════════════════════════════════════════════════════
-// BACKUP & RESTORE (v217)
+// BACKUP & RESTORE (v228)
 // A restore replaces everything this browser holds, so it goes in four steps and stops at the first
 // one that fails, with the data still as it was:
 //   1. backupInspect (the "backup-code" block) reads the file. A file that is incomplete or damaged
@@ -16968,7 +16966,7 @@ function csApplyStep(from,to,whole){
     const i=curriculum.findIndex(r=>r.id===id),cur=i>=0?csJson(curriculum[i]):undefined;
     if(cur!==from.get(id)){skipped++;return;}
     if(json===undefined){if(i>=0)curriculum.splice(i,1);}           // in place: the sync layer holds this array
-    else if(i>=0){const u=curriculum[i]._u;curriculum[i]=JSON.parse(json);if(u)curriculum[i]._u=u;}   // v218: the stamp says which copy this is
+    else if(i>=0){const u=curriculum[i]._u;curriculum[i]=JSON.parse(json);if(u)curriculum[i]._u=u;}   // v228: the stamp says which copy this is
     else curriculum.push(JSON.parse(json));
   });
   save();renderCurriculum();
@@ -20775,8 +20773,8 @@ function applyRemoteRecord(key,id,data,own){   // own: this device's own write, 
     if(Array.isArray(rec._c)&&rec._c.length)syncAsideFresh++;
     return true;
   }
-  // v218: which of the two copies contains the other (see sync-merge-code). A copy here without a note is an
-  // unedited one from before v218: the newer stamp wins as it always has, and an older copy needs no reading.
+  // v228: which of the two copies contains the other (see sync-merge-code). A copy here without a note is an
+  // unedited one from before v228: the newer stamp wins as it always has, and an older copy needs no reading.
   const L=syncLinGet(key,id,lu);
   if(ru<lu&&!L)return false;
   if(ru===lu&&!(L||key==="curriculum"))return false;   // the same stamp without a note: the same copy
@@ -20818,7 +20816,7 @@ function applyRemoteRecord(key,id,data,own){   // own: this device's own write, 
   syncAsideFresh+=merged.conflicts.length;
   return true;
 }
-// ── v218: values put aside when two devices changed the same field (the rules: sync-merge-code) ──
+// ── v228: values put aside when two devices changed the same field (the rules: sync-merge-code) ──
 let syncMergedOut=[];        // [collection, id] of records merged here and not yet sent
 let syncAgainOut=[];         // … and of records the cloud holds an older copy of than this device
 let syncAsideFresh=0;        // values put aside since the notice was last shown
@@ -21654,7 +21652,7 @@ function rerenderCurrentPage(){
 
 // One collection's listener callback.
 async function onSyncSnapshot(key,ev){
-  if(backupBusy||restoreInterrupted)return;   // v217: storage is being swapped by a restore — see BACKUP & RESTORE
+  if(backupBusy||restoreInterrupted)return;   // v228: storage is being swapped by a restore — see BACKUP & RESTORE
   if(ev.error){console.error("Sync listener failed:",key,ev.error);syncListenErr[key]=String(ev.error.message||ev.error.code||"");syncShowListenErr();return;}
   delete syncListenErr[key];
   const seen=cloudSeen[key]||(cloudSeen[key]=new Map());
@@ -21669,7 +21667,7 @@ async function onSyncSnapshot(key,ev){
     if(!holdOff&&applyRemoteRecord(key,ch.id,ch.data,!!ch.pending))touched=true;
   }
   if(touched)afterRemoteApplied(key);
-  syncMergedFlush(!ev.fromCache&&!!syncReconciled[key]);   // v218: copies merged just now go up; word of values put aside
+  syncMergedFlush(!ev.fromCache&&!!syncReconciled[key]);   // v228: copies merged just now go up; word of values put aside
   if(!ev.fromCache&&!syncReconciled[key]){
     syncReconciled[key]=true;
     try{await reconcileKey(key);}
@@ -21731,7 +21729,7 @@ async function reconcileKey(key){
     const keepIds=new Set();
     for(let i=local.length-1;i>=0;i--){
       const r=local[i],c=seen.get(r.id);
-      if(restore){r._u=now;syncLinDrop(key,r.id);ops.push({id:r.id,j:cloudJson(r),u:now});keepIds.add(r.id);continue;}   // v218: a restored copy carries no note — it wins everywhere, as before
+      if(restore){r._u=now;syncLinDrop(key,r.id);ops.push({id:r.id,j:cloudJson(r),u:now});keepIds.add(r.id);continue;}   // v228: a restored copy carries no note — it wins everywhere, as before
       if(!c){
         if(r._u)ops.push(syncDoc(key,r));   // created here under the new system → upload
         else local.splice(i,1);                                // pre-v58 leftover / sample → cloud wins
@@ -21764,7 +21762,7 @@ async function reconcileKey(key){
 function localIsSample(){return startedWithSamples;}
 function startCloudSync(user){
   stopCloudSync();
-  // v217: a restore that did not finish may have left half a ledger here. It is not sent anywhere,
+  // v228: a restore that did not finish may have left half a ledger here. It is not sent anywhere,
   // and nothing from the cloud is mixed into it, until the teacher has chosen what to do.
   if(restoreInterrupted){setSyncStatus(tx("Sync is paused: a restore did not finish"),"err");return;}
   if(syncUser?.uid!==user?.uid)document.querySelectorAll("dialog.flow-dialog,#weekly-print-dialog").forEach(d=>d.close());
@@ -22073,8 +22071,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   ltOpenAgain();            // v168: closed in the middle of a level test — back to that student's test
   ltLevelsFromLink();       // v181: a list of start levels that came with the address
   if(!restoreInterrupted){showOnboarding();checkBackupReminder();}
-  backupStartup();          // v217: an unfinished restore, or word of one that just finished
-  syncAsideNotice(true);    // v218: values two devices wrote into the same field, still waiting for a choice
+  backupStartup();          // v228: an unfinished restore, or word of one that just finished
+  syncAsideNotice(true);    // v228: values two devices wrote into the same field, still waiting for a choice
   // The first check normally comes from the auth callback (signed out) or the end of the first
   // cloud read (signed in). This is only the fallback for when Firebase never loads at all.
   setTimeout(()=>{if(!feeAuthKnown){feeAuthKnown=true;checkFeeReminder();currAscKick();ltSyncNotice();}},20000);
