@@ -198,13 +198,22 @@ def bank(pw):
  with p.expect_download() as dl:P.ev("exportBackup()")
  backup=json.loads(Path(dl.value.path()).read_text(encoding='utf-8'));assert json.loads(backup['data']['mc_vocab'])==json.loads(kept)
  # A backup from before the bank existed says nothing about the bank: restoring it keeps the bank of this browser.
- older=dict(backup,data={k:v for k,v in backup['data'].items() if k!='mc_vocab'});older['data']['mc_students']=json.dumps(SEED['students'][:1])
- p.locator('#backup-file-inp').set_input_files({'name':'older.json','mimeType':'application/json','buffer':json.dumps(older).encode()})
+ # The file is checked and shown first (D01); nothing changes until the button in that window is pressed.
+ def restore(name,data,confirm=False):
+  p.locator('#backup-file-inp').set_input_files({'name':name,'mimeType':'application/json','buffer':json.dumps({'app':'classdesk','version':1,'exportedAt':backup['exportedAt'],'data':data}).encode()})
+  p.locator('#mo-restore.show').wait_for()
+  text=p.locator('#rs-body').inner_text()
+  if confirm:p.locator('#rs-ack').check()
+  with p.expect_navigation():p.locator('#rs-go').click()
+  return text
+ older={k:v for k,v in backup['data'].items() if k!='mc_vocab'};older['mc_students']=json.dumps(SEED['students'][:1])
+ said=restore('older.json',older)
+ assert 'kept as it is now' in said,said
  p.wait_for_function("typeof students!=='undefined'&&students.length===1&&document.readyState==='complete'")
  assert json.loads(P.ev("()=>localStorage.mc_vocab"))==json.loads(kept),'restoring an older backup emptied the vocabulary bank'
- # A backup that has a bank replaces it, like every other part of a backup.
- has=dict(backup);has['data']=dict(backup['data'],mc_vocab='[]')
- p.locator('#backup-file-inp').set_input_files({'name':'newer.json','mimeType':'application/json','buffer':json.dumps(has).encode()})
+ # A backup that has a bank replaces it, like every other part of a backup — and an empty one is confirmed by name first.
+ said=restore('newer.json',dict(backup['data'],mc_vocab='[]'),confirm=True)
+ assert 'Vocabulary bank' in said,said
  p.wait_for_function("typeof students!=='undefined'&&students.length===4&&document.readyState==='complete'")
  assert P.ev("()=>vocab.length")==0
  P.close()
