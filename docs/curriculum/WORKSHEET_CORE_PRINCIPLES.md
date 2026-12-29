@@ -97,6 +97,28 @@ Populate the bank incrementally from verified past packs and every new approved 
 
 **Proposed A–F migration profile (pending coordinated schema and owner confirmation).** Design six independent language bands to close the actual gaps between legacy AB/C/DE, rather than simply duplicate three difficulty templates. The previously discussed planning totals are A 4 (3/1/0), B 6 (4/2/0), C 8 (6/2/0), D 10 (7/2/1), E 10 (7/2/1), F 12 (8/2/2), expressed internally as Core/Topic/Challenge. These are proposed weekly totals, not a compulsory student-facing mix. Prioritize level fit and usefulness; where an appropriate book does not supply enough suitable words, propose relevant supplemental topic targets with true provenance rather than force difficult source words. Under the existing book-dependent legacy contract obtain the documented owner exception before filling a required book-study slot from outside the book. The A–F counts, revised provenance selection rules, 8 student pages including 2 homework pages and 3 activity bands require a coordinated level/schema/rules/checker/fixture migration before they replace the existing AB/C/DE release thresholds. Do not reinterpret old student codes or certify an A–F pack under the legacy checker. Until that migration, record these as the next design proposal, while the role-visibility and no-fixed-review-quota owner directions apply to new materials immediately.
 
+
+### 4.3 A–F reading calibration references (owner direction, 2026-12-29)
+
+The following provisional planning bands supplement the A–F migration proposal in §4.2. They are internal material-design anchors, not official crosswalks, validated placements, age requirements, or Renaissance score conversions.
+
+| Proposed level | Relationship to legacy production tiers | US material-design anchor | AR ATOS Book Level reference | Star Reading IRL reference |
+|---|---|---|---|---|
+| A | foundational part of legacy AB | Pre-K | emergent literacy; read-aloud, pictures and oral language; no numerical floor required | emergent literacy; use observed skills / Star Early Literacy where appropriate |
+| B | upper part of legacy AB | Kindergarten | approximately 0.1–0.9 for independently readable texts when ready | kindergarten-stage skills, where reported |
+| C | bridge between legacy AB and C | Grade 1 | approximately 1.0–1.9 | approximately 1.0–1.9 |
+| D | legacy C anchor | Grade 2 | approximately 2.0–2.9 | approximately 2.0–2.9 |
+| E | bridge between legacy C and DE | Grade 3 | approximately 3.0–3.9 | approximately 3.0–3.9 |
+| F | legacy DE upper anchor | Grade 4 | approximately 4.0–4.9 | approximately 4.0–4.9 |
+
+Prioritize the new C bridge: use a manageable vocabulary load, supported short reading, literal comprehension before inference, and a gradual transition from picture/word cues to independent sentence-level responses. Test actual question comprehension and independent work rather than assign an old AB student to C or D automatically. Legacy codes and observations must not be silently reinterpreted.
+
+AR/ATOS Book Level is a text-readability measure; Star Reading (SR) is a student assessment with distinct reported measures. Record assessment date, test type, exact measure name (Scaled Score, Grade Equivalent, Instructional Reading Level, ZPD or other), value and source only when available. Never label an unspecified local "SR 2.5" as a particular measure without checking the report. Prefer IRL for instructional text selection and ZPD for independent reading practice, and treat GE as descriptive context rather than a placement rule. The numeric columns above are illustrative decade-of-grade reference ranges, not official IRL-to-ATOS equivalences or recommended ZPD ranges. Do not infer a student's vocabulary mastery, writing, speaking, age, school grade or intellectual capacity from AR/SR. Maintain skill-specific placement, observe reading accuracy, comprehension and independence, and adjust gradually. For A/B, oral language and early literacy evidence can be more informative than a numeric score. A teacher-led picture book may exceed a child's independent reading range without requiring equally difficult target words.
+
+Record a verified AR Book Level with exact title/edition and source when available; mark unknown rather than invent a level, and distinguish an estimated passage readability measure from a published book level. Use these anchors as secondary calibration for the private Master Vocabulary Bank, not as per-word readability scores. Review actual taught words, source provenance, sense, usefulness, decoding, morphology and expected output first. Recalibrate with observed outcomes and representative materials across the six bands before approving any fixed placement thresholds. Keep student records private. The A–F migration and app support remain separate implementation work.
+
+Renaissance reference documentation (accessed 2026-12-29): [Levels: Book, Interest, and Reading](https://support.renaissance.com/s/article/Levels-Book-Interest-and-Reading-1752610995717?language=en_US); [Understanding Scores in Star: Which Measure Answers Your Question?](https://support.renaissance.com/s/article/Scores-in-Star-Which-Measure?language=en_US); [Instructional Planning - Student Report](https://support.renaissance.com/s/article/Instructional-Planning-Student-Report-1752673999975?language=en_US).
+
 ## 5. Illustration system
 
 - EVERY core word in every level MUST have a clear, full, colorful illustration, including abstract words. Abstract meanings use a meaningful situation or object metaphor (e.g. partially filled glass, helpful gesture for goodwill); never leave the image blank.
