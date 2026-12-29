@@ -1,4 +1,4 @@
-# A–F levels and the vocabulary bank (v226). Synthetic students and words only, an isolated browser, no network.
+# A–F levels, the vocabulary bank (v226) and the curriculum's six columns (v227). Synthetic students and words only, an isolated browser, no network.
 # Run: CHROMIUM_PATH=… python .github/scripts/level-scheme-ui.py [directory to serve] [directory for screenshots]
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from functools import partial
@@ -209,6 +209,93 @@ def bank(pw):
  assert P.ev("()=>vocab.length")==0
  P.close()
 
+def sheet(pw):
+ # v227: the curriculum has a column for each A–F level. What stood under A·B, C and D·E is under A, D and F, untouched.
+ row=dict(id='w1',year=2026,month='DEC',week='5',topic='Synthetic Week',wAB='Two sentences',wC='Retell the story',wDE='Explain why',
+          sAB='Same for everyone',gAB='Shared by A·B and C',gDE='Only D·E',mh=dict(sAB=3,gAB=2))
+ P=Page(pw,dict(SEED,curriculum=[row]));p=P.p
+ stored=P.ev("()=>localStorage.mc_curriculum")
+ P.ev("showPage('curriculum')");p.locator('#curr-body td').first.wait_for()
+ assert p.locator('#curr-table thead .cs-sub').all_inner_texts()==list('ABCDEF')*3
+ col="c=>CS_COLS.indexOf(c)"
+ def cell(c):return p.locator('#curr-body td[data-c="%d"]'%P.ev(col,c))
+ for c,text in (('wAB','Two sentences'),('wfB',''),('wfC',''),('wC','Retell the story'),('wfE',''),('wDE','Explain why'),('gfE',''),('gDE','Only D·E')):
+  assert cell(c).inner_text().strip()==text,(c,cell(c).inner_text())
+ assert cell('sAB').inner_text().strip()=='Same for everyone' and cell('sAB').get_attribute('colspan')=='6'      # every level is still every level
+ assert cell('gAB').get_attribute('colspan')=='4' and cell('gfB').count()==0 and cell('gC').count()==0            # A·B with C: A to D
+ # the week's card says a text once for the levels that share it
+ card=[' '.join(x.split()) for x in p.locator('#curr-now .curr-now-row div div').all_inner_texts()]
+ assert 'A–F Same for everyone' in card and 'A–D Shared by A·B and C' in card and 'F Only D·E' in card and 'A Two sentences' in card and 'D Retell the story' in card,card
+ # nothing the row held was changed; only the counts for six columns were put beside the old ones
+ now=P.ev("()=>{const r={...curriculum[0]};const six=r.mh6;delete r.mh6;delete r._u;delete r._a;return [r,six];}")
+ assert now[0]==row and now[1]==dict(sAB=6,gAB=4),now
+ kept=json.loads(P.ev("()=>localStorage.mc_curriculum"))[0]
+ assert {k:kept[k] for k in row}==row,'a stored field of the row changed'
+ # the buttons are the six levels; each keeps its own column of every skill
+ assert p.locator('#curr-who .cw-chip').evaluate_all("b=>b.map(x=>x.dataset.who).filter(v=>v&&!v.startsWith('s:'))")==list('ABCDEF')
+ shown="()=>CURR_LV_FIELDS.filter(f=>!currHiddenNow().has(f))"
+ for L,cols in (('A',['wAB','sAB','gAB']),('B',['wfB','sfB','gfB']),('C',['wfC','sfC','gfC']),('D',['wC','sC','gC']),('E',['wfE','sfE','gfE']),('F',['wDE','sDE','gDE'])):
+  P.ev("L=>currPick(L)",L);assert P.ev(shown)==cols,(L,P.ev(shown))
+ # a student: the A–F level where one is set (by skill), else the column of the older level — never a guess
+ chips=lambda:dict(p.locator('#curr-who .cw-chip[data-who^="s:"]').evaluate_all("b=>b.map(x=>[x.dataset.who.slice(2),x.querySelector('.cw-lv')?.textContent||''])"))
+ assert chips()==dict(s1='A*',s2='F*',s3=''),chips()
+ P.ev("()=>currPick('s:s2')");assert P.ev(shown)==['wDE','sDE','gDE']
+ P.ev("()=>currPick('s:s3')");assert len(P.ev(shown))==18
+ note="([id,lang])=>currNoteText(students.find(s=>s.id===id),'2026-12',lang)"
+ before=P.ev(note,['s1','en']);assert 'Two sentences' in before and 'Same for everyone' in before and 'Retell' not in before,before
+ P.ev("()=>{students.find(s=>s.id==='s1').af={scheme:LS_AF,lv:{overall:{l:'B',at:'2026-12-29T03:00:00.000Z'},writing:{l:'D',at:'2026-12-29T03:00:00.000Z'}},log:[]};saveKey('students');renderCurriculum();}")
+ assert chips()['s1']=='B'
+ P.ev("()=>currPick('s:s1')");assert P.ev(shown)==['wC','sfB','gfB'],P.ev(shown)
+ after=P.ev(note,['s1','en']);assert 'Retell the story' in after and 'Two sentences' not in after and 'Same for everyone' in after,after
+ assert P.ev("()=>[currGroupFor(students.find(s=>s.id==='s1'),'writing'),currGroupFor(students.find(s=>s.id==='s1'),'grammar'),currGroupFor(students.find(s=>s.id==='s2'),'speaking'),currGroupFor(students.find(s=>s.id==='s3'),'writing')]")==['C','fB','DE','']
+ P.ev("()=>currPick('')")
+ # the topic window has six boxes a skill; a new level is written to its own field and the older three stay
+ P.ev("()=>openCurrModal('w1')");p.locator('#cm-wfB').wait_for()
+ assert [p.locator('#cm-'+f).input_value() for f in ('wAB','wfB','wfC','wC','wfE','wDE')]==['Two sentences','','','Retell the story','','Explain why']
+ assert all(p.locator('#cm-'+f).input_value()=='Same for everyone' for f in ('sAB','sfB','sfC','sC','sfE','sDE'))
+ p.locator('#cm-wfB').fill('A step beyond A');P.ev("()=>saveCurr()")
+ rec=P.ev("()=>curriculum[0]")
+ assert [rec.get(f,'') for f in ('wAB','wfB','wfC','wC','wfE','wDE')]==['Two sentences','A step beyond A','','Retell the story','','Explain why'],rec
+ assert rec['mh']==row['mh'] and rec['mh6']==dict(sAB=6,gAB=4),rec      # the wide cells are as they were
+ assert cell('wfB').inner_text().strip()=='A step beyond A'
+ # the same text in all six boxes is one cell across the six; taking it apart leaves an empty count, not none
+ P.ev("()=>openCurrModal('w1')")
+ for f in ('wAB','wfB','wfC','wC','wfE','wDE'):p.locator('#cm-'+f).fill('One text')
+ P.ev("()=>saveCurr()");assert P.ev("()=>curriculum[0].mh6.wAB")==6 and cell('wAB').get_attribute('colspan')=='6'
+ P.ev("()=>openCurrModal('w1')");p.locator('#cm-sfC').fill('Only C');P.ev("()=>saveCurr()")
+ rec=P.ev("()=>curriculum[0]");assert 'sAB' not in rec['mh6'] and rec['mh']==row['mh'] and rec['sfC']=='Only C' and rec['sAB']=='Same for everyone',rec
+ P.load();P.ev("showPage('curriculum')");p.locator('#curr-body td').first.wait_for()
+ assert cell('sAB').get_attribute('colspan') in (None,'1') and cell('sfC').inner_text().strip()=='Only C','a cell taken apart came back together after a reload'
+ # a pasted sheet: six headings, or the three there were (whose C is today's D)
+ items="rows=>currRowsToItems(rows).items.map(x=>Object.fromEntries(CURR_LV_FIELDS.filter(f=>x[f]).map(f=>[f,x[f]])))"
+ assert P.ev(items,[['Month','Week','Topic','Writing A·B','Writing C','Writing D·E'],['DEC','1','Older sheet','ab','c','de']])==[dict(wAB='ab',wC='c',wDE='de')]
+ assert P.ev(items,[['Month','Week','Topic','Writing A','Writing B','Writing C','Writing D','Writing E','Writing F'],['DEC','1','New sheet','a','b','c','d','e','f']])==[dict(wAB='a',wfB='b',wfC='c',wC='d',wfE='e',wDE='f')]
+ assert P.ev(items,[['Month','Week','Topic','Grammar C'],['DEC','1','One column','c']])==[dict(gfC='c')]
+ assert P.ev(items,[['Month','Week','Topic','Speaking','',''],['','','','A·B','C','D·E'],['DEC','1','Two rows, older','ab','c','de']])==[dict(sAB='ab',sC='c',sDE='de')]
+ assert P.ev(items,[['Month','Week','Topic','Speaking','','','Note'],['','','','A','B','C',''],['DEC','1','Two rows, new','a','b','c','n']])==[dict(sAB='a',sfB='b',sfC='c')]
+ # a file: wide cells counted for three columns are counted again for six; counts for six are taken as they are
+ merges="text=>currJsonToItems(text).items.map(x=>[x.mh||null,x.mh6||null])"
+ assert P.ev(merges,json.dumps([dict(topic='T',month='DEC',week=1,year=2027,wAB='x',mh=dict(wAB=3))]))==[[dict(wAB=3),dict(wAB=6)]]
+ assert P.ev(merges,json.dumps([dict(topic='T',month='DEC',week=1,year=2027,wAB='x',mh=dict(wAB=3),mh6=dict(wAB=2))]))==[[None,dict(wAB=2)]]
+ assert not P.errors,P.errors
+ P.shot('curriculum-six-columns');P.close()
+ # a row whose only wide cell is taken apart keeps an empty count for six columns: it is not counted again from the older one
+ for how in ('window','sheet'):
+  one=dict(id='w1',year=2026,month='DEC',week='5',topic='Synthetic Week',sAB='Same for everyone',mh=dict(sAB=3))
+  P=Page(pw,dict(SEED,curriculum=[one]));p=P.p
+  P.ev("showPage('curriculum')");p.locator('#curr-body td').first.wait_for()
+  at=P.ev("()=>CS_COLS.indexOf('sAB')")
+  assert p.locator('#curr-body td[data-c="%d"]'%at).get_attribute('colspan')=='6'
+  if how=='window':
+   P.ev("()=>openCurrModal('w1')");p.locator('#cm-sfC').fill('Only C');P.ev("()=>saveCurr()")
+  else:
+   P.ev("()=>{const c=CS.cols.indexOf('sAB');CS.r=CS.ar=0;CS.c=CS.ac=c;csMerge('none');}")
+  rec=P.ev("()=>curriculum[0]");assert rec['mh6']=={} and rec['mh']==dict(sAB=3),(how,rec)
+  P.load();P.ev("showPage('curriculum')");p.locator('#curr-body td').first.wait_for()
+  assert p.locator('#curr-body td[data-c="%d"]'%at).get_attribute('colspan') in (None,'1'),how+': a cell taken apart came back together after a reload'
+  assert json.loads(P.ev("()=>localStorage.mc_curriculum"))[0]['mh6']=={} and not P.errors,(how,P.errors)
+  P.close()
+
 def weekly(pw):
  # Each of the first two students has an A–E level and an A–F level for vocabulary, and the two differ.
  seed=dict(SEED,students=[dict(SEED['students'][0],lv=dict(vocabulary=dict(l='B',was='')),af=dict(scheme='af-v1',lv=dict(overall=dict(l='C',at='x')),log=[])),
@@ -235,7 +322,9 @@ def weekly(pw):
  who.select_option('base:af:C');p.wait_for_function("[...document.querySelectorAll('#weekly-print-dialog ol li')].some(x=>x.textContent.startsWith('C'))")
  who.select_option('base:C');p.wait_for_function(NONE)
  # An older pack on the same week: chosen by the A–E level, exactly as before.
- link(OLD);who.select_option('student:s2');p.wait_for_function("[...document.querySelectorAll('#weekly-print-dialog ol li')].some(x=>x.textContent.startsWith('DE'))")
+ # A file linked while the choice changes is dropped on purpose, so the pack is in before another person is chosen.
+ link(OLD);p.wait_for_function("document.querySelector('#weekly-print-dialog strong')?.textContent.startsWith('Synthetic older')")
+ who.select_option('student:s2');p.wait_for_function("[...document.querySelectorAll('#weekly-print-dialog ol li')].some(x=>x.textContent.startsWith('DE'))")
  assert [x for x in lines() if 'Blank' not in x]==['DE · DE-study','DE · DE-homework'],lines()
  who.select_option('student:s1');p.wait_for_function("[...document.querySelectorAll('#weekly-print-dialog ol li')].some(x=>x.textContent.startsWith('AB'))")
  who.select_option('base:C');p.wait_for_function("[...document.querySelectorAll('#weekly-print-dialog ol li')].some(x=>x.textContent.startsWith('C'))")
@@ -247,7 +336,7 @@ def main():
  failed=0
  with sync_playwright() as pw:
   for name,fn in (('A–F levels: set by the teacher, older levels untouched, taken back, storage refusal',af_levels),('Korean wording of both windows',af_korean),
-                  ('vocabulary bank: entries by meaning, uses, history, import and export, backup and restore',bank),('weekly print: an A–F pack by the A–F level, an older pack as before',weekly)):
+                  ('vocabulary bank: entries by meaning, uses, history, import and export, backup and restore',bank),('weekly print: an A–F pack by the A–F level, an older pack as before',weekly),('curriculum: a column for each A–F level, the older three kept under A, D and F',sheet)):
    try:fn(pw);print('ok   '+name,flush=True)
    except Exception:failed+=1;print('FAIL '+name,flush=True);traceback.print_exc()
  print(('%d scenario(s) failed'%failed) if failed else 'All level scheme scenarios passed. Synthetic data only.')

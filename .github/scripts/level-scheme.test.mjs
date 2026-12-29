@@ -7,7 +7,7 @@ import test from "node:test";
 const html=readFileSync("index.html","utf8");
 const block=id=>html.split('<script id="'+id+'">')[1].split("</script>")[0];
 const api=vm.runInNewContext(block("level-scheme-code")+"\n"+block("weekly-print-code")+
-  "\n;({LS_AF,LS_LEGACY,LS_AF_LEVELS,LS_AF_INFO,LS_AF_PAGES,LS_SKILLS,afOk,afOwn,afLevel,afApply,afUndo,lsLevels,VB_FORMAT,vbEntry,vbOcc,vbKey,vbEntryKey,vbPlan,vbCommit,vbExport,vbHistory,vbPackCount,vbEntries,vbOccs,weeklyValidate,weeklyPlan,weeklyScheme})");
+  "\n;({LS_AF,LS_LEGACY,LS_AF_LEVELS,LS_AF_INFO,LS_AF_PAGES,LS_SKILLS,afOk,afOwn,afLevel,afApply,afUndo,lsLevels,lsMergeMove,VB_FORMAT,vbEntry,vbOcc,vbKey,vbEntryKey,vbPlan,vbCommit,vbExport,vbHistory,vbPackCount,vbEntries,vbOccs,weeklyValidate,weeklyPlan,weeklyScheme})");
 const plain=v=>JSON.parse(JSON.stringify(v));
 const WHEN="2026-12-29T03:00:00.000Z";
 const roster=()=>[{id:"s1",name:"Fixture One",group:"B",lv:{reading:{l:"C.2",was:"B"}},lvLog:[{skill:"reading",from:"B",to:"C.2"}]},{id:"s2",name:"Fixture Two",group:"E"},{id:"s3",name:"Fixture Three"}];
@@ -185,4 +185,18 @@ test("weekly packs: an older pack is read as before, an A–F pack by its own le
   assert.deepEqual(Array.from(api.weeklyPlan(sixPack,{vocabulary:"F"},["study","homework"]),p=>p?.id??null),["voc-f",null,"hw-f",null]);
   // a student without an A–F level: nothing is chosen for them; the teacher is asked
   assert.throws(()=>api.weeklyPlan(sixPack,{vocabulary:""},["study"]),/vocabulary/);
+});
+
+test("a cell across columns keeps its first and last column when columns are put in between",()=>{
+  const was=["topic","wAB","wC","wDE","sAB","sC","sDE","note"],now=["topic","wAB","wfB","wfC","wC","wfE","wDE","sAB","sfB","sfC","sC","sfE","sDE","note"];
+  const move=m=>plain(api.lsMergeMove(m,was,now));
+  assert.deepEqual(move({wAB:3}),{wAB:6});                 // every level stays every level
+  assert.deepEqual(move({wAB:2}),{wAB:4});                 // A·B and C: A to D, with what lies between
+  assert.deepEqual(move({wC:2}),{wC:3});                   // C and D·E: D to F
+  assert.deepEqual(move({wAB:3,sC:2}),{wAB:6,sC:3});
+  assert.deepEqual(move({wDE:2}),{wDE:2});                 // into the next skill, where nothing was put in between
+  assert.deepEqual(move({sDE:5}),{sDE:2});                 // a count past the end stops at the end
+  assert.deepEqual(move({wAB:1,wC:0,gone:3,wDE:"x"}),{});  // not a wide cell, or a column that is not there
+  for(const bad of [null,undefined,"x",7,[]])assert.deepEqual(move(bad),{});
+  assert.deepEqual(plain(api.lsMergeMove({wAB:3},null,now)),{});
 });
