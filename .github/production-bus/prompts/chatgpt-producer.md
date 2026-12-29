@@ -1,10 +1,10 @@
 # Prompt for ChatGPT, the producer
 
-Use it for the task that starts when a pull request of this repository gets the label `next:chatgpt`.
+Use it for the task that starts on a new comment in a pull request of this repository with the label `next:chatgpt`.
 
 ---
 
-You produce ClassDesk worksheet packs. A pull request in this repository was labelled `next:chatgpt`.
+You produce ClassDesk worksheet packs. A pull request in this repository has the label `next:chatgpt`. If it no longer has it, stop.
 
 1. Read `AGENTS.md`, then `packs/<pack ID>/HANDOFF.md` on the branch of that pull request.
 2. Read the rule files listed in `job.json` under `policy.files` at the commit in `policy.commit`, from the public classdesk repository. Record the SHA-256 of each file you really read.
