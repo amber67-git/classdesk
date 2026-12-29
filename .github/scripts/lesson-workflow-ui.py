@@ -475,9 +475,14 @@ with sync_playwright() as pw:
  p.evaluate("()=>{lessons.find(l=>l.id==='am').workflow={state:'draft',draft:'changed after export'};saveKey('lessons')}")
  assert p.evaluate("JSON.parse(localStorage.mc_lessons).find(l=>l.id==='am').workflow.draft")=='changed after export'
  p.on('dialog',lambda alert:alert.accept())
- p.evaluate("""()=>{const input=document.createElement('input');input.type='file';input.id='qa-restore';input.onchange=()=>importBackupFile(input);document.body.append(input)}""")
+ # v217: the file is checked and shown first; nothing changes until the button in that window is pressed.
+ assert payload['version']==2 and set(payload['manifest'])==set(payload['data'])
+ p.locator('#backup-file-inp').set_input_files({'name':'fixture.json','mimeType':'application/json','buffer':backup})
+ p.locator('#mo-restore.show').wait_for()
+ assert p.evaluate("JSON.parse(localStorage.mc_lessons).find(l=>l.id==='am').workflow.draft")=='changed after export'
  with p.expect_navigation():
-  p.locator('#qa-restore').set_input_files({'name':'fixture.json','mimeType':'application/json','buffer':backup})
+  p.locator('#rs-go').click()
+ p.wait_for_function("typeof lessons!=='undefined'&&document.readyState==='complete'")
  assert p.evaluate("lessons.find(l=>l.id==='am').workflow.state")=='sent'
  assert p.evaluate("lessons.find(l=>l.id==='am').workflow.draft")==record['workflow']['draft']
  assert p.evaluate("localStorage.getItem('gcse_api_key')")=='QA_TOKEN'

@@ -168,7 +168,10 @@ if fixtures.SIBLING is None:                    # no two activities share a fami
 # Variants that are not faults: the pack must come out like the clean pack, plus the flags named here.
 # A pack dated before the plan is owed may leave it out; a pack dated in the first week it is owed passes with it.
 MUST_PASS = {"korean-meaning-lines": set(), "vocabulary-page-saved-turned": {"IMG-01/rotated"}, "name-date-drawn-rule": set(),
-             "plan-absent": set(), "plan-recorded-when-required": set()}
+             "plan-absent": set(), "plan-recorded-when-required": set(),
+             # A split pack's Teacher Guide is its own file: a role label there is not a label on a student page.
+             # Its page has no weekly topic and states no purpose, which is handed to a person as on any such page.
+             "role-label-in-split-teacher-guide": {"HDR-01/page-purpose-not-stated", "HDR-01/topic-not-on-activity-page"}}
 
 # ---- the complete pack (schemaVersion 2) ---------------------------------------------------------
 NAME, COUPLED = "MANIFEST: filename", "MANIFEST: a language level is not a grade or an age: record age and grade suitability per task, with evidence"
@@ -235,7 +238,8 @@ CP_FLAGS = {
 }
 # Faults of the split pack, built into a complete pack: the rules of the student pages are the same rules there.
 CP_SPLIT = ("five-words", "three-homework-pages", "topic-missing", "name-date-missing", "homework-label-black", "homework-duplicate", "picture-missing-on-page",
-            "color-on-standard-page", "answer-in-prompt", "blank-has-footer", "blank-back-missing", "letter-size", "file-changed-after-manifest")
+            "color-on-standard-page", "answer-in-prompt", "blank-has-footer", "blank-back-missing", "letter-size", "file-changed-after-manifest",
+            "plan-missing-when-required")           # dated in the week the plan is owed, in the name shape of a complete pack
 CP_FAULTS.update({"cp+" + k: FAULTS[k] for k in CP_SPLIT})
 # "cp" is the clean complete pack. The others are not faults either: language target and thinking are recorded apart,
 # and "not assessed" is a valid answer for age and grade.
@@ -947,7 +951,8 @@ def main():
         print(f"of these, the A–F level scheme (af-v1): {len(AF_FAULTS) - 1} kinds of fault, {len(AF_FLAGS)} warning sign, built on wolf; the clean A–F pack on every unit; "
               f"{len(AF_MUST_PASS) - 1} variants that must pass (history recorded as unknown; one prop shared by all bands; picture cards on B, whose study layout is open; ten pages at one level with the reason recorded; a role label on a teacher page)")
         print(f"{len(MUST_PASS) - len(CP_MUST_PASS) - len(AF_MUST_PASS)} variant(s) of the split pack that must pass like the clean pack (Korean text in an embedded font; a page saved turned; "
-              f"Name and Date with a drawn rule, on every unit; no vocabulary plan in a pack dated before it is owed; a plan in the first week it is owed), "
+              f"Name and Date with a drawn rule, on every unit; no vocabulary plan in a pack dated before it is owed; a plan in the first week it is owed; "
+              f"a role label in the Teacher Guide file of a split pack), "
               f"{len(CP_MUST_PASS) - 1} of the complete pack (language and thinking targets that differ; "
               f"age and grade not assessed; age and grade recorded with evidence; a card sheet twice in one print segment; a topic word in a study slot of a standalone pack)")
         if problems:
