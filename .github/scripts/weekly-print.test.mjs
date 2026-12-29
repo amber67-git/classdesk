@@ -4,7 +4,9 @@ import vm from "node:vm";
 import test from "node:test";
 
 const html=readFileSync("index.html","utf8");
-const src=html.split('<script id="weekly-print-code">')[1].split("</script>")[0];
+// The weekly print rules read the level schemes (v226), so both blocks are loaded, in page order.
+const block=id=>html.split('<script id="'+id+'">')[1].split("</script>")[0];
+const src=block("level-scheme-code")+"\n"+block("weekly-print-code");
 const api=vm.runInNewContext(src+"\n;({weeklyValidate,weeklyPlan,weeklyDuplex})");
 const image="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/REsAAAAASUVORK5CYII=";
 function page(id,level,skill,purpose){return {id,level,skill,purpose,title:id,image};}
