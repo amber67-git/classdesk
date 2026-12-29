@@ -718,14 +718,16 @@ def complete_pack_errors(m, layout, main):
                 check(page_levels(p) in ([], [s.get("level")]), "student segment: a page is marked for another level than its segment")
         if section == "student" and rules.get("studentPages"):
             # Blank backs for duplex printing are not instructional pages; teacher pages, keys and the shared activity material are other segments.
-            check(sum(1 for p in pages if p.get("kind") != "blank") == rules["studentPages"],
+            # A prop inside the range (a menu, a page of activity material) is not an instructional page either.
+            check(sum(1 for p in pages if p.get("kind") not in ("blank", "menu-front", "menu-back") and p.get("purpose") != "activity") == rules["studentPages"],
                   f"student segment: each level has exactly {rules['studentPages']} instructional pages, blank backs not counted")
         if section == "activity":
             named_bands = s["bands"] if isinstance(s.get("bands"), list) else [s.get("band")] if "band" in s else []
             if bands:
                 ok = bool(named_bands) and all(isinstance(b, str) and b in bands for b in named_bands) and len(set(named_bands)) == len(named_bands) and not ("band" in s and "bands" in s)
                 check(ok, "activity segment: it names its activity band (" + ", ".join(bands) + "), or the bands that share it")
-                banded.update(b for b in named_bands if isinstance(b, str))
+                if any(p.get("kind") != "blank" for p in pages):       # blank backs alone are not activity material
+                    banded.update(b for b in named_bands if isinstance(b, str))
             else:
                 check(not named_bands and "bands" not in s, "activity band: this level scheme has no activity bands")
         else:
@@ -1737,6 +1739,21 @@ def self_test():
     af_bad(band, lambda c: c["printSegments"][-1].update(band="DE"))
     af_bad(band, lambda c: c["printSegments"][-1].update(bands=["EF"]))                     # band and bands together
     af_bad("activity pack: activity material for each band: AB, CD, EF", lambda c: c["printSegments"][-1].update(band="AB"))
+    # A band is met by activity material: a segment of blank pages does not meet it. The blank back of a real sheet stays allowed.
+    af_bad("activity pack: activity material for each band: AB, CD, EF", lambda c: c["printSegments"][-1].update(pages=[{"kind": "blank"}, {"kind": "blank"}]))
+    # A prop put inside a student range is not one of the eight instructional pages, whether it is a menu or a page of activity material.
+    def prop(c, pages):
+        seg, tasks = student(c), c["levels"]["A"]["tasks"]
+        first = seg["range"][0]
+        for i, p in pages.items():
+            seg["pages"][i] = p
+        taken = {first + i for i in pages}
+        free = [first + i for i in range(len(seg["pages"])) if first + i not in taken and first + i not in {h["page"] for h in c["levels"]["A"]["homework"]}]
+        for t in tasks:
+            if t["page"] in taken:
+                t["page"] = free[0]
+    af_bad(pages, lambda c: prop(c, {2: {"kind": "menu-front"}, 3: {"kind": "menu-back"}}))
+    af_bad(pages, lambda c: prop(c, {2: {"kind": "cutout", "purpose": "activity"}}))
     af_bad("activity band: only an activity segment names a band", lambda c: student(c).update(band="AB"))
     af_bad("activity band: this level scheme has no activity bands", lambda c: c["printSegments"][-1].update(band="AB"), base=cp)
     shared = copy.deepcopy(af)                  # one prop for every band, said so

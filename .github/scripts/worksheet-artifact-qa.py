@@ -277,6 +277,9 @@ def check_pdf(rep, root, f, pages, manifest, state):
         # Name and Date and colour-mode rules are rules of student pages and are not applied to it.
         section = decl.get("section") if complete else None
         teacher = section in qa.TEACHER_SECTIONS
+        # Split pack: the Teacher Guide is its own file (the _Teacher_Guide name of the file name rule). Its pages may
+        # print the instructional role labels; every other rule is applied to it as before.
+        teacher_file = not complete and str(name).endswith("_Teacher_Guide.pdf")
 
         def bad(code, msg, allow=allow, where=where, reason=decl.get("allowReason")):
             # A page-level exception recorded in the manifest turns a failure into a line a person must confirm.
@@ -336,7 +339,7 @@ def check_pdf(rep, root, f, pages, manifest, state):
             rep.r("LVL-01/same-page-in-two-levels", where, f"page is identical to p.{digests[digest][0][0]} of another level")
         digests.setdefault(digest, []).append((n, own))
         raw = " ".join(s["text"] for _, spans in lines for s in spans)
-        if not teacher:
+        if not teacher and not teacher_file:
             # Only printed wording can be measured. Roles shown by colour, a badge or a separate group are a person's review.
             role = next((x for x in ROLE_LABELS if has_word(norm(raw), x)), None)
             if role is not None:

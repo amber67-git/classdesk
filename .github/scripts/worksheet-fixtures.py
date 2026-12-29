@@ -47,6 +47,7 @@ RULES = json.loads((Path(__file__).resolve().parents[2] / "curriculum/worksheet-
 PLAN = RULES["vocabularyPlan"]
 AF_ID = "af-v1"                                 # the six-level scheme of Core §4.3; a pack built with the fault "af…" uses it
 AF = RULES["levelSchemes"][AF_ID]
+REQUIRED_COMPLETE = "2026_12_W04"               # the same week in the name of a complete pack
 REQUIRED = "2026_DEC_04"                        # a pack name from the week the vocabulary plan is owed (appliesFrom in the rules file)
 # What a pack needs from the registry: six detailed activities under six different Worksheet(HM)
 # families, and one more family used by its broad code. Named here by the IDs that usually play them.
@@ -610,6 +611,12 @@ class Pack:
                 if not self.keys_at_end and not (level == "C" and self.is_("cp-answer-key-missing")):
                     self.key(ws, [level])
         files = [ws]
+        if self.is_("role-label-in-split-teacher-guide"):       # a split pack's Teacher Guide is its own file; a role label may stand there
+            guide = self.stem + "_Teacher_Guide.pdf"
+            files.append(guide)
+            self.segment(guide, "Teacher Guide", "guide", "teacher-guide")
+            self.teacher(guide, "other", "Teacher Guide", ["General Teacher Guide. Synthetic placeholder text.",
+                                                            "Challenge Words are optional: a role label may stand on a teacher page."])
         if self.unit == "restaurant" and not self.af:
             rp = ws if self.complete else self.stem + "_Roleplay.pdf"
             if not self.complete:
@@ -741,6 +748,8 @@ class Pack:
         if self.is_("bad-file-name"):
             return name.replace("_JAN_", "_jan_").replace("_01_W", "_1_W")
         if self.is_("plan-missing-when-required") or self.is_("plan-recorded-when-required"):
+            if self.complete:                                   # numeric month and W-week: the name shape of a complete pack
+                return re.sub(r"^\d{4}_\d{2}_W\d{2}", REQUIRED_COMPLETE, name)
             return name.replace(self.stem[:11], REQUIRED)       # the same pack, dated in the week the plan is owed
         for fault, (old, new) in {"cp-bad-month": (r"_01_W", "_13_W"), "cp-month-as-word": (r"_01_W", "_JAN_W"), "cp-bad-week": (r"_W0\d_", "_W06_"),
                                   "cp-week-without-w": (r"_W(0\d)_", r"_\1_"), "cp-bad-status": ("Revised", "Final"), "cp-two-statuses": ("_Revised", "_Revised_Verified"),
