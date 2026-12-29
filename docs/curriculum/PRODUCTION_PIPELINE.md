@@ -111,7 +111,7 @@ A review never starts from a comment's text. The label says whose turn it is, an
 | `EDU-02` | Page count, added pages or homework pages |
 | `EDU-03` | A worked example is missing in Levels A to C |
 | `EDU-04` | An instructional role label on a student page |
-| `EDU-05` | A word comes back at the next level with the same definition or example, or, once the number is approved, too many words come back |
+| `EDU-05` | A word comes back at the next level with the same definition or example, or more words come back than the number the owner approved (Core §4.3) |
 | `EDU-06` | A page does not say how much a child writes, or asks for more than its level writes |
 | `ART-01` | The inventory is incomplete, or a picture is blocked |
 | `ART-02` | A PDF was laid out before the pictures were approved |

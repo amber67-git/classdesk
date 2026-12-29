@@ -1012,7 +1012,7 @@ def corrections():
         ok([k for k in p.flags if k.startswith("flag/EXAMPLE/")] == ["flag/EXAMPLE/A8-A5-1"] and not p.problems, p.flags, p.problems[:2])
 
     def level_fit(f):
-        """What a program can see of level fit and writing room is put to the reviewer: every number is still a proposal."""
+        """What a program can see of level fit and writing room is put to the reviewer: the space above a line is still a proposal."""
         build(f)
         clean = gate.Pack(f)
         gate.g5(clean, ARTIFACT)
@@ -1023,12 +1023,12 @@ def corrections():
         gate.g5(p, ARTIFACT)
         ok(sorted(p.asides) == ["flag/REPEAT/E6", "flag/ROOM/B5", "flag/ROOM/D5", "flag/STUDY/E-F", "flag/WRITING/A5"] and not p.problems, p.asides, p.problems[:2])
         ok("0 of the 4 planned lines" in p.asides["flag/ROOM/B5"] or "1 of the 4 planned lines" in p.asides["flag/ROOM/B5"], p.asides["flag/ROOM/B5"])
-        gate.FIT["status"] = "approved"
+        gate.FIT["status"]["lineSpace"] = "approved"
         try:
             p = gate.Pack(f)
             gate.g5(p, ARTIFACT)
         finally:
-            gate.FIT["status"] = "proposed"
+            gate.FIT["status"]["lineSpace"] = "proposed"
         ok(sorted(x["where"][:2] for x in p.problems if x["code"] == "BLD-05/writing-room") == ["B5", "D5"], p.problems[:3])
 
     def line_measure(f):
@@ -1045,28 +1045,37 @@ def corrections():
         ok(len(got) == 2 and abs(got[0][0] - 15.9) < 0.5 and not got[0][1] and got[1][1] and abs(got[1][0] - 17.4) < 0.6, got)
 
     def shared_words(f):
-        """Words that come back at the next level: a question while the number is a proposal, a fault once it is approved."""
-        def three(v):
-            take = [dict(w, definition="What it is at level F: " + w["definition"]) for w in v["levels"]["E"]["words"][:3]]
-            for new, old in zip(take, v["levels"]["F"]["words"]):
-                new.update(role=old["role"], asset=old["asset"])
-            v["levels"]["F"]["words"][:3] = take
-        edit(f, "plan/vocabulary.json", three)
-        p = gate.Pack(f)
-        ok([q for q in gate.questions(p, "design") if q.startswith("flag/")] == ["flag/WORDS/E-F"], list(gate.questions(p, "design")))
-        gate.FIT["status"] = "approved"
+        """Three words of the level below stop the plan, two do not. While the number was a proposal it was a question."""
+        def take(count):
+            def change(v):
+                for i, old in enumerate(v["levels"]["F"]["words"][:count]):
+                    word = v["levels"]["E"]["words"][i]
+                    v["levels"]["F"]["words"][i] = dict(word, definition="What it is at level F: " + word["definition"], role=old["role"], asset=old["asset"])
+            return change
+        for count, faults in ((2, []), (3, ["EDU-05/shared-words"])):
+            edit(f, "plan/vocabulary.json", take(count))
+            p = gate.Pack(f)
+            asked = [q for q in gate.questions(p, "design") if q.startswith("flag/")]
+            gate.g2(p)
+            found = [x["code"] for x in p.problems if x["code"].startswith("EDU")]
+            ok(len(gate.shared_words(p)["E", "F"]) == count and found == faults and not asked, count, found, asked)
+        gate.FIT["status"]["sharedWords"] = "proposed"
         try:
+            p = gate.Pack(f)
+            asked = [q for q in gate.questions(p, "design") if q.startswith("flag/")]
             gate.g2(p)
         finally:
-            gate.FIT["status"] = "proposed"
-        ok([x["code"] for x in p.problems if x["code"].startswith("EDU")] == ["EDU-05/shared-words"], p.problems[:3])
+            gate.FIT["status"]["sharedWords"] = "approved"
+        ok(asked == ["flag/WORDS/E-F"] and not [x for x in p.problems if x["code"].startswith("EDU")], asked, p.problems[:3])
 
     def numbers_in_core(f):
-        """The table for people and the numbers for the program say the same, and both say that they are proposed."""
+        """The table for people and the numbers for the program say the same, and both say which of them the owner approved."""
         core = (gate.ROOT / "docs/curriculum/WORKSHEET_CORE_PRINCIPLES.md").read_text(encoding="utf-8")
         table = {m[0]: (m[1].replace(" ", ""), float(m[2])) for m in re.findall(r"^\| ([A-F]) \|[^|]*\| `(\w+)` \|[^|]*\| ([\d.]+) mm \|", core, re.M)}
         ok(table == {k: (gate.FIT["mostWriting"][k], gate.FIT["lineSpaceMm"][k]) for k in LEVELS}, table)
-        ok(f"**{gate.FIT['status'].upper()}**" in core and f"at most {gate.FIT['sharedWordsMax']} words" in core, "status or number of shared words")
+        words, space = (gate.FIT["status"][x].upper() for x in ("sharedWords", "lineSpace"))
+        ok(f"Shared words, at most {gate.FIT['sharedWordsMax']} with the level directly below: **{words}**" in core and f"at most {gate.FIT['sharedWordsMax']} words" in core, "status or number of shared words")
+        ok(f"Space above a writing line: **{space}**" in core, "status of the space above a line")
 
     def same_text(f):
         pages(lambda g: [g[x].update(workedExample="Example: I want to read.") for x in ("D5", "E5")])(f)
