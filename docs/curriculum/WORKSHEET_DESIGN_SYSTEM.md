@@ -37,7 +37,8 @@ The tokens will be measured from the approved Wolf PDF and then confirmed by the
 | Font family and weights | to be measured | approved reference |
 | Line height, paragraph spacing | to be measured | approved reference |
 | Page margins | to be measured | approved reference |
-| Question, card and answer-line spacing | to be measured | approved reference |
+| Question and card spacing | to be measured | approved reference |
+| Free space above an answer line, A–F | A 19.0, B 15.9, C and D 12.7, E and F 9.5 mm | Core §4.3, proposed 2026-12-29 |
 | Position of the weekly topic header and of the Name/Date line | to be measured | approved reference |
 
 To measure a reference privately, run `python .github/scripts/worksheet-artifact-qa.py --measure REFERENCE.pdf`. It prints every font, size and colour the file uses with a sample of the text, the smallest margins, the most common distances between lines, the picture sizes, and where the header lines of the first page sit. Run it where the reference is; do not commit the reference or the output. Record the approved table here and nowhere else.

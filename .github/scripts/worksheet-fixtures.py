@@ -541,6 +541,13 @@ class Pack:
                     tasks.append(self.exercise(ws, level, words, "classwork", "Draw and Say", "A12", "Draw one word. Say what it is."))
                 if first and self.is_("af-nine-student-pages"):
                     tasks.append(self.exercise(ws, level, words, "classwork", "Say It Again", "SPK-01"))
+                if level == "F" and (self.is_("af-ten-pages-recorded") or self.is_("af-ten-pages-unrecorded")):
+                    longer = [self.exercise(ws, level, words, "classwork", "Draw and Say", "A12", "Draw one word. Say what it is."),
+                              self.exercise(ws, level, words, "classwork", "Say It Again", "SPK-01")]
+                    tasks += longer
+                    if self.is_("af-ten-pages-recorded"):
+                        self.extension = {"reason": "The longer text of this synthetic level needs its own pages.",
+                                          "addedPages": [{"page": t["page"], "use": u} for t, u in zip(longer, ("reading", "reasoning"))]}
             if level == "AB" and self.is_("cp-teacher-label-on-student-page"):      # an answer page exported into the student range, declared classwork
                 self.page(ws, purpose="classwork", level=level, title=KEY_TITLE, label="CLASSWORK")
             if level == "AB" and self.is_("cp-answer-page-in-student-range"):       # the same, declared as what it is
@@ -602,6 +609,8 @@ class Pack:
             if self.complete:
                 d = self.levels[level]
                 d["moduleId"] = f"MOD-{self.unit}-{level}"
+                if level == "F" and self.is_("af-ten-pages-recorded"):
+                    d["pageExtension"] = self.extension
                 for w in d["coreWords"]:
                     w["assetId"] = "AS-" + Path(w["asset"]).stem
                 for i, t in enumerate(tasks, 1):

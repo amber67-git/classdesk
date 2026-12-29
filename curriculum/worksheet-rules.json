@@ -266,6 +266,18 @@
       },
       "maxVocabularyPages": 2,
       "studentPages": 8,
+      "pageExtension": {
+        "levels": [
+          "E",
+          "F"
+        ],
+        "uses": [
+          "vocabulary",
+          "reading",
+          "reasoning",
+          "writing"
+        ]
+      },
       "homeworkPages": 2,
       "minHomeworkPurposes": 2,
       "activityBands": {

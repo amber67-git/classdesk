@@ -259,6 +259,7 @@ AF_FAULTS = {
     "af-three-words": "MANIFEST: A: core words",
     "af-seven-student-pages": "MANIFEST: student segment: each level has exactly 8 instructional pages, blank backs not counted",
     "af-nine-student-pages": "MANIFEST: student segment: each level has exactly 8 instructional pages, blank backs not counted",
+    "af-ten-pages-unrecorded": "MANIFEST: student segment: each level has exactly 8 instructional pages, blank backs not counted",
     "af-three-homework-pages": "MANIFEST: A: homework pages",
     "af-one-homework-page": "MANIFEST: A: homework pages",
     "af-band-missing": "MANIFEST: activity pack: activity material for each band: AB, CD, EF",
@@ -280,7 +281,7 @@ AF_FAULTS = {
 AF_FLAGS = {"af-plan-mix-differs": "VOC-01/mix-differs-from-planning-default"}
 # The clean A–F pack on every unit; history recorded as unknown; one prop shared by all bands; a role label on a teacher page.
 # B has no legacy counterpart: its study layout is open, so picture cards there are not a failure.
-AF_MUST_PASS = {"af": set(), "af-history-unknown": set(), "af-prop-shared-by-all-bands": set(), "af-b-picture-above": set(), "cp-role-label-in-teacher-guide": set()}
+AF_MUST_PASS = {"af": set(), "af-history-unknown": set(), "af-prop-shared-by-all-bands": set(), "af-b-picture-above": set(), "af-ten-pages-recorded": set(), "cp-role-label-in-teacher-guide": set()}
 FAULTS.update(AF_FAULTS)
 FLAGS.update(AF_FLAGS)
 MUST_PASS.update(AF_MUST_PASS)
@@ -948,7 +949,7 @@ def main():
         print(f"of these, the complete pack (schemaVersion 2): {len(CP_FAULTS)} kinds of fault, {len(CP_FLAGS)} warning signs, built on {', '.join(sorted(CP_ONLY))}; "
               f"the clean complete pack on every unit")
         print(f"of these, the A–F level scheme (af-v1): {len(AF_FAULTS) - 1} kinds of fault, {len(AF_FLAGS)} warning sign, built on wolf; the clean A–F pack on every unit; "
-              f"{len(AF_MUST_PASS) - 1} variants that must pass (history recorded as unknown; one prop shared by all bands; picture cards on B, whose study layout is open; a role label on a teacher page)")
+              f"{len(AF_MUST_PASS) - 1} variants that must pass (history recorded as unknown; one prop shared by all bands; picture cards on B, whose study layout is open; ten pages at one level with the reason recorded; a role label on a teacher page)")
         print(f"{len(MUST_PASS) - len(CP_MUST_PASS) - len(AF_MUST_PASS)} variant(s) of the split pack that must pass like the clean pack (Korean text in an embedded font; a page saved turned; "
               f"Name and Date with a drawn rule, on every unit; no vocabulary plan in a pack dated before it is owed; a plan in the first week it is owed; "
               f"a role label in the Teacher Guide file of a split pack), "

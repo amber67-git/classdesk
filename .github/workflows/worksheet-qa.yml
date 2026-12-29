@@ -33,3 +33,15 @@ jobs:
           source "$RUNNER_TEMP/worksheet-qa/bin/activate"
           python -m pip install --disable-pip-version-check Pillow==11.3.0 PyMuPDF==1.26.6
           python .github/scripts/worksheet-artifact-qa.test.py
+  production-gates:
+    name: Take a synthetic pack through every production gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Repeat the known production failures
+        run: |
+          python3 -m venv "$RUNNER_TEMP/production"
+          source "$RUNNER_TEMP/production/bin/activate"
+          python -m pip install --disable-pip-version-check Pillow==11.3.0 PyMuPDF==1.26.6 pypdfium2==5.15.2
+          python .github/scripts/production-gate.test.py
