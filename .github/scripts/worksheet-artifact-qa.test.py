@@ -120,7 +120,7 @@ FAULTS = {
     # The recorded vocabulary plan (Core §4.1): an incomplete or self-contradicting record, and a pack that owes one and has none.
     "plan-target-missing": PLAN + "AB: every core word needs exactly one target",
     "plan-challenge-assessed": PLAN + "DE: a Challenge target is optional: not assessment-eligible, no required spelling",
-    "plan-review-without-history": PLAN + "AB: a review target names the earlier packs in reviewHistory; a new target has none",
+    "plan-review-without-history": PLAN + "AB: a review target names the earlier packs in reviewHistory; a new target, or one with unknown history, has none",
     "plan-id-two-senses": PLAN + "target id wolf.n.01 stands for another lemma, sense or part of speech in another level",
     "plan-rationale-missing": PLAN + "AB: difficulty rationale",
     "plan-missing-when-required": "MANIFEST: VOC-01: vocabulary plan missing: packs from 2026-12 W04 on record it (Core §4.1); without it VOC-01, VOC-03, LVL-01 are NOT CHECKED, not PASS",
@@ -250,6 +250,33 @@ FAULTS.update(CP_FAULTS)
 FLAGS.update(CP_FLAGS)
 MUST_PASS.update(CP_MUST_PASS)
 ONLY.update({k: CP_ONLY for k in [*CP_FAULTS, *CP_FLAGS] + [k for k in CP_MUST_PASS if k != "cp"]})
+# ---- the A–F level scheme (af-v1): six levels, eight instructional pages each with two homework pages, three activity bands ----
+AF_FAULTS = {
+    "af-three-words": "MANIFEST: A: core words",
+    "af-seven-student-pages": "MANIFEST: student segment: each level has exactly 8 instructional pages, blank backs not counted",
+    "af-nine-student-pages": "MANIFEST: student segment: each level has exactly 8 instructional pages, blank backs not counted",
+    "af-three-homework-pages": "MANIFEST: A: homework pages",
+    "af-one-homework-page": "MANIFEST: A: homework pages",
+    "af-band-missing": "MANIFEST: activity pack: activity material for each band: AB, CD, EF",
+    "af-activity-without-band": "MANIFEST: activity segment: it names its activity band (AB, CD, EF), or the bands that share it",
+    "af-unknown-band": "MANIFEST: activity segment: it names its activity band (AB, CD, EF), or the bands that share it",
+    "af-unknown-scheme": "MANIFEST: level scheme: unknown; a manifest names a scheme of worksheet-rules.json, or none for a legacy AB / C / DE pack",
+    "af-scheme-not-declared": "MANIFEST: level keys",
+    "af-band-on-student-segment": "MANIFEST: activity band: only an activity segment names a band",
+    "af-level-on-activity-segment": "MANIFEST: print segment level: the teacher guide and the activity pack belong to no single level",
+    "af-grade-as-level-key": "MANIFEST: a language level is not a grade or an age: record age and grade suitability per task, with evidence",
+    "af-role-label-on-student-page": "VOC-01/role-label-on-student-page",
+    "af-unknown-history-with-packs": PLAN + "A: a review target names the earlier packs in reviewHistory; a new target, or one with unknown history, has none",
+    "role-label-on-student-page": "VOC-01/role-label-on-student-page",      # the same rule on a legacy split pack
+}
+AF_FLAGS = {"af-plan-mix-differs": "VOC-01/mix-differs-from-planning-default"}
+# The clean A–F pack on every unit; history recorded as unknown; one prop shared by all bands; a role label on a teacher page.
+AF_MUST_PASS = {"af": set(), "af-history-unknown": set(), "af-prop-shared-by-all-bands": set(), "cp-role-label-in-teacher-guide": set()}
+FAULTS.update(AF_FAULTS)
+FLAGS.update(AF_FLAGS)
+MUST_PASS.update(AF_MUST_PASS)
+ONLY.update({k: {"wolf"} for k in [*AF_FAULTS, *AF_FLAGS] + [k for k in AF_MUST_PASS if k not in ("af", "cp-role-label-in-teacher-guide")]})
+ONLY["cp-role-label-in-teacher-guide"] = CP_ONLY
 # The Float or Sink pack has a cut-out sheet in its second level, on an even page of the whole file.
 # The restaurant menu is a role-play prop without the weekly topic: correct, and confirmed by a person.
 CLEAN_FLAGS = {"wolf": set(), "float": {"CUT-01/global-parity"}, "restaurant": {"HDR-01/topic-not-on-activity-page"}}
@@ -265,11 +292,12 @@ def one(job):
     folder = Path(base) / unit / (fault or "clean")
     rep = artifact.run(fixtures.build(folder, unit, fault, REVIEWS), folder)
     fails, flags = reported(rep), {x["code"] for x in rep.review}
-    if fault == "cp":
+    if fault in ("cp", "af"):
         pages = sum(f["pages"] for f in json.loads((folder / "manifest.json").read_text())["files"])
-        print(f"{unit}: clean complete pack, {pages} pages — {len(rep.fail)} failures, {len(rep.review)} flagged for review", flush=True)
+        print(f"{unit}: clean {'A–F ' if fault == 'af' else ''}complete pack, {pages} pages — {len(rep.fail)} failures, {len(rep.review)} flagged for review", flush=True)
     if fault in MUST_PASS:
-        want = (CP_CLEAN_FLAGS if fault.startswith("cp") else CLEAN_FLAGS)[unit] | MUST_PASS[fault]
+        # The A–F pack carries no menu prop and is printed by its ranges, so no unit has a standing flag.
+        want = (set() if fault.startswith("af") else (CP_CLEAN_FLAGS if fault.startswith("cp") else CLEAN_FLAGS)[unit]) | MUST_PASS[fault]
         return [f"{unit} · {fault}: {x['code']} {x['where']}: {x['message']}" for x in rep.fail] + (
             [] if flags == want else [f"{unit} · {fault}: flagged {sorted(flags)}, expected {sorted(want)}"])
     if fault is None:
@@ -635,6 +663,36 @@ def main():
         if [x["message"] for x in rep.fail] != ["HWS-01: status"] or shown["HWS-01"] != ("NOT CHECKED", "NOT CHECKED") or shown["PDF-01"] != ("PASS", "PASS"):
             problems.append(f"evidence: an unrecorded review gave {rep.fail} {shown}")
 
+        # Level schemes: an A–F pack beside a legacy pack. Nothing is matched across the schemes, and it is said so.
+        six_dir = base / "wolf" / "af"
+        six = json.loads((six_dir / "manifest.json").read_text())
+        rep = artifact.run(six, six_dir, previous=[wolf])
+        lines = [(x["code"], x["where"], x["message"]) for x in rep.review]
+        if rep.fail or [c for c, _, _ in lines] != ["VAR-01/previous-pack-not-comparable"] or "levels are not translated between schemes" not in lines[0][2] \
+                or not any("uses the level scheme abcde-v1" in i for i in rep.info):
+            problems.append(f"level schemes · a legacy pack before an A–F pack: failures {reported(rep)}, flags {lines}")
+        rep = artifact.run(wolf, good, previous=[six])
+        lines = [(x["code"], x["message"]) for x in rep.review]
+        if rep.fail or [c for c, _ in lines] != ["VAR-01/previous-pack-not-comparable"]:
+            problems.append(f"level schemes · an A–F pack before a legacy pack: failures {reported(rep)}, flags {lines}")
+        # Within one scheme the comparison works as before: the same A–F pack again repeats its plan, level by level,
+        # and a word recorded with unknown history that an earlier pack of the scheme has is handed to a person.
+        rep = artifact.run(six, six_dir, previous=[six])
+        where = sorted(x["where"] for x in rep.review if x["code"] == "VAR-01/repeats-previous-pack")
+        if rep.fail or where != list("ABCDEF"):
+            problems.append(f"level schemes · the same A–F pack as its earlier pack: failures {reported(rep)}, repeats reported for {where}")
+        unsure = json.loads(json.dumps(six))
+        for t in unsure["vocabularyPlan"]["levels"]["B"]["targets"][1:3]:
+            t["status"] = "unknown"
+        told = [x["message"] for x in artifact.run(unsure, six_dir, previous=[six]).review if x["code"] == "VOC-01/recorded-new-but-in-earlier-pack" and x["where"] == "B"]
+        if sum("is recorded as unknown" in x for x in told) != 2:
+            problems.append(f"level schemes · unknown history beside an earlier pack with the same sense: {told}")
+        info = [i for i in artifact.run(unsure, six_dir).info if i.startswith("vocabulary plan · B")]
+        if not info or "2 with unknown history" not in info[0]:
+            problems.append(f"level schemes · the summary does not count unknown history: {info}")
+        if not any(i.startswith("study layout · not decided for the level scheme af-v1") for i in artifact.run(six, six_dir).info):
+            problems.append("level schemes · the A–F report does not say that the study layout was not measured")
+
         # Earlier packs: repeating a plan or changing a text role is handed to a person, never failed.
         earlier = json.loads((base / "float" / "clean" / "manifest.json").read_text())
         other = json.loads(json.dumps(earlier))
@@ -880,7 +938,9 @@ def main():
               f"({len(FAULTS)} kinds of fault must fail with a named code, {len(FLAGS)} warning signs must be flagged without failing; {len(fixtures.UNITS)} units)")
         print(f"of these, the complete pack (schemaVersion 2): {len(CP_FAULTS)} kinds of fault, {len(CP_FLAGS)} warning signs, built on {', '.join(sorted(CP_ONLY))}; "
               f"the clean complete pack on every unit")
-        print(f"{len(MUST_PASS) - len(CP_MUST_PASS)} variant(s) of the split pack that must pass like the clean pack (Korean text in an embedded font; a page saved turned; "
+        print(f"of these, the A–F level scheme (af-v1): {len(AF_FAULTS) - 1} kinds of fault, {len(AF_FLAGS)} warning sign, built on wolf; the clean A–F pack on every unit; "
+              f"{len(AF_MUST_PASS) - 1} variants that must pass (history recorded as unknown; one prop shared by all bands; a role label on a teacher page)")
+        print(f"{len(MUST_PASS) - len(CP_MUST_PASS) - len(AF_MUST_PASS)} variant(s) of the split pack that must pass like the clean pack (Korean text in an embedded font; a page saved turned; "
               f"Name and Date with a drawn rule, on every unit; no vocabulary plan in a pack dated before it is owed; a plan in the first week it is owed), "
               f"{len(CP_MUST_PASS) - 1} of the complete pack (language and thinking targets that differ; "
               f"age and grade not assessed; age and grade recorded with evidence; a card sheet twice in one print segment; a topic word in a study slot of a standalone pack)")

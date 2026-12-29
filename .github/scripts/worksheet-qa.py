@@ -36,6 +36,30 @@ TEACHER_SECTIONS = {k for k, audience in PACK["sections"].items() if audience ==
 ID_SHAPE = r"[A-Za-z0-9][A-Za-z0-9._-]*"        # a stable ID: ASCII, no spaces, never a page number
 PLAN = RULES["vocabularyPlan"]                  # Core Principles §4.1: the recorded plan a person reviews; nothing here judges difficulty
 MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
+SCHEMES = RULES["levelSchemes"]
+LEGACY_SCHEME = SCHEMES["legacy"]
+# The legacy scheme is the thresholds at the top of the rules file, gathered under the names a newer scheme uses.
+LEGACY = {"levels": RULES["levels"], "minHomeworkPages": RULES["minHomeworkPages"], "minHomeworkPurposes": RULES["minHomeworkPurposes"],
+          "planningMix": PLAN["planningMix"], "vocabularyStudyLayout": RULES["vocabularyStudyLayout"]}
+
+
+def scheme_id(m):
+    """The level scheme a manifest declares, or None when it names one the rules file does not hold.
+    A manifest that names none is a legacy AB / C / DE pack: nothing written before the A–F scheme changes its meaning."""
+    declared = m.get("levelScheme", LEGACY_SCHEME) if isinstance(m, dict) else LEGACY_SCHEME
+    return declared if isinstance(declared, str) and isinstance(SCHEMES.get(declared), dict) else None
+
+
+def scheme(m):
+    """The rules of a manifest's level scheme. An unknown scheme is reported by validate(); the rest of the manifest
+    is then read against the legacy rules so that every other fault is still named."""
+    sid = scheme_id(m)
+    return LEGACY if sid in (None, LEGACY_SCHEME) else SCHEMES[sid]
+
+
+def tiers(m):
+    """The levels of a manifest's scheme with their rules, in order."""
+    return scheme(m)["levels"]
 
 
 def active(k, reg=None):
@@ -342,6 +366,26 @@ def docs_sync_errors():
     quoted = {k: {"core": int(a), "topic": int(b), "challenge": int(c)} for k, a, b, c in re.findall(r"\b(AB|C|DE) Core (\d+) / Topic (\d+) / Challenge (\d+)", core)}
     if quoted != PLAN["planningMix"]:
         errors.append("WORKSHEET_CORE_PRINCIPLES.md: the planning mix of §4.1 differs from vocabularyPlan.planningMix in worksheet-rules.json")
+    # The level schemes (Core §4.3): the table of the principles, the table of the README and the rules file say the same.
+    for sid, sch in SCHEMES.items():
+        if not isinstance(sch, dict) or not isinstance(sch.get("levels"), dict):
+            continue                            # the legacy scheme is the thresholds compared above
+        want = {k: (v["gradeAnchor"], *(sch["planningMix"][k][r] for r in PLAN["roles"]), v["coreWords"]) for k, v in sch["levels"].items()}
+        rows = [[c.strip() for c in line.strip().strip("|").split("|")] for line in core.split("### 4.3", 1)[-1].splitlines() if line.startswith("|")]
+        got = {r[0]: (r[1], int(r[4]), int(r[5]), int(r[6]), int(r[7])) for r in rows if r[0] in want and len(r) == 9 and all(x.isdigit() for x in r[4:8])}
+        if got != want:
+            errors.append(f"WORKSHEET_CORE_PRINCIPLES.md: the level table of §4.3 differs from levelSchemes.{sid} in worksheet-rules.json")
+        part = re.search(r"^### Level schemes.*?(?=^### )", readme, re.M | re.S)
+        rows = [[c.strip() for c in line.strip().strip("|").split("|")] for line in (part.group(0) if part else "").splitlines() if line.startswith("|")]
+        got = {r[0]: (r[1], *(int(x) for x in r[3].split(" / ")), int(r[2]), r[4]) for r in rows if r[0] in want and len(r) == 5 and r[2].isdigit()}
+        if got != {k: (*v, sch["levels"][k]["activityBand"]) for k, v in want.items()}:
+            errors.append(f"curriculum/README.md: the level scheme table differs from levelSchemes.{sid} in worksheet-rules.json")
+        for word in (f'"{sid}"', str(sch["studentPages"]), "levelScheme", *sch["activityBands"], "roleLabels"):
+            if word not in (part.group(0) if part else ""):
+                errors.append(f"curriculum/README.md: the level scheme section does not explain {word} of worksheet-rules.json")
+        if any(sum(sch["planningMix"][k].values()) != v["coreWords"] or k not in sch["activityBands"].get(v["activityBand"], []) for k, v in sch["levels"].items()) \
+                or sorted(x for b in sch["activityBands"].values() for x in b) != sorted(sch["levels"]) or sch["homeworkPages"] >= sch["studentPages"]:
+            errors.append(f"worksheet-rules.json: levelSchemes.{sid} contradicts itself (planning mix, activity bands or page counts)")
     section = re.search(r"^### Vocabulary plan.*?(?=^### )", readme, re.M | re.S)
     told = section.group(0) if section else ""
     start = PLAN["appliesFrom"]
@@ -518,9 +562,9 @@ def vocabulary_plan_errors(m):
           and (len({" ".join(p.split()).casefold() for p in compared}) >= RULES["minPreviousPacksReviewed"] or text(plan.get("baselineNote"))),
           "name the earlier packs each level was compared with, or record in baselineNote why fewer exist")
     levels = plan.get("levels") if isinstance(plan.get("levels"), dict) else {}
-    check(set(levels) == set(RULES["levels"]), "one entry per level")
+    check(set(levels) == set(tiers(m)), "one entry per level")
     meaning = {}                                # target id → what it stands for, across the levels of this pack
-    for level in RULES["levels"]:
+    for level in tiers(m):
         d = levels.get(level) if isinstance(levels.get(level), dict) else {}
         listed = d.get("targets")
         targets = plan_targets(m, level) or []
@@ -548,7 +592,7 @@ def vocabulary_plan_errors(m):
             history = t.get("reviewHistory", [])
             recorded = isinstance(history, list) and all(isinstance(h, dict) and text(h.get("pack")) for h in history)
             check(t.get("status") in PLAN["statuses"] and recorded and bool(history) == (t.get("status") == "review"),
-                  level + ": a review target names the earlier packs in reviewHistory; a new target has none")
+                  level + ": a review target names the earlier packs in reviewHistory; a new target, or one with unknown history, has none")
             if t.get("instructionalRole") in PLAN["optionalRoles"]:
                 check(t.get("assessmentEligible") is False and t.get("spellingRequired") is False,
                       level + ": a Challenge target is optional: not assessment-eligible, no required spelling")
@@ -574,9 +618,9 @@ def vocabulary_flags(m):
         return flags
     levels = m["vocabularyPlan"]["levels"]
     standalone = schema(m) == 2 and isinstance(m.get("pack"), dict) and m["pack"].get("dependency") == "STANDALONE"
-    for level in RULES["levels"]:
+    for level in tiers(m):
         targets, core = plan_targets(m, level), study_words(m, level)
-        mix, default = role_mix(targets, core), PLAN["planningMix"][level]
+        mix, default = role_mix(targets, core), scheme(m)["planningMix"][level]
         say = lambda x: " / ".join(f"{r.capitalize()} {x[r]}" for r in PLAN["roles"])
         if mix != default:
             reason = levels[level].get("mixReason")
@@ -639,7 +683,9 @@ def complete_pack_errors(m, layout, main):
         check(pack.get("distributionScope") in PACK["rightsScopes"] and rights.get(pack.get("distributionScope")) == "cleared",
               "lifecycle: " + status + " needs cleared rights for its distribution scope")
 
-    levels = list(RULES["levels"])
+    levels = list(tiers(m))
+    rules = scheme(m)
+    bands, banded = rules.get("activityBands"), set()
     segments = [s for s in m.get("printSegments", []) if isinstance(s, dict)]
     ids = [s.get("id") for s in segments]
     check(all(ident(i) for i in ids) and len(set(ids)) == len(ids), "print segment IDs: every segment needs its own stable id")
@@ -666,6 +712,20 @@ def complete_pack_errors(m, layout, main):
                 check(purpose not in TEACHER_SECTIONS, "teacher-only page inside a student print range")
             if section == "student":
                 check(page_levels(p) in ([], [s.get("level")]), "student segment: a page is marked for another level than its segment")
+        if section == "student" and rules.get("studentPages"):
+            # Blank backs for duplex printing are not instructional pages; teacher pages, keys and the shared activity material are other segments.
+            check(sum(1 for p in pages if p.get("kind") != "blank") == rules["studentPages"],
+                  f"student segment: each level has exactly {rules['studentPages']} instructional pages, blank backs not counted")
+        if section == "activity":
+            named_bands = s["bands"] if isinstance(s.get("bands"), list) else [s.get("band")] if "band" in s else []
+            if bands:
+                ok = bool(named_bands) and all(isinstance(b, str) and b in bands for b in named_bands) and len(set(named_bands)) == len(named_bands) and not ("band" in s and "bands" in s)
+                check(ok, "activity segment: it names its activity band (" + ", ".join(bands) + "), or the bands that share it")
+                banded.update(b for b in named_bands if isinstance(b, str))
+            else:
+                check(not named_bands and "bands" not in s, "activity band: this level scheme has no activity bands")
+        else:
+            check("band" not in s and "bands" not in s, "activity band: only an activity segment names a band")
         covers = s["levels"] if section == "answer-key" and isinstance(s.get("levels"), list) else [s.get("level")]
         if section in ("student", "answer-key"):
             check(bool(covers) and all(x in levels for x in covers), "print segment level: a student or answer-key segment names its level")
@@ -689,6 +749,8 @@ def complete_pack_errors(m, layout, main):
             check(all(("student", [x]) in order[:i] for x in covers), "answer key: it comes after the student segment of its level")
         if section == "activity":
             check("student" not in sections[i:], "complete pack order: the shared activity pack comes after the student segments")
+    if bands:
+        check(banded >= set(bands), "activity pack: activity material for each band: " + ", ".join(bands))
 
     file_pages = layout.get(main, [])
 
@@ -769,7 +831,11 @@ def validate(m):
     check(version is not None, "schemaVersion: 1 (legacy split pack, also when absent) or 2 (complete pack)")
     check(m.get("policyVersion") == RULES["version"], "policy version")
     check(bool(re.fullmatch(r"[0-9a-f]{40}", str(m.get("policyCommit", "")))), "policy commit SHA")
-    check(set(m.get("levels", {})) == set(RULES["levels"]), "level keys")
+    sid, rules = scheme_id(m), scheme(m)
+    check(sid is not None, "level scheme: unknown; a manifest names a scheme of worksheet-rules.json, or none for a legacy AB / C / DE pack")
+    need = rules.get("requiresSchemaVersion")
+    check(need is None or version == need, f"level scheme: {sid} is recorded as a complete pack (schemaVersion {need}); a legacy split pack keeps the legacy levels")
+    check(set(m.get("levels", {})) == set(rules["levels"]), "level keys")
     layout = page_layout(m)
     main = worksheet_file(m)
     check(main is not None, "complete pack: exactly one PDF" if version == 2 else "exactly one file must end in _Worksheet.pdf")
@@ -788,9 +854,9 @@ def validate(m):
         return level in page_levels(layout[file][n - 1])
     for pages in layout.values():
         for page in pages:
-            check(page.get("level") is None or page["level"] in RULES["levels"], "unknown page level")
+            check(page.get("level") is None or page["level"] in rules["levels"], "unknown page level")
             check(page.get("levels") is None or (isinstance(page["levels"], list) and bool(page["levels"]) and all(isinstance(x, str) for x in page["levels"])
-                                                 and set(page["levels"]) <= set(RULES["levels"])), "unknown page level")
+                                                 and set(page["levels"]) <= set(rules["levels"])), "unknown page level")
             check(page.get("level") is None or page.get("levels") is None, "a page names its level with level or with levels, not both")
     check(isinstance(m.get("topic"), str) and m["topic"].strip() != "", "weekly topic missing")
     variety = m.get("variety") if isinstance(m.get("variety"), dict) else {}
@@ -799,7 +865,7 @@ def validate(m):
           and (len({" ".join(p.split()).casefold() for p in earlier}) >= RULES["minPreviousPacksReviewed"] or (isinstance(variety.get("note"), str) and variety["note"].strip() != "")),
           "variety review: name the earlier packs that were compared, or say why fewer exist")
     exceptions = variety.get("exceptions", [])
-    check(isinstance(exceptions, list) and all(isinstance(e, dict) and e.get("level") in RULES["levels"] and e.get("rule") in RULES["varietyExceptionRules"]
+    check(isinstance(exceptions, list) and all(isinstance(e, dict) and e.get("level") in rules["levels"] and e.get("rule") in RULES["varietyExceptionRules"]
                                                and isinstance(e.get("reason"), str) and e["reason"].strip() != "" for e in exceptions)
           and len({(e.get("level"), e.get("rule")) for e in exceptions if isinstance(e, dict)}) == len(exceptions),
           "variety exception: each names a level, a rule that allows one, and the teaching reason, once")
@@ -808,20 +874,22 @@ def validate(m):
           and len({t["role"].strip().casefold() for t in tokens if isinstance(t, dict) and isinstance(t.get("role"), str)}) == len(tokens),
           "style tokens: one entry per role")
     paragraph_assigned = False
-    for level, rule in RULES["levels"].items():
+    for level, rule in rules["levels"].items():
         d = m.get("levels", {}).get(level, {})
         words = d.get("coreWords", [])
         names = [w.get("word", "").strip().casefold() for w in words]
         check(len(names) == rule["coreWords"] and len(set(names)) == len(names) and all(names), level + ": core words")
         check(all(isinstance(w.get("asset"), str) and w["asset"].strip() for w in words), level + ": illustration declarations")
         vp = d.get("vocabularyPages", [])
-        check(len(vp) == rule["vocabularyPages"], level + ": vocabulary page count")
+        check(len(vp) == rule["vocabularyPages"] if "vocabularyPages" in rule else 1 <= len(vp) <= rules["maxVocabularyPages"], level + ": vocabulary page count")
         check(sorted(str(x).strip().casefold() for p in vp for x in p) == sorted(names), level + ": vocabulary page mapping")
         if "wordsPerVocabularyPage" in rule:
             check(all(len(p) == rule["wordsPerVocabularyPage"] for p in vp), level + ": words per page")
         hw = d.get("homework", [])
-        check(len({p.get("page") for p in hw if isinstance(p.get("page"), int) and p["page"] > 0}) >= RULES["minHomeworkPages"], level + ": homework pages")
-        check(len({p.get("purpose", "").strip().casefold() for p in hw if p.get("purpose", "").strip()}) >= RULES["minHomeworkPurposes"], level + ": homework purposes")
+        homework_pages = len({p.get("page") for p in hw if isinstance(p.get("page"), int) and p["page"] > 0})
+        # The legacy tiers have a minimum; a scheme with a fixed student segment has an exact number.
+        check(homework_pages == rules["homeworkPages"] if "homeworkPages" in rules else homework_pages >= rules["minHomeworkPages"], level + ": homework pages")
+        check(len({p.get("purpose", "").strip().casefold() for p in hw if p.get("purpose", "").strip()}) >= rules["minHomeworkPurposes"], level + ": homework purposes")
         tasks = d.get("tasks", [])
         check(all(task_family_valid(t) and t.get("purpose", "").strip() and isinstance(t.get("page"), int) and t["page"] > 0 for t in tasks), level + ": task declarations")
         check(distinct_tasks(tasks) >= RULES["minDistinctTaskTypes"], level + ": task diversity")
@@ -909,7 +977,7 @@ def family_flags(m):
     recorded = variety.get("exceptions") if isinstance(variety.get("exceptions"), list) else []
     reasons = {e.get("level"): e.get("reason") for e in recorded if isinstance(e, dict) and e.get("rule") == "families"}
     recommended, target = RULES["recommendedDistinctFamilies"], RULES["targetDistinctFamilies"]
-    for level in RULES["levels"]:
+    for level in tiers(m):
         d = m.get("levels", {}).get(level, {}) if isinstance(m.get("levels"), dict) else {}
         used = distinct_families([t for t in d.get("tasks", []) if isinstance(t, dict)])
         reason = reasons.get(level)
@@ -1215,7 +1283,7 @@ def self_test():
     aim = lambda x, k="AB", i=1: x["vocabularyPlan"]["levels"][k]["targets"][i]
     more = lambda x, **fields: x["vocabularyPlan"]["levels"]["AB"]["targets"].append(dict(aim(x), **fields))
     VP = "VOC-01: vocabulary plan: "
-    history = VP + "AB: a review target names the earlier packs in reviewHistory; a new target has none"
+    history = VP + "AB: a review target names the earlier packs in reviewHistory; a new target, or one with unknown history, has none"
     optional = VP + "DE: a Challenge target is optional: not assessment-eligible, no required spelling"
     source = VP + "AB: provenance, and for a book word where it is in the book"
     for change, message in (
@@ -1598,6 +1666,82 @@ def self_test():
     clean = subprocess.run(["git", "status", "--porcelain", "--", *POLICY_PATHS, *CHECKER_PATHS], cwd=ROOT, capture_output=True, text=True)
     if head.returncode == 0 and clean.returncode == 0 and not clean.stdout.strip():
         assert not policy_commit_errors(head.stdout.strip(), "HEAD"), policy_commit_errors(head.stdout.strip(), "HEAD")
+    # ---- level schemes (Core §4.3): A to F is its own scheme; a legacy pack is never read as one ----------------
+    af_rules = SCHEMES["af-v1"]
+    assert scheme_id(m) == scheme_id(cp) == LEGACY_SCHEME and scheme(m) is LEGACY and list(tiers(m)) == ["AB", "C", "DE"]
+    assert scheme_id({"levelScheme": "af-v9"}) is None and scheme_id({"levelScheme": ["af-v1"]}) is None and scheme_id("x") == LEGACY_SCHEME
+    assert [v["coreWords"] for v in af_rules["levels"].values()] == [4, 6, 8, 10, 10, 12] and af_rules["studentPages"] == 8 and af_rules["homeworkPages"] == 2
+
+    def six():
+        """A synthetic A–F complete pack: eight instructional pages a level, two of them homework, activity material in three bands."""
+        segs, levels = [], {}
+
+        def seg(sid, section, pages, **more):
+            first = sum(len(x["pages"]) for x in segs) + 1
+            segs.append({"id": sid, "file": cname, "section": section, "bookmark": sid, "orientation": "portrait", "duplex": "long-edge",
+                         "range": [first, first + len(pages) - 1], "pages": pages, **more})
+
+        seg("guide", "teacher-guide", [{"kind": "normal", "purpose": "teacher-guide"} for _ in range(2)])
+        for k, r in af_rules["levels"].items():
+            start = sum(len(x["pages"]) for x in segs)
+            seg("student-" + k, "student", [{"kind": "normal"} for _ in range(8)], level=k)
+            seg("key-" + k, "answer-key", [{"kind": "normal", "purpose": "answer-key"}], level=k)
+            words = ["word" + str(i) for i in range(r["coreWords"])]
+            levels[k] = {"moduleId": "MOD-" + k, "coreWords": [{"word": w, "asset": "synthetic-" + w, "assetId": "AS-" + w} for w in words],
+                         "vocabularyPages": [words[:6], words[6:]] if len(words) > 10 else [words],
+                         "homework": [{"page": start + 7 + i, "purpose": str(i)} for i in range(2)],
+                         "tasks": [{"id": f"IT-{k}-{i}", "page": start + 3 + i, "type": f, "family": f, "purpose": str(i),
+                                    "languageTarget": "names the taught words", "cognitiveOperation": "recall"} for i, f in enumerate(fams)]}
+        for band in af_rules["activityBands"]:
+            seg("activity-" + band, "activity", [{"kind": "cutout", "purpose": "activity"}, {"kind": "blank"}], band=band)
+        return {**complete(), "levelScheme": "af-v1", "levels": levels, "printSegments": segs,
+                "files": [{"name": cname, "sha256": "b" * 64, "pages": sum(len(x["pages"]) for x in segs)}],
+                "spreads": [{"segment": "student-A", "left": 2, "right": 3, "purpose": "reference beside practice"}]}
+
+    af = six()
+    assert not validate(af) and list(tiers(af)) == list("ABCDEF") and not vocabulary_flags(af), validate(af)
+
+    def af_bad(message, change, base=None):
+        c = copy.deepcopy(af if base is None else base)
+        change(c)
+        assert message in validate(c), (message, validate(c))
+
+    def student(c, k="A"):
+        return next(s for s in c["printSegments"] if s["id"] == "student-" + k)
+
+    af_bad("level keys", lambda c: c.pop("levelScheme"))                                    # six levels read against the legacy three
+    af_bad("level scheme: unknown; a manifest names a scheme of worksheet-rules.json, or none for a legacy AB / C / DE pack", lambda c: c.update(levelScheme="af-v9"))
+    af_bad("level keys", lambda c: c.update(levelScheme="af-v1"), base=cp)                  # a legacy pack is not renamed into an A–F pack
+    af_bad("level scheme: af-v1 is recorded as a complete pack (schemaVersion 2); a legacy split pack keeps the legacy levels", lambda c: c.update(levelScheme="af-v1"), base=m)
+    af_bad("A: core words", lambda c: (c["levels"]["A"]["coreWords"].pop(), c["levels"]["A"]["vocabularyPages"][0].pop()))
+    af_bad("F: vocabulary page count", lambda c: c["levels"]["F"].update(vocabularyPages=[c["levels"]["F"]["vocabularyPages"][0][:4], c["levels"]["F"]["vocabularyPages"][0][4:], c["levels"]["F"]["vocabularyPages"][1]]))
+    pages = "student segment: each level has exactly 8 instructional pages, blank backs not counted"
+    af_bad(pages, lambda c: student(c)["pages"].pop())
+    af_bad(pages, lambda c: student(c)["pages"].append({"kind": "normal"}))
+    af_bad(pages, lambda c: student(c)["pages"][1].update(kind="blank"))                    # a blank back is not an instructional page
+    af_bad("A: homework pages", lambda c: c["levels"]["A"]["homework"].append({"page": 5, "purpose": "third"}))
+    af_bad("A: homework pages", lambda c: c["levels"]["A"]["homework"].pop())
+    af_bad("B: homework purposes", lambda c: c["levels"]["B"]["homework"][1].update(purpose=c["levels"]["B"]["homework"][0]["purpose"]))
+    band = "activity segment: it names its activity band (AB, CD, EF), or the bands that share it"
+    af_bad(band, lambda c: c["printSegments"][-1].pop("band"))
+    af_bad(band, lambda c: c["printSegments"][-1].update(band="DE"))
+    af_bad(band, lambda c: c["printSegments"][-1].update(bands=["EF"]))                     # band and bands together
+    af_bad("activity pack: activity material for each band: AB, CD, EF", lambda c: c["printSegments"][-1].update(band="AB"))
+    af_bad("activity band: only an activity segment names a band", lambda c: student(c).update(band="AB"))
+    af_bad("activity band: this level scheme has no activity bands", lambda c: c["printSegments"][-1].update(band="AB"), base=cp)
+    shared = copy.deepcopy(af)                  # one prop for every band, said so
+    shared["printSegments"][-1].pop("band")
+    shared["printSegments"][-1]["bands"] = ["EF", "AB"]
+    assert not validate(shared), validate(shared)
+    # History that was not verified is recorded as unknown: accepted without earlier packs, refused with them.
+    unsure = planned(m)
+    unsure["vocabularyPlan"]["levels"]["AB"]["targets"][1]["status"] = "unknown"
+    assert not validate(unsure), validate(unsure)
+    unsure["vocabularyPlan"]["levels"]["AB"]["targets"][1]["reviewHistory"] = [{"pack": "2026_NOV_04_One"}]
+    assert any("unknown history" in e for e in validate(unsure)), validate(unsure)
+    assert RULES["roleLabels"]["phrases"] and all(isinstance(x, str) and x.strip() == x and len(x.split()) >= 2 for x in RULES["roleLabels"]["phrases"]), \
+        "a role label is a phrase of at least two words, so that an ordinary word such as “core” or “topic” is never refused"
+
     print("Registry, documents and synthetic manifests are consistent; no real worksheet was checked.")
 
 

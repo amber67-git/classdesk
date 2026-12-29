@@ -215,6 +215,123 @@
     "NOT CHECKED",
     "NA"
   ],
+  "levelSchemes": {
+    "note": "Which levels a pack is built for. A manifest names its scheme in levelScheme; a manifest that names none is a legacy pack. The legacy scheme is the three production tiers AB / C / DE with the thresholds at the top of this file (levels, minHomeworkPages, minHomeworkPurposes, vocabularyStudyLayout, vocabularyPlan.planningMix). af-v1 is the six-level scheme of Core Principles §4.3. Nothing is translated between schemes: a legacy pack is never read as an A–F pack, a level letter of one scheme never stands for the letter of the other, and earlier packs under another scheme are named as such when compared. A new scheme gets a new id; an existing id never changes its levels.",
+    "legacy": "abcde-v1",
+    "abcde-v1": {
+      "status": "approved",
+      "levels": [
+        "AB",
+        "C",
+        "DE"
+      ]
+    },
+    "af-v1": {
+      "status": "candidate",
+      "note": "Owner direction 2026-12-29 (Core §4.3): six independent production levels, anchored to US grade-level language and literacy outcomes and to observed skills, not to the difficulty of earlier AB / C / DE worksheets. Candidate until the owner approves a reviewed real pack: a result under this scheme is a check against the candidate contract. An A–F pack is a complete pack (schemaVersion 2). Not decided for A–F, so not measured and left to a person: the vocabulary study layout (image above or beside the word) and how many words a vocabulary page holds.",
+      "requiresSchemaVersion": 2,
+      "levels": {
+        "A": {
+          "coreWords": 4,
+          "gradeAnchor": "Pre-K",
+          "activityBand": "AB"
+        },
+        "B": {
+          "coreWords": 6,
+          "gradeAnchor": "Kindergarten",
+          "activityBand": "AB"
+        },
+        "C": {
+          "coreWords": 8,
+          "gradeAnchor": "Grade 1",
+          "activityBand": "CD"
+        },
+        "D": {
+          "coreWords": 10,
+          "gradeAnchor": "Grade 2",
+          "activityBand": "CD"
+        },
+        "E": {
+          "coreWords": 10,
+          "gradeAnchor": "Grade 3",
+          "activityBand": "EF"
+        },
+        "F": {
+          "coreWords": 12,
+          "gradeAnchor": "Grade 4",
+          "activityBand": "EF"
+        }
+      },
+      "maxVocabularyPages": 2,
+      "studentPages": 8,
+      "homeworkPages": 2,
+      "minHomeworkPurposes": 2,
+      "activityBands": {
+        "AB": [
+          "A",
+          "B"
+        ],
+        "CD": [
+          "C",
+          "D"
+        ],
+        "EF": [
+          "E",
+          "F"
+        ]
+      },
+      "planningMix": {
+        "A": {
+          "core": 3,
+          "topic": 1,
+          "challenge": 0
+        },
+        "B": {
+          "core": 4,
+          "topic": 2,
+          "challenge": 0
+        },
+        "C": {
+          "core": 6,
+          "topic": 2,
+          "challenge": 0
+        },
+        "D": {
+          "core": 7,
+          "topic": 2,
+          "challenge": 1
+        },
+        "E": {
+          "core": 7,
+          "topic": 2,
+          "challenge": 1
+        },
+        "F": {
+          "core": 8,
+          "topic": 2,
+          "challenge": 2
+        }
+      },
+      "vocabularyStudyLayout": {}
+    }
+  },
+  "roleLabels": {
+    "note": "Core §4.2: Core, Topic and Challenge are private instructional roles. A student, homework or activity page that prints one of these phrases fails; teacher pages may print them. Only printed wording is measured: role groups shown by colour, badges or position are a person's review.",
+    "phrases": [
+      "Core Word",
+      "Core Words",
+      "Core Vocabulary",
+      "Topic Word",
+      "Topic Words",
+      "Topic Vocabulary",
+      "Challenge Word",
+      "Challenge Words",
+      "Challenge Vocabulary",
+      "Optional Challenge",
+      "Stretch Word",
+      "Stretch Words"
+    ]
+  },
   "vocabularyPlan": {
     "note": "Core Principles §4.1: the recorded vocabulary plan (manifest field vocabularyPlan, read in both schema versions). The checkers test that the record is complete and agrees with itself, with the core words and with earlier packs. They never judge whether a role, a difficulty rationale or an expected outcome is right: that is the review a person records under calibrationReviewIds. planningMix is a planning default per level, not a quota: another mix is handed to a person with its recorded reason and never fails. A pack dated before appliesFrom may leave the plan out; from appliesFrom on, a pack without it cannot be shown as ready.",
     "appliesFrom": {
@@ -275,8 +392,10 @@
     ],
     "statuses": [
       "new",
-      "review"
-    ]
+      "review",
+      "unknown"
+    ],
+    "statusNote": "unknown = whether the learners met this lemma and sense before was not verified. It is never written as new to fill the field, and it carries no review history."
   },
   "artifact": {
     "note": "Measuring tolerances for worksheet-artifact-qa.py. They say how exactly a file is measured, not what a worksheet should teach; the teaching rules are the values above and the narrative documents.",

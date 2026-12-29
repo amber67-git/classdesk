@@ -71,10 +71,34 @@ Check 3 needs the manifest to say what each page is, so it can look for it in th
 An optional top-level block, read the same way in both schema versions; the core-word counts and everything else above are unchanged. It is the record a person reviews under VOC-01, VOC-03 and LVL-01. It holds source locations and review history, so it stays private with the manifest. A pack dated 2026-12 W04 or later (by the name of its worksheet file) owes it: without it the manifest check fails, and those three reviews are shown as NOT CHECKED whatever status the manifest records. An earlier pack may leave it out; nothing about its vocabulary calibration is then checked or certified.
 
 - `version`, and `comparedPacks` [names of the two to four recent packs each level was compared with] or, with fewer than two, `baselineNote` saying why no comparable history exists.
-- `levels.X.targets`: one entry for every core word of the level, and optionally one for a word in the level's `extensionWords`. Each target has `id` (a stable id for one lemma and sense, such as `gift.n.01`; the same id in another level or another pack stands for the same lemma, sense and part of speech), `word` (spelled as the core word), `lemma`, `sense`, `pos` (noun, verb, adjective, adverb, phrase, other), `instructionalRole` (core, topic, challenge — a different thing from the `coreWords` list, which names the study slots), `provenance` (book, topic, newspaper) with `sourceLocation` for a book word, `difficultyRationale`, `expectedOutcome` (recognition, comprehension, recall, guided-use, independent-use, transfer), `spellingRequired`, `assessmentEligible`, `status` (new, review) and, for a review target, `reviewHistory` [{pack, optional note}].
+- `levels.X.targets`: one entry for every core word of the level, and optionally one for a word in the level's `extensionWords`. Each target has `id` (a stable id for one lemma and sense, such as `gift.n.01`; the same id in another level or another pack stands for the same lemma, sense and part of speech), `word` (spelled as the core word), `lemma`, `sense`, `pos` (noun, verb, adjective, adverb, phrase, other), `instructionalRole` (core, topic, challenge — a different thing from the `coreWords` list, which names the study slots), `provenance` (book, topic, newspaper) with `sourceLocation` for a book word, `difficultyRationale`, `expectedOutcome` (recognition, comprehension, recall, guided-use, independent-use, transfer), `spellingRequired`, `assessmentEligible`, `status` (new, review, unknown — unknown when earlier exposure was not verified; it is never written as new to fill the field) and, for a review target only, `reviewHistory` [{pack, optional note}].
 - optional `levels.X.mixReason` and `levels.X.sourceException`: the teaching reason for a mix other than the planning default, and the owner-approved exception when a study slot is filled from outside the book.
 
 Failed: an incomplete record; a core word without exactly one target; an id or a lemma and sense used twice or with two meanings; a Challenge target that is assessment-eligible or spelling-required; `status` and `reviewHistory` that disagree. Flagged for a person, never failed: a mix of roles other than the planning default (AB 4 / 2 / 0, C 6 / 3 / 1, DE 7 / 3 / 2 for Core / Topic / Challenge), printed with its recorded reason; a study slot filled from outside the book (not raised for a STANDALONE complete pack); required spelling on a Topic target; and, with `--previous`, an id that stands for another lemma or sense in an earlier pack, and a target recorded as new that an earlier pack already has at the same level. The mix of each earlier pack is printed for the reviewer. No check judges whether a word is too hard, whether a role or a rationale is right, or whether the step from earlier packs is too large.
+
+### Level schemes (`levelScheme`, Core §4.3)
+
+A manifest that names no `levelScheme` is a legacy pack: levels AB, C and DE with 6 / 10 / 12 study words, at least four homework pages, and everything else in this file as written. Nothing recorded before the A–F scheme changes its meaning.
+
+`"levelScheme": "af-v1"` selects the six-level scheme of `levelSchemes` in the rules file. It is a candidate, and only a complete pack (`schemaVersion: 2`) may use it:
+
+| Level | Grade anchor | Study words | Planning mix (core / topic / challenge) | Activity band |
+|---|---|---:|---|---|
+| A | Pre-K | 4 | 3 / 1 / 0 | AB |
+| B | Kindergarten | 6 | 4 / 2 / 0 | AB |
+| C | Grade 1 | 8 | 6 / 2 / 0 | CD |
+| D | Grade 2 | 10 | 7 / 2 / 1 | CD |
+| E | Grade 3 | 10 | 7 / 2 / 1 | EF |
+| F | Grade 4 | 12 | 8 / 2 / 2 | EF |
+
+- `levels` has exactly the keys A to F. Each level has its own student segment of exactly 8 instructional pages, of which exactly 2 are homework with two different purposes. Blank backs are not counted; the teacher guide, the answer keys and the activity material are other segments.
+- The study words stand on one or two vocabulary pages, each word once.
+- Every activity segment names its band with `"band": "AB"` (or CD, EF), or `"bands": [...]` when bands share it. Material for all three bands is required. A band is not a level: an activity segment still has no `level`.
+- The grade anchor describes the design target of the materials. It is not a field of a level, and it places no learner.
+- Earlier packs given with `--previous` are compared only within one scheme. A legacy pack beside an A–F pack is reported as not comparable; no level letter is mapped to another.
+- Not decided for A–F, so not measured: where the picture stands beside its word, and how many words a vocabulary page holds.
+
+On every pack, legacy or A–F, a student, homework or activity page that prints an instructional role label (the phrases of `roleLabels`, such as “Challenge Words”) fails with `VOC-01/role-label-on-student-page`. Teacher pages may print them.
 
 ### Complete pack (`schemaVersion: 2`)
 

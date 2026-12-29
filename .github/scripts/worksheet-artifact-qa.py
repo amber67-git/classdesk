@@ -50,6 +50,7 @@ def load(name):
 qa = load("worksheet-qa")
 fitz.TOOLS.mupdf_display_errors(False)      # a damaged file is reported as a result, not as console noise
 RULES, ART, PACK, PLAN = qa.RULES, qa.RULES["artifact"], qa.RULES["completePack"], qa.RULES["vocabularyPlan"]
+ROLE_LABELS = RULES["roleLabels"]["phrases"]    # Core §4.2: instructional roles are private; these phrases never stand on a student page
 
 # What no file measurement can decide. Printed with every run so that a green run is never read as approval.
 HUMAN = [
@@ -335,6 +336,11 @@ def check_pdf(rep, root, f, pages, manifest, state):
             rep.r("LVL-01/same-page-in-two-levels", where, f"page is identical to p.{digests[digest][0][0]} of another level")
         digests.setdefault(digest, []).append((n, own))
         raw = " ".join(s["text"] for _, spans in lines for s in spans)
+        if not teacher:
+            # Only printed wording can be measured. Roles shown by colour, a badge or a separate group are a person's review.
+            role = next((x for x in ROLE_LABELS if has_word(norm(raw), x)), None)
+            if role is not None:
+                bad("VOC-01/role-label-on-student-page", f"the page prints the instructional role label “{role}”; Core, Topic and Challenge are teacher-only (Core §4.2)")
         if complete:
             whole_text = norm(raw)
             for m, was_teacher, segment, shared in copies.get(digest, []):
@@ -596,7 +602,10 @@ def check_levels(rep, root, manifest, layout, state):
     main = qa.worksheet_file(manifest)
     assets = {}
     senses = {}
-    for level in RULES["levels"]:
+    layouts = qa.scheme(manifest)["vocabularyStudyLayout"]
+    if not layouts:
+        rep.info.append(f"study layout · not decided for the level scheme {qa.scheme_id(manifest)}: where the picture stands beside its word was not measured; a person checks it")
+    for level in qa.tiers(manifest):
         d = manifest["levels"][level]
         pages = [(n, p) for n, p in enumerate(layout.get(main, []), 1) if level in qa.page_levels(p)]       # also a page shared by levels
         prints = {}
@@ -628,8 +637,8 @@ def check_levels(rep, root, manifest, layout, state):
             if len(placed) < len(words):
                 rep.f("VOC-02/too-few-illustrations", where, f"{len(placed)} pictures for {len(words)} words")
             # The study layout of a level is fixed: picture above the word (A/B) or to its left (C, D/E).
-            rule, tol, shown = RULES["vocabularyStudyLayout"][level], ART["layoutTolerancePt"], []
-            for w in words:
+            rule, tol, shown = layouts.get(level), ART["layoutTolerancePt"], []
+            for w in words if rule else ():     # a scheme that has not fixed the layout of a level is not measured for it
                 mark = prints.get(norm(w))
                 pic = next((box for m, box in state["placed"].get((main, n), []) if mark and same_picture(mark, m)), None)
                 names = [box for t, box in state["spans"].get((main, n), []) if has_word(t, w)]
@@ -786,12 +795,17 @@ def compare_previous(rep, manifest, previous):
     compared = []
     for i, old in enumerate(previous, 1):
         label = qa.worksheet_file(old) or f"earlier manifest {i}"
-        if not any(kinds(old, level, "type") for level in RULES["levels"]):
+        if isinstance(old, dict) and qa.scheme_id(old) != qa.scheme_id(manifest):
+            # AB / C / DE and A to F are different levels, not other names for the same ones: nothing is matched across them.
+            rep.r("VAR-01/previous-pack-not-comparable", label, f"this earlier manifest uses the level scheme {qa.scheme_id(old) or 'unknown'}, this pack {qa.scheme_id(manifest)}: "
+                  "levels are not translated between schemes, so its exercises were not compared")
+            continue
+        if not any(kinds(old, level, "type") for level in qa.tiers(manifest)):
             # An empty or foreign JSON file is not an earlier pack: say so instead of comparing nothing in silence.
             rep.r("VAR-01/previous-pack-not-comparable", label, "this earlier manifest records no exercises, so nothing was compared with it")
             continue
         compared.append(label)
-        for level in RULES["levels"]:
+        for level in qa.tiers(manifest):
             if not kinds(old, level, "type"):
                 # Compared for the other levels only: name the gap instead of passing over it.
                 rep.r("VAR-01/previous-pack-not-comparable", f"{label} · {level}", "this earlier manifest records no exercises for this level, so the level was not compared with it")
@@ -826,19 +840,24 @@ def compare_vocabulary(rep, manifest, previous):
         if old.get("vocabularyPlan") is None or qa.vocabulary_plan_errors(old):
             rep.info.append(f"vocabulary plan · {label} records no usable plan, so its vocabulary was not compared: a missing baseline is recorded, not invented")
             continue
-        meaning = {t["id"]: t for level in RULES["levels"] for t in qa.plan_targets(old, level)}
-        for level in RULES["levels"]:
-            then = qa.plan_targets(old, level)
+        same_scheme = qa.scheme_id(old) == qa.scheme_id(manifest)
+        meaning = {t["id"]: t for level in qa.tiers(old) for t in qa.plan_targets(old, level)}
+        if not same_scheme:
+            rep.info.append(f"vocabulary plan · {label} uses the level scheme {qa.scheme_id(old)}: its levels are not this pack's levels, so only what each target id stands for "
+                            "was compared; whether a learner met a word before is recorded by a person, never inferred from a level letter")
+        for level in qa.tiers(manifest):
+            then = qa.plan_targets(old, level) if same_scheme else []
             taught = {qa.target_sense(t) for t in then}
             for t in qa.plan_targets(manifest, level):
                 o = meaning.get(t["id"])
                 if o is not None and qa.target_sense(o) != qa.target_sense(t):
                     rep.r("VOC-01/target-id-means-something-else", level, f"target id {t['id']} is “{t['lemma']}: {t['sense']}” ({t['pos']}) here and "
                           f"“{o['lemma']}: {o['sense']}” ({o['pos']}) in {label}; an id keeps one lemma and sense")
-                elif t["status"] == "new" and qa.target_sense(t) in taught:
-                    rep.r("VOC-01/recorded-new-but-in-earlier-pack", level, f"“{t['word']}” is recorded as new, but {label} has the same lemma and sense for this level; "
+                elif t["status"] in ("new", "unknown") and qa.target_sense(t) in taught:
+                    rep.r("VOC-01/recorded-new-but-in-earlier-pack", level, f"“{t['word']}” is recorded as {t['status']}, but {label} has the same lemma and sense for this level; "
                           "record it as review with its history, or confirm it is new to these learners")
-            rep.info.append(f"vocabulary mix · {level} · {label}: {say(qa.role_mix(then, qa.study_words(old, level)))}")
+            if same_scheme:
+                rep.info.append(f"vocabulary mix · {level} · {label}: {say(qa.role_mix(then, qa.study_words(old, level)))}")
 
 
 def vocabulary_summary(rep, manifest):
@@ -852,11 +871,12 @@ def vocabulary_summary(rep, manifest):
     if qa.vocabulary_plan_errors(manifest):
         return
     say = lambda mix: " / ".join(f"{r.capitalize()} {mix[r]}" for r in PLAN["roles"])
-    for level in RULES["levels"]:
+    for level in qa.tiers(manifest):
         targets = qa.plan_targets(manifest, level)
-        new = sum(1 for t in targets if t["status"] == "new")
-        rep.info.append(f"vocabulary plan · {level} · {say(qa.role_mix(targets, qa.study_words(manifest, level)))} (planning default {say(PLAN['planningMix'][level])})"
-                        f" · {new} new, {len(targets) - new} review · the record is complete; whether the roles, rationales and expected outcomes are right is for a person")
+        count = {s: sum(1 for t in targets if t["status"] == s) for s in PLAN["statuses"]}
+        rep.info.append(f"vocabulary plan · {level} · {say(qa.role_mix(targets, qa.study_words(manifest, level)))} (planning default {say(qa.scheme(manifest)['planningMix'][level])})"
+                        f" · {count['new']} new, {count['review']} review" + (f", {count['unknown']} with unknown history" if count["unknown"] else "")
+                        + " · the record is complete; whether the roles, rationales and expected outcomes are right is for a person")
 
 
 def check_headers(state):

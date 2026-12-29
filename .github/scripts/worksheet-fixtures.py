@@ -43,7 +43,10 @@ TURNED = ("vocabulary-page-saved-turned", "turned-vocabulary-picture-right", "tu
 
 
 REGISTRY = json.loads((Path(__file__).resolve().parents[2] / "curriculum/activity-registry.json").read_text(encoding="utf-8"))
-PLAN = json.loads((Path(__file__).resolve().parents[2] / "curriculum/worksheet-rules.json").read_text(encoding="utf-8"))["vocabularyPlan"]
+RULES = json.loads((Path(__file__).resolve().parents[2] / "curriculum/worksheet-rules.json").read_text(encoding="utf-8"))
+PLAN = RULES["vocabularyPlan"]
+AF_ID = "af-v1"                                 # the six-level scheme of Core §4.3; a pack built with the fault "af…" uses it
+AF = RULES["levelSchemes"][AF_ID]
 REQUIRED = "2026_DEC_04"                        # a pack name from the week the vocabulary plan is owed (appliesFrom in the rules file)
 # What a pack needs from the registry: six detailed activities under six different Worksheet(HM)
 # families, and one more family used by its broad code. Named here by the IDs that usually play them.
@@ -166,8 +169,12 @@ def picture(path, word, fault=None):
 class Pack:
     def __init__(self, folder, unit, fault):
         self.folder = Path(folder)
-        self.complete = isinstance(fault, str) and fault.startswith("cp")
-        self.fault = None if fault == "cp" else fault[3:] if self.complete and fault.startswith("cp+") else fault
+        # "af" is the clean A–F pack, "af-…" one of its faults, "af+…" a fault of the complete pack built on it.
+        self.af = isinstance(fault, str) and (fault == "af" or fault.startswith(("af-", "af+")))
+        self.complete = self.af or (isinstance(fault, str) and fault.startswith("cp"))
+        self.fault = None if fault in ("cp", "af") else fault[3:] if self.complete and fault.startswith(("cp+", "af+")) else fault
+        self.tiers = {k: v["coreWords"] for k, v in AF["levels"].items()} if self.af else LEVELS
+        self.label = {k: k for k in self.tiers} if self.af else LABEL
         self.stem, self.words = UNITS[unit]
         year, _, week, *topic = self.stem.split("_")
         self.cname = f"{year}_01_W{week}_{'_'.join(topic)}_Complete_Pack_Revised.pdf"       # the complete pack: numeric month, week of the month
@@ -212,13 +219,13 @@ class Pack:
         unmarked = level == "AB" and (self.is_("cp-teacher-page-not-marked") or self.is_("cp-key-copy-in-student-range"))
         # The answer left out of the A/B key is one that the key of C prints too: each key is read for its own level only.
         drop = self.words[5] if level == "AB" and (self.is_("cp-answer-missing-on-key") or self.is_("cp-shared-key-answer-missing")) else None
-        lines = [f"Level {LABEL[level]}. Synthetic placeholder notes for the teacher."]
+        lines = [f"Level {self.label[level]}. Synthetic placeholder notes for the teacher."]
         lines += [f"p.{t['page']} {t['purpose']}: " + ", ".join(it["answer"] for it in t["items"] if it["answer"] != drop) for t in tasks if "items" in t]
         return ("Solutions and Notes" if unmarked else KEY_TITLE), lines
 
     def key(self, file, levels):
         """The teacher-only answer key segment: of one level, or shared by several with one page each."""
-        s = self.segment(file, " and ".join(LABEL[x] for x in levels) + " Answer Key", "key-" + "-".join(levels), "answer-key", levels[0] if len(levels) == 1 else None)
+        s = self.segment(file, " and ".join(self.label[x] for x in levels) + " Answer Key", "key-" + "-".join(levels), "answer-key", levels[0] if len(levels) == 1 else None)
         if len(levels) > 1:
             s["levels"] = list(levels)
         for level in levels:                    # in a shared segment the page says whose key it is
@@ -348,7 +355,7 @@ class Pack:
         # Some programs save a page turned a quarter and mark it "show upright": the reader sees the same page.
         pg = self.page(file, purpose="vocabulary", level=level, title=title, label="CLASSWORK", stored_upright=level == "C" and self.fault in TURNED)
         printed = [w for w in words if not (self.is_("word-missing-on-page") and level == "DE" and w == words[-1])]
-        if level == "AB":
+        if level in ("AB", "A"):               # picture above the word; every other level, picture to the left
             for i, w in enumerate(words):
                 x, y = 60 + (i % 2) * 250, 140 + (i // 2) * 210
                 side = 120 if self.is_("vocabulary-picture-size-varies") and i == 0 else 150
@@ -357,8 +364,9 @@ class Pack:
                     above = self.is_("vocabulary-word-above-picture") and i == 0
                     self.text(pg, (x + 20, y - 8 if above else y + (80 if self.is_("text-on-picture") and i == 0 else 178)), w, 14, bold=True)
         else:
-            step = 62 if level == "C" else 100
-            side = 54 if level == "C" else 90
+            dense = level == "C" or len(words) > 6     # more than six words on a page: smaller pictures, closer rows
+            step = 62 if dense else 100
+            side = 54 if dense else 90
             for i, w in enumerate(words):
                 y = 130 + i * step
                 x = 440 if (self.is_("vocabulary-picture-right") or self.is_("turned-vocabulary-picture-right")) and level == "C" and i == 0 else 50
@@ -460,11 +468,11 @@ class Pack:
                 task["wordBank"] = bank
         return task
 
-    def cards(self, file, level, title):
+    def cards(self, file, level, title, n=8):
         in_body = self.is_("topic-in-body-only") and level == "AB"      # the topic is printed, but not as a header
         left_out = (self.is_("page-purpose-left-out") or in_body) and level == "AB"
         pg = self.page(file, kind="cutout", purpose="left out" if left_out else "activity", level=level, title=title)
-        for i in range(8):
+        for i in range(n):
             x, y = 50 + (i % 2) * 250, 140 + (i // 2) * 160
             pg.draw_rect(fitz.Rect(x, y, x + 230, y + 140), color=BLACK, width=1, dashes="[4 3] 0")
             self.text(pg, (x + 20, y + 75), f"Card {i + 1}: placeholder prompt", 12)
@@ -484,15 +492,19 @@ class Pack:
             self.segment(ws, "Teacher Guide", "guide", "teacher-guide")
             self.teacher(ws, "teacher-guide", "Teacher Guide", [
                 "General Teacher Guide. Synthetic placeholder text.", "Print each range on its own. Teacher-only pages are never handed to students."])
-            self.teacher(ws, "teacher-guide", "Teacher Guide: Lesson Sequence", [f"Step {i + 1}: placeholder teaching step." for i in range(5)])
+            self.teacher(ws, "teacher-guide", "Teacher Guide: Lesson Sequence", [f"Step {i + 1}: placeholder teaching step." for i in range(5)]
+                         + ["Challenge Words are optional: a role label may stand on a teacher page."] * self.is_("cp-role-label-in-teacher-guide"))
             if self.is_("cp-parent-note"):
                 self.teacher(ws, "teacher-guide", "Parent Note", ["A message for the family, wrongly placed in the Teacher Guide."])
-        for level, count in LEVELS.items():
-            words = self.words[:count]
+        for level, count in self.tiers.items():
+            # Two A–F levels have the same number of words: E takes the later ones, so its pages are its own.
+            words = self.words[1:count + 1] if self.af and level == "E" else self.words[:count]
             if self.is_("five-words") and level == "AB":
                 words = words[:5]
-            self.segment(ws, LABEL[level] + (" Student Pages" if self.complete else ""), "student-" + level, "student", level)
-            groups = [words] if level != "DE" else [words[:6], words[6:]]
+            if self.is_("af-three-words") and level == "A":
+                words = words[:3]
+            self.segment(ws, self.label[level] + (" Student Pages" if self.complete else ""), "student-" + level, "student", level)
+            groups = [words] if level != "DE" and not (self.af and count > 10) else [words[:6], words[6:]]
             if self.is_("de-split-7-5") and level == "DE":
                 groups = [words[:7], words[7:]]
             self.homework_started = False
@@ -513,6 +525,19 @@ class Pack:
                 else:                               # the export lost the blank page; the manifest still lists it
                     self.segments[-1]["pages"].append({"kind": "blank"})
             tasks.append(self.exercise(ws, level, words, "classwork", "Ask and Answer", "SPK-01"))
+            if (self.is_("role-label-on-student-page") and level == "AB") or (self.is_("af-role-label-on-student-page") and level == "F"):
+                self.text(self.docs[ws][-1], (50, 640), "Challenge Words: placeholder list", 14)     # a private role label printed for the learner
+            if self.af:
+                # Eight instructional pages for every level, two of them homework: the vocabulary page or pages,
+                # then classwork up to six pages. A level with two vocabulary pages has one exercise fewer.
+                first = level == "A"
+                tasks.append(self.exercise(ws, level, words, "classwork", "Remember the Words", "WRT-01"))
+                if not (first and (self.is_("af-seven-student-pages") or self.is_("af-three-homework-pages"))):
+                    tasks.append(self.exercise(ws, level, words, "classwork", "My Sentences", "WRT-02"))
+                if len(groups) == 1:
+                    tasks.append(self.exercise(ws, level, words, "classwork", "Draw and Say", "A12", "Draw one word. Say what it is."))
+                if first and self.is_("af-nine-student-pages"):
+                    tasks.append(self.exercise(ws, level, words, "classwork", "Say It Again", "SPK-01"))
             if level == "AB" and self.is_("cp-teacher-label-on-student-page"):      # an answer page exported into the student range, declared classwork
                 self.page(ws, purpose="classwork", level=level, title=KEY_TITLE, label="CLASSWORK")
             if level == "AB" and self.is_("cp-answer-page-in-student-range"):       # the same, declared as what it is
@@ -521,6 +546,13 @@ class Pack:
                 tasks.append(self.exercise(ws, level, words, "classwork", "Same Name One", SAME_NAME[0][0], "Do the activity in the first way."))
                 tasks.append(self.exercise(ws, level, words, "classwork", "Same Name Two", SAME_NAME[1][0], "Do the activity in the second way."))
             plan = [("Remember the Words", "WRT-01"), ("Missing Letters", "SPL-01"), ("Unscramble", "SPL-02"), ("My Sentences", "WRT-02")]
+            if self.af:
+                plan = [("Missing Letters", "SPL-01"), ("Unscramble", "SPL-02")]
+                if level == "A" and self.is_("af-three-homework-pages"):       # still eight pages, but three of them homework
+                    plan.append(("My Sentences", "WRT-02"))
+                if level == "A" and self.is_("af-one-homework-page"):          # eight pages, one of them homework
+                    plan.pop()
+                    tasks.append(self.exercise(ws, level, words, "classwork", "Say It Again", "SPK-01"))
             if self.is_("three-homework-pages"):
                 plan = plan[:3]
             if self.is_("five-families"):
@@ -576,7 +608,7 @@ class Pack:
                 if not self.keys_at_end and not (level == "C" and self.is_("cp-answer-key-missing")):
                     self.key(ws, [level])
         files = [ws]
-        if self.unit == "restaurant":
+        if self.unit == "restaurant" and not self.af:
             rp = ws if self.complete else self.stem + "_Roleplay.pdf"
             if not self.complete:
                 files.append(rp)
@@ -604,10 +636,24 @@ class Pack:
             if self.is_("cp-mixed-orientation"):        # the manifest says it as it is: upright pages in the landscape segment
                 for decl in self.segments[-1]["pages"][-2:]:
                     decl["orientation"] = "portrait"
-        elif self.complete:
+        elif self.complete and not self.af:
             self.segment(ws, "Speaking Cards", "activity-cards", "activity")
             self.cards(ws, None, "Speaking Cards")
             self.blank_back(ws)
+        if self.af:
+            # Activity material in three bands. A band is not a level: A and B share one, and so on.
+            for band in AF["activityBands"]:
+                if band == "EF" and self.is_("af-band-missing"):
+                    continue
+                s = self.segment(ws, f"Speaking Cards {band}", "activity-cards-" + band, "activity")
+                if not (band == "CD" and self.is_("af-activity-without-band")):
+                    s["band"] = "DE" if band == "CD" and self.is_("af-unknown-band") else band
+                self.cards(ws, None, f"Speaking Cards {band}", n=len(AF["activityBands"][band]) + list(AF["activityBands"]).index(band) * 2)
+                self.blank_back(ws)
+            if self.is_("af-prop-shared-by-all-bands"):     # one prop for every band, said so: not a copy per band
+                self.segment(ws, "Picture Dice", "activity-dice", "activity")["bands"] = list(AF["activityBands"])
+                self.cards(ws, None, "Picture Dice", n=6)
+                self.blank_back(ws)
         if self.is_("cp-card-sheet-twice-in-one-segment"):      # a second sheet of the same cards in the same print segment is not a level copy
             self.cards(ws, None, "Order and Bill" if self.unit == "restaurant" else "Speaking Cards")
             self.blank_back(ws)
@@ -616,7 +662,7 @@ class Pack:
             self.cards(ws, None, "Order and Bill" if self.unit == "restaurant" else "Speaking Cards")
             self.blank_back(ws)
         if self.keys_at_end:                            # all answer keys in one segment after the activity material
-            self.key(ws, list(LEVELS))
+            self.key(ws, list(self.tiers))
         return files
 
     def finish(self, files):
@@ -655,10 +701,21 @@ class Pack:
         levels = {}
         for level, d in self.levels.items():
             words = [w["word"] for w in d["coreWords"]]
-            roles = [r for r in PLAN["roles"] for _ in range(PLAN["planningMix"][level][r])]
+            mix = (AF if self.af else PLAN)["planningMix"][level]
+            roles = [r for r in PLAN["roles"] for _ in range(mix[r])]
             roles += [PLAN["roles"][0]] * (len(words) - len(roles))
             levels[level] = {"targets": [target(w, r, i == 0) for i, (w, r) in enumerate(zip(words, roles))]}
         plan = {"version": "1", "comparedPacks": ["synthetic earlier pack 1", "synthetic earlier pack 2"], "levels": levels}
+        if self.af:
+            a = levels["A"]["targets"]
+            changes = {
+                "af-history-unknown": lambda: a[1].update(status="unknown"),                       # not verified, and said so
+                "af-unknown-history-with-packs": lambda: a[1].update(status="unknown", reviewHistory=[{"pack": "synthetic earlier pack 1"}]),
+                "af-plan-mix-differs": lambda: a[1].update(instructionalRole="topic", spellingRequired=False),
+            }
+            if self.fault in changes:
+                changes[self.fault]()
+            return plan
         ab, c, de = (levels[k]["targets"] for k in ("AB", "C", "DE"))
         changes = {
             "plan-target-missing": lambda: ab.pop(1),
@@ -695,6 +752,17 @@ class Pack:
     def break_manifest(self, m):
         """Faults of the complete pack that live in the manifest alone. The PDF stays the clean one."""
         seg = {s["id"]: s for s in m["printSegments"]}
+        if self.af:
+            changes = {
+                "af-unknown-scheme": lambda: m.update(levelScheme="af-v9"),
+                "af-scheme-not-declared": lambda: m.pop("levelScheme"),             # six levels read against the legacy three
+                "af-band-on-student-segment": lambda: seg["student-A"].update(band="AB"),
+                "af-level-on-activity-segment": lambda: seg["activity-cards-AB"].update(level="A"),
+                "af-grade-as-level-key": lambda: m["levels"]["A"].update(grade="Pre-K"),
+            }
+            if self.fault in changes:
+                changes[self.fault]()
+            return
         ab, c = m["levels"]["AB"], m["levels"]["C"]
         proof = {"educationalReview": "synthetic", "technicalCheck": "synthetic", "artifactSha256": m["files"][0]["sha256"]}
         changes = {
@@ -807,7 +875,9 @@ class Pack:
             manifest = {"schemaVersion": 2, **manifest,
                         "pack": {"id": f"PK-{year}-01-W{week}-{self.unit}", "edition": {"id": "ED-teaching", "kind": "teaching", "version": "1"}, "dependency": "STANDALONE",
                                  "rights": {k: "unknown" for k in ("classroom", "freePublic", "commercial", "digital")}, "lifecycle": {"status": "Revised"}},
-                        "spreads": [{"segment": "student-AB", "left": 2, "right": 3, "purpose": "the two classwork pages lie open side by side"}]}
+                        "spreads": [{"segment": "student-" + next(iter(self.tiers)), "left": 2, "right": 3, "purpose": "the two classwork pages lie open side by side"}]}
+            if self.af:
+                manifest["levelScheme"] = AF_ID
             self.break_manifest(manifest)
         return manifest
 
