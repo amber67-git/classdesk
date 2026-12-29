@@ -39,7 +39,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageStat
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 RULES = json.loads((ROOT / "curriculum/production-rules.json").read_text(encoding="utf-8"))
-ART, PLACE, REVIEW, RIGHTS = RULES["art"], RULES["placement"], RULES["review"], RULES["rights"]
+ART, PLACE, REVIEW, RIGHTS, FIT = RULES["art"], RULES["placement"], RULES["review"], RULES["rights"], RULES["levelFit"]
 GATES = [g["id"] for g in RULES["gates"]]
 TEXT_FILES = {"job": "job.json", "sources": "sources.json", "vocabulary": "plan/vocabulary.json", "pages": "plan/pages.json",
               "inventory": "art/inventory.json", "proof": "proof/proof.json", "build": "build/build.json"}
@@ -93,10 +93,10 @@ SHAPES = {
             "revisions": [{"revision": WHOLE, "reason": TEXT, "pages": [TEXT], "issues": [TEXT]}]},
     "sources": {"sources": [{"id": ID, "origin": TEXT, "use": TEXT, "commercialUse": TEXT, "license": TEXT, "evidence": TEXT, "access": TEXT, "status": TEXT,
                              "replacedBy": TEXT, "reproduced": YES_NO, "derivedFrom": [TEXT]}]},
-    "vocabulary": {"levels": {"*": {"words": [{"word": TEXT, "role": TEXT, "sense": TEXT, "pos": TEXT, "definition": TEXT, "source": TEXT,
+    "vocabulary": {"levels": {"*": {"words": [{"word": TEXT, "role": TEXT, "sense": TEXT, "pos": TEXT, "definition": TEXT, "example": TEXT, "source": TEXT,
                                                "location": PLACE_IN_BOOK, "asset": TEXT}]}}},
     "pages": {"pages": [{"id": ID, "level": TEXT, "kind": TEXT, "title": TEXT, "workedExample": TEXT, "sentenceStarter": TEXT, "activity": TEXT,
-                         "extensionUse": TEXT, "noPictureReason": TEXT, "illustrations": [TEXT]}], "extensions": {"*": TEXT}},
+                         "extensionUse": TEXT, "writing": TEXT, "writingLines": WHOLE, "noPictureReason": TEXT, "illustrations": [TEXT]}], "extensions": {"*": TEXT}},
     "inventory": {"assets": [{"id": ID, "meaning": TEXT, "depicts": TEXT, "source": TEXT, "file": TEXT, "shape": TEXT, "status": TEXT, "blocker": TEXT, "actor": TEXT}]},
     "proof": {"file": TEXT, "pageOf": {"*": WHOLE}},
     "build": {"file": TEXT, "manifest": TEXT, "pageOf": {"*": WHOLE}}}
@@ -395,8 +395,27 @@ def g2(p):
         for text in (page.get("title"), page.get("workedExample"), page.get("sentenceStarter")):
             if any(norm(x) in norm(text or "") for x in qa.RULES["roleLabels"]["phrases"]):
                 p.bad("EDU-04/role-label", pid, "no instructional role on a student page", text)
+        if page.get("kind") in FIT["exerciseKinds"]:
+            order, most = FIT["writingOrder"], FIT["mostWriting"].get(page.get("level"))
+            if page.get("writing") not in order or type(page.get("writingLines")) is not int or page["writingLines"] < 0:
+                p.bad("EDU-06/writing-not-planned", pid, "writing (" + ", ".join(order) + ") and writingLines, the number of lines to write on", [page.get("writing"), page.get("writingLines")])
+            elif most and order.index(page["writing"]) > order.index(most):
+                p.bad("EDU-06/writing-above-level", pid, f"at most “{most}” at level {page['level']} (Core §4.3)", page["writing"])
+    for (low, high), same in shared_words(p).items():
+        for word in same:
+            a, b = (next(w for w in p.words[k] if norm(w.get("word")) == word) for k in (low, high))
+            for part in ("definition", "example"):
+                if told(a.get(part)) and norm(a[part]) == norm(b.get(part)):
+                    p.bad("EDU-05/same-wording-at-two-levels", f"{low} and {high} · {word}", f"a {part} of its own at each level", a[part])
+        if len(same) > FIT["sharedWordsMax"] and FIT["status"] == "approved":
+            p.bad("EDU-05/shared-words", f"{low} and {high}", f"at most {FIT['sharedWordsMax']} words of the level below", ", ".join(same))
     if not p.problems:
         review(p, "design")
+
+
+def shared_words(p):
+    """The words that a level has in common with the level before it."""
+    return {(a, b): sorted({norm(w.get("word")) for w in p.words.get(a, [])} & {norm(w.get("word")) for w in p.words.get(b, [])} - {""}) for a, b in zip(p.levels, p.levels[1:])}
 
 
 # ---- pictures --------------------------------------------------------------------------------------------------------
@@ -824,6 +843,9 @@ def g5(p, artifact=artifact_qa):
                         p.asides[f"flag/EXAMPLE/{pid}-{other}-{number}"] = f"The example on {pid} is the answer to item {number} on {other} ({line}). Does it give the answer away?"
                     elif gives_away(page["workedExample"], line):
                         p.bad("BLD-01/example-gives-answer", f"{other} (p.{build['pageOf'][other]})", "an example that is no exercise item of its own page", f"item {number}: {line}")
+    if not p.problems:
+        writing_room(p, pdf)
+        repeats(p, printed)
     manifest = p.file(build.get("manifest"))
     if manifest is None:
         return p.open("BLD-02/no-manifest", "build/", "the manifest of the pack (curriculum/README.md)", build.get("manifest") or "missing")
@@ -862,6 +884,86 @@ def g5(p, artifact=artifact_qa):
     p.flags = {f"flag/{x['code']}/{digest([x['where'], x['message']])[:6]}": f"{x['where']}: {x['message']}" for x in report["review"]}
     p.flags.update(p.asides | same_at_two_levels(p, printed))
     p.human = {f"standing/{code}": text for code, text in report["human"]}
+
+
+def writing_lines(page):
+    """[(millimetres free above the line, whether it is the bottom of a box)] for every line on a page that a child could write on.
+
+    Measured in the picture of the page, so a drawn rule and typed underscores count alike. The top tenth of the page
+    (Name, Date, topic) is left out, and so is the top edge of a box. A dashed guide halfway up does not end the space."""
+    grey = page["image"].convert("L").point(lambda v: 1 if v < 200 else 0)
+    (w, h), data, found = grey.size, grey.tobytes(), []
+    wall = 10                               # pixels at 144 dpi: 5 pt
+    # 60 pt or longer; the underscores of some fonts do not quite touch, the dashes of a guide stand well apart
+    strokes = lambda row: [m for m in re.finditer(rb"\x01{6,}(?:\0{1,4}\x01{6,})*", row) if m.end() - m.start() >= 120]
+    for y in range(h // 10, h):
+        for m in strokes(data[y * w:(y + 1) * w]):
+            old = next((f for f in found if y - f[1] <= 2 and abs(m.start() - f[2]) < 7 and abs(m.end() - f[3]) < 7), None)
+            if old:
+                old[1] = y
+            else:
+                found.append([y, y, m.start(), m.end()])
+    out = []
+    for top, bottom, left, right in found:
+        if bottom - top > 5:
+            continue                        # a filled bar
+        side = lambda rows: any(all(data[y * w + x] for y in rows) for edge in (left, right - 1) for x in range(max(0, edge - 3), min(w, edge + 4)))
+        above, below = top - wall >= 0 and side(range(top - wall, top)), bottom + wall < h and side(range(bottom + 1, bottom + 1 + wall))
+        if below and not above:
+            continue
+        y, guide = top - 2, False
+        inside = lambda y: data[y * w + left + 5:y * w + right - 5]
+        while y >= 0:
+            row = inside(y)
+            if 1 in row:
+                tenth = len(row) // 10
+                dashed = not guide and all(1 in row[k * tenth:(k + 1) * tenth] for k in range(10)) and not strokes(row)
+                rows = next((n for n in range(1, 6) if 1 not in inside(y - n)), 0) if dashed and y > 6 else 0
+                if not rows:
+                    break
+                y, guide = y - rows, True
+                continue
+            y -= 1
+        out.append(((top - 1 - y) / 2 * 25.4 / 72, above))
+    return out
+
+
+def writing_room(p, pdf):
+    """The planned lines to write on, against the lines that are there and the space above them."""
+    for pid, n in p.data["build"]["pageOf"].items():
+        page = p.pages[pid]
+        if page.get("kind") not in FIT["exerciseKinds"] or page["level"] not in FIT["lineSpaceMm"]:
+            continue
+        least, lines = FIT["lineSpaceMm"][page["level"]], writing_lines(pdf.page(n))
+        good = sum(1 for mm, _ in lines if mm >= least - FIT["toleranceMm"])
+        tight = [mm for mm, box in lines if not box and FIT["ruleOnlyBelowMm"] <= mm < least - FIT["toleranceMm"]]
+        said = f"{good} of the {page['writingLines']} planned lines have {least} mm or more to write in" + (f"; {len(tight)} have less, from {min(tight):.1f} mm" if tight else "")
+        if good < page["writingLines"] and FIT["status"] == "approved":
+            p.bad("BLD-05/writing-room", f"{pid} (p.{n})", f"{page['writingLines']} lines with {least} mm above them", said)
+        elif good < page["writingLines"] or tight or (page["writingLines"] == 0 and page["writing"] not in ("none", "trace")):
+            p.asides[f"flag/ROOM/{pid}"] = f"Page {pid}: {said} (measured; {least} mm is {FIT['status']} for level {page['level']}). Is there room for a child's writing here?"
+
+
+def repeats(p, printed):
+    """Sentences of a study page that come back word for word, as an exercise or on the study page of the next level."""
+    study = {k: norm(" ".join(printed[x] for x in printed if p.pages[x]["level"] == k and p.pages[x]["kind"] == "vocabulary")) for k in p.levels}
+    for pid, text in printed.items():
+        level, found = p.pages[pid]["level"], []
+        if p.pages[pid]["kind"] not in FIT["exerciseKinds"]:
+            continue
+        if FIT["mostWriting"].get(level) == "word" and re.search(r"\b(write|copy|finish|complete|make)\b[^.!?]*\bsentences?\b", norm(text)):
+            p.asides[f"flag/WRITING/{pid}"] = f"Page {pid} asks for a sentence, and level {level} writes single words at most (Core §4.3). Can the child do it without writing?"
+        for sentence in re.split(r"(?<=[.!?])\s+", " ".join(text.split())):
+            parts = [norm(x) for x in re.split(r"_{2,}", re.sub(r"^\d{1,2}[.)]\s*", "", sentence))]
+            if sum(map(words_in, parts)) >= 3 and re.search(r"(?<!\w)" + r"[^.!?]{1,30}".join(map(re.escape, parts)) + r"(?!\w)", study[level]):
+                found.append(sentence)
+        if found:
+            p.asides[f"flag/REPEAT/{pid}"] = f"Page {pid} asks again what the study page already prints, word for word: {' | '.join(found)[:300]}. Should these be new sentences?"
+    for a, b in zip(p.levels, p.levels[1:]):
+        same = [x for x in dict.fromkeys(norm(line) for pid in printed if p.pages[pid]["level"] == a and p.pages[pid]["kind"] == "vocabulary" for line in printed[pid].splitlines())
+                if words_in(x) >= 4 and x in study[b]]
+        if len(same) >= FIT["sameStudyLines"]:
+            p.asides[f"flag/STUDY/{a}-{b}"] = f"The study pages of levels {a} and {b} share {len(same)} lines: {' | '.join(same)[:300]}. Does {b} say it at its own level?"
 
 
 def same_at_two_levels(p, printed):
@@ -961,6 +1063,9 @@ def questions(p, kind):
     """{question id: (scope, text)} for one kind of review."""
     if kind == "design":
         out = {f"{k}/{q}": (k, text) for k in p.levels for q, text in REVIEW["designPerLevel"].items()}
+        if FIT["status"] != "approved":         # a number the owner has not approved asks, it does not fail
+            out.update({f"flag/WORDS/{a}-{b}": ("pack", f"Levels {a} and {b} share {len(same)} words ({', '.join(same)}); proposed are at most {FIT['sharedWordsMax']}. Is each repeat needed, and does {b} ask more of it?")
+                        for (a, b), same in shared_words(p).items() if len(same) > FIT["sharedWordsMax"]})
         return {**out, **{f"pack/{q}": ("pack", text) for q, text in REVIEW["designPack"].items()}}
     if kind == "final":
         out = {f"{k}/{q}": ("pdf", text) for k in p.levels for q, text in REVIEW["finalPerLevel"].items()}

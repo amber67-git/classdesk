@@ -16,10 +16,10 @@ Version 1 proposal. It turns the production rules that were written for people a
 |---|---|
 | G0 Policy and production preflight | The rule files were read at the pinned commit (their hashes match). The request is recorded as the owner's own request to make something. The approved reference pictures are opened files. Producer and reviewer are the two different providers that `production-rules.json` names; a pack cannot choose its own. Every field has the type it should have. No owner decision or blocker is open. |
 | G1 Sources and commercial rights | Everything that enters the pack is cleared for commercial use with evidence. Books and references are named and not reproduced. Nothing is derived from an uncleared work. |
-| G2 Educational and content design | Word counts, planning mix, page counts and homework pages fit the level scheme. Levels A to C have worked examples. Every word has its source. Then the independent design review passes. |
+| G2 Educational and content design | Word counts, planning mix, page counts and homework pages fit the level scheme. Levels A to C have worked examples. No page asks for more writing than its level can do, and no word returns at the next level with the same wording. Every word has its source. Then the independent design review passes. |
 | G3 Illustrations | Every word and page has its finished picture, listed before layout. Size, margins, leftovers, primitive shapes and repeated drawings are measured. No proof or build exists yet. Then the picture-by-picture review and the contact sheet pass. |
 | G4 A4 proof | Representative pages of every level are A4, with embedded fonts and the approved pictures whole and undistorted. Then the page review passes. |
-| G5 Complete build | The same for every page, the guide, activities and keys included. A printed example is no answer to an exercise on its page; on another page of its level it becomes a question for the final review. Then the manifest, the plan and the repository's own PDF checker (`worksheet-artifact-qa.py`), run now and not read from a report. |
+| G5 Complete build | The same for every page, the guide, activities and keys included. A printed example is no answer to an exercise on its page; on another page of its level it becomes a question for the final review. So do lines with too little room to write, study sentences that come back as exercises, study pages that two levels share, and a sentence asked of Level A. Then the manifest, the plan and the repository's own PDF checker (`worksheet-artifact-qa.py`), run now and not read from a report. |
 | G6 Independent review of the final PDF | Every page that is not blank, the answers, the guide, pages that are the same at two levels, and each point that the PDF checker leaves to a person. After a correction, no page outside its scope has changed. |
 | G7 Owner decision | The rules themselves are approved: a pack made under a `candidate` commit ends as `PILOT DONE, RULES NOT APPROVED`. The owner typed `APPROVE <pack> r<revision> <first 8 characters of the PDF's SHA-256>` on GitHub, and nobody edited that comment. |
 
@@ -35,8 +35,8 @@ A pack has all levels of its scheme when it reaches G5. `partialScope` in `job.j
 |---|---|
 | `job.json` | `packId`, `revision`, `levelScheme`, `levels`; `policy` (commit, basis, ref, hashes of the files that were read); `request` (intent, quote, source); `roles`; `references`; `decisions` (approved ones quote the owner, proposed ones are never applied); `ownerQuestions`; `blockers`; `revisions` (reason, pages, issues) |
 | `sources.json` | One row per source: origin, use, commercialUse, license, evidence, access, reproduced, derivedFrom; excluded ones with what replaced them |
-| `plan/vocabulary.json` | Per level: word, role, sense, pos, definition, source, location, asset |
-| `plan/pages.json` | Per page: id, level, kind, title, workedExample, sentenceStarter, activity, illustrations or noPictureReason; extensionUse for an added E or F page, with the reason under `extensions` |
+| `plan/vocabulary.json` | Per level: word, role, sense, pos, definition, example (the sentence on the study page), source, location, asset |
+| `plan/pages.json` | Per page: id, level, kind, title, workedExample, sentenceStarter, writing and writingLines (what a child writes there and on how many lines), activity, illustrations or noPictureReason; extensionUse for an added E or F page, with the reason under `extensions` |
 | `art/inventory.json` | Per picture: id, meaning, depicts, source, file, shape (`scene` for a full background), status |
 | `proof/proof.json`, `build/build.json` | The PDF, and `pageOf`: the PDF page of each planned page. The build also names its manifest (curriculum/README.md) |
 | `review/<packet>/` | The cards, the packet, the answer sheet |
@@ -111,6 +111,8 @@ A review never starts from a comment's text. The label says whose turn it is, an
 | `EDU-02` | Page count, added pages or homework pages |
 | `EDU-03` | A worked example is missing in Levels A to C |
 | `EDU-04` | An instructional role label on a student page |
+| `EDU-05` | A word comes back at the next level with the same definition or example, or, once the number is approved, too many words come back |
+| `EDU-06` | A page does not say how much a child writes, or asks for more than its level writes |
 | `ART-01` | The inventory is incomplete, or a picture is blocked |
 | `ART-02` | A PDF was laid out before the pictures were approved |
 | `ART-03` | A picture is not made, or is a drawing file instead of a finished picture |
@@ -124,6 +126,7 @@ A review never starts from a comment's text. The label says whose turn it is, an
 | `BLD-01` | The planned worked example is not printed, or is the answer to an exercise item of its page |
 | `BLD-02` | The manifest is wrong or describes another file |
 | `BLD-03` | The file differs from the plan |
+| `BLD-05` | Too few of the planned lines have room for a child's writing (only once the owner has approved the numbers) |
 | `BLD-04` | A result of `worksheet-artifact-qa.py`, or that check could not run |
 | `REV-01` | Other roles than the rules name, the producer reviews itself, or another reviewer answered |
 | `REV-02` | A card, packet or sheet was changed or cannot be read |

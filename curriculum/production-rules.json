@@ -127,6 +127,44 @@
     "classwork",
     "homework"
   ],
+  "levelFit": {
+    "status": "proposed",
+    "basis": "Core §4.3. While the status is proposed, its numbers raise a question for the reviewer; once the owner approves them, they fail the gate.",
+    "exerciseKinds": [
+      "reading",
+      "classwork",
+      "homework"
+    ],
+    "writingOrder": [
+      "none",
+      "trace",
+      "word",
+      "sentence",
+      "sentences",
+      "paragraph",
+      "paragraphs"
+    ],
+    "mostWriting": {
+      "A": "word",
+      "B": "sentence",
+      "C": "sentences",
+      "D": "paragraph",
+      "E": "paragraphs",
+      "F": "paragraphs"
+    },
+    "lineSpaceMm": {
+      "A": 19.0,
+      "B": 15.9,
+      "C": 12.7,
+      "D": 12.7,
+      "E": 9.5,
+      "F": 9.5
+    },
+    "toleranceMm": 0.5,
+    "ruleOnlyBelowMm": 4.0,
+    "sharedWordsMax": 2,
+    "sameStudyLines": 3
+  },
   "pageKinds": [
     "vocabulary",
     "reading",

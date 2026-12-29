@@ -117,6 +117,16 @@ class Writer:
         self.doc.save(str(path))
 
 
+STUDY = "The lantern lights the path at night."
+
+
+def framed(w, h):
+    """An empty box to write in."""
+    im = Image.new("RGB", (w * 2, h * 2), "white")
+    ImageDraw.Draw(im).rectangle((0, 0, w * 2 - 1, h * 2 - 1), outline="black", width=5)
+    return im
+
+
 def load(folder, name):
     return json.loads((folder / name).read_text(encoding="utf-8"))
 
@@ -164,6 +174,8 @@ def start(folder):
             page = {"id": f"{level}{i + 1}", "level": level, "kind": kind, "title": f"Level {level} page {i + 1}", "illustrations": [w["asset"] for w in part]}
             if kind in ("classwork", "homework"):
                 page["workedExample"] = f"Example: I see a {part[0]['word']}."
+            if kind != "vocabulary":
+                page.update(writing=gate.FIT["mostWriting"][level], writingLines=3 if level == "A" else 4)
             if level == "F" and i in (3, 4):
                 page["extensionUse"] = "reasoning"
             pages.append(page)
@@ -210,8 +222,20 @@ def student_page(w, folder, page, assets, fault=None):
     if fault == "unlisted":
         with Image.open(folder / "art/reference/approved.png") as im:
             w.image(im.convert("RGBA"), 400, 200, 100, 94)
-    for n in range(4):
-        w.text("______________________________", 50, 180 - n * 40)
+    lines, apart = (3, 60) if page["level"] == "A" else (4, 50) if page["level"] == "B" else (4, 40)
+    if fault == "tight lines":
+        lines, apart = 6, 22
+    for n in range(lines):
+        w.text("______________________________", 50, 180 - n * apart)
+    if fault == "boxed":
+        w.image(framed(300, 120), 300, 60, 150, 60)
+    if fault == "study line":
+        w.text(STUDY.replace("lantern", "________"), 50, 250)
+    if fault == "study page":
+        for n, line in enumerate((STUDY, "a lamp that you can carry", "The feather floats down to the grass.")):
+            w.text(line, 50, 330 - n * 20)
+    if fault == "write a sentence":
+        w.text("Write the sentence on the line.", 50, 250)
     if fault == "answered":
         w.text("1. see a / " + page["workedExample"].rstrip(".").split()[-1] + " / I", 50, 210)
     if fault == "small spot":
@@ -473,6 +497,13 @@ def pages(change):
     return lambda f: edit(f, "plan/pages.json", lambda v: change({x["id"]: x for x in v["pages"]}))
 
 
+def repeated_word(f):
+    def change(v):
+        old, new = v["levels"]["D"]["words"][0], v["levels"]["E"]["words"][0]
+        new.update(word=old["word"], definition=old["definition"].upper())
+    edit(f, "plan/vocabulary.json", change)
+
+
 def assets(change):
     return lambda f: edit(f, "art/inventory.json", lambda v: change({x["id"]: x for x in v["assets"]}))
 
@@ -638,6 +669,10 @@ def faults():
         ("the proof is a file of another folder", "art", lambda f: (proof(f), edit(f, "proof/proof.json", lambda v: v.update(file="build/proof.pdf")), (f / "proof/proof.pdf").rename(f / "build/proof.pdf")) and None, "G4", "PDF-01/wrong-place"),
         ("the proof has a page that nobody planned", "art", lambda f: (proof(f), edit(f, "proof/proof.json", lambda v: v["pageOf"].pop("A4"))) and None, "G4", "PDF-02/page-map"),
         # -- G5: the complete file (P05-P08)
+        # (the plan of a level comes first: what a child is asked to write, and words that come back)
+        ("a Pre-K page that asks for sentences", "plan", pages(lambda g: g["A5"].update(writing="sentence")), "G2", "EDU-06/writing-above-level", {"where": "A5"}),
+        ("a page that does not say how much a child writes", "plan", pages(lambda g: g["C5"].pop("writing") and None), "G2", "EDU-06/writing-not-planned", {"where": "C5"}),
+        ("a word comes back at the next level with the same definition", "plan", repeated_word, "G2", "EDU-05/same-wording-at-two-levels", {"where": "D and E"}),
         ("a strange picture on an activity page", "proof", lambda f: build(f, {"picture on": "Cut out"}), "G5", "PLC-01/unlisted-picture", {"where": "p."}),
         ("the worked example gives away an exercise item", "proof", lambda f: build(f, {"A5": "answered"}), "G5", "BLD-01/example-gives-answer", {"where": "A5"}),
         ("P05 a planned picture is missing in the file", "proof", lambda f: build(f, {"B3": "missing"}), "G5", "PLC-01/not-as-drawn", {"where": "B3"}),
@@ -976,6 +1011,63 @@ def corrections():
             gate.gives_away = real
         ok([k for k in p.flags if k.startswith("flag/EXAMPLE/")] == ["flag/EXAMPLE/A8-A5-1"] and not p.problems, p.flags, p.problems[:2])
 
+    def level_fit(f):
+        """What a program can see of level fit and writing room is put to the reviewer: every number is still a proposal."""
+        build(f)
+        clean = gate.Pack(f)
+        gate.g5(clean, ARTIFACT)
+        ok(not clean.problems and not clean.asides, clean.asides, clean.problems[:2])
+        edit(f, "plan/pages.json", lambda v: [x.update(writingLines=7) for x in v["pages"] if x["id"] == "D5"] and None)
+        build(f, {"A5": "write a sentence", "B5": "tight lines", "E1": "study page", "E6": "study line", "F1": "study page"})
+        p = gate.Pack(f)
+        gate.g5(p, ARTIFACT)
+        ok(sorted(p.asides) == ["flag/REPEAT/E6", "flag/ROOM/B5", "flag/ROOM/D5", "flag/STUDY/E-F", "flag/WRITING/A5"] and not p.problems, p.asides, p.problems[:2])
+        ok("0 of the 4 planned lines" in p.asides["flag/ROOM/B5"] or "1 of the 4 planned lines" in p.asides["flag/ROOM/B5"], p.asides["flag/ROOM/B5"])
+        gate.FIT["status"] = "approved"
+        try:
+            p = gate.Pack(f)
+            gate.g5(p, ARTIFACT)
+        finally:
+            gate.FIT["status"] = "proposed"
+        ok(sorted(x["where"][:2] for x in p.problems if x["code"] == "BLD-05/writing-room") == ["B5", "D5"], p.problems[:3])
+
+    def line_measure(f):
+        """The space above a line, in millimetres: a dashed guide does not halve it, a box counts once, a bar is no line."""
+        im = Image.new("RGB", (1191, 1684), "white")
+        d = ImageDraw.Draw(im)
+        d.rectangle((100, 300, 700, 330), fill="black")                             # a bar with text on it
+        d.line((100, 330 + 91, 700, 330 + 91), fill="black", width=2)               # 90 pixels: 15.9 mm
+        for x in range(100, 700, 24):
+            d.line((x, 330 + 45, x + 12, 330 + 45), fill="black", width=2)          # its dashed guide
+        d.rectangle((100, 600, 700, 700), outline="black", width=2)
+        d.line((100, 60, 700, 60), fill="black", width=2)                           # the Name line
+        got = [(round(mm, 1), box) for mm, box in gate.writing_lines({"image": im})]
+        ok(len(got) == 2 and abs(got[0][0] - 15.9) < 0.5 and not got[0][1] and got[1][1] and abs(got[1][0] - 17.4) < 0.6, got)
+
+    def shared_words(f):
+        """Words that come back at the next level: a question while the number is a proposal, a fault once it is approved."""
+        def three(v):
+            take = [dict(w, definition="What it is at level F: " + w["definition"]) for w in v["levels"]["E"]["words"][:3]]
+            for new, old in zip(take, v["levels"]["F"]["words"]):
+                new.update(role=old["role"], asset=old["asset"])
+            v["levels"]["F"]["words"][:3] = take
+        edit(f, "plan/vocabulary.json", three)
+        p = gate.Pack(f)
+        ok([q for q in gate.questions(p, "design") if q.startswith("flag/")] == ["flag/WORDS/E-F"], list(gate.questions(p, "design")))
+        gate.FIT["status"] = "approved"
+        try:
+            gate.g2(p)
+        finally:
+            gate.FIT["status"] = "proposed"
+        ok([x["code"] for x in p.problems if x["code"].startswith("EDU")] == ["EDU-05/shared-words"], p.problems[:3])
+
+    def numbers_in_core(f):
+        """The table for people and the numbers for the program say the same, and both say that they are proposed."""
+        core = (gate.ROOT / "docs/curriculum/WORKSHEET_CORE_PRINCIPLES.md").read_text(encoding="utf-8")
+        table = {m[0]: (m[1].replace(" ", ""), float(m[2])) for m in re.findall(r"^\| ([A-F]) \|[^|]*\| `(\w+)` \|[^|]*\| ([\d.]+) mm \|", core, re.M)}
+        ok(table == {k: (gate.FIT["mostWriting"][k], gate.FIT["lineSpaceMm"][k]) for k in LEVELS}, table)
+        ok(f"**{gate.FIT['status'].upper()}**" in core and f"at most {gate.FIT['sharedWordsMax']} words" in core, "status or number of shared words")
+
     def same_text(f):
         pages(lambda g: [g[x].update(workedExample="Example: I want to read.") for x in ("D5", "E5")])(f)
         build(f, {"D5": "shared text", "E5": "shared text", "F5": "shared text"})
@@ -1114,6 +1206,8 @@ def corrections():
             ("I a cut whose background was cleaned is pointed out to the reviewer", "drawn", None, cleaned_cut),
             ("an example that answers another page is put to the reviewer", "proof", None, example_elsewhere),
             ("the same page at two levels is put to the reviewer", "proof", None, same_text),
+            ("level fit and writing room are measured in the file", "proof", None, level_fit), ("a line to write on is measured", "plan", None, line_measure),
+            ("words shared by two levels are counted", "plan", None, shared_words), ("the level table in Core matches the rules", "plan", None, numbers_in_core),
             ("every result code is explained in PRODUCTION_PIPELINE.md", "plan", None, documented)]
 
 
