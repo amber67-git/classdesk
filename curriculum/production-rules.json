@@ -212,13 +212,13 @@
     "minObservedWords": 4,
     "minQuoteLength": 6,
     "designPerLevel": {
-      "level-fit": "Do the words, sentences and tasks of this level fit its grade anchor in Core §4.3, for a child working alone?",
+      "level-fit": "Do the words, sentences and tasks of this level fit its grade anchor in Core §4.3, for the child that Core §4.4 describes?",
       "vocabulary": "Is each word useful, its sense and definition right, and its source really where the plan says it is?",
       "tasks": "Is every question answerable in one intended way, with a worked example or starter where a beginner needs one?",
       "concept": "Is the central idea of the unit kept while the language is simplified, without teaching a wrong idea?"
     },
     "designPack": {
-      "progression": "Does each level ask for clearly more than the level before it, without a jump or a repeat?",
+      "progression": "Does each level ask for clearly more than the level before it, without a jump or a repeat? Put the reading texts of neighbouring levels side by side, then their first exercises.",
       "variety": "Are the activities varied within each level, and does the written homework have answers that can be checked?",
       "originality": "Is every question, text and activity original or cleared, with nothing imitating a protected work?"
     },
@@ -242,11 +242,72 @@
         "language"
       ]
     },
+    "childRun": {
+      "status": {
+        "run": "requested",
+        "learners": "proposed"
+      },
+      "basis": "Core §4.4. The owner asked for the run on 2026-12-30; who the child of each level is waits for approval. The run is an AI's prediction, not a trial with children.",
+      "kinds": [
+        "proof",
+        "final"
+      ],
+      "results": {
+        "alone": "finishes the page with only the help the table of Core §4.4 gives this level",
+        "helped": "finishes it only with more help than that",
+        "stuck": "does something else than the page means, or cannot go on"
+      },
+      "fields": {
+        "first": "What this child looks at first, and what the child thinks the page wants.",
+        "does": "What the child puts down for the first item and for the hardest one.",
+        "trouble": "The place where the child is most likely to go wrong, and why; for `alone`, what on the page prevents it."
+      },
+      "learners": {
+        "A": {
+          "assumedAge": "4 to 5",
+          "can": "knows familiar words by ear, points, colours, traces, draws, may know own name and some letters",
+          "notYet": "read a word or an instruction, write a word unaided, keep two steps in mind",
+          "adult": "reads every instruction aloud and shows the example"
+        },
+        "B": {
+          "assumedAge": "5 to 6",
+          "can": "reads a few frequent words and short words that sound as they are spelled, copies, writes a word or one short sentence from a starter",
+          "notYet": "read a new instruction alone, plan a sentence without a starter, use small or narrow lines",
+          "adult": "reads each instruction aloud once"
+        },
+        "C": {
+          "assumedAge": "6 to 7",
+          "can": "reads short connected sentences about familiar things, writes two or three simple sentences",
+          "notYet": "work out long instructions, guess an unknown word that carries the task, find a detail in dense text",
+          "adult": "nothing"
+        },
+        "D": {
+          "assumedAge": "7 to 8",
+          "can": "reads a short text for its main idea and order, writes one short paragraph with support",
+          "notYet": "hold several conditions at once, infer what the text does not say, organize a paragraph from nothing",
+          "adult": "nothing"
+        },
+        "E": {
+          "assumedAge": "8 to 9",
+          "can": "reads a longer text, infers from details, writes an organized paragraph",
+          "notYet": "follow abstract wording without an example, compare two views without a frame",
+          "adult": "nothing"
+        },
+        "F": {
+          "assumedAge": "9 to 10",
+          "can": "reads and compares texts, supports an answer with details, writes several paragraphs",
+          "notYet": "use academic words that were never taught, judge evidence without being told what counts",
+          "adult": "nothing"
+        }
+      }
+    },
     "finalPerLevel": {
       "answers": "Solve every item of this level yourself from the printed page. Does each result agree with the answer key, with no second right answer?",
-      "usability": "Can a child of this level follow each page alone, with enough room to write?"
+      "usability": "Can a child of this level follow each page alone, with enough room to write?",
+      "child-run": "Put the runs of this level's pages together (Core §4.4). Does any page need something that no earlier page taught, and would an older beginner at this level feel that it was made for a younger child?"
     },
     "finalPack": {
+      "neighbours": "Lay the first page, the reading text and the homework of each level beside those of the next one. Is each clearly harder for its child than the one before, and do no two levels look like the same page?",
       "guide": "Do the page numbers and print ranges in the Teacher Guide match the pages of this file?",
       "rights": "Does the pack contain nothing that the rights inventory excludes or leaves unclear?"
     }

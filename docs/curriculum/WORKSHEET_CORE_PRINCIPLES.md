@@ -155,6 +155,41 @@ Record a verified AR Book Level with exact title/edition and source when availab
 
 Renaissance reference documentation (accessed 2026-12-29): [Levels: Book, Interest, and Reading](https://support.renaissance.com/s/article/Levels-Book-Interest-and-Reading-1752610995717?language=en_US); [Understanding Scores in Star: Which Measure Answers Your Question?](https://support.renaissance.com/s/article/Scores-in-Star-Which-Measure?language=en_US); [Instructional Planning - Student Report](https://support.renaissance.com/s/article/Instructional-Planning-Student-Report-1752673999975?language=en_US).
 
+### 4.4 The run as the child of each level (owner request, 2026-12-30)
+
+A page can be correct and still fail the child it is for. So the independent review includes a run: the reviewer goes through every page of a level as the child that level is meant for, does it, and predicts where that child stops, misreads or gives up. **This is an AI's prediction, not a trial with real children.** It finds pages worth correcting before a child sees them; it proves nothing about how children do. When a teacher sees a real child get stuck, that observation outranks the run. Record the page and what happened, never the child's name or work.
+
+**Who the child is.** The descriptions below: **PROPOSED**, until the owner approves or corrects them. They follow the grade anchors of §4.3 and describe a child who is learning English as an additional language. The age is an assumption for the run alone: a level is a level of English, and says nothing about a learner's age, grade or ability (§3.1). An older beginner may work at any level, so the review also asks whether a level would feel childish to one.
+
+| Level | Assumed age | Can already do in English | Cannot be expected to | Help from an adult that counts as normal |
+|---|---|---|---|---|
+| A | 4 to 5 | knows familiar words by ear, points, colours, traces, draws, may know own name and some letters | read a word or an instruction, write a word unaided, keep two steps in mind | reads every instruction aloud and shows the example |
+| B | 5 to 6 | reads a few frequent words and short words that sound as they are spelled, copies, writes a word or one short sentence from a starter | read a new instruction alone, plan a sentence without a starter, use small or narrow lines | reads each instruction aloud once |
+| C | 6 to 7 | reads short connected sentences about familiar things, writes two or three simple sentences | work out long instructions, guess an unknown word that carries the task, find a detail in dense text | nothing |
+| D | 7 to 8 | reads a short text for its main idea and order, writes one short paragraph with support | hold several conditions at once, infer what the text does not say, organize a paragraph from nothing | nothing |
+| E | 8 to 9 | reads a longer text, infers from details, writes an organized paragraph | follow abstract wording without an example, compare two views without a frame | nothing |
+| F | 9 to 10 | reads and compares texts, supports an answer with details, writes several paragraphs | use academic words that were never taught, judge evidence without being told what counts | nothing |
+
+**How the run goes**, page by page, before the answer key is opened:
+
+1. Look at the printed page as it is. Forget the plan, the title of the task and what the page is supposed to teach.
+2. `first`: say what this child looks at first, and what the child thinks the page wants. Use only the words this child can read or hears read aloud.
+3. `does`: do the first item and the hardest one as this child would, with this child's words and handwriting.
+4. `trouble`: name the place where this child is most likely to go wrong, and why. "None" is no answer: if the page works, say what on it keeps the child right.
+5. Give the result. `alone`: finishes with only the help in the table. `helped`: finishes only with more help than that; say which. `stuck`: does something else than the page means, or cannot go on. A page with `stuck` fails and goes back to the producer, even if every answer in the key is right.
+
+**What to look for.** The first two points and the one about neighbouring levels were found on pages that had passed every other check:
+
+- What stands close together is read together. Words or boxes right below a row of pictures read as the names of those pictures.
+- Every number, box, line and arrow shows what it is for. A row of numbers without a worked item is a riddle.
+- The example shows the same action that the items ask for, in the same place on the page.
+- The instruction uses words this child knows. If the instruction is harder than the task, the task is not at this level.
+- One page asks for one thing at a time, and it is plain where to begin and when the page is finished.
+- Next to the level below, the page is not the same page again. Next to the level above, its text is not the harder one.
+- Homework is done without the teacher. What was only explained in class has to be on the page.
+
+The review keeps a record for every page (Production Pipeline §6). The report to the owner lists each page where the run predicts that a child needs help. For a legacy AB / C / DE pack, do the same run by hand with the nearest description and record it under the checks named in the QA Checklist. The machine-readable copy is `review.childRun` in `curriculum/production-rules.json`.
+
 ## 5. Illustration system
 
 - EVERY core word in every level MUST have a clear, full, colorful illustration, including abstract words. Abstract meanings use a meaningful situation or object metaphor (e.g. partially filled glass, helpful gesture for goodwill); never leave the image blank.

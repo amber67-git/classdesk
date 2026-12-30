@@ -342,6 +342,8 @@ def answer(folder, made, codes, reject=(), change=None):
         truth, item = next((k, i) for i in pk["contents"] for k in ("real", "control") if gate.seal(pk["salt"], code, k, i, pk["contents"][i]) == card["seal"])
         good = truth == "real" and item not in reject
         a.update(seen=code, item=item, verdict="pass" if good else "fail", checks={k: good for k in a["checks"]}, observed=say("the drawing of this card"))
+        if "child" in a:
+            a["child"].update({k: say(f"the {k} thing for this child") for k in gate.REVIEW["childRun"]["fields"]}, result="alone")
     if pk["sheet"]:
         sheet["sheet"] = {"seen": codes[-1], "verdict": "fail" if "sheet" in reject else "pass", "observed": say("same line and colour as the reference")}
     for q, a in zip(pk["questions"], sheet["questions"]):
@@ -578,6 +580,17 @@ def first_real(s, pk):
     return next(a for a in s["cards"] if a["verdict"] == "pass")
 
 
+def child(item, reject=False, **told):
+    """The run as the child on one page, told otherwise; every card of that page is changed, the planted one too."""
+    def change(s, pk):
+        for a in s["cards"]:
+            if a["item"] == item:
+                a["child"].update(told)
+                if reject:
+                    a.update(verdict="fail")
+    return change
+
+
 def faults():
     """(what went wrong in an earlier pack or could be tried, the stage it starts from, the change, the gate, the code, more)."""
     todo = {"kind": "NOT CHECKED"}
@@ -694,6 +707,13 @@ def faults():
         ("the file check could not run", "built", lambda f: {"artifact": lambda p, m: (None, "no module named fitz")}, "G5", "BLD-04/file-check-not-run", {"kind": "NOT CHECKED", "actor": "engineer"}),
         # -- G6 and G7
         ("the reviewer finds a second right answer", "built", sheet("final", reject=("C/answers",)), "G6", "REV-10/final-rejected", {"where": "C/answers"}),
+        ("a page is passed and nobody did it as the child", "built", sheet("final", child("A5", first="", does="", trouble="", result="")), "G6", "REV-09/child-run-missing", again),
+        ("the run says there is no trouble and not why", "built", sheet("final", child("C4", trouble="none")), "G6", "REV-09/child-run-missing", again),
+        ("a child needs help and nobody says which", "built", sheet("final", child("B4", result="helped")), "G6", "REV-09/child-run-missing", again),
+        ("a page passes although the child gets stuck", "built", sheet("final", child("A5", result="stuck")), "G6", "REV-09/passed-although-stuck", again),
+        ("the key is right and the child misreads the page", "built", sheet("final", child("A5", True, result="stuck", trouble="takes the boxes below the pictures for their names")), "G6", "REV-10/final-rejected", {"actor": "producer", "where": "A5"}),
+        ("the child gets stuck on the proof already", "art", lambda f: (proof(f), reviewed(f, "proof", (), child("A4", True, result="stuck"))) and None, "G4", "REV-10/proof-rejected", {"where": "A4"}),
+        ("one run is copied to every page", "built", sheet("final", lambda s, pk: [a["child"].update(does="writes the word on the line") for a in s["cards"] if "child" in a]), "G6", "REV-04/copied-observation", again),
         ("the approval names an older file", "ready", lambda f: {"comments": signatures(f) + [comment("APPROVE 2026_12_W05_Synthetic_New_Year r1 00000000", None)]}, "G7", "REL-01/not-approved", owner),
         ("an AI writes the approval", "ready", lambda f: {"comments": signatures(f) + [comment(approval(f), "claude")]}, "G7", "REL-01/not-approved", owner),
         ("the approval was edited after it was posted", "ready", lambda f: {"comments": signatures(f) + [comment(approval(f), None, edited=True)]}, "G7", "REL-01/not-approved", owner),
@@ -1112,6 +1132,30 @@ def corrections():
         ok(f"Shared words, at most {gate.FIT['sharedWordsMax']} with the level directly below: **{words}**" in core and f"at most {gate.FIT['sharedWordsMax']} words" in core, "status or number of shared words")
         ok(f"Space above a writing line: **{space}**" in core, "status of the space above a line")
 
+    def children_in_core(f):
+        """The child of each level is described once: the table of Core §4.4 and the sheet the reviewer gets say the same, and both call it a proposal."""
+        core = (gate.ROOT / "docs/curriculum/WORKSHEET_CORE_PRINCIPLES.md").read_text(encoding="utf-8")
+        part = core.split("### 4.4 ", 1)[1].split("\n## ", 1)[0]
+        run = gate.REVIEW["childRun"]
+        table = {m[0]: list(m[1:]) for m in re.findall(r"^\| ([A-F]) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$", part, re.M)}
+        ok(table == {k: [v[x] for x in ("assumedAge", "can", "notYet", "adult")] for k, v in run["learners"].items()} and list(table) == list(LEVELS), table)
+        ok(f"descriptions below: **{run['status']['learners'].upper()}**" in part and "not a trial with real children" in part, "status, or what the run is not")
+        ok(all(f"`{x}`" in part for x in (*run["fields"], *run["results"])), "fields and results")
+
+    def child_run(f):
+        """Every student page asks for the run and other pages do not; a page that needs help passes and is named to the owner as a prediction."""
+        made, codes = packet(f, "final", everything=True)
+        blank, planned = load(made, "answers.blank.json"), {x["id"]: x["level"] for x in load(f, "plan/pages.json")["pages"]}
+        pk = load(made, "packet.json")
+        items = {c["card"]: next(i for i in pk["contents"] for k in ("real", "control") if gate.seal(pk["salt"], code, k, i, pk["contents"][i]) == c["seal"]) for c, code in zip(pk["cards"], codes)}
+        ok(all(("child" in a) == (items[a["card"]] in planned) for a in blank["cards"]) and any("child" not in a for a in blank["cards"]), blank["cards"][:2])
+        ok(all(a["child"]["who"].startswith(f"Level {planned[items[a['card']]]},") for a in blank["cards"] if "child" in a), "the wrong child")
+        answer(f, made, codes, change=child("B4", result="helped", trouble="does not know where to begin", help="an adult points at the first box"))
+        state = run(f)
+        report = (f / "REPORT.md").read_text(encoding="utf-8")
+        ok(state["status"] == "READY FOR OWNER REVIEW", state["problems"][:3])
+        ok("- B4 (" in report and "an adult points at the first box" in report and "실제 아이가 풀어 본 결과가 아닙니다" in report and "- A4 (" not in report, report)
+
     def same_text(f):
         pages(lambda g: [g[x].update(workedExample="Example: I want to read.") for x in ("D5", "E5")])(f)
         build(f, {"D5": "shared text", "E5": "shared text", "F5": "shared text"})
@@ -1254,6 +1298,7 @@ def corrections():
             ("the same page at two levels is put to the reviewer", "proof", None, same_text),
             ("level fit and writing room are measured in the file", "proof", None, level_fit), ("a line to write on is measured", "plan", None, line_measure),
             ("words shared by two levels are counted", "plan", None, shared_words), ("the level table in Core matches the rules", "plan", None, numbers_in_core),
+            ("the child of each level in Core matches the rules", "plan", None, children_in_core), ("the owner reads where a child is expected to need help", "ready", None, child_run),
             ("activity types outside the level's list are put to the reviewer", "plan", None, level_types), ("the activity types in Core match the rules", "plan", None, types_in_core),
             ("every result code is explained in PRODUCTION_PIPELINE.md", "plan", None, documented)]
 

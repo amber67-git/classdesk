@@ -1168,6 +1168,26 @@ def last_reviewed(p, pid):
     return None
 
 
+def child_page(p, kind, item):
+    """Whether the reviewer does this item as the child of its level: a planned student page, in the proof or the final file."""
+    return kind in REVIEW["childRun"]["kinds"] and item in p.pages and p.pages[item].get("level") in REVIEW["childRun"]["learners"]
+
+
+def child_sheet(p, item):
+    """The empty record of that run, with the child it is about."""
+    level, run = p.pages[item]["level"], REVIEW["childRun"]
+    who = run["learners"][level]
+    return {"who": f"Level {level}, about {who['assumedAge']} years old, learning English. Can: {who['can']}. Not yet: {who['notYet']}. An adult: {who['adult']}.",
+            **dict.fromkeys(run["fields"], ""), "result": "", "help": ""}
+
+
+def child_faults(child):
+    """What is missing in one record of the run."""
+    run, child = REVIEW["childRun"], child if isinstance(child, dict) else {}
+    short = [x for x in (*run["fields"], *(["help"] if child.get("result") == "helped" else [])) if words_in(child.get(x)) < REVIEW["minObservedWords"]]
+    return short + (["result"] if child.get("result") not in run["results"] else [])
+
+
 def judge(p, packet, answers, folder, form_only=False):
     """({item: (verdict, reason)}, [why the sheet as a whole does not count]) for one answer sheet.
 
@@ -1178,6 +1198,8 @@ def judge(p, packet, answers, folder, form_only=False):
     salt = packet["salt"]
     by_card = {a.get("card"): a for a in rows(answers.get("cards"))}
     notes = [norm(a.get("observed", "")) for a in [*rows(answers.get("cards")), *rows(answers.get("questions"))]]
+    # The run of one page may stand on two cards, because one of them can be a planted one; two pages never share a run.
+    notes += [text for _, text in {(a.get("item"), norm(a["child"].get(x))) for a in rows(answers.get("cards")) if isinstance(a.get("child"), dict) and isinstance(a.get("item"), str) for x in REVIEW["childRun"]["fields"]}]
     repeated = {x for x in notes if x and notes.count(x) > 1}
     if repeated:
         faults.append(("REV-04/copied-observation", f"{len(repeated)} observation(s) are used for more than one item"))
@@ -1206,8 +1228,14 @@ def judge(p, packet, answers, folder, form_only=False):
             faults.append(("REV-04/no-observation", f"{card['card']}: what was seen, in the reviewer's own words"))
         elif not passed and a.get("verdict") != "fail":
             faults.append(("REV-03/contradiction", f"{card['card']}: verdict pass with a check that is not true"))
+        elif passed and child_page(p, packet["kind"], item) and child_faults(a.get("child")):
+            faults.append(("REV-09/child-run-missing", f"{card['card']}: the page done as the child of its level (Core §4.4), missing: {', '.join(child_faults(a.get('child')))}"))
+        elif passed and child_page(p, packet["kind"], item) and a["child"]["result"] == "stuck":
+            faults.append(("REV-09/passed-although-stuck", f"{card['card']}: a page on which the child gets stuck does not pass"))
         else:
-            verdicts[item] = ("pass" if passed else "fail", a["observed"])
+            child = a["child"] if child_page(p, packet["kind"], item) and not child_faults(a.get("child")) else None
+            stuck = f" · as the child of level {p.pages[item]['level']}: {one_line(child['trouble'])}" if child and child["result"] == "stuck" else ""
+            verdicts[item] = ("pass" if passed else "fail", a["observed"] + stuck, child)
     sheet = packet.get("sheet")
     if sheet:
         a = answers.get("sheet") if isinstance(answers.get("sheet"), dict) else {}
@@ -1349,6 +1377,8 @@ def still_open(p, kind, pdf=None):
             state["sheet"] = verdicts["sheet"]
             sheet_ok = True
     failed_items = {k: v[1] for k, v in state.items() if v[0] == "fail"}
+    if kind == "final":
+        p.child = {k: v[2] for k, v in state.items() if len(v) > 2 and v[2] and k in cards}
     return [c for c in cards if c not in state], [q for q in asked if q not in state], not sheet_ok, failed_items, faults
 
 
@@ -1427,7 +1457,7 @@ def make_packet(p, kind, everything=False):
     folder = p.dir / "review" / f"{kind}-r{p.job['revision']}-{number:02d}"
     for sub in ("cards", "raw"):
         (folder / sub).mkdir(parents=True)
-    salt, contents, texts, made = secrets.token_hex(16), {}, {}, []
+    salt, contents, texts, made, on_card = secrets.token_hex(16), {}, {}, [], {}
     for item in cards:
         if isinstance(wanted[item], tuple):
             raw = folder / "raw" / f"{item}.png"
@@ -1469,6 +1499,7 @@ def make_packet(p, kind, everything=False):
     for i, (truth, item, im) in enumerate(jobs, 1):
         code, name = new_code(), f"cards/card-{i:02d}.png"
         sha = make_card(im, words(item) + hints(im), code, folder / name)
+        on_card[f"card-{i:02d}"] = item     # printed on the card for everyone to read; says nothing about which card is planted
         made.append({"card": f"card-{i:02d}", "file": name, "sha": sha, "seal": seal(salt, code, truth, item, contents[item])})
     sheet = None
     if sheet_open:
@@ -1495,7 +1526,8 @@ def make_packet(p, kind, everything=False):
               "questions": [{"id": q, "ask": known[q][1], "scope": known[q][0], "content": scope_sha(p, known[q][0]), "text": text[known[q][0]]} for q in asked]}
     (folder / "packet.json").write_text(json.dumps(packet, ensure_ascii=False, indent=1), encoding="utf-8")
     blank = {"packet": folder.name, "reviewer": "", "sheet": {"seen": "", "verdict": "", "observed": ""} if sheet else None,
-             "cards": [{"card": c["card"], "seen": "", "item": "", "verdict": "", "checks": {k: None for k in REVIEW["cardChecks"].get(kind, [])}, "observed": ""} for c in made],
+             "cards": [{"card": c["card"], "seen": "", "item": "", "verdict": "", "checks": {k: None for k in REVIEW["cardChecks"].get(kind, [])}, "observed": "",
+                        **({"child": child_sheet(p, on_card[c["card"]])} if child_page(p, kind, on_card[c["card"]]) else {})} for c in made],
              "questions": [{"id": q, "ask": known[q][1], "verdict": "", "observed": "", "quotes": []} for q in asked]}
     (folder / "answers.blank.json").write_text(json.dumps(blank, ensure_ascii=False, indent=1), encoding="utf-8")
     return folder
@@ -1698,6 +1730,12 @@ def owner_report(p, state, issues):
     lines += [f"| {g['id']} {g['name']} | {state['gates'][g['id']]} |" for g in RULES["gates"]]
     if closed:
         lines += ["", "## 고친 문제", ""] + [f"- {i['id']} · {i['where']} · {i['observed']}" for i in closed]
+    runs = getattr(p, "child", {})
+    if runs:
+        helped = {k: c for k, c in runs.items() if c["result"] == "helped"}
+        lines += ["", "## 레벨별 아이의 눈으로 풀어 본 결과", "", "검수 AI의 예상이며, 실제 아이가 풀어 본 결과가 아닙니다.", "",
+                  f"- 혼자 풀 수 있을 것으로 예상: {len(runs) - len(helped)}쪽 · 도움이 더 필요할 것으로 예상: {len(helped)}쪽"]
+        lines += [f"- {k} ({one_line(p.pages[k].get('title'), 80)}) · {one_line(c['trouble'])} · 필요한 도움: {one_line(c['help'])}" for k, c in sorted(helped.items())]
     named = [f"{d['id']} · 결정 · “{d.get('quote')}” ({d.get('source')})" for d in rows(p.job.get("decisions")) if d.get("status") == "approved"]
     named += [f"{q.get('id')} · 답변 · “{q.get('answer')}”" for q in rows(p.job.get("ownerQuestions")) if told(q.get("answer"))]
     named += [f"범위 · “{p.job['partialScope']}”"] if told(p.job.get("partialScope")) else []
