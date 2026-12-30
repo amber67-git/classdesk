@@ -262,6 +262,7 @@
         "does": "What the child puts down for the first item and for the hardest one.",
         "trouble": "The place where the child is most likely to go wrong, and why; for `alone`, what on the page prevents it."
       },
+      "homework": "On homework, at levels A and B someone at home reads the instruction aloud, at the other levels nobody helps, and nobody at home can explain the English.",
       "learners": {
         "A": {
           "assumedAge": "4 to 5",

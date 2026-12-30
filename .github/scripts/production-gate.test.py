@@ -1140,6 +1140,7 @@ def corrections():
         table = {m[0]: list(m[1:]) for m in re.findall(r"^\| ([A-F]) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$", part, re.M)}
         ok(table == {k: [v[x] for x in ("assumedAge", "can", "notYet", "adult")] for k, v in run["learners"].items()} and list(table) == list(LEVELS), table)
         ok(f"descriptions below: **{run['status']['learners'].upper()}**" in part and "not a trial with real children" in part, "status, or what the run is not")
+        ok(run["homework"].lower() in part.lower(), "the help at home")
         ok(all(f"`{x}`" in part for x in (*run["fields"], *run["results"])), "fields and results")
 
     def child_run(f):
@@ -1150,6 +1151,8 @@ def corrections():
         items = {c["card"]: next(i for i in pk["contents"] for k in ("real", "control") if gate.seal(pk["salt"], code, k, i, pk["contents"][i]) == c["seal"]) for c, code in zip(pk["cards"], codes)}
         ok(all(("child" in a) == (items[a["card"]] in planned) for a in blank["cards"]) and any("child" not in a for a in blank["cards"]), blank["cards"][:2])
         ok(all(a["child"]["who"].startswith(f"Level {planned[items[a['card']]]},") for a in blank["cards"] if "child" in a), "the wrong child")
+        at_home = {x["id"] for x in load(f, "plan/pages.json")["pages"] if x["kind"] == "homework"}
+        ok(at_home and all((gate.REVIEW["childRun"]["homework"] in a["child"]["who"]) == (items[a["card"]] in at_home) for a in blank["cards"] if "child" in a), "homework is done at home")
         answer(f, made, codes, change=child("B4", result="helped", trouble="does not know where to begin", help="an adult points at the first box"))
         state = run(f)
         report = (f / "REPORT.md").read_text(encoding="utf-8")

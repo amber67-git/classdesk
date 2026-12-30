@@ -159,7 +159,9 @@ Renaissance reference documentation (accessed 2026-12-29): [Levels: Book, Intere
 
 A page can be correct and still fail the child it is for. So the independent review includes a run: the reviewer goes through every page of a level as the child that level is meant for, does it, and predicts where that child stops, misreads or gives up. **This is an AI's prediction, not a trial with real children.** It finds pages worth correcting before a child sees them; it proves nothing about how children do. When a teacher sees a real child get stuck, that observation outranks the run. Record the page and what happened, never the child's name or work.
 
-**Who the child is.** The descriptions below: **PROPOSED**, until the owner approves or corrects them. They follow the grade anchors of §4.3 and describe a child who is learning English as an additional language. The age is an assumption for the run alone: a level is a level of English, and says nothing about a learner's age, grade or ability (§3.1). An older beginner may work at any level, so the review also asks whether a level would feel childish to one.
+**Who the child is.** The descriptions below: **PROPOSED**, until the owner approves or corrects them. They follow the grade anchors of §4.3 and describe a child who is learning English as an additional language. The age is an assumption for the run alone: a level is a level of English, and says nothing about a learner's age, grade or ability (§3.1). An older beginner may work at any level, so the review also asks whether a level would feel childish to one. A child who speaks English at home may also use a level; the run follows the child who is learning it, because that child needs more from the page.
+
+Help at home, also proposed: on homework, at levels A and B someone at home reads the instruction aloud, at the other levels nobody helps, and nobody at home can explain the English.
 
 | Level | Assumed age | Can already do in English | Cannot be expected to | Help from an adult that counts as normal |
 |---|---|---|---|---|
@@ -178,15 +180,18 @@ A page can be correct and still fail the child it is for. So the independent rev
 4. `trouble`: name the place where this child is most likely to go wrong, and why. "None" is no answer: if the page works, say what on it keeps the child right.
 5. Give the result. `alone`: finishes with only the help in the table. `helped`: finishes only with more help than that; say which. `stuck`: does something else than the page means, or cannot go on. A page with `stuck` fails and goes back to the producer, even if every answer in the key is right.
 
-**What to look for.** The first two points and the one about neighbouring levels were found on pages that had passed every other check:
+**What to look for.** A first run by hand and the owner's own look at finished pages found most of these on pages whose answers were right:
 
 - What stands close together is read together. Words or boxes right below a row of pictures read as the names of those pictures.
 - Every number, box, line and arrow shows what it is for. A row of numbers without a worked item is a riddle.
-- The example shows the same action that the items ask for, in the same place on the page.
+- The example shows the same action that the items ask for, in the same place on the page. If an item needs a sentence form, the example has that form; if it can only be copied, it teaches nothing.
+- A table can be read across the row without making a wrong pair or a wrong sentence.
+- The title, the picture and the text say the same thing. A picture that can be named with another word needs its word beside it.
+- No item hangs on a word, a term or a form that no earlier page taught.
 - The instruction uses words this child knows. If the instruction is harder than the task, the task is not at this level.
 - One page asks for one thing at a time, and it is plain where to begin and when the page is finished.
 - Next to the level below, the page is not the same page again. Next to the level above, its text is not the harder one.
-- Homework is done without the teacher. What was only explained in class has to be on the page.
+- Homework is done without the teacher. What was only explained in class has to be on the page: the words, a finished model or a way to begin the sentence.
 
 The review keeps a record for every page (Production Pipeline §6). The report to the owner lists each page where the run predicts that a child needs help. For a legacy AB / C / DE pack, do the same run by hand with the nearest description and record it under the checks named in the QA Checklist. The machine-readable copy is `review.childRun` in `curriculum/production-rules.json`.
 

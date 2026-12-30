@@ -1177,7 +1177,8 @@ def child_sheet(p, item):
     """The empty record of that run, with the child it is about."""
     level, run = p.pages[item]["level"], REVIEW["childRun"]
     who = run["learners"][level]
-    return {"who": f"Level {level}, about {who['assumedAge']} years old, learning English. Can: {who['can']}. Not yet: {who['notYet']}. An adult: {who['adult']}.",
+    return {"who": f"Level {level}, about {who['assumedAge']} years old, learning English. Can: {who['can']}. Not yet: {who['notYet']}. An adult: {who['adult']}."
+                   + (f" {run['homework']}" if p.pages[item].get("kind") == "homework" else ""),
             **dict.fromkeys(run["fields"], ""), "result": "", "help": ""}
 
 
