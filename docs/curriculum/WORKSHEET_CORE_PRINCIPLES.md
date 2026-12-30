@@ -296,7 +296,7 @@ For legacy AB / C / DE packs. For A–F packs use §7.4.
 | Vocabulary | A03 picture matching; A05 label/recall; A04 simple guessing | A04 clues; A06 classify; A02 contextual gaps | A35 word relationships; A18 error correction; A17 word forms in sentences |
 | Reading | A01 picture choice; A14 good/bad or true/false | A13 comprehension; A16 evidence or cause/effect | A16 evidence; A36 perspective; A33 compare and organize |
 | Speaking | A21 short Q&A; A28 picture talk; A29 listen & act | A25 choose and explain; A27 information gap; A26 follow-up dialogue | A20 persuasion; A27 interview; A25 defend decisions |
-| Homework (4+ pages) | A03 recognition; A07 supported spelling; A21 patterns; A12/A28 draw and say | A04/A05 independent recall; A02 contextual use; A18 editing; A17 original sentences | A35 context/relations; A06/A17 POS and forms; A18 sentence editing; A20 evidence-based response |
+| Homework (4+ pages) | A03 recognition; A07 supported spelling; A21 patterns; A12/A28 draw and label | A04/A05 independent recall; A02 contextual use; A18 editing; A17 original sentences | A35 context/relations; A06/A17 POS and forms; A18 sentence editing; A20 evidence-based response |
 
 ### 7.3 Paragraph writing (owner decision 2026-12-15)
 
