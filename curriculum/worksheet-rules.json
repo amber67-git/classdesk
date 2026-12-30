@@ -347,10 +347,13 @@
           "F": ["VOC-05", "RDG-10", "WRT-04", "I09", "WRT-11", "WRT-18"]
         }
       },
-      "vocabularyStudyLayoutNote": "Owner direction 2026-12-30: what the legacy scheme fixed carries over to the A–F level it is compared with in Core §4.3, and a level without a legacy counterpart is left open. A follows legacy A/B, D follows legacy C, F follows legacy D/E (two pages, six words each). B, C and E are not listed: their study layout and words per page are not decided and are not measured.",
+      "vocabularyStudyLayoutNote": "Owner decision 2026-12-30: A and B are picture cards, the picture above its word. From C on the study page is a list, the picture to the left of its word, with the part of speech and a meaning worded for the level. F keeps the legacy D/E form of two pages with six words each. How many words a vocabulary page holds is not fixed for A to E (at most maxVocabularyPages pages); a person checks it.",
       "vocabularyStudyLayout": {
         "A": "image-above-word",
+        "B": "image-above-word",
+        "C": "image-left-of-word",
         "D": "image-left-of-word",
+        "E": "image-left-of-word",
         "F": "image-left-of-word"
       }
     }
