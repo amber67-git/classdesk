@@ -190,7 +190,7 @@ Added on the owner's decision after the recovered catalog (owner clarification o
 
 Parts of the owner's list that an existing entry already covers were not duplicated: identifying the main idea (RDG-04), simple supported sentences (WRT-01, WRT-02), reasons, evidence and examples (WRT-11), and revision (I09). Guided Paragraph covers the topic sentence, supporting details and closing sentence; Paragraph Drafting covers transitions and the conclusion. A task that uses one of the paragraph-writing IDs (WRT-13 to WRT-18) makes the paragraph review (PARA-01) mandatory for that pack.
 
-Reviewed on 2026-12-15 (education review forwarded by the owner; final approval pending): the seven additions stay. The level in the table is a recommendation (`recommendedLevels` in the registry), not a limit: no check refuses one of these activities at another level, and the choice follows the student's writing. WRT-12 Draw, Label and Tell is a step before paragraph writing (`paragraphPrecursor`), so on its own it does not call for the paragraph review.
+Reviewed on 2026-12-15 (education review forwarded by the owner; final approval pending): the seven additions stay. The level in the table is a recommendation (`recommendedLevels` in the registry), not a limit (it names the legacy levels; for A–F packs see Core §7.4): no check refuses one of these activities at another level, and the choice follows the student's writing. WRT-12 Draw, Label and Tell is a step before paragraph writing (`paragraphPrecursor`), so on its own it does not call for the paragraph review.
 
 The larger Writing Activity Library expansion waits for the workbook indexes and sample pages the owner will supply. Nothing is added from them before they are inspected.
 

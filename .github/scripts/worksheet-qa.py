@@ -286,6 +286,37 @@ def template_token_errors(template):
     return [] if tokens is None else ["worksheet-rules.json: templateTokens.tokens holds values while the status is proposed; proposed values are not a measured template"]
 
 
+def activity_type_errors(sid, sch, core):
+    """The activity types of each level (Core §7.4): the table for people is the list of the rules file, and the list keeps its own promises."""
+    pool = sch.get("activityTypes")
+    if pool is None:
+        return []
+    errors, where = [], f"worksheet-rules.json: levelSchemes.{sid}.activityTypes"
+    part = re.search(r"^### 7\.4 .*?(?=^## )", core, re.M | re.S)
+    text = part.group(0) if part else ""
+    entry = {x["id"]: x for k in (*MAPPED, "family") for x in REG[k]}
+    rows = [[c.strip() for c in line.strip().strip("|").split("|")] for line in text.splitlines() if line.startswith("|")]
+    got = {r[0]: r[1:3] for r in rows if re.match(r"[A-Z] \(", r[0])}
+    want = {f"{k} ({v['gradeAnchor']})": [", ".join(f"{x} {entry[x]['name'] if x in entry else '?'}" for x in pool[kind].get(k, [])) for kind in ("classwork", "homework")]
+            for k, v in sch["levels"].items()}
+    if got != want:
+        errors.append("WORKSHEET_CORE_PRINCIPLES.md: the activity types of §7.4 differ from " + where)
+    if f"**{pool['status'].upper()}**" not in text or f"share {pool['sharedTypesAsk']} or more" not in text:
+        errors.append(f"WORKSHEET_CORE_PRINCIPLES.md: §7.4 gives another status or number of shared types than {where}")
+    for level in sch["levels"]:
+        work, home = pool["classwork"].get(level, []), pool["homework"].get(level, [])
+        for x in (*work, *home):
+            if x not in LIVE.name and x not in LIVE.families:
+                errors.append(f"{where}: {level} names {x}, which is no active activity of the registry")
+        if len(set(work)) != len(work) or len(set(home)) != len(home) or set(work) & set(home):
+            errors.append(f"{where}: {level} lists a type twice, or for classwork and homework")
+        if len(home) < 2 * sch["homeworkPages"] or len(work) < RULES["minDistinctTaskTypes"]:
+            errors.append(f"{where}: {level} has too few types to rotate")
+        if any(x.startswith("SPK-") for x in home):
+            errors.append(f"{where}: {level} has a speaking type as homework, which cannot be checked on the page")
+    return errors
+
+
 def docs_sync_errors():
     """The documents explain the rules; the JSON files hold them. Report every place they disagree."""
     errors = []
@@ -392,6 +423,7 @@ def docs_sync_errors():
                 or sorted(x for b in sch["activityBands"].values() for x in b) != sorted(sch["levels"]) or sch["homeworkPages"] >= sch["studentPages"] \
                 or not set(sch.get("pageExtension", {}).get("levels", [])) <= set(sch["levels"]):
             errors.append(f"worksheet-rules.json: levelSchemes.{sid} contradicts itself (planning mix, activity bands or page counts)")
+        errors += activity_type_errors(sid, sch, core)
     section = re.search(r"^### Vocabulary plan.*?(?=^### )", readme, re.M | re.S)
     told = section.group(0) if section else ""
     start = PLAN["appliesFrom"]
