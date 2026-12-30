@@ -81,7 +81,7 @@ A defect closes only when its gate ran again and did not find it. After two corr
 |---|---|---|
 | Push of work to `claude/pack-<pack ID>` | Producer | yes, once the producer's GitHub access includes the private repository |
 | Measure, prepare the review, write the handoff, set the label | Workflow (`production-step.py`) | yes |
-| Start the next agent on its label | The agent's own GitHub trigger | yes, once the owner has set the trigger up |
+| Start the next agent on its label, or on the comment that follows it | The agent's own GitHub trigger | yes, once the owner has set the trigger up |
 | Bring over a file the producer could only put into Drive | Claude Code | up to the size limit of its Drive access |
 | Decide what only the owner can decide, approve the file | Owner | no, on purpose |
 

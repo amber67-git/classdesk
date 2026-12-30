@@ -98,15 +98,16 @@ def step(api, repo, number, checkout, artifact=gate.artifact_qa, push=True):
         api("POST", f"repos/{repo}/statuses/{git('rev-parse', 'HEAD').stdout.strip()}", {"context": context, "state": result, "description": gate.one_line(text, 140)})
 
     def tell(text, label):
-        """The label goes off and on again, so that an agent waiting for it is woken for each new step."""
+        """The label goes off and on again, so that an agent waiting for it is woken for each new step. It is there before the
+        comment: a trigger that starts on a comment and filters by label finds it."""
         news = not mine or mine[-1]["body"] != text
         if not news and label in labels:
             return
         for old in labels:
             api("DELETE", f"repos/{repo}/issues/{number}/labels/{old.replace(':', '%3A')}")
+        api("POST", f"repos/{repo}/issues/{number}/labels", {"labels": [label]})
         if news:
             api("POST", f"repos/{repo}/issues/{number}/comments", {"body": text})
-        api("POST", f"repos/{repo}/issues/{number}/labels", {"labels": [label]})
 
     mark("classdesk/release", "pending", "Being checked")
     if LABELS["none"] in labels:

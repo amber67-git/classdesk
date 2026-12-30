@@ -1113,6 +1113,7 @@ def corrections():
                 hub["labels"] = [x for x in hub["labels"] if x.replace(":", "%3A") != path.split("/labels/")[1]] if method == "DELETE" else hub["labels"] + body["labels"]
             elif "/comments" in path and method == "POST":
                 hub["comments"].append({"user": {"login": "github-actions[bot]"}, "body": body["body"], "performed_via_github_app": None})
+                hub["seen"] = list(hub["labels"])
             elif "/comments" in path:
                 return hub["comments"] if path.endswith("page=1") else []
             elif "/commits/" in path:
@@ -1142,6 +1143,7 @@ def corrections():
             s = turn()
             told.append(hub["labels"])
             ok(hub["labels"] == [expected], told, s["problems"][:2])
+            ok(hub["seen"] == [expected], "an agent woken by the comment does not find its label", hub["seen"])
             ok(hub["statuses"][-1] == (git("rev-parse", "HEAD").strip(), "pending"), hub["statuses"][-1], s["stage"])
             ok(git("ls-remote", "origin", "claude/pack-" + name).split()[0] == hub["statuses"][-1][0], "the result was not pushed")
         count = len(hub["comments"])
