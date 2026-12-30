@@ -640,7 +640,7 @@ def check_levels(rep, root, manifest, layout, state):
                     rep.f("VOC-02/asset-not-placed", where, f"the illustration of “{w}” is not on its vocabulary page")
             if len(placed) < len(words):
                 rep.f("VOC-02/too-few-illustrations", where, f"{len(placed)} pictures for {len(words)} words")
-            # The study layout of a level is fixed: picture above the word (A/B; A of A–F) or to its left (C, D/E; D and F of A–F).
+            # The study layout of a level is fixed: picture above the word (A/B; A and B of A–F) or to its left (C, D/E; C to F of A–F).
             rule, tol, shown = layouts.get(level), ART["layoutTolerancePt"], []
             for w in words if rule else ():     # a scheme that has not fixed the layout of a level is not measured for it
                 mark = prints.get(norm(w))
