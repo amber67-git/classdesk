@@ -170,6 +170,15 @@ Record the reviewer, exact pack hash, vocabulary-plan version and comparison pac
 
 A structural count or synthetic CI success alone cannot establish these judgments. Until the vocabulary plan and actual pages are reviewed, the applicable human checks remain NOT CHECKED.
 
+## Run as the child of each level (Core §4.4)
+
+Do every student page once as the child that its level is meant for, on the rendered page and before the answer key is opened. In the production pipeline the record is the `child` entry of each page card; in a pack that is checked by hand, write one line for each page: what the child thinks the page wants, what the child does, where the child is likely to go wrong, and the result.
+
+- VOC-03: the child understands the instruction, the example and what each number, box and line is for. A page the child misreads is FAIL, also when its key is right.
+- LVL-01: the page is harder than its counterpart one level down and easier than the one a level up, reading texts included, and does not look like either.
+- HWS-01: the child's answer, in a child's handwriting, fits the space.
+- Write in the evidence that this was a prediction by an AI. Do not record it as a classroom trial. Observations of real children are recorded separately, without names or student work, and outrank it.
+
 ## Production and mockup-fidelity review (Core §§5.1, 6.1)
 
 Apply the existing SRC-01, AST-01, VOC-02, IMG-01, TPL-01 and REG-01 review gates; this table adds human evidence requirements, not result codes of the two worksheet checkers. The gates that enforce its order, and their own codes, are in [Production Pipeline](PRODUCTION_PIPELINE.md).

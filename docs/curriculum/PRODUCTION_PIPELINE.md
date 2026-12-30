@@ -18,9 +18,9 @@ Version 1 proposal. It turns the production rules that were written for people a
 | G1 Sources and commercial rights | Everything that enters the pack is cleared for commercial use with evidence. Books and references are named and not reproduced. Nothing is derived from an uncleared work. |
 | G2 Educational and content design | Word counts, planning mix, page counts and homework pages fit the level scheme. Levels A to C have worked examples. No page asks for more writing than its level can do, and no word returns at the next level with the same wording. Every word has its source. Then the independent design review passes. |
 | G3 Illustrations | Every word and page has its finished picture, listed before layout. Size, margins, leftovers, primitive shapes and repeated drawings are measured. No proof or build exists yet. Then the picture-by-picture review and the contact sheet pass. |
-| G4 A4 proof | Representative pages of every level are A4, with embedded fonts and the approved pictures whole and undistorted. Then the page review passes. |
+| G4 A4 proof | Representative pages of every level are A4, with embedded fonts and the approved pictures whole and undistorted. Then the page review passes, with each page done as the child of its level (Core §4.4). |
 | G5 Complete build | The same for every page, the guide, activities and keys included. A printed example is no answer to an exercise on its page; on another page of its level it becomes a question for the final review. So do lines with too little room to write, study sentences that come back as exercises, study pages that two levels share, and a sentence asked of Level A. Then the manifest, the plan and the repository's own PDF checker (`worksheet-artifact-qa.py`), run now and not read from a report. |
-| G6 Independent review of the final PDF | Every page that is not blank, the answers, the guide, pages that are the same at two levels, and each point that the PDF checker leaves to a person. After a correction, no page outside its scope has changed. |
+| G6 Independent review of the final PDF | Every page that is not blank, the run as the child of each level on every student page (Core §4.4), the answers, the guide, pages that are the same at two levels, and each point that the PDF checker leaves to a person. After a correction, no page outside its scope has changed. |
 | G7 Owner decision | The rules themselves are approved: a pack made under a `candidate` commit ends as `PILOT DONE, RULES NOT APPROVED`. The owner typed `APPROVE <pack> r<revision> <first 8 characters of the PDF's SHA-256>` on GitHub, and nobody edited that comment. |
 
 A change to a file sends the pack back to the gate that owns the file. Reviews are tied to what they looked at: a new picture reopens the review of that picture and of the pages that show it, a new definition reopens the questions of its level. Everything else stays approved. Only the questions about answers, usability, the guide and rights are asked again for every new PDF.
@@ -63,9 +63,11 @@ What the measurement cannot say: whether a drawing is beautiful, whether it mean
 ## 6. How a review works
 
 1. The workflow makes a packet: a card for each picture or page that has no valid review, one or two cards that are wrong on purpose, and for artwork the contact sheet. Every card shows a random code. The packet stores the codes only as sealed hashes. In the private repository the seal also needs a key that only the workflow has, so the packet does not give away which cards are the planted ones, and only the workflow can say whether a sheet counts.
-2. The reviewer opens the pictures and fills in `answers.json`: the code, the item, a verdict for every check, what was seen, and quotes for the questions about text.
+2. The reviewer opens the pictures and fills in `answers.json`: the code, the item, a verdict for every check, what was seen, and quotes for the questions about text. On a card of a student page the reviewer also does the page as the child of that level and fills in `child`: `first`, `does`, `trouble` and `result` (`alone`, `helped` with `help`, or `stuck`). A page passes only with this record, and never with `stuck`. A changed page is run again; an unchanged one keeps its record.
 3. `production-gate.py submit` checks that the sheet is complete, says nothing about the codes or the planted errors, and prints a signing line. The reviewer's app posts it on the pull request.
 4. The sheet does not count when a code is wrong, a planted error was passed, an observation is empty or repeated, a quote is not in the material, a card or packet was changed, or the signature is missing or comes from another app.
+
+The run as a child is a prediction by the reviewing AI. The program checks that it was written for each page, not that it is right, and no real child took part. `REPORT.md` says so and lists the pages where the run expects a child to need help. Activity pages, which several levels share, are looked at without a run.
 
 Limits: a reviewer who opens every card can still judge badly. Planted errors show attention, not taste, and a reviewer that compares files by program can find them without judging the rest. What is recorded as the owner's words in `job.json` is written by an AI; the report to the owner therefore lists every such sentence. Whoever controls the repository's settings, or types under the owner's account, can go around the signatures.
 
@@ -136,6 +138,7 @@ A review never starts from a comment's text. The label says whose turn it is, an
 | `REV-06` | The reviewer's app did not sign, or the workflow did not make the packet |
 | `REV-07` | A review is open |
 | `REV-08` | The review can be judged only by the workflow, which has the key |
+| `REV-09` | A student page was passed without the run as the child of its level, or although that child gets stuck |
 | `REV-10` | The reviewer rejected it |
 | `CHG-01` | A page changed that the correction does not name |
 | `LOP-01` | The cause is not written down after two failed corrections |
