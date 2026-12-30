@@ -175,7 +175,8 @@ def start(folder):
             if kind in ("classwork", "homework"):
                 page["workedExample"] = f"Example: I see a {part[0]['word']}."
             if kind != "vocabulary":
-                page.update(writing=gate.FIT["mostWriting"][level], writingLines=3 if level == "A" else 4)
+                pool = AF["activityTypes"]["homework" if kind == "homework" else "classwork"][level]
+                page.update(writing=gate.FIT["mostWriting"][level], writingLines=3 if level == "A" else 4, activity=pool[i % len(pool)])
             if level == "F" and i in (3, 4):
                 page["extensionUse"] = "reasoning"
             pages.append(page)
@@ -1068,6 +1069,40 @@ def corrections():
             gate.FIT["status"]["sharedWords"] = "approved"
         ok(asked == ["flag/WORDS/E-F"] and not [x for x in p.problems if x["code"].startswith("EDU")], asked, p.problems[:3])
 
+    def level_types(f):
+        """The types of Core §7.4 are a pool: a plan inside it raises no question, a plan outside it raises one for each level, and none fails."""
+        def look(**ids):
+            edit(f, "plan/pages.json", lambda v: [x.update(activity=ids[x["id"]]) for x in v["pages"] if x["id"] in ids] and None)
+            p = gate.Pack(f)
+            asked = {q[11:]: (scope, text) for q, (scope, text) in gate.questions(p, "design").items() if q.startswith("flag/TYPES/")}
+            gate.g2(p)
+            return asked, [(x["code"], x["where"]) for x in p.problems if x["code"].startswith("EDU")]
+        asked, faults = look()
+        ok(not asked and not faults, asked, faults)
+        home = AF["activityTypes"]["homework"]
+        asked, faults = look(A4="WRT-18", B4=None, C7=load(f, "plan/pages.json")["pages"][[x["id"] for x in load(f, "plan/pages.json")["pages"]].index("C4")]["activity"], D7="A18")
+        ok(sorted(asked) == ["A", "B", "C"] and not faults and {k: v[0] for k, v in asked.items()} == {"A": "A", "B": "B", "C": "C"}, asked, faults)
+        ok("page A4 uses WRT-18" in asked["A"][1] and "page B4 names no activity" in asked["B"][1] and "is both classwork and homework" in asked["C"][1] and "A18" in home["D"], asked)
+        pages_of = lambda level: [x for x in load(f, "plan/pages.json")["pages"] if x["level"] == level and x["kind"] in gate.FIT["exerciseKinds"]]
+        asked, faults = look(**{e["id"]: d["activity"] for d, e in zip(pages_of("D"), pages_of("F"))})
+        ok("D-F" in asked and asked["D-F"][0] == "pack" and "D-E" not in asked and not faults, asked, faults)
+        asked, faults = look(A4="A99")
+        ok(faults == [("EDU-01/activity", "A4")], faults)
+
+    def types_in_core(f):
+        """The check between Core §7.4 and the rules file sees a wrong name, a type in both lists, spoken homework and an unknown code."""
+        core = (gate.ROOT / "docs/curriculum/WORKSHEET_CORE_PRINCIPLES.md").read_text(encoding="utf-8")
+        def errors(text=core, **homework):
+            scheme = json.loads(json.dumps(AF))
+            scheme["activityTypes"]["homework"].update(homework)
+            return " ".join(gate.qa.activity_type_errors("af-v1", scheme, text))
+        ok(errors() == "", errors())
+        ok("differ from" in errors(core.replace("VOC-10 Multiple Meanings, GRM-01", "VOC-10 Meanings, GRM-01")), "wrong name")
+        ok("another status" in errors(core.replace("types listed here: **PROPOSED**", "types listed here: **APPROVED**")), "status")
+        pool = AF["activityTypes"]["homework"]["A"]
+        for change, said in ((pool + ["CT-03"], "for classwork and homework"), (pool + ["SPK-01"], "speaking type"), (pool + ["VOC-99"], "no active activity"), (pool[:3], "too few types")):
+            ok(said in errors(A=change), said, errors(A=change))
+
     def numbers_in_core(f):
         """The table for people and the numbers for the program say the same, and both say which of them the owner approved."""
         core = (gate.ROOT / "docs/curriculum/WORKSHEET_CORE_PRINCIPLES.md").read_text(encoding="utf-8")
@@ -1219,6 +1254,7 @@ def corrections():
             ("the same page at two levels is put to the reviewer", "proof", None, same_text),
             ("level fit and writing room are measured in the file", "proof", None, level_fit), ("a line to write on is measured", "plan", None, line_measure),
             ("words shared by two levels are counted", "plan", None, shared_words), ("the level table in Core matches the rules", "plan", None, numbers_in_core),
+            ("activity types outside the level's list are put to the reviewer", "plan", None, level_types), ("the activity types in Core match the rules", "plan", None, types_in_core),
             ("every result code is explained in PRODUCTION_PIPELINE.md", "plan", None, documented)]
 
 

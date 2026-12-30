@@ -58,10 +58,10 @@ HUMAN = [
     ("VOC-01", "The core words are distinct in meaning; near-synonyms are not counted as two targets."),
     ("VOC-02", "Each picture shows the taught sense of its word and is clear at print size."),
     ("VOC-03", "Each question has one defensible answer; the taught sense and part of speech match; no language or fact error."),
-    ("LVL-01", "Difficulty rises from A/B to C to D/E and suits the learner's age; each level was compared with its recent packs, and the roles, rationales and expected "
+    ("LVL-01", "Difficulty rises from level to level (A/B, C, D/E, or A to F) and suits the learner's age; each level was compared with its recent packs, and the roles, rationales and expected "
                "outcomes of the vocabulary plan agree with the exported pages."),
     ("HW-01", "Each homework page is substantive, usable at home, and not a copy of classwork."),
-    ("PARA-01", "Paragraph writing, when assigned, is organized for the level: A/B oral, drawn or labelled with supported sentences; C guided topic sentence, details and closing; D/E planned, drafted and revised."),
+    ("PARA-01", "Paragraph writing, when assigned, is organized for the level: A/B oral, drawn or labelled with supported sentences; C guided topic sentence, details and closing; D/E planned, drafted and revised. In an A–F pack no paragraph is asked for before D (Core §4.3)."),
     ("TYPO-01", "Page balance and page breaks are sound; nothing looks squeezed to fit."),
     ("HWS-01", "Writing room fits the expected answer length and realistic child handwriting at the print size; question text is clear of the writing lines."),
     ("TPL-01", "Every text role has the size, spacing and position of the owner-approved template, the same as in earlier weeks."),

@@ -100,6 +100,7 @@ A manifest that names no `levelScheme` is a legacy pack: levels AB, C and DE wit
 - The grade anchor describes the design target of the materials. It is not a field of a level, and it places no learner.
 - Earlier packs given with `--previous` are compared only within one scheme. A legacy pack beside an A–F pack is reported as not comparable; no level letter is mapped to another.
 - The study layout carries over from the legacy level each A–F level is compared with (Core §4.3; owner direction 2026-12-30): A as legacy A/B (picture above the word), D as legacy C (picture to the left), F as legacy D/E (picture to the left, two vocabulary pages of six words). These are measured.
+- `activityTypes` lists the classwork and homework types of each level (Core §7.4; owner request 2026-12-30, the choice of types is `proposed`). It is a pool to rotate through: a plan that leaves it raises a question for the reviewer and does not fail. `sharedTypesAsk` is the number of shared types from which two levels of one pack are asked about. Legacy packs have no such list.
 - B, C and E have no legacy counterpart. Where the picture stands and how many words a vocabulary page holds are not decided for them, so they are not measured; the report names them.
 
 On every pack, legacy or A–F, a student, homework or activity page that prints an instructional role label (the phrases of `roleLabels`, such as “Challenge Words”) fails with `VOC-01/role-label-on-student-page`. Teacher pages may print them.

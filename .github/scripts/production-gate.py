@@ -390,7 +390,7 @@ def g2(p):
             p.bad("EDU-01/page-record", pid, "level, kind and title", [page.get("level"), page.get("kind")])
         if page.get("level") in RULES["workedExampleLevels"] and page.get("kind") in RULES["workedExampleKinds"] and len(norm(page.get("workedExample", ""))) < 3:
             p.bad("EDU-03/no-worked-example", pid, "the printed text of a worked example (levels " + ", ".join(RULES["workedExampleLevels"]) + ")", "missing")
-        if page.get("activity") is not None and page["activity"] not in qa.LIVE.name and page["activity"] not in qa.LIVE.family:
+        if page.get("activity") is not None and page["activity"] not in qa.LIVE.name and page["activity"] not in qa.LIVE.families:
             p.bad("EDU-01/activity", pid, "an active ID of activity-registry.json", page["activity"])
         for text in (page.get("title"), page.get("workedExample"), page.get("sentenceStarter")):
             if any(norm(x) in norm(text or "") for x in qa.RULES["roleLabels"]["phrases"]):
@@ -416,6 +416,38 @@ def g2(p):
 def shared_words(p):
     """The words that a level has in common with the level before it."""
     return {(a, b): sorted({norm(w.get("word")) for w in p.words.get(a, [])} & {norm(w.get("word")) for w in p.words.get(b, [])} - {""}) for a, b in zip(p.levels, p.levels[1:])}
+
+
+def type_notes(p):
+    """What the plan does with the activity types of its levels (Core §7.4), as questions: {level or "A-B": text}.
+
+    The lists are a pool, not a limit, so nothing here fails. A page without a type is named too: leaving it out hides nothing."""
+    pool = qa.SCHEMES[p.job["levelScheme"]].get("activityTypes")
+    if not pool:
+        return {}
+    notes, used = {}, {}
+    for level in p.levels:
+        pages = [(pid, x) for pid, x in p.pages.items() if x.get("level") == level and x.get("kind") in FIT["exerciseKinds"]]
+        said, seen = [], {}
+        for pid, page in pages:
+            kind = "homework" if page["kind"] == "homework" else "classwork"
+            activity = page.get("activity")
+            if not told(activity):
+                said.append(f"page {pid} names no activity type")
+                continue
+            if activity not in pool[kind][level]:
+                said.append(f"page {pid} uses {activity}, which is not on the {pool['status']} {kind} list")
+            seen.setdefault(activity, set()).add(kind)
+        said += [f"{x} is both classwork and homework" for x, kinds in sorted(seen.items()) if len(kinds) > 1]
+        used[level] = set(seen)
+        if said:
+            notes[level] = f"Level {level}, compared with Core §7.4: {'; '.join(said)}. Does each task suit this level, and does the homework differ from the classwork?"
+    for i, a in enumerate(p.levels):
+        for b in p.levels[i + 1:]:
+            same = sorted(used[a] & used[b])
+            if len(same) >= pool["sharedTypesAsk"]:
+                notes[f"{a}-{b}"] = f"Levels {a} and {b} use {len(same)} of the same activity types ({', '.join(same)}). Are the two levels different enough, and does {b} ask for more?"
+    return notes
 
 
 # ---- pictures --------------------------------------------------------------------------------------------------------
@@ -1066,6 +1098,7 @@ def questions(p, kind):
         if FIT["status"]["sharedWords"] != "approved":      # a number the owner has not approved asks, it does not fail
             out.update({f"flag/WORDS/{a}-{b}": ("pack", f"Levels {a} and {b} share {len(same)} words ({', '.join(same)}); proposed are at most {FIT['sharedWordsMax']}. Is each repeat needed, and does {b} ask more of it?")
                         for (a, b), same in shared_words(p).items() if len(same) > FIT["sharedWordsMax"]})
+        out.update({f"flag/TYPES/{k}": (k if "-" not in k else "pack", text) for k, text in type_notes(p).items()})
         return {**out, **{f"pack/{q}": ("pack", text) for q, text in REVIEW["designPack"].items()}}
     if kind == "final":
         out = {f"{k}/{q}": ("pdf", text) for k in p.levels for q, text in REVIEW["finalPerLevel"].items()}

@@ -326,6 +326,27 @@
           "challenge": 2
         }
       },
+      "activityTypes": {
+        "status": "proposed",
+        "note": "Owner request 2026-12-30: activity types for each of the six levels (Core §7.4). The choice of types is a proposal until the owner approves it. The lists are a pool to rotate through, not a limit: a page that uses another type is a question for the reviewer, never a failure.",
+        "sharedTypesAsk": 4,
+        "classwork": {
+          "A": ["RDG-01", "CT-03", "SPL-04", "RDG-03", "WRT-12", "I02", "SPK-05", "A29"],
+          "B": ["VOC-12", "SPL-07", "VOC-07", "RDG-02", "GRM-04", "SPK-01", "SPK-02", "A04"],
+          "C": ["VOC-04", "VOC-02", "GRM-12", "GRM-08", "RDG-05", "CT-01", "SPK-04", "SPK-08"],
+          "D": ["VOC-05", "VOC-09", "GRM-07", "RDG-04", "RDG-07", "WRT-14", "WRT-13", "SPK-03", "CT-09"],
+          "E": ["VOC-06", "VOC-08", "GRM-10", "RDG-06", "RDG-08", "I10", "WRT-16", "SPK-10", "CT-08"],
+          "F": ["VOC-10", "GRM-01", "RDG-13", "I04", "CT-06", "CT-10", "WRT-16", "SPK-12", "SPK-11"]
+        },
+        "homework": {
+          "A": ["VOC-01", "VOC-11", "A09", "A10", "A11", "A12"],
+          "B": ["VOC-13", "SPL-01", "SPL-05", "GRM-02", "WRT-01", "RDG-01"],
+          "C": ["VOC-03", "SPL-02", "GRM-03", "RDG-03", "WRT-02", "WRT-05"],
+          "D": ["VOC-06", "GRM-11", "A18", "RDG-11", "WRT-15", "WRT-06"],
+          "E": ["VOC-09", "GRM-05", "RDG-12", "WRT-03", "WRT-07", "WRT-17"],
+          "F": ["VOC-05", "RDG-10", "WRT-04", "I09", "WRT-11", "WRT-18"]
+        }
+      },
       "vocabularyStudyLayoutNote": "Owner direction 2026-12-30: what the legacy scheme fixed carries over to the A–F level it is compared with in Core §4.3, and a level without a legacy counterpart is left open. A follows legacy A/B, D follows legacy C, F follows legacy D/E (two pages, six words each). B, C and E are not listed: their study layout and words per page are not decided and are not measured.",
       "vocabularyStudyLayout": {
         "A": "image-above-word",

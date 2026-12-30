@@ -36,7 +36,7 @@
 
 ## 3. Level framework
 
-This table is for legacy AB / C / DE packs. An A–F pack (`af-v1`) takes its word counts, homework pages and writing demand from §4.3 and the rules file. Where a later section still names only A/B, C and D/E, it speaks to the A–F level that §4.3 compares with that legacy level (A, D and F); for B, C and E the format is not decided and a reviewer judges it.
+This table is for legacy AB / C / DE packs. An A–F pack (`af-v1`) takes its word counts, homework pages and writing demand from §4.3 and the rules file. Its activity types are in §7.4 and its homework count in §8. Where another section still names only A/B, C and D/E, it speaks to the A–F level that §4.3 compares with that legacy level (A, D and F); for B, C and E that point is not decided and a reviewer judges it.
 
 | Requirement | A/B | C | D/E |
 |---|---|---|---|
@@ -214,15 +214,17 @@ Renaissance reference documentation (accessed 2026-12-29): [Levels: Book, Intere
 - Preserve independent dimensions: English skill level A–E, cognitive challenge (Basic/Standard/Advanced/Extension), and developmental appropriateness (Preschool/Lower Elementary/Upper Elementary). Never infantilize an older beginner. Support C.4/C.8 scaffolding, multi-level and multi-session selection, and intentional review. Choose main activities independently from English level. Module IDs are stable across packs; page numbers are not IDs.
 Each level's exercise types must cover different learning operations, not simply duplicate the same task under a different title. An exercise is not “new” solely because the layout or instructions differ.
 
+This table is for legacy AB / C / DE packs. An A–F pack (`af-v1`) takes its types from §7.4.
+
 | Level | Suitable classwork and homework formats (select purposefully) |
 |---|---|
 | A/B | Picture-to-word matching, picture choice, listen & identify, good/bad behavior classification, short supported sentence completion, first-letter/word-copy practice, draw & label for homework, draw & say or simple dialogue for classwork |
 | C | Meaning-to-word recall, sentence gap-fill, definition/meaning distinction, book comprehension, retelling, Hot Seat, grammar/POS, guided opinion |
 | D/E | Context clues, synonym/antonym distinctions, word forms/POS, editing, sentence transformation, analytical comprehension, evidence-based writing, structured argument |
 
-- MUST document the objective and question type for each page. Include at least four distinct task types across classwork/homework per level and four distinct substantive homework page purposes. Repetition is allowed only when it serves a deliberate spaced-practice or increased-complexity purpose.
+- MUST document the objective and question type for each page. Include at least four distinct task types across classwork/homework per level and four distinct substantive homework page purposes (an A–F pack has two homework pages, each with its own purpose). Repetition is allowed only when it serves a deliberate spaced-practice or increased-complexity purpose.
 - Speaking Cards are NOT mandatory. Keep only when they serve a concrete interactive purpose: shuffled prompts, turn-taking, a short dialogue, role assignment, picture-based question, or situational challenge. If they repeat the existing vocabulary cards and oral prompts, remove them. Do not print extra flashcards by default.
-- Speaking prompts must match the level and actual activity materials. A/B uses short reusable expressions; C adds complete sentences and follow-ups; D/E adds contextual challenges and reasoning.
+- Speaking prompts must match the level and actual activity materials. A/B uses short reusable expressions; C adds complete sentences and follow-ups; D/E adds contextual challenges and reasoning. In an A–F pack: A and B short reusable expressions, C and D complete sentences and follow-ups, E and F contextual challenges and reasoning (PROPOSED with §7.4).
 - The teacher should be able to use the activity directly with the student; no unrelated or redundant prep steps.
 
 ### 7.1 Required activity catalog
@@ -231,19 +233,23 @@ Use [MASTER_ACTIVITY_LIBRARY.md](MASTER_ACTIVITY_LIBRARY.md) for the original Cl
 
 ### 7.2 Mandatory weekly variety and selection workflow
 
+Where this section says four homework pages or four homework purposes, that is the legacy number; an A–F pack (`af-v1`) has two homework pages with two purposes. The rest holds for both.
+
 - MUST consult the Activity Library and Page Index before planning every weekly pack. The registry is a pool to choose from, not a requirement to cram all codes into every week. Use original examples where useful; make original book- and level-aligned tasks.
 - MUST create an exercise plan for all areas: vocabulary, spelling/phonics where appropriate, grammar, reading, critical thinking, speaking, writing, shared activity, and homework. Map these to ClassDesk modules VOC, SPL, GRM, RDG, CT, SPK, WRT, ACT, EXT, HW, TEST as applicable. Module IDs and activity-type IDs serve different purposes.
 - Each exercise or separately identifiable section must record its A-code (or new approved code), skill/module, level, classwork/homework status, target words or language, cognitive operation, and optional source example ID. Include I-code if adapting a proposed extension. A page can contain multiple codes; count distinct task operations, not decorative/layout changes.
 - MUST plan variety across both classwork and homework: recognition/recall, comprehension, contextual application, and productive language. Keep the earlier minimum of four distinct task types and four distinct homework-page purposes per level; target at least six distinct A-codes per level across the weekly pack when appropriate. This target is a proposed operational guardrail, not an original source count or an inflexible quota; record pedagogically justified exceptions. Do not force irrelevant phonics, math or sequencing into a book unit merely to meet a quota.
 - SHOULD use at least four different Worksheet(HM) family codes per level and aim at six, counted from the family each exercise actually declares (education review 2026-12-15, forwarded by the owner; final approval pending; this replaces the earlier wording that made four families a release-blocking minimum). Several detailed activities of one family — for example six grammar topics that are all sentence production — are one kind of exercise for this count. A level with fewer than four families is acceptable only for a teaching reason recorded in the manifest, which a person confirms; the two minimums above — four distinct task types and four distinct homework purposes — stay release-blocking and have no such exception. Do not inflate variety by changing titles, by alternate family tags, or by repeating the same cognitive operation. Record deliberate retrieval practice and every exception.
 - Vocabulary study pages and vocabulary practice are different things (owner decision 2026-12-15). The level-specific study layout of §3 and §5 stays fixed: A/B picture cards, C list with the image on the left, D/E image on the left with six words per page on two pages. Vocabulary practice exercises and homework types rotate across weeks, at both the family and the detailed level, with consistent typography and enough writing space.
-- Homework MUST not be four copies of classroom exercises. Each of at least four substantive pages has a distinct purpose, and homework should progress from independent recall to application and written language production. Repeat only with a documented retrieval or transfer purpose. Select age-appropriate tasks. The written-homework policy in §8 governs all normal homework; separately assigned Speaking Homework is the only oral-output exception.
+- Homework MUST not be four copies of classroom exercises. Each of at least four substantive pages (`af-v1`: each of the two) has a distinct purpose, and homework should progress from independent recall to application and written language production. Repeat only with a documented retrieval or transfer purpose. Select age-appropriate tasks. The written-homework policy in §8 governs all normal homework; separately assigned Speaking Homework is the only oral-output exception.
 - Speaking MUST offer meaningful language output, not only repeated word labels: A/B supported picture talk, riddles, Q&A, TPR, short exchanges; C follow-up questions, Hot Seat, information gap, retelling, choices and reasons; D/E interviews, perspective, evidence, decision-making, negotiation and persuasive speaking. Choose tasks appropriate to each unit, not all at once. Keep cutout Speaking Cards only if their interactive purpose is distinct from vocabulary cards and other materials.
 - Vary task types across weeks as well as within a pack. Review the previous 2–4 available packs and rotate underused suitable types (especially A16, A18, A19, A25–A29, A33, A36). Do not prohibit useful recurring routines, spaced retrieval or the established level structure. Avoid defaulting to only A01/A02/A03; the original audit found these were already the most common types.
 - Verify each selected activity against book structure, student ability, learning goal, clear instructions, sufficient handwriting space, vocabulary sense/POS, unique answer where expected, and accurate language/facts. The source workbook's Quality Check sheet must be consulted when reusing its examples. No copying known source errors.
 - Before release, report a per-level matrix of exercise codes and names for CLASSWORK and HOMEWORK, the four or more homework page purposes, speaking output, repeats and justification, and source example IDs when used. Missing plan, insufficient diversity, redundant exercises, or unverified use of the registry blocks release.
 
 #### Example selection matrix for planning (not a claim that current PDFs implement it)
+
+For legacy AB / C / DE packs. For A–F packs use §7.4.
 
 | Area | A/B | C | D/E |
 |---|---|---|---|
@@ -257,17 +263,41 @@ Use [MASTER_ACTIVITY_LIBRARY.md](MASTER_ACTIVITY_LIBRARY.md) for the original Cl
 - When paragraph writing is assigned, level-appropriate paragraph organization is an explicit Writing activity and a QA criterion (PARA-01).
   - A/B: oral, draw and label; simple supported sentences.
   - C: guided topic sentence, supporting details or examples, closing sentence; paragraph ordering and identifying the main idea; optional frames.
+  - In an A–F pack, how much a child writes is set by §4.3: no paragraph before D.
   - D/E: plan, draft and organize coherent paragraphs with transitions, reasons, evidence and examples, a conclusion, and revision. Multi-paragraph writing when the student is ready, with clear paragraph breaks and ample separate writing space.
 - Narrative, explanatory and opinion writing are organized differently. Do not force one formula, and do not require multi-paragraph work every week.
 - The activity IDs are listed in MASTER_ACTIVITY_LIBRARY.md under "Owner-approved additions"; they are kept apart from the recovered catalog.
 - The level given for each of these activities is the level it is recommended for, not a limit on who may use it: choose by the student's writing, as §7 says for every activity. Draw, Label and Tell is a step before paragraph writing, not paragraph writing itself (education review 2026-12-15, forwarded by the owner; final approval pending).
 
-## 8. Homework — minimum four substantive pages per level
+### 7.4 Activity types for each A–F level (owner request 2026-12-30)
+
+The owner asked for the activity types to be set out again for the levels now in use. This section is for A–F packs (`af-v1`); legacy AB / C / DE packs keep the tables of §7 and §7.2. Status of the types listed here: **PROPOSED** until the owner approves them.
+
+| Level | Classwork types | Homework types | What the task asks at this grade |
+|---|---|---|---|
+| A (Pre-K) | RDG-01 Multiple Choice, CT-03 Classification, SPL-04 First Letter, RDG-03 Story Sequencing, WRT-12 Draw, Label and Tell, I02 Listen, Build & Check, SPK-05 Picture Description, A29 TPR / Action | VOC-01 Picture Matching, VOC-11 Odd One Out, A09 Tracing / Copying, A10 I Spy / Word Search, A11 Cut / Paste / Manipulate, A12 Draw / Color / Design | Pictures carry the page. The child points, sorts, sticks, numbers or says it; at most one word is traced or written. An adult reads the directions aloud. |
+| B (Kindergarten) | VOC-12 Categorization, SPL-07 Word Building, VOC-07 Antonyms, RDG-02 True or False, GRM-04 Sentence Scramble, SPK-01 Question and Answer, SPK-02 Role-play, A04 Riddles / Guessing | VOC-13 Label the Diagram, SPL-01 Missing Letters, SPL-05 Look & Write, GRM-02 Capitalization, WRT-01 Sentence Completion, RDG-01 Multiple Choice | Letters and sounds, then one short sentence with a starter or a model. Reading is one or two simple sentences. |
+| C (Grade 1) | VOC-04 Meaning Selection, VOC-02 Word Sorting, GRM-12 Conjunctions, GRM-08 Prepositions, RDG-05 Supporting Details, CT-01 Prediction, SPK-04 Hot Seat, SPK-08 Story Retelling | VOC-03 Definition Matching, SPL-02 Unscramble, GRM-03 Punctuation, RDG-03 Story Sequencing, WRT-02 Guided Writing, WRT-05 Personal Response | A short connected text; two or three connected sentences; a simple reason with because. |
+| D (Grade 2) | VOC-05 Context Clues, VOC-09 Word Families, GRM-07 Adjectives, RDG-04 Main Idea, RDG-07 Cause and Effect, WRT-14 Paragraph Ordering, WRT-13 Guided Paragraph, SPK-03 Interview, CT-09 Decision Making | VOC-06 Synonyms, GRM-11 Past and Present Tense, A18 Error Correction, RDG-11 Compare and Contrast, WRT-15 Paragraph Frame, WRT-06 Letter Writing | The main idea and the order of events in a text; word parts; one short paragraph with a topic sentence, details and an ending. |
+| E (Grade 3) | VOC-06 Synonyms, VOC-08 Parts of Speech, GRM-10 Comparative and Superlative, RDG-06 Inference, RDG-08 Cause-and-Effect Chain, I10 One Story, Many Perspectives, WRT-16 Paragraph Planning, SPK-10 Discussion, CT-08 Problem Solving | VOC-09 Word Families, GRM-05 Subject and Verb, RDG-12 Fact and Opinion, WRT-03 Story Retelling, WRT-07 Advice Letter, WRT-17 Paragraph Drafting | What the text does not say outright, two points of view, shades of meaning; a planned and organized paragraph or more. |
+| F (Grade 4) | VOC-10 Multiple Meanings, GRM-01 Sentence or Fragment, RDG-13 Text Evidence, I04 Two Sources, One Question, CT-06 Logical Reasoning, CT-10 Evaluation, WRT-16 Paragraph Planning, SPK-12 Debate, SPK-11 Presentation | VOC-05 Context Clues, RDG-10 Best Summary, WRT-04 Summary, I09 My Writing Makeover, WRT-11 Evidence-based Writing, WRT-18 Multi-paragraph Writing | Details quoted from the text, two texts compared, precise words; organized writing with reasons and evidence, revised by the child. |
+
+- Choose from the row of the level, then rotate: compare with the previous 2–4 packs (§7.2) and take types that were not used lately. The vocabulary study page keeps its layout; everything after it changes from week to week.
+- The two lists of a level have no type in common, so homework does not repeat the form of a classwork page. The two homework pages use two different types and have two purposes.
+- A type may stand at two levels. The text, the question and the answer must then ask for more at the higher level (§4.3). Two levels of one pack should not run through the same set of types: when they share 4 or more, the reviewer is asked about it.
+- The rows are a pool, not a limit and not a page plan. Another active type of the registry may be used for a teaching reason; the reviewer is asked whether it suits the level. The minimum of four distinct task types per level still holds.
+- Grammar types show the form of an exercise, not what to teach. The grammar point comes from the approved curriculum (§8); if it needs another GRM type, use that one.
+- Homework here is always checkable on the page (§8). Speaking types are for classwork.
+- The writing demand of a level (§4.3) comes first. A type that would ask for more writing is done at the size the level allows.
+
+The codes are those of [MASTER_ACTIVITY_LIBRARY.md](MASTER_ACTIVITY_LIBRARY.md). The machine-readable copy is `activityTypes` of `af-v1` in `curriculum/worksheet-rules.json`.
+
+## 8. Homework — minimum four substantive pages per level (A–F packs: exactly two)
 
 - Written-homework policy (owner decision 2026-12-15, Restaurant pilot feedback; supersedes prior oral-homework examples). Normal worksheet homework MUST be independently checkable from the completed page: reading, writing, vocabulary, spelling/phonics or grammar, including age-appropriate circling, matching, selecting, tracing, labeling and written responses. Do not require speaking, listening to a caregiver or saying an example aloud as a substitute for a visible answer. For recall-plus-example tasks, require writing the recalled word and one original example sentence, with suitable scaffolds and space. For A/B, use achievable marks, letters, words or short supported sentences rather than requiring long writing. Optional oral rehearsal is not the required output and never replaces the written task. Explicitly assigned, separately identified Speaking Homework is the exception and has its own check method; it does not silently replace the four normal substantive written homework pages.
 - Curriculum-aligned grammar (owner decision 2026-12-15, Restaurant pilot feedback). Before making grammar classwork or homework, retrieve the approved weekly/monthly curriculum and the applicable level's grammar target and language patterns. Record the source, target and each grammar exercise's alignment in the private plan/manifest. Practice the assigned grammar in the weekly topic context, not random error correction covering unrelated tense, agreement, word class or other grammar. Deliberate previously taught review may be explicitly labeled and justified, but cannot replace this week's target. If the target is not verified, flag the grammar section as NOT CHECKED; do not invent a curriculum target or claim alignment. An error-correction exercise must use a clear instruction, a defensible correction and a stated target; distinguish vocabulary/word-form work from sentence grammar.
 
-- MUST provide at least 4 genuine homework pages per A/B, C, D/E. Blank backs, covers, cutouts, answer keys, and duplicate pages do not count.
+- MUST provide at least 4 genuine homework pages per A/B, C, D/E. An A–F pack (`af-v1`) has exactly 2 per level, with two purposes; its types are in §7.4 and the three examples below are for legacy packs. Blank backs, covers, cutouts, answer keys, and duplicate pages do not count.
 - Homework label AND homework title must be red consistently. Keep all homework pages grouped at the end of the relevant level unless the user specifies otherwise.
 - Each page has a distinct purpose and is independently usable at home. Reuse taught words; do not introduce unscaffolded required vocabulary.
 - A/B example: picture recognition/matching; supported spelling or word copying; simple written sentence patterns; picture-based manners selection or labeling. Use age-appropriate visible responses for A and B.
