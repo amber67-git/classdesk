@@ -47,6 +47,11 @@ jobs:
         run: |
           source "$RUNNER_TEMP/classdesk-qa/bin/activate"
           python .github/scripts/fee-raise-ui.py
+      - name: Test that a paid class replaced by a make-up stays paid, with a made-up student and made-up calendar events
+        timeout-minutes: 8
+        run: |
+          source "$RUNNER_TEMP/classdesk-qa/bin/activate"
+          python .github/scripts/fee-keep-ui.py
       - name: Test money received in advance on the Payments page, with made-up students and a fixed clock
         timeout-minutes: 8
         run: |
@@ -57,6 +62,11 @@ jobs:
         run: |
           source "$RUNNER_TEMP/classdesk-qa/bin/activate"
           python .github/scripts/gcal-compare-ui.py
+      - name: Test that a platform lesson is known by its [째깍] title and not by green, with made-up students and events
+        timeout-minutes: 8
+        run: |
+          source "$RUNNER_TEMP/classdesk-qa/bin/activate"
+          python .github/scripts/gcal-kind-ui.py
       - name: Test A–F levels, the vocabulary bank and A–F weekly packs, with made-up students and words
         timeout-minutes: 10
         run: |
