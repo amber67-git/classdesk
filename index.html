@@ -1114,6 +1114,7 @@ textarea{height:auto;padding:8px 10px;resize:vertical}
 .fr-stu{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1.7fr);gap:2px 8px;align-items:start;padding:8px 10px;border-bottom:1px solid var(--bdr);font-size:13px;cursor:pointer}
 .fr-stu:last-child{border-bottom:0}
 .fr-stu input[type=checkbox]{width:18px;height:18px;min-width:18px;margin:1px 0 0;padding:0;accent-color:var(--grn)}
+#gcal-green-on,#gcal-weeks{width:18px;height:18px;min-width:18px;flex:0 0 18px;margin:1px 0 0;padding:0;accent-color:var(--grn)}   /* v231: the general input rule stretched these two boxes across the card */
 .fr-head{position:sticky;top:0;z-index:1;background:var(--surf2);font-size:11.5px;font-weight:600;color:var(--txt2);cursor:default}
 .fr-who{min-width:0;overflow-wrap:anywhere;font-weight:600}
 .fr-who span{display:block;font-weight:400;font-size:12px;color:var(--txt2)}
@@ -2522,8 +2523,9 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <p class="u-hint" data-i18n>Off, the app only reads Google Calendar. On, each curriculum week from this one to twelve weeks ahead gets one all-day entry, Monday to Sunday, named like the Drive folder — 26.12_3rd Week_At the Restaurant. Change a topic or its week in Curriculum and the entry follows: by itself while this session is signed in to Google, otherwise with the button on the This week card. An entry you made or renamed by hand is left as it is and listed; nothing is ever deleted. Google asks once more for permission, because adding entries needs more than reading.</p>
         <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="gcal-weeks" onchange="gcwToggle(this.checked)"/> <span data-i18n>Put the curriculum weeks in Google Calendar</span></label>
         <div style="margin-top:14px;font-size:12px;font-weight:600" data-i18n>Event colours</div>
-        <p class="u-hint" data-i18n>Yellow (Banana) events are your own lessons at the student's rate. Green (Sage / Basil) events are platform lessons — enter their flat rate below (blank = student's rate). Every other colour is ignored.</p>
-        <div class="fg" style="max-width:260px"><label data-i18n>Green lessons · {cur} per hour</label><input type="number" id="gcal-green-hourly" data-money placeholder="e.g. 30000" data-i18n-ph onchange="settings.gcalGreenHourly=parseMoney(this.value);save();showToast(tx('Green rate saved'))"/></div>
+        <p class="u-hint" data-i18n>Yellow (Banana) events are lessons. A title that starts with [째깍] is a platform lesson — enter its flat rate below (blank = student's rate); every other yellow event is your own lesson at the student's rate. Every other colour is ignored.</p>
+        <div class="fg" style="max-width:260px"><label data-i18n>Platform lessons ([째깍]) · {cur} per hour</label><input type="number" id="gcal-green-hourly" data-money placeholder="e.g. 30000" data-i18n-ph onchange="settings.gcalGreenHourly=parseMoney(this.value);save();showToast(tx('Platform rate saved'))"/></div>
+        <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;cursor:pointer;margin:8px 0"><input type="checkbox" id="gcal-green-on" onchange="gcalSetGreen(this.checked)"/> <span data-i18n>Also count green (Sage / Basil) events as platform lessons — the old rule. Turn this off once the calendar has been changed: green is then for money matters and is never a lesson.</span></label>
         <div id="gcal-rules"></div>
         <div style="margin-top:14px;font-size:12px;font-weight:600" data-i18n>First lessons</div>
         <p class="u-hint" data-i18n>Reads the calendar back year by year and shows, for every student, the earliest entry that mentions them — with the entry's own title, so you can see what the date is based on. Entries that read like a consultation, or that sit long before the next one, are flagged. Nothing is written until you press a button.</p>
@@ -2689,7 +2691,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>A student drops one of two weekly classes (e.g. keeps Saturday, stops Sunday)</dt><dd>Students → edit the student → remove that slot with its trash icon → Save. You're asked <b>from which date</b> the change applies: pick the first day without that class. Everything before that date keeps the old schedule (and its billing); from that date on only the remaining class is generated.</dd>
           <dt>A student's day or time changes</dt><dd>Same flow — change the day/time, Save, pick the effective date. Choose "Apply to everything" only for a correction of a typo, never for a real change.</dd>
           <dt>Moving one class to another day (make-up class)</dt><dd>On a PC, drag the class chip onto the new day in Classes. On a tablet or phone, tap the class → change the <b>Date</b> (and time if needed) → Save. The class then shows "(moved)" and its usual day stays empty for that week; "Reset to usual time" in the same dialog undoes the move. A class that was already paid stays paid on its new day. If you cancel the class and add a new one instead, the app asks whether the new class should take the fee that was received.</dd>
-          <dt>Comparing with Google Calendar</dt><dd>Classes → <b>Google</b> reads your Google Calendar for the month on screen and shows only the differences: a lesson only in Google ("Add lesson"), only in the app ("Cancel in app"), at a different time ("Use Google time"), or on a different day within the same week ("Move in app" — recorded as a moved class, not as a cancellation plus a new lesson, so the Payments summary does not count it as cancelled). Students are recognised by their name, Korean name, or the aliases on their card — when a title isn't recognised, pick the student once and that title is remembered. Only yellow (your own lessons) and green (platform lessons) events count; every other colour is ignored. This comparison writes nothing to Google, and nothing changes in the app until you press a button. Set-up lives in Settings → API Keys → Google Calendar. (The only thing the app ever adds to Google Calendar is the curriculum weeks, and only if you turn <b>Curriculum weeks</b> on in that same card.)</dd>
+          <dt>Comparing with Google Calendar</dt><dd>Classes → <b>Google</b> reads your Google Calendar for the month on screen and shows only the differences: a lesson only in Google ("Add lesson"), only in the app ("Cancel in app"), at a different time ("Use Google time"), or on a different day within the same week ("Move in app" — recorded as a moved class, not as a cancellation plus a new lesson, so the Payments summary does not count it as cancelled). Students are recognised by their name, Korean name, or the aliases on their card — when a title isn't recognised, pick the student once and that title is remembered. Only yellow events count: a title that starts with <b>[째깍]</b> is a platform lesson at its flat rate, every other yellow event is your own lesson; every other colour is ignored. (Green used to mean a platform lesson and is still read that way until you turn it off in Settings → API keys → Google Calendar — do that once the calendar has been changed.) This comparison writes nothing to Google, and nothing changes in the app until you press a button. Set-up lives in Settings → API Keys → Google Calendar. (The only thing the app ever adds to Google Calendar is the curriculum weeks, and only if you turn <b>Curriculum weeks</b> on in that same card.)</dd>
         </dl>
 
         <h3>Working with the lists</h3>
@@ -2796,6 +2798,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>What's new — recent changes</h3>
         <p>Newest first. Only changes that affect how you use the app are listed. The version you are running is shown at the bottom of the sidebar; if it is older than the top entry here, close the app fully and open it again.</p>
         <dl>
+          <dt>v231 · 2027-01-02</dt><dd><b>Google Calendar: platform lessons are known by their title, not by green.</b> The calendar's colours are changing: yellow is for lessons, green for money matters. So a yellow entry whose title starts with <b>[째깍]</b> is now read as a platform lesson and counted at the platform's flat rate; every other yellow entry is your own lesson, as before. This is true in the compare, in <b>Find first lessons</b> and in <b>Reports → Calendar history</b>, for past months too, and a title written <i>Korean name / English name / age / 남 or 여</i> is matched to the student as before. <b>Nothing changes until you change the calendar</b>: green is still read as a platform lesson, so no class drops out while entries are being recoloured. When platform lessons carry [째깍], the compare says so and offers <b>Stop counting green</b> — or untick it in Settings → API keys → Google Calendar. From then on green is never a lesson, in any month, and Calendar history no longer ticks green. Saved lessons and their fees are not touched by any of this. One thing to know: a title you pinned to a student by hand is remembered by its exact wording, so a renamed entry is matched by the names in it again — pin it once more if that picks the wrong student.</dd>
           <dt>v230 · 2027-01-02</dt><dd><b>A fee that was received stays received when its class is replaced by a make-up.</b> Dragging a class to another day, or changing its date, always kept the payment. Replacing it in two steps did not: the make-up was a new, unpaid class, and the month showed one lesson short although the parent had paid. Three things changed. <b>Google Calendar compare → Cancel in app</b> on a paid lesson no longer drops the payment: the fee goes to the next unpaid class of the same fee (the row says which), or stays on the date as Cancelled (Paid). <b>Deleting a paid lesson</b> asks first and moves its fee the same way; with no class to move it to, the lesson is not deleted. And when you <b>add a class</b> — by hand or from the compare — for a student whose cancelled class's fee is waiting, the app asks whether this class should take it. Nothing is applied without your answer, and a different amount is never matched. Lessons changed before this version are not rewritten: if a make-up shows Unpaid, mark it Paid in Payments, and check that the first class of the following month was not marked Paid in its place.</dd>
           <dt>v229 · 2027-01-02</dt><dd><b>Payments: money received in advance is shown on its own.</b> When a parent pays more than the month's fee, put the part above it under <b>Payments → Summary → Received in advance → Add</b>: student, month received, amount. That month it stands as a blue line under the student's <b>Paid</b> and under <b>Collected</b> (<i>+ … received in advance</i>); in the months after, under <b>Remaining</b> (<i>Held in advance</i>) until you fill in <b>Used in</b>. It is shown and nothing more: no lesson is marked paid by it, <b>Expected</b>, <b>Collected</b> and <b>Remaining</b> are worked out as before, and <b>Request payment</b> still asks for the whole amount — the copied-message window tells you that an amount is held. Every device needs v229 to show it; an older version keeps the entry and does not display it.</dd>
           <dt>v228 · 2026-12-30</dt><dd><b>Restoring a backup can no longer wipe your records.</b> Until now, Settings → Backup → Import replaced everything on the browser with whatever the file held, so a file that was incomplete (one with the settings only, for example) left the browser with the sample students and no lessons — and, when signed in, the cloud followed. Now the file is <b>checked first</b>. A file without its student list, with a part that is damaged or cut short, or changed after it was made is not restored, and nothing on the browser changes. A file that passes opens <b>Check before restoring</b>: for students, lessons, homework and the rest, how many records are on this browser now and how many there would be afterwards. If a list would end up empty, you tick a line that names it before the button works. Just before the data is replaced, a <b>copy of the data as it was</b> is kept on this browser; the last two are under Settings → Backup → <b>Copies kept before a restore</b>, where each can be put back, downloaded or deleted. If the browser runs out of room part-way, the old data is written back and checked. If a restore is ever cut off in the middle, the app says so the next time it opens, keeps sync off until you choose, and offers that copy. New backup files also carry a list of their own contents, which is how a damaged file is recognised; backups made by earlier versions still restore. This update changes neither your records nor the backup files you already have.<br><br><b>The same lesson changed on two devices: both changes are kept.</b> Until now, when a lesson (or a student, a homework item, any record) was changed on two devices before they had synced — on the tablet in class without a connection and on the computer at home, for example — the copy saved later replaced the other one whole, and what the other device had written was gone without a word. Now the two copies are <b>merged field by field</b>: an observation written on the tablet and a topic changed on the computer are both there afterwards, whichever device comes back online first. If both devices wrote into the <b>same field</b>, the text saved later is the one in use and the other is <b>kept with the record</b>: a bar at the top says so, and <b>Check now</b> (also in Settings → Account) shows both texts side by side with <b>Keep what is in use</b> and <b>Use the other one</b>. The lesson stays one lesson; nothing is copied or doubled. Deleting, restoring a backup and the settings work as before. This needs v228 on <b>every</b> device: a device still on an older version overwrites as before, so open the app on each device once while online to update it.</dd>
@@ -2921,7 +2924,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <!-- Maintainers: every release that changes how the app is used adds a line under "What's new" above
              and sets the version below to APP_VERSION. validate.mjs fails when the two drift apart. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          Guide written against version: <b>v230</b> · FAQ current as of: <b>2026-12-21</b><br/>
+          Guide written against version: <b>v231</b> · FAQ current as of: <b>2026-12-21</b><br/>
           (Each release that changes how the app is used adds a "What's new" line and updates this version)
         </p>
 
@@ -3025,7 +3028,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>주 2회 수업 중 하나를 그만둘 때 (예: 토요일은 계속, 일요일은 그만)</dt><dd>학생 → 학생 편집 → 그 시간 줄의 휴지통 아이콘으로 삭제 → 저장. <b>언제부터</b> 적용할지 물으면 그 수업이 없어지는 첫날을 고르세요. 그 날짜 전까지는 예전 시간표(와 수업료)가 그대로이고, 그 날짜부터는 남은 수업만 만들어집니다.</dd>
           <dt>학생의 요일이나 시간이 바뀔 때</dt><dd>같은 방법입니다 — 요일·시간을 바꾸고 저장한 뒤 적용 날짜를 고르세요. "전체에 적용"은 오타를 고칠 때만 쓰고, 실제 변경에는 쓰지 마세요.</dd>
           <dt>수업 하나를 다른 날로 옮길 때 (보강)</dt><dd>PC에서는 수업 화면에서 수업 칩을 새 날짜로 끌어다 놓습니다. 태블릿이나 휴대폰에서는 수업을 눌러 → <b>날짜</b>(필요하면 시간도)를 바꾸고 → 저장. 그 수업에는 "(이동)"이 표시되고 그 주의 원래 요일은 비어 있게 됩니다. 같은 창의 "원래 시간으로 되돌리기"로 이동을 취소할 수 있습니다. 이미 납부된 수업은 옮긴 날에도 납부로 남습니다. 수업을 취소하고 새 수업을 따로 추가한 경우에는, 받은 수업료를 새 수업에 쓸지 앱이 묻습니다.</dd>
-          <dt>Google 캘린더와 비교하기</dt><dd>수업 → <b>Google</b>은 화면에 보이는 달의 Google 캘린더를 읽어 다른 점만 보여 줍니다: Google에만 있는 수업("수업 추가"), 앱에만 있는 수업("앱에서 취소"), 시간이 다른 수업("Google 시간 사용"), 같은 주 안에서 요일이 다른 수업("앱에서 이동" — 취소와 새 수업이 아니라 옮긴 수업으로 기록되므로 수업료 요약에서 취소로 세지 않습니다). 학생은 이름, 한글 이름, 학생 카드의 별칭으로 알아봅니다 — 알아보지 못한 제목은 학생을 한 번 골라 주면 기억합니다. 노란색(직접 하는 수업)과 초록색(플랫폼 수업) 일정만 세고, 다른 색은 모두 무시합니다. 이 비교는 Google에 아무것도 쓰지 않으며, 버튼을 누르기 전에는 앱에서도 아무것도 바뀌지 않습니다. 설정은 설정 → API 키 → Google 캘린더에 있습니다. (앱이 Google 캘린더에 넣는 것은 커리큘럼 주차 일정뿐이고, 같은 카드에서 <b>커리큘럼 주차 일정</b>을 켰을 때만입니다.)</dd>
+          <dt>Google 캘린더와 비교하기</dt><dd>수업 → <b>Google</b>은 화면에 보이는 달의 Google 캘린더를 읽어 다른 점만 보여 줍니다: Google에만 있는 수업("수업 추가"), 앱에만 있는 수업("앱에서 취소"), 시간이 다른 수업("Google 시간 사용"), 같은 주 안에서 요일이 다른 수업("앱에서 이동" — 취소와 새 수업이 아니라 옮긴 수업으로 기록되므로 수업료 요약에서 취소로 세지 않습니다). 학생은 이름, 한글 이름, 학생 카드의 별칭으로 알아봅니다 — 알아보지 못한 제목은 학생을 한 번 골라 주면 기억합니다. 노란색 일정만 셉니다: 제목이 <b>[째깍]</b>으로 시작하면 고정 요금의 플랫폼 수업이고, 그 밖의 노란색은 직접 하는 수업입니다. 다른 색은 모두 무시합니다. (초록색은 예전에 플랫폼 수업이었고, 설정 → API 키 → Google 캘린더에서 끄기 전까지는 그대로 셉니다 — 캘린더를 다 바꾼 뒤에 끄세요.) 이 비교는 Google에 아무것도 쓰지 않으며, 버튼을 누르기 전에는 앱에서도 아무것도 바뀌지 않습니다. 설정은 설정 → API 키 → Google 캘린더에 있습니다. (앱이 Google 캘린더에 넣는 것은 커리큘럼 주차 일정뿐이고, 같은 카드에서 <b>커리큘럼 주차 일정</b>을 켰을 때만입니다.)</dd>
         </dl>
 
         <h3>목록 다루기</h3>
@@ -3132,6 +3135,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>새로운 기능 — 최근 변경 사항</h3>
         <p>최신순입니다. 앱을 쓰는 방법이 달라진 변경만 적었습니다. 지금 쓰는 버전은 사이드바 맨 아래에 나옵니다. 여기 맨 위 항목보다 낮다면 앱을 완전히 닫았다가 다시 여세요.</p>
         <dl>
+          <dt>v231 · 2027-01-02</dt><dd><b>Google 캘린더: 플랫폼 수업을 초록색이 아니라 제목으로 알아봅니다.</b> 캘린더 색 규칙이 바뀝니다: 노랑은 수업, 초록은 재무입니다. 그래서 제목이 <b>[째깍]</b>으로 시작하는 노란색 일정을 플랫폼 수업으로 읽고 플랫폼 고정 요금으로 계산합니다. 그 밖의 노란색 일정은 지금처럼 직접 하는 수업입니다. 비교, <b>첫 수업 찾기</b>, <b>리포트 → 캘린더 전체 기록</b> 모두 같고 지난 달도 같습니다. <i>한국어 이름 / 영어 이름 / 나이 / 남 또는 여</i> 형식의 제목도 지금처럼 학생에게 연결됩니다. <b>캘린더를 바꾸기 전에는 아무것도 달라지지 않습니다</b>: 초록색도 계속 플랫폼 수업으로 읽으므로, 색을 바꾸는 동안 빠지는 수업이 없습니다. 플랫폼 수업에 [째깍]이 붙으면 비교 창이 알려 주고 <b>초록은 이제 세지 않기</b> 버튼을 보여 줍니다 — 설정 → API 키 → Google 캘린더에서 꺼도 됩니다. 끈 뒤에는 어느 달에서도 초록색을 수업으로 세지 않고, 캘린더 전체 기록에서도 초록 선택이 풀립니다. 저장된 수업과 수업료는 어느 쪽으로도 바뀌지 않습니다. 알아 둘 점: 직접 학생을 지정해 둔 제목은 글자 그대로 기억하므로, 제목을 바꾼 일정은 제목 속 이름으로 다시 찾습니다 — 다른 학생이 잡히면 한 번 더 지정해 주세요.</dd>
           <dt>v230 · 2027-01-02</dt><dd><b>보강으로 바꾼 수업에서도 받은 수업료는 받은 것으로 남습니다.</b> 수업을 다른 날로 끌어 옮기거나 날짜를 바꾸면 납부 표시가 그대로 따라갔습니다. 하지만 두 단계로 바꾸면(원래 수업을 취소하거나 삭제하고 보강 수업을 새로 추가) 보강 수업이 새 미납 수업이 되어, 학부모가 이미 냈는데도 그달이 1회분 모자라게 보였습니다. 세 가지를 고쳤습니다. <b>Google 캘린더 비교 → 앱에서 취소</b>는 납부된 수업의 수업료를 더 이상 없애지 않습니다. 같은 금액의 다음 미납 수업으로 넘기거나(어느 수업인지 줄에 표시), 넘길 곳이 없으면 그 날짜에 취소(납부됨)로 남깁니다. <b>납부된 수업을 삭제</b>할 때는 먼저 묻고 수업료를 같은 방식으로 넘기며, 넘길 수업이 없으면 삭제하지 않습니다. 그리고 취소된 수업의 수업료가 남아 있는 학생에게 <b>수업을 추가</b>하면(직접 추가하든 비교에서 추가하든) 이 수업에 쓸지 묻습니다. 답하기 전에는 아무것도 적용하지 않고, 금액이 다르면 연결하지 않습니다. 이 버전 이전에 바꾼 수업은 자동으로 고치지 않습니다. 보강 수업이 미납으로 보이면 수업료 화면에서 납부로 표시하고, 다음 달 첫 수업이 대신 납부로 표시되어 있지 않은지 확인하세요.</dd>
           <dt>v229 · 2027-01-02</dt><dd><b>수업료: 미리 받은 돈을 따로 표시합니다.</b> 학부모가 그달 수업료보다 더 입금하면 남는 금액을 <b>수업료 → 요약 → 미리 받은 수업료 → 추가</b>에 적어 두세요(학생, 받은 달, 금액). 받은 달에는 그 학생의 <b>납부</b> 아래와 <b>수납</b> 아래에 파란 줄로 나오고(<i>+ 미리 받은 금액 …</i>), 다음 달부터는 <b>사용한 달</b>을 채울 때까지 <b>미수금</b> 아래에 나옵니다(<i>미리 받은 금액</i>). 표시만 합니다. 이 금액으로 수업이 납부 처리되지 않고, <b>예상</b>·<b>수납</b>·<b>미수금</b> 계산은 전과 같으며, <b>수업료 안내</b> 메시지도 전체 금액을 그대로 안내합니다(복사 창에 보관 중인 금액이 있다고 알려 줍니다). 모든 기기가 v229여야 보입니다. 이전 버전은 기록을 그대로 두고 화면에만 보이지 않습니다.</dd>
           <dt>v228 · 2026-12-30</dt><dd><b>백업을 복원하다가 기록이 사라지는 일을 막았습니다.</b> 지금까지 설정 → 백업 → 가져오기는 파일에 든 내용으로 브라우저의 모든 데이터를 그대로 바꿨습니다. 그래서 내용이 빠진 파일(예: 설정만 든 파일)을 복원하면 브라우저에 예시 학생만 남고 수업 기록이 사라졌고, 로그인된 상태라면 클라우드도 따라 바뀌었습니다. 이제는 파일을 <b>먼저 검사</b>합니다. 학생 목록이 없는 파일, 일부가 손상되었거나 중간에 잘린 파일, 만든 뒤에 내용이 바뀐 파일은 복원하지 않으며 브라우저의 데이터는 그대로입니다. 검사를 통과한 파일은 <b>복원 전 확인</b> 창이 열려 학생·수업·숙제 등 항목마다 지금 이 브라우저의 기록 수와 복원 후 기록 수를 보여 줍니다. 복원하면 비게 되는 항목이 있으면 그 항목 이름이 적힌 줄에 체크해야 버튼이 눌립니다. 데이터를 바꾸기 직전에 <b>바꾸기 전 데이터의 복사본</b>을 이 브라우저에 보관합니다. 최근 2개가 설정 → 백업 → <b>복원 전 복사본</b>에 있고, 거기서 되돌리거나 내려받거나 삭제할 수 있습니다. 복원 도중 저장 공간이 모자라면 원래 데이터를 다시 써 넣고 확인합니다. 복원이 중간에 끊긴 경우에는 다음에 앱을 열 때 알려 주고, 선택하실 때까지 동기화를 꺼 두며, 그 복사본으로 되돌릴 수 있습니다. 새로 만드는 백업 파일에는 파일 안의 내용 목록이 함께 들어가 손상된 파일을 알아볼 수 있습니다. 이전 버전에서 만든 백업도 그대로 복원됩니다. 이번 업데이트로 선생님의 기록이나 이미 가지고 계신 백업 파일이 바뀌지는 않습니다.<br><br><b>같은 수업을 두 기기에서 고쳐도 양쪽 내용이 모두 남습니다.</b> 지금까지는 두 기기가 서로 동기화되기 전에 같은 수업(또는 학생·숙제 등 모든 기록)을 각각 고치면 — 예를 들어 수업 중 인터넷이 끊긴 태블릿과 집의 컴퓨터에서 — 나중에 저장된 쪽이 다른 쪽을 통째로 덮어써서, 한쪽에서 적은 내용이 아무 알림 없이 사라졌습니다. 이제는 두 사본을 <b>칸별로 합칩니다</b>. 태블릿에서 적은 관찰 메모와 컴퓨터에서 바꾼 주제가, 어느 기기가 먼저 다시 연결되든 둘 다 남습니다. 두 기기가 <b>같은 칸</b>을 고쳤다면 나중에 저장한 내용이 쓰이고, 다른 쪽 내용은 <b>기록과 함께 보관</b>됩니다. 화면 위에 알림이 뜨고, <b>지금 확인</b>(설정 → 계정에도 있음)을 누르면 두 내용을 나란히 보면서 <b>지금 내용 유지</b> 또는 <b>다른 쪽 내용으로 바꾸기</b>를 고를 수 있습니다. 수업은 하나 그대로이고, 복사되거나 두 개로 늘어나지 않습니다. 삭제, 백업 복원, 설정은 전과 같이 동작합니다. <b>모든</b> 기기가 v228이어야 합니다. 이전 버전인 기기는 전처럼 덮어쓰므로, 기기마다 인터넷에 연결된 상태로 앱을 한 번 열어 업데이트해 주세요.</dd>
@@ -3256,7 +3260,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 
         <!-- Maintainers: keep this Korean copy in step with the English one above. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          설명서 기준 버전: <b>v230</b> · 자주 묻는 질문 기준일: <b>2026-12-21</b><br/>
+          설명서 기준 버전: <b>v231</b> · 자주 묻는 질문 기준일: <b>2026-12-21</b><br/>
           (앱 사용 방법이 바뀌는 릴리스마다 "새로운 기능"에 한 줄을 더하고 이 버전을 올립니다)
         </p>
 
@@ -4305,6 +4309,33 @@ function syncSettle(rec,entry,use){
   return true;
 }
 </script>
+<script id="gcal-kind-code">
+// (v231) What a Google Calendar entry is, by the owner's colour rule of January 2027.
+//   yellow (Banana)            a lesson
+//   a title starting "[째깍]"   a lesson booked through the platform, counted at the flat platform rate
+//   green (Sage, Basil)        used to mean a platform lesson; now money matters (bank, rent, deposits)
+// Green counts as a lesson only while `greenLessons` is on: the old rule, kept until the calendar
+// itself has been recoloured and retitled, so that nothing drops out of the compare in between.
+// Pure; read by gcal-kind.test.mjs.
+const GCAL_YELLOW="5",GCAL_GREENS=["2","10"];
+const GCAL_PLATFORM_TAG=/^\s*\[\s*째깍(악어)?\s*\]/;
+function gcalTagged(title){return GCAL_PLATFORM_TAG.test(String(title||""));}
+// "student" = the student's own fee, "hourly" = the flat platform rate, "ignore" = not a lesson
+function gcalKindOf(ev,greenLessons){
+  const c=String((ev&&ev.colorId)||"0");
+  if(c===GCAL_YELLOW)return gcalTagged(ev.title)?"hourly":"student";
+  if(GCAL_GREENS.includes(c))return greenLessons?"hourly":"ignore";
+  return"ignore";
+}
+function gcalLessonColorIds(greenLessons){return greenLessons?[GCAL_YELLOW,...GCAL_GREENS]:[GCAL_YELLOW];}
+// Is the new rule in use among these entries, and which green ones would stop counting?
+// named(title) says whether a title names a student. → {tagged, left:[entries]}
+function gcalGreenLeft(events,named){
+  const evs=events||[];
+  return{tagged:evs.filter(ev=>gcalKindOf(ev,false)==="hourly").length,
+    left:evs.filter(ev=>GCAL_GREENS.includes(String(ev.colorId||"0"))&&named(ev.title))};
+}
+</script>
 <script id="fee-keep-code">
 // A FEE THAT WAS RECEIVED STAYS RECEIVED (v230). The rules only; the page asks and writes.
 // Moving a class by dragging it or changing its date always kept the payment. Replacing it — cancel or
@@ -5049,10 +5080,18 @@ const I18N={ko:{
   "(schedule compare — read only · curriculum weeks if you turn them on)":"(시간표 비교 — 읽기 전용 · 켜면 커리큘럼 주차 일정)","Classes → Google reads your Google Calendar for the month shown and lists what differs from the app; nothing changes until you press a row's button, and the compare never writes to Google. Needs an OAuth client ID (type \"Web application\") from":"수업 → Google은 보고 있는 달의 Google 캘린더를 읽어 앱과 다른 점을 나열합니다. 행의 버튼을 누르기 전에는 아무것도 바뀌지 않고, 이 비교는 Google에 쓰지 않습니다. \"웹 애플리케이션\" 형식의 OAuth 클라이언트 ID가 필요합니다(",
   "with this app's address as an authorised JavaScript origin, and the Google Calendar API enabled in the same project.":"에서 발급, 승인된 JavaScript 원본에 이 앱 주소를 넣고 같은 프로젝트에서 Google Calendar API를 켜세요).",
   "OAuth client ID":"OAuth 클라이언트 ID","Calendar ID":"캘린더 ID","(blank = your main calendar)":"(비우면 기본 캘린더)","Disconnect":"연결 해제","Event colours":"일정 색",
-  "Yellow (Banana) events are your own lessons at the student's rate. Green (Sage / Basil) events are platform lessons — enter their flat rate below (blank = student's rate). Every other colour is ignored.":"노랑(바나나) 일정은 학생 수업료가 적용되는 내 수업입니다. 초록(세이지 / 바질) 일정은 플랫폼 수업으로, 아래에 고정 시간당 요금을 넣으세요(비우면 학생 수업료). 다른 색은 모두 무시합니다.",
-  "Green lessons · {cur} per hour":"초록 수업 · 시간당 {cur}","e.g. 30000":"예: 30000","Green rate saved":"초록 수업 요금을 저장했습니다","First lessons":"첫 수업",
+  "Yellow (Banana) events are lessons. A title that starts with [째깍] is a platform lesson — enter its flat rate below (blank = student's rate); every other yellow event is your own lesson at the student's rate. Every other colour is ignored.":"노랑(바나나) 일정이 수업입니다. 제목이 [째깍]으로 시작하면 플랫폼 수업으로, 아래에 고정 시간당 요금을 넣으세요(비우면 학생 수업료). 그 밖의 노랑 일정은 학생 수업료가 적용되는 내 수업입니다. 다른 색은 모두 무시합니다.",
+  "Also count green (Sage / Basil) events as platform lessons — the old rule. Turn this off once the calendar has been changed: green is then for money matters and is never a lesson.":"초록(세이지 / 바질) 일정도 플랫폼 수업으로 세기 — 예전 규칙입니다. 캘린더를 다 바꾼 뒤에 끄세요. 끄면 초록은 재무 일정이고 수업으로 세지 않습니다.",
+  "Green events are no longer lessons":"이제 초록 일정은 수업으로 세지 않습니다","Green events count as platform lessons again":"초록 일정을 다시 플랫폼 수업으로 셉니다",
+  "Lesson · student's rate":"수업 · 학생 수업료","Title starts with [째깍]":"제목이 [째깍]으로 시작","Platform lesson, the old rule · {rate}/h":"플랫폼 수업(예전 규칙) · {rate}/시간","Platform lesson, the old rule · student's rate":"플랫폼 수업(예전 규칙) · 학생 수업료",
+  "Platform lessons are marked [째깍] now":"이제 플랫폼 수업은 [째깍]으로 표시합니다",
+  "Green still counts as a platform lesson — the old rule, in every month — until you turn it off.":"끄기 전까지는 초록도 플랫폼 수업으로 셉니다(예전 규칙, 모든 달).",
+  "No green entry this month names a student.":"이달에는 학생 이름이 들어간 초록 일정이 없습니다.",
+  "{n} green entries this month still name a student: {titles}. If they are platform lessons, change them to yellow with [째깍] first. If they are money matters, turn green off in Settings → API keys → Google Calendar.":"이달에 학생 이름이 들어간 초록 일정이 아직 {n}개 있습니다: {titles}. 플랫폼 수업이면 먼저 노랑과 [째깍]으로 바꾸세요. 재무 일정이면 설정 → API 키 → Google 캘린더에서 초록을 끄세요.",
+  "Stop counting green":"초록은 이제 세지 않기",
+  "Platform lessons ([째깍]) · {cur} per hour":"플랫폼 수업([째깍]) · 시간당 {cur}","e.g. 30000":"예: 30000","Platform rate saved":"플랫폼 수업 요금을 저장했습니다","First lessons":"첫 수업",
   "Reads the calendar back year by year and shows, for every student, the earliest entry that mentions them — with the entry's own title, so you can see what the date is based on. Entries that read like a consultation, or that sit long before the next one, are flagged. Nothing is written until you press a button.":"캘린더를 해마다 거슬러 읽어 학생마다 그 이름이 처음 나오는 일정을 제목과 함께 보여 줍니다. 상담처럼 읽히거나 다음 일정과 멀리 떨어진 일정은 표시됩니다. 버튼을 누르기 전에는 아무것도 쓰지 않습니다.",
-  "Find first lessons":"첫 수업 찾기","Platform lesson · {rate}/h":"플랫폼 수업 · {rate}/시간","Platform lesson · student's rate":"플랫폼 수업 · 학생 수업료","Own lesson · student's rate":"내 수업 · 학생 수업료",
+  "Find first lessons":"첫 수업 찾기","Platform lesson · {rate}/h":"플랫폼 수업 · {rate}/시간","Platform lesson · student's rate":"플랫폼 수업 · 학생 수업료",
   "Connected for this session":"이번 세션 동안 연결됨","Not connected (you'll be asked to sign in on first use)":"연결 안 됨 (처음 사용할 때 로그인을 요청합니다)","Google Calendar settings saved":"Google 캘린더 설정을 저장했습니다","Google Calendar disconnected":"Google 캘린더 연결을 해제했습니다",
   // settings: account / PIN
   "Payments PIN":"수업료 PIN","Opening Payments or Reports, or revealing hidden amounts on the Dashboard, asks for this PIN — on every device, computers too — and the pages lock again as soon as you leave them. The PIN applies to every device signed in with this account.":"수업료나 보고서 페이지를 열거나 대시보드의 숨긴 금액을 볼 때 이 PIN을 묻습니다. 컴퓨터를 포함한 모든 기기에서 묻고, 페이지를 벗어나면 다시 잠깁니다. PIN은 이 계정으로 로그인한 모든 기기에 적용됩니다.",
@@ -6059,7 +6098,7 @@ const gs=id=>students.find(s=>s.id===id);
 // the device's own timezone or system clock setting — this app is for a Korea-based class
 // schedule, so dates shouldn't shift depending on where/how the computer is configured.
 // Bumped on every release; rendered bottom-left so the running version is always visible.
-const APP_VERSION="v230";
+const APP_VERSION="v231";
 // Korean (and other IME) typing: the Enter that finishes a syllable arrives as a keydown with
 // isComposing (Safari: keyCode 229). Every Enter-to-save/search handler checks this first so the
 // half-typed word is not saved or searched early.
@@ -9615,7 +9654,7 @@ function rpStudentsView(rows,sum,months,from,extra){
 // the name at the start of the title. All entries of one repeating event go to the name most of
 // them have, so "+피드백" on one week does not make another student.
 const GCH={evs:null,busy:false,msg:"",colors:null,titles:true,yrs:0};
-function gchPrefs(){if(GCH.colors)return;GCH.colors=new Set(Array.isArray(settings.gchColors)?settings.gchColors.map(String):Object.keys(GCAL_LESSON_COLORS));GCH.titles=settings.gchTitles!==false;}
+function gchPrefs(){if(GCH.colors)return;GCH.colors=new Set(Array.isArray(settings.gchColors)?settings.gchColors.map(String):gcalLessonColorIds(gcalGreenOn()));GCH.titles=settings.gchTitles!==false;}
 // keep the totals (and the way they were counted) when they differ from what is kept
 function gchKeep(r){
   const S=r.students.size,L=r.lessons.length,H=Math.round(r.lessons.reduce((a,x)=>a+(x.dur||0),0)*100)/100,since=r.lessons.map(x=>x.date).sort()[0]||"";
@@ -9630,7 +9669,7 @@ function gchKeep(r){
   settings.gchTotals=t;settings.gchColors=cols;settings.gchTitles=GCH.titles;
   if(!saveKey("settings")){[settings.gchTotals,settings.gchColors,settings.gchTitles]=old;}
 }
-const GCH_TYPE=/^(정기|하루|시범|1회|정규|단기|체험|보강|추가|수업)$/;
+const GCH_TYPE=/^(정기|하루|시범|1회|정규|단기|체험|보강|추가|수업|째깍|째깍악어)$/;   // (v231) "[째깍]" marks a platform lesson; it is not the child's name
 // (v204, the owner's keywords) a lesson title carries one of: a booking type ("[정기]"), a platform
 // (째깍악어, 자란다, 맘시터), "개인 수업"/과외/레슨/수업, an age ("6세", "7살", "6yo"), 남·여 / boy·girl
 // between slashes, months of English ("영유 14개월차", "3 months"), a school (영유, 유치원, 국제학교,
@@ -9669,7 +9708,10 @@ function gchAliases(evs){
     if(b&&!GCH_TYPE.test(b[1].trim()))add(b[1].split("/"));
     // "[정기]도담(Dodam)/6/여/…": the name in brackets after it is the same child
     // — every pair: "[정기]하늘(Haneul),바다(Bada)/…" links both
-    t.replace(/^\[[^\]]*\]\s*/,"").split("/")[0].split(/[,，&+]/).forEach(x=>{const r=x.trim().match(/^([^(（\[\]]+)[(（]([^)）]+)[)）]/);if(r)add([r[1],r[2]]);});});
+    t.replace(/^\[[^\]]*\]\s*/,"").split("/")[0].split(/[,，&+]/).forEach(x=>{const r=x.trim().match(/^([^(（\[\]]+)[(（]([^)）]+)[)）]/);if(r)add([r[1],r[2]]);});
+    // (v231) "도담 / Dodam / 6 / 여" — Korean name / English name / age: the second part is the same child
+    const p=t.replace(/^\[[^\]]*\]\s*/,"").split("/").map(x=>x.trim());
+    if(p.length>=3&&/^[가-힣]{2,5}$/.test(p[0])&&/^[A-Za-z][A-Za-z .'\-]{1,24}$/.test(p[1])&&/^\d{1,2}\s*(세|살)?$/.test(p[2]))add([p[0],p[1]]);});
   return a;
 }
 const gchKey=n=>String(n||"").toLowerCase().replace(/[\s\-_.·]/g,"");
@@ -9717,7 +9759,7 @@ function gchSetColor(c,on){gchPrefs();if(on)GCH.colors.add(c);else GCH.colors.de
 function gchSetTitles(on){GCH.titles=!!on;renderReports();}
 // What the entries say, once the choices are applied: {lessons:[…], students:Map, years:Map, colors:Map}
 function gchCount(){
-  const today=td(),colors=new Map(),seen=new Set(),pick=[],skipW=gchSkipWords(),byTitle=new Map(),work=[],byWork=new Map();
+  const today=td(),colors=new Map(),seen=new Set(),pick=[],skipW=gchSkipWords(),byTitle=new Map(),work=[],byWork=new Map(),greenOff=!gcalGreenOn();
   // how often each title comes back: a name alone counts only when it is a weekly lesson (3 times or more)
   const reps=new Map();(GCH.evs||[]).forEach(ev=>{if(ev&&ev.title)reps.set(ev.title,(reps.get(ev.title)||0)+1);});
   const plainLesson=ev=>{if(ev.mins<420||ev.mins>1320||!(ev.dur>=0.5&&ev.dur<=4))return false;const p=gchPlain(ev.title);return!!p&&(p.area||reps.get(ev.title)>=3);};
@@ -9730,7 +9772,8 @@ function gchCount(){
       continue;
     }
     if(GCH.colors.has(c))pick.push(ev);
-    else if(GCH.titles&&(GCH_LIKE.test(ev.title)||gchNamed(ev)||plainLesson(ev))){pick.push(ev);const t=byTitle.get(ev.title)||{n:0,h:0};t.n++;t.h+=ev.dur||0;byTitle.set(ev.title,t);}
+    // (v231) once green is off it is for money matters: a green entry is never taken for a lesson by its title ("월세" every month)
+    else if(GCH.titles&&!(greenOff&&GCAL_GREENS.includes(c))&&(GCH_LIKE.test(ev.title)||gchNamed(ev)||plainLesson(ev))){pick.push(ev);const t=byTitle.get(ev.title)||{n:0,h:0};t.n++;t.h+=ev.dur||0;byTitle.set(ev.title,t);}
   }
   // who: a student of the list, or the name the title starts with; a repeating event goes to its most common name
   const al=gchAliases(pick);
@@ -21197,19 +21240,35 @@ function afterRemoteApplied(key){
 // in Classes, matches events to students by keyword (name / Korean name / aliases), and lists only
 // the differences. Nothing changes in the app until a row's button is pressed; the compare never writes Google.
 // (v221: the one thing that does write is the curriculum weeks, when that is turned on — "week-sync-code".)
-// Colours decide what an event is: settings.gcalColors[colorId] = {mode:"student"|"hourly"|"ignore",hourly}
-// ("student" = the student's own rate, "hourly" = a flat ₩/h such as the 째깍 platform, "ignore" = not a lesson).
+// What an event is comes from its colour and its title (v231, "gcal-kind-code"): yellow = a lesson at
+// the student's own rate, yellow with a title starting "[째깍]" = a platform lesson at a flat ₩/h,
+// anything else = not a lesson. Green is still read as a platform lesson while settings.gcalGreenLessons
+// is not false — the old rule, kept until the calendar has been recoloured.
 // ═══════════════════════════════════════════════
 const GCAL_SCOPE="https://www.googleapis.com/auth/calendar.readonly";
 const GCAL_SCOPE_WEEKS="https://www.googleapis.com/auth/calendar.events";   // asked for only while settings.gcalWeeks is on (v221)
 const GCAL_COLORS={"0":{name:"Calendar default",hex:"#4285f4"},"1":{name:"Lavender",hex:"#7986cb"},"2":{name:"Sage",hex:"#33b679"},"3":{name:"Grape",hex:"#8e24aa"},"4":{name:"Flamingo",hex:"#e67c73"},"5":{name:"Banana",hex:"#f6bf26"},"6":{name:"Tangerine",hex:"#f4511e"},"7":{name:"Peacock",hex:"#039be5"},"8":{name:"Graphite",hex:"#616161"},"9":{name:"Blueberry",hex:"#3f51b5"},"10":{name:"Basil",hex:"#0b8043"},"11":{name:"Tomato",hex:"#d50000"}};
 let gcalTokenClient=null,gcalEvents=null,gcalMonth="",gcalResult=null,gcalShowMatches=false,gcalBusy=false;
 const gcalDiffKeys=new Set();   // "date|sid" of unresolved differences → blue dot on the Classes chip
-// Yellow (Banana) = the owner's own lessons at the student's rate; greens (Sage, Basil) = platform (째깍)
-// lessons at a flat ₩/h (settings.gcalGreenHourly, blank → student's rate). Every other colour is not a lesson.
-const GCAL_LESSON_COLORS={"5":"student","2":"hourly","10":"hourly"};
-function gcalRules(){const o={};for(const k in GCAL_LESSON_COLORS)o[k]={mode:GCAL_LESSON_COLORS[k],hourly:+settings.gcalGreenHourly||0};return o;}
-function gcalRule(colorId){return gcalRules()[colorId||"0"]||{mode:"ignore",hourly:0};}
+// The flat platform rate is settings.gcalGreenHourly (the key keeps its old name; blank → student's rate).
+function gcalGreenOn(){return settings.gcalGreenLessons!==false;}
+function gcalKind(ev){return gcalKindOf(ev,gcalGreenOn());}
+function gcalRules(){const o={};gcalLessonColorIds(gcalGreenOn()).forEach(k=>{o[k]={mode:k===GCAL_YELLOW?"student":"hourly",hourly:+settings.gcalGreenHourly||0};});return o;}
+// Green on or off, for every month. Off also unticks green in Reports → Calendar history.
+function gcalSetGreen(on){
+  const old=[settings.gcalGreenLessons,settings.gchColors];
+  settings.gcalGreenLessons=!!on;
+  if(!on&&Array.isArray(settings.gchColors))settings.gchColors=settings.gchColors.filter(c=>!GCAL_GREENS.includes(String(c)));
+  if(save()===false){[settings.gcalGreenLessons,settings.gchColors]=old;renderGcalSettings();return;}
+  if(!on&&GCH.colors)GCAL_GREENS.forEach(c=>GCH.colors.delete(c));
+  showToast(on?tx("Green events count as platform lessons again"):tx("Green events are no longer lessons"));
+  renderGcalSettings();
+  if(gcalEvents&&gcalResult&&gcalMonth){
+    gcalResult=gcalBuildDiff(gcalMonth,gcalEvents);
+    gcalDiffKeys.clear();gcalResult.diffs.forEach(d=>{gcalDiffKeys.add(d.date+"|"+d.sid);if(d.toDate)gcalDiffKeys.add(d.toDate+"|"+d.sid);});
+    renderGcal();if(curPage==="sessions")renderCalendar();
+  }
+}
 // v221: write=true asks for a token that may also add and rename entries (curriculum weeks, when that is on).
 function gcalTokenGet(write){try{const t=JSON.parse(sessionStorage.getItem("cd_gcal_tok")||"null");return t&&t.exp>Date.now()+60000&&(!write||t.w)?t.token:null;}catch(e){return null;}}
 function gcalTokenSet(token,ttlSec,w){try{sessionStorage.setItem("cd_gcal_tok",JSON.stringify({token,exp:Date.now()+(ttlSec||3600)*1000,w:!!w}));}catch(e){}}
@@ -21294,7 +21353,7 @@ async function gcalScanFirstLessons(){
       yearsRead++;
       let matched=0;
       for(const ev of evs){
-        const lesson=gcalRule(ev.colorId).mode!=="ignore";
+        const lesson=gcalKind(ev)!=="ignore";
         for(const s of gcalMatchAll(ev.title)){
           matched++;
           (hits[s.id]=hits[s.id]||[]).push({date:ev.date,title:ev.title,colorId:ev.colorId,lesson});
@@ -21471,9 +21530,9 @@ function gcalSetTitleOwner(title,value){
   gcalRun(false);
 }
 
-function gcalAmountFor(s,colorId,dur,date){
-  const rule=gcalRule(colorId);
-  if(rule?.mode==="hourly"&&rule.hourly>0)return Math.round(rule.hourly*dur);
+function gcalAmountFor(s,ev,dur,date){
+  const flat=+settings.gcalGreenHourly||0;
+  if(gcalKind(ev)==="hourly"&&flat>0)return Math.round(flat*dur);
   return feeRound(datedHourlyRate(s,date,dur)*dur,0,CUR_DIGITS);
 }
 function gcalDayLabel(d){return d.slice(5).replace("-","/")+" ("+DAY_SHORT[["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(d+"T00:00:00").getDay()]]+")";}
@@ -21486,9 +21545,8 @@ function gcalBuildDiff(month,events){
   const lessonEvents=[];
   for(const ev of events){
     res.colorsSeen[ev.colorId]=(res.colorsSeen[ev.colorId]||0)+1;
-    const rule=gcalRule(ev.colorId);
     const s=gcalMatchStudent(ev.title);
-    if(rule.mode==="ignore"||gcalTitleOwner(ev.title)==="__ignore"){res.ignored++;continue;}
+    if(gcalKind(ev)==="ignore"||gcalTitleOwner(ev.title)==="__ignore"){res.ignored++;continue;}
     if(!s){res.unknown.push(ev);continue;}
     const all=gcalMatchAll(ev.title);
     if(all.length>1){
@@ -21686,6 +21744,15 @@ function renderGcal(){
     });
     html+=`</div></div>`;
   }
+  // (v231) Once [째깍] titles appear, say what green still does and offer to turn it off.
+  const gl=gcalGreenOn()?gcalGreenLeft(gcalEvents,t=>gcalMatchAll(t).length>0):{tagged:0,left:[]};
+  if(gl.tagged){
+    const titles=[...new Set(gl.left.map(ev=>ev.title))].slice(0,3).join(" · ");
+    html+=`<div class="card" id="gc-green" style="margin-bottom:14px"><div class="ch"><div class="ct"><i class="ti ti-palette"></i>${tx("Platform lessons are marked [째깍] now")}</div></div><div class="cb p"><div class="gc-color-row"><div style="flex:1 1 auto;min-width:0">
+      <div style="font-size:13px">${tx("Green still counts as a platform lesson — the old rule, in every month — until you turn it off.")}</div>
+      <div class="cell-muted2">${escapeHTMLBasic(gl.left.length?tx("{n} green entries this month still name a student: {titles}. If they are platform lessons, change them to yellow with [째깍] first. If they are money matters, turn green off in Settings → API keys → Google Calendar.",{n:gl.left.length,titles}):tx("No green entry this month names a student."))}</div>
+    </div>${gl.left.length?"":`<button class="btn btn-sm btn-p" onclick="gcalSetGreen(false)"><i class="ti ti-check"></i> ${tx("Stop counting green")}</button>`}</div></div></div>`;
+  }
   const nc=[];
   if(nc.length){
     html+=`<div class="card" style="margin-bottom:14px"><div class="ch"><div class="ct"><i class="ti ti-palette"></i>New colours — what are they?</div></div><div class="cb p">`;
@@ -21717,7 +21784,7 @@ function renderGcal(){
   const aLbl=occ=>`<span class="cell-main">${gcalTimeLbl(getLessonTimeKey(occ))}</span> <span class="cell-muted2">${occ.dur}h</span>${occ.status==="cancelled"||occ.status==="cancelpaid"?' <span class="badge bc">'+tx("Cancelled")+'</span>':""}`;
   // What a different length does to the fee: shown as old → new, or, for a lesson already paid, a
   // note that the money received is left alone — only the length changes (see gcalSetLength).
-  const feeNote=d=>gcalPaid(d.occ)?` <span class="cell-muted2">(${d.occ.status==="partial"?tx("partly paid — fee kept"):tx("paid — fee kept")})</span>`:` <span class="gc-money">${won(d.occ.amt||0)} → ${won(gcalAmountFor(d.s,d.ev.colorId,d.ev.dur,d.toDate||d.date))}</span>`;
+  const feeNote=d=>gcalPaid(d.occ)?` <span class="cell-muted2">(${d.occ.status==="partial"?tx("partly paid — fee kept"):tx("paid — fee kept")})</span>`:` <span class="gc-money">${won(d.occ.amt||0)} → ${won(gcalAmountFor(d.s,d.ev,d.ev.dur,d.toDate||d.date))}</span>`;
   // (v230) Cancelling a paid lesson: say beforehand where its fee goes.
   const paidNote=d=>{
     if(!feeReceivedFor(d.occ))return"";
@@ -21780,7 +21847,7 @@ function gcalAssignStudent(title,sid){if(sid)gcalSetTitleOwner(title,sid);}
 function gcalApplyOne(d){
   if(d.type==="add"){
     materialiseUnclaimedSlots(d.sid,d.date);   // the day's own class keeps its slot
-    lessons.push({id:uid(),sid:d.sid,date:d.date,dur:d.ev.dur,amt:gcalAmountFor(d.s,d.ev.colorId,d.ev.dur,d.toDate||d.date),status:"unpaid",topic:"",
+    lessons.push({id:uid(),sid:d.sid,date:d.date,dur:d.ev.dur,amt:gcalAmountFor(d.s,d.ev,d.ev.dur,d.toDate||d.date),status:"unpaid",topic:"",
       workbooks:[],wbTime:20,books:[],bTime:20,schoolHW:[],shwTime:20,bract:[],brTime:20,note:"",cancel:"",time:d.ev.time,movedFrom:""});
     return offerHeldFee(lessons[lessons.length-1]);   // (v230) a class that replaces a cancelled, paid one takes its fee
   }else if(d.type==="cancel"){
@@ -21791,7 +21858,7 @@ function gcalApplyOne(d){
     real.status="cancelled";
   }else if(d.type==="uncancel"){
     const real=materializeOccurrence(d.occ);real.status="unpaid";
-    if(!(real.amt>0))real.amt=gcalAmountFor(d.s,d.ev.colorId,real.dur||d.ev.dur,d.date);
+    if(!(real.amt>0))real.amt=gcalAmountFor(d.s,d.ev,real.dur||d.ev.dur,d.date);
   }else if(d.type==="move"){
     // Same record a drag in Classes makes: the lesson sits on the new day and remembers where it
     // came from, so its usual day stays empty for that week and nothing is counted as cancelled.
@@ -21821,7 +21888,7 @@ function gcalPaid(occ){return ["paid","prepaid","partial","cancelpaid"].includes
 function gcalSetLength(real,d){
   real.dur=d.ev.dur;
   if(gcalPaid(real))return;
-  real.amt=gcalAmountFor(d.s,d.ev.colorId,d.ev.dur,d.toDate||d.date);
+  real.amt=gcalAmountFor(d.s,d.ev,d.ev.dur,d.toDate||d.date);
 }
 function gcalApply(i){const d=gcalResult?.diffs[i];if(!d)return;const note=gcalApplyOne(d);save();showToast(note||tx("Applied to the app"));gcalRun(false);}
 // "Apply all" only covers changes that add a missing lesson, move a start time, or move a class to
@@ -21844,10 +21911,11 @@ function renderGcalSettings(){
   const gh=document.getElementById("gcal-green-hourly");if(gh)gh.value=settings.gcalGreenHourly||"";
   const gw=document.getElementById("gcal-weeks");if(gw)gw.checked=!!settings.gcalWeeks;
   const box=document.getElementById("gcal-rules");if(!box)return;
-  const rules=gcalRules();
-  box.innerHTML=Object.keys(rules).map(cid=>{const c=GCAL_COLORS[cid];const r=rules[cid];
-    const lbl=r.mode==="hourly"?(r.hourly?tx("Platform lesson · {rate}/h",{rate:won(r.hourly)}):tx("Platform lesson · student's rate")):tx("Own lesson · student's rate");
-    return `<div class="gc-color-row">${gcalColorDot(cid)}<span style="flex:1 1 auto;font-size:13px">${c.name} <span class="cell-muted2">— ${lbl}</span></span></div>`;}).join("");
+  const go=document.getElementById("gcal-green-on");if(go)go.checked=gcalGreenOn();
+  const flat=+settings.gcalGreenHourly||0,row=(cid,name,lbl)=>`<div class="gc-color-row">${gcalColorDot(cid)}<span style="flex:1 1 auto;font-size:13px">${escapeHTMLBasic(name)} <span class="cell-muted2">— ${escapeHTMLBasic(lbl)}</span></span></div>`;
+  box.innerHTML=row(GCAL_YELLOW,GCAL_COLORS[GCAL_YELLOW].name,tx("Lesson · student's rate"))+
+    row(GCAL_YELLOW,tx("Title starts with [째깍]"),flat?tx("Platform lesson · {rate}/h",{rate:won(flat)}):tx("Platform lesson · student's rate"))+
+    GCAL_GREENS.map(cid=>row(cid,GCAL_COLORS[cid].name,!gcalGreenOn()?tx("Not a lesson"):flat?tx("Platform lesson, the old rule · {rate}/h",{rate:won(flat)}):tx("Platform lesson, the old rule · student's rate"))).join("");
   const st=document.getElementById("gcal-conn");if(st)st.textContent=gcalTokenGet()?tx("Connected for this session"):tx("Not connected (you'll be asked to sign in on first use)");
 }
 function saveGcalSettings(){
