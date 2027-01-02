@@ -2688,7 +2688,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <dl>
           <dt>A student drops one of two weekly classes (e.g. keeps Saturday, stops Sunday)</dt><dd>Students → edit the student → remove that slot with its trash icon → Save. You're asked <b>from which date</b> the change applies: pick the first day without that class. Everything before that date keeps the old schedule (and its billing); from that date on only the remaining class is generated.</dd>
           <dt>A student's day or time changes</dt><dd>Same flow — change the day/time, Save, pick the effective date. Choose "Apply to everything" only for a correction of a typo, never for a real change.</dd>
-          <dt>Moving one class to another day (make-up class)</dt><dd>On a PC, drag the class chip onto the new day in Classes. On a tablet or phone, tap the class → change the <b>Date</b> (and time if needed) → Save. The class then shows "(moved)" and its usual day stays empty for that week; "Reset to usual time" in the same dialog undoes the move.</dd>
+          <dt>Moving one class to another day (make-up class)</dt><dd>On a PC, drag the class chip onto the new day in Classes. On a tablet or phone, tap the class → change the <b>Date</b> (and time if needed) → Save. The class then shows "(moved)" and its usual day stays empty for that week; "Reset to usual time" in the same dialog undoes the move. A class that was already paid stays paid on its new day. If you cancel the class and add a new one instead, the app asks whether the new class should take the fee that was received.</dd>
           <dt>Comparing with Google Calendar</dt><dd>Classes → <b>Google</b> reads your Google Calendar for the month on screen and shows only the differences: a lesson only in Google ("Add lesson"), only in the app ("Cancel in app"), at a different time ("Use Google time"), or on a different day within the same week ("Move in app" — recorded as a moved class, not as a cancellation plus a new lesson, so the Payments summary does not count it as cancelled). Students are recognised by their name, Korean name, or the aliases on their card — when a title isn't recognised, pick the student once and that title is remembered. Only yellow (your own lessons) and green (platform lessons) events count; every other colour is ignored. This comparison writes nothing to Google, and nothing changes in the app until you press a button. Set-up lives in Settings → API Keys → Google Calendar. (The only thing the app ever adds to Google Calendar is the curriculum weeks, and only if you turn <b>Curriculum weeks</b> on in that same card.)</dd>
         </dl>
 
@@ -2796,6 +2796,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>What's new — recent changes</h3>
         <p>Newest first. Only changes that affect how you use the app are listed. The version you are running is shown at the bottom of the sidebar; if it is older than the top entry here, close the app fully and open it again.</p>
         <dl>
+          <dt>v230 · 2027-01-02</dt><dd><b>A fee that was received stays received when its class is replaced by a make-up.</b> Dragging a class to another day, or changing its date, always kept the payment. Replacing it in two steps did not: the make-up was a new, unpaid class, and the month showed one lesson short although the parent had paid. Three things changed. <b>Google Calendar compare → Cancel in app</b> on a paid lesson no longer drops the payment: the fee goes to the next unpaid class of the same fee (the row says which), or stays on the date as Cancelled (Paid). <b>Deleting a paid lesson</b> asks first and moves its fee the same way; with no class to move it to, the lesson is not deleted. And when you <b>add a class</b> — by hand or from the compare — for a student whose cancelled class's fee is waiting, the app asks whether this class should take it. Nothing is applied without your answer, and a different amount is never matched. Lessons changed before this version are not rewritten: if a make-up shows Unpaid, mark it Paid in Payments, and check that the first class of the following month was not marked Paid in its place.</dd>
           <dt>v229 · 2027-01-02</dt><dd><b>Payments: money received in advance is shown on its own.</b> When a parent pays more than the month's fee, put the part above it under <b>Payments → Summary → Received in advance → Add</b>: student, month received, amount. That month it stands as a blue line under the student's <b>Paid</b> and under <b>Collected</b> (<i>+ … received in advance</i>); in the months after, under <b>Remaining</b> (<i>Held in advance</i>) until you fill in <b>Used in</b>. It is shown and nothing more: no lesson is marked paid by it, <b>Expected</b>, <b>Collected</b> and <b>Remaining</b> are worked out as before, and <b>Request payment</b> still asks for the whole amount — the copied-message window tells you that an amount is held. Every device needs v229 to show it; an older version keeps the entry and does not display it.</dd>
           <dt>v228 · 2026-12-30</dt><dd><b>Restoring a backup can no longer wipe your records.</b> Until now, Settings → Backup → Import replaced everything on the browser with whatever the file held, so a file that was incomplete (one with the settings only, for example) left the browser with the sample students and no lessons — and, when signed in, the cloud followed. Now the file is <b>checked first</b>. A file without its student list, with a part that is damaged or cut short, or changed after it was made is not restored, and nothing on the browser changes. A file that passes opens <b>Check before restoring</b>: for students, lessons, homework and the rest, how many records are on this browser now and how many there would be afterwards. If a list would end up empty, you tick a line that names it before the button works. Just before the data is replaced, a <b>copy of the data as it was</b> is kept on this browser; the last two are under Settings → Backup → <b>Copies kept before a restore</b>, where each can be put back, downloaded or deleted. If the browser runs out of room part-way, the old data is written back and checked. If a restore is ever cut off in the middle, the app says so the next time it opens, keeps sync off until you choose, and offers that copy. New backup files also carry a list of their own contents, which is how a damaged file is recognised; backups made by earlier versions still restore. This update changes neither your records nor the backup files you already have.<br><br><b>The same lesson changed on two devices: both changes are kept.</b> Until now, when a lesson (or a student, a homework item, any record) was changed on two devices before they had synced — on the tablet in class without a connection and on the computer at home, for example — the copy saved later replaced the other one whole, and what the other device had written was gone without a word. Now the two copies are <b>merged field by field</b>: an observation written on the tablet and a topic changed on the computer are both there afterwards, whichever device comes back online first. If both devices wrote into the <b>same field</b>, the text saved later is the one in use and the other is <b>kept with the record</b>: a bar at the top says so, and <b>Check now</b> (also in Settings → Account) shows both texts side by side with <b>Keep what is in use</b> and <b>Use the other one</b>. The lesson stays one lesson; nothing is copied or doubled. Deleting, restoring a backup and the settings work as before. This needs v228 on <b>every</b> device: a device still on an older version overwrites as before, so open the app on each device once while online to update it.</dd>
           <dt>v227 · 2026-12-30</dt><dd><b>Curriculum: a column for each A–F level.</b> Writing, Speaking and Grammar now have six columns each, A to F, instead of three. Nothing you wrote was changed: what stood under <b>A·B</b> is under <b>A</b>, the old <b>C</b> is under <b>D</b>, and <b>D·E</b> is under <b>F</b> — the levels they compare with. <b>B, C and E are empty</b> and are yours to fill. A text that ran across the three columns runs across all six. The buttons above the sheet are <b>A–F</b>; a student's button shows the column of their A–F level, or, until you set one (Level test → A–F levels), the column of their older level with a *. The monthly note and the lesson record read the same column. A sheet you paste or import with the older headings (Writing A·B, C, D·E) is still read. A device on an older version keeps showing its three columns with the same texts; what is written under B, C and E is not shown there.</dd>
@@ -2920,7 +2921,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <!-- Maintainers: every release that changes how the app is used adds a line under "What's new" above
              and sets the version below to APP_VERSION. validate.mjs fails when the two drift apart. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          Guide written against version: <b>v229</b> · FAQ current as of: <b>2026-12-21</b><br/>
+          Guide written against version: <b>v230</b> · FAQ current as of: <b>2026-12-21</b><br/>
           (Each release that changes how the app is used adds a "What's new" line and updates this version)
         </p>
 
@@ -3023,7 +3024,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <dl>
           <dt>주 2회 수업 중 하나를 그만둘 때 (예: 토요일은 계속, 일요일은 그만)</dt><dd>학생 → 학생 편집 → 그 시간 줄의 휴지통 아이콘으로 삭제 → 저장. <b>언제부터</b> 적용할지 물으면 그 수업이 없어지는 첫날을 고르세요. 그 날짜 전까지는 예전 시간표(와 수업료)가 그대로이고, 그 날짜부터는 남은 수업만 만들어집니다.</dd>
           <dt>학생의 요일이나 시간이 바뀔 때</dt><dd>같은 방법입니다 — 요일·시간을 바꾸고 저장한 뒤 적용 날짜를 고르세요. "전체에 적용"은 오타를 고칠 때만 쓰고, 실제 변경에는 쓰지 마세요.</dd>
-          <dt>수업 하나를 다른 날로 옮길 때 (보강)</dt><dd>PC에서는 수업 화면에서 수업 칩을 새 날짜로 끌어다 놓습니다. 태블릿이나 휴대폰에서는 수업을 눌러 → <b>날짜</b>(필요하면 시간도)를 바꾸고 → 저장. 그 수업에는 "(이동)"이 표시되고 그 주의 원래 요일은 비어 있게 됩니다. 같은 창의 "원래 시간으로 되돌리기"로 이동을 취소할 수 있습니다.</dd>
+          <dt>수업 하나를 다른 날로 옮길 때 (보강)</dt><dd>PC에서는 수업 화면에서 수업 칩을 새 날짜로 끌어다 놓습니다. 태블릿이나 휴대폰에서는 수업을 눌러 → <b>날짜</b>(필요하면 시간도)를 바꾸고 → 저장. 그 수업에는 "(이동)"이 표시되고 그 주의 원래 요일은 비어 있게 됩니다. 같은 창의 "원래 시간으로 되돌리기"로 이동을 취소할 수 있습니다. 이미 납부된 수업은 옮긴 날에도 납부로 남습니다. 수업을 취소하고 새 수업을 따로 추가한 경우에는, 받은 수업료를 새 수업에 쓸지 앱이 묻습니다.</dd>
           <dt>Google 캘린더와 비교하기</dt><dd>수업 → <b>Google</b>은 화면에 보이는 달의 Google 캘린더를 읽어 다른 점만 보여 줍니다: Google에만 있는 수업("수업 추가"), 앱에만 있는 수업("앱에서 취소"), 시간이 다른 수업("Google 시간 사용"), 같은 주 안에서 요일이 다른 수업("앱에서 이동" — 취소와 새 수업이 아니라 옮긴 수업으로 기록되므로 수업료 요약에서 취소로 세지 않습니다). 학생은 이름, 한글 이름, 학생 카드의 별칭으로 알아봅니다 — 알아보지 못한 제목은 학생을 한 번 골라 주면 기억합니다. 노란색(직접 하는 수업)과 초록색(플랫폼 수업) 일정만 세고, 다른 색은 모두 무시합니다. 이 비교는 Google에 아무것도 쓰지 않으며, 버튼을 누르기 전에는 앱에서도 아무것도 바뀌지 않습니다. 설정은 설정 → API 키 → Google 캘린더에 있습니다. (앱이 Google 캘린더에 넣는 것은 커리큘럼 주차 일정뿐이고, 같은 카드에서 <b>커리큘럼 주차 일정</b>을 켰을 때만입니다.)</dd>
         </dl>
 
@@ -3131,6 +3132,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>새로운 기능 — 최근 변경 사항</h3>
         <p>최신순입니다. 앱을 쓰는 방법이 달라진 변경만 적었습니다. 지금 쓰는 버전은 사이드바 맨 아래에 나옵니다. 여기 맨 위 항목보다 낮다면 앱을 완전히 닫았다가 다시 여세요.</p>
         <dl>
+          <dt>v230 · 2027-01-02</dt><dd><b>보강으로 바꾼 수업에서도 받은 수업료는 받은 것으로 남습니다.</b> 수업을 다른 날로 끌어 옮기거나 날짜를 바꾸면 납부 표시가 그대로 따라갔습니다. 하지만 두 단계로 바꾸면(원래 수업을 취소하거나 삭제하고 보강 수업을 새로 추가) 보강 수업이 새 미납 수업이 되어, 학부모가 이미 냈는데도 그달이 1회분 모자라게 보였습니다. 세 가지를 고쳤습니다. <b>Google 캘린더 비교 → 앱에서 취소</b>는 납부된 수업의 수업료를 더 이상 없애지 않습니다. 같은 금액의 다음 미납 수업으로 넘기거나(어느 수업인지 줄에 표시), 넘길 곳이 없으면 그 날짜에 취소(납부됨)로 남깁니다. <b>납부된 수업을 삭제</b>할 때는 먼저 묻고 수업료를 같은 방식으로 넘기며, 넘길 수업이 없으면 삭제하지 않습니다. 그리고 취소된 수업의 수업료가 남아 있는 학생에게 <b>수업을 추가</b>하면(직접 추가하든 비교에서 추가하든) 이 수업에 쓸지 묻습니다. 답하기 전에는 아무것도 적용하지 않고, 금액이 다르면 연결하지 않습니다. 이 버전 이전에 바꾼 수업은 자동으로 고치지 않습니다. 보강 수업이 미납으로 보이면 수업료 화면에서 납부로 표시하고, 다음 달 첫 수업이 대신 납부로 표시되어 있지 않은지 확인하세요.</dd>
           <dt>v229 · 2027-01-02</dt><dd><b>수업료: 미리 받은 돈을 따로 표시합니다.</b> 학부모가 그달 수업료보다 더 입금하면 남는 금액을 <b>수업료 → 요약 → 미리 받은 수업료 → 추가</b>에 적어 두세요(학생, 받은 달, 금액). 받은 달에는 그 학생의 <b>납부</b> 아래와 <b>수납</b> 아래에 파란 줄로 나오고(<i>+ 미리 받은 금액 …</i>), 다음 달부터는 <b>사용한 달</b>을 채울 때까지 <b>미수금</b> 아래에 나옵니다(<i>미리 받은 금액</i>). 표시만 합니다. 이 금액으로 수업이 납부 처리되지 않고, <b>예상</b>·<b>수납</b>·<b>미수금</b> 계산은 전과 같으며, <b>수업료 안내</b> 메시지도 전체 금액을 그대로 안내합니다(복사 창에 보관 중인 금액이 있다고 알려 줍니다). 모든 기기가 v229여야 보입니다. 이전 버전은 기록을 그대로 두고 화면에만 보이지 않습니다.</dd>
           <dt>v228 · 2026-12-30</dt><dd><b>백업을 복원하다가 기록이 사라지는 일을 막았습니다.</b> 지금까지 설정 → 백업 → 가져오기는 파일에 든 내용으로 브라우저의 모든 데이터를 그대로 바꿨습니다. 그래서 내용이 빠진 파일(예: 설정만 든 파일)을 복원하면 브라우저에 예시 학생만 남고 수업 기록이 사라졌고, 로그인된 상태라면 클라우드도 따라 바뀌었습니다. 이제는 파일을 <b>먼저 검사</b>합니다. 학생 목록이 없는 파일, 일부가 손상되었거나 중간에 잘린 파일, 만든 뒤에 내용이 바뀐 파일은 복원하지 않으며 브라우저의 데이터는 그대로입니다. 검사를 통과한 파일은 <b>복원 전 확인</b> 창이 열려 학생·수업·숙제 등 항목마다 지금 이 브라우저의 기록 수와 복원 후 기록 수를 보여 줍니다. 복원하면 비게 되는 항목이 있으면 그 항목 이름이 적힌 줄에 체크해야 버튼이 눌립니다. 데이터를 바꾸기 직전에 <b>바꾸기 전 데이터의 복사본</b>을 이 브라우저에 보관합니다. 최근 2개가 설정 → 백업 → <b>복원 전 복사본</b>에 있고, 거기서 되돌리거나 내려받거나 삭제할 수 있습니다. 복원 도중 저장 공간이 모자라면 원래 데이터를 다시 써 넣고 확인합니다. 복원이 중간에 끊긴 경우에는 다음에 앱을 열 때 알려 주고, 선택하실 때까지 동기화를 꺼 두며, 그 복사본으로 되돌릴 수 있습니다. 새로 만드는 백업 파일에는 파일 안의 내용 목록이 함께 들어가 손상된 파일을 알아볼 수 있습니다. 이전 버전에서 만든 백업도 그대로 복원됩니다. 이번 업데이트로 선생님의 기록이나 이미 가지고 계신 백업 파일이 바뀌지는 않습니다.<br><br><b>같은 수업을 두 기기에서 고쳐도 양쪽 내용이 모두 남습니다.</b> 지금까지는 두 기기가 서로 동기화되기 전에 같은 수업(또는 학생·숙제 등 모든 기록)을 각각 고치면 — 예를 들어 수업 중 인터넷이 끊긴 태블릿과 집의 컴퓨터에서 — 나중에 저장된 쪽이 다른 쪽을 통째로 덮어써서, 한쪽에서 적은 내용이 아무 알림 없이 사라졌습니다. 이제는 두 사본을 <b>칸별로 합칩니다</b>. 태블릿에서 적은 관찰 메모와 컴퓨터에서 바꾼 주제가, 어느 기기가 먼저 다시 연결되든 둘 다 남습니다. 두 기기가 <b>같은 칸</b>을 고쳤다면 나중에 저장한 내용이 쓰이고, 다른 쪽 내용은 <b>기록과 함께 보관</b>됩니다. 화면 위에 알림이 뜨고, <b>지금 확인</b>(설정 → 계정에도 있음)을 누르면 두 내용을 나란히 보면서 <b>지금 내용 유지</b> 또는 <b>다른 쪽 내용으로 바꾸기</b>를 고를 수 있습니다. 수업은 하나 그대로이고, 복사되거나 두 개로 늘어나지 않습니다. 삭제, 백업 복원, 설정은 전과 같이 동작합니다. <b>모든</b> 기기가 v228이어야 합니다. 이전 버전인 기기는 전처럼 덮어쓰므로, 기기마다 인터넷에 연결된 상태로 앱을 한 번 열어 업데이트해 주세요.</dd>
           <dt>v227 · 2026-12-30</dt><dd><b>커리큘럼: A–F 레벨마다 한 칸.</b> 쓰기·말하기·문법이 세 칸에서 A~F 여섯 칸이 되었습니다. 써 둔 내용은 바뀌지 않았습니다. <b>A·B</b>에 있던 내용은 <b>A</b>에, 예전 <b>C</b>는 <b>D</b>에, <b>D·E</b>는 <b>F</b>에 있습니다(서로 대응하는 레벨). <b>B·C·E는 빈칸</b>이며 직접 채우시면 됩니다. 세 칸에 걸쳐 있던 내용은 여섯 칸에 걸쳐 보입니다. 표 위의 버튼은 <b>A–F</b>이고, 학생 버튼에는 그 학생의 A–F 레벨 칸이 나옵니다. 아직 정하지 않았으면(레벨 테스트 → A–F 레벨) 예전 레벨의 칸이 * 표시와 함께 나옵니다. 월간 안내문과 수업 기록도 같은 칸을 읽습니다. 예전 제목(Writing A·B, C, D·E)으로 된 표를 붙여 넣거나 가져와도 읽습니다. 예전 버전 기기는 세 칸을 같은 내용으로 계속 보여 주며, B·C·E에 쓴 내용은 그 기기에 나오지 않습니다.</dd>
@@ -3254,7 +3256,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 
         <!-- Maintainers: keep this Korean copy in step with the English one above. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          설명서 기준 버전: <b>v229</b> · 자주 묻는 질문 기준일: <b>2026-12-21</b><br/>
+          설명서 기준 버전: <b>v230</b> · 자주 묻는 질문 기준일: <b>2026-12-21</b><br/>
           (앱 사용 방법이 바뀌는 릴리스마다 "새로운 기능"에 한 줄을 더하고 이 버전을 올립니다)
         </p>
 
@@ -4303,6 +4305,34 @@ function syncSettle(rec,entry,use){
   return true;
 }
 </script>
+<script id="fee-keep-code">
+// A FEE THAT WAS RECEIVED STAYS RECEIVED (v230). The rules only; the page asks and writes.
+// Moving a class by dragging it or changing its date always kept the payment. Replacing it — cancel or
+// delete the old class, add the new one — did not: the new class was unpaid and the month looked short.
+const FEE_FULL=["paid","prepaid"];          // the whole fee was received, for a class that is still a class
+function feeReceivedFor(l){return !!l&&FEE_FULL.includes(l.status)&&Number(l.amt)>0;}
+function feeDaysApart(a,b){return Math.abs(Date.parse(a+"T00:00:00Z")-Date.parse(b+"T00:00:00Z"))/864e5;}
+// A class `n` {id,sid,date,amt} was added. Is money of exactly its fee waiting for it?
+//   "carried": the fee of a cancelled class was moved to a later class, and `n` now sits between the two.
+//              The rule was always "the next class", and `n` is now the next class.
+//   "held":    a class was cancelled and its fee stayed on it — Cancelled (Paid).
+// A different amount is never offered (the paid flag credits a whole fee). The nearest in date wins,
+// carried before held, and nothing further than `days` away is offered.
+function feeClaimFor(list,n,days=120){
+  if(!n||!n.sid||typeof n.date!=="string"||!(Number(n.amt)>0))return null;
+  const amt=Number(n.amt),out=[];
+  for(const y of list||[]){
+    if(!y||y.sid!==n.sid||y.id===n.id||typeof y.date!=="string"||Number(y.amt)!==amt)continue;
+    if(y.status==="paid"&&typeof y.creditFrom==="string"&&y.creditFrom<=n.date&&n.date<y.date&&feeDaysApart(y.creditFrom,n.date)<=days)
+      out.push({kind:"carried",from:y.creditFrom,holder:y.id,holderDate:y.date,amt,far:feeDaysApart(y.creditFrom,n.date)});
+    else if(y.status==="cancelpaid"&&feeDaysApart(y.date,n.date)<=days)
+      out.push({kind:"held",from:y.date,holder:y.id,holderDate:y.date,amt,far:feeDaysApart(y.date,n.date)});
+  }
+  out.sort((a,b)=>a.far-b.far||(a.kind===b.kind?0:a.kind==="carried"?-1:1)||(a.holderDate<b.holderDate?-1:1));
+  return out[0]||null;
+}
+</script>
+
 <script id="advance-code">
 // MONEY RECEIVED AHEAD OF ITS LESSONS (v229). The rules only; the card and the window are in the main script.
 // A parent sometimes pays more than the month's fee. The part above it is kept on the student's own record:
@@ -4872,7 +4902,15 @@ const I18N={ko:{
   "{amt} moves to {when}, which will show as paid.":"{amt}이(가) {when} 수업으로 넘어가 납부로 표시됩니다.",
   "No unpaid class found in the next 4 months — the fee stays on this date instead (Cancelled, paid).":"앞으로 4개월 안에 미납 수업이 없어 수업료가 이 날짜에 남습니다(취소·납부됨).",
   "Paid in advance for {date}, which was cancelled.":"취소된 {date} 수업의 수업료로 미리 납부되었습니다.","The fee for this class was moved to {date}.":"이 수업의 수업료는 {date}로 넘어갔습니다.",
-  "Select a student":"학생을 선택하세요","{amt} moved to {date}":"{amt}이(가) {date}로 넘어갔습니다","No upcoming class — kept as Cancelled (paid)":"다음 수업이 없어 취소(납부됨)로 남겼습니다",
+  "Select a student":"학생을 선택하세요","{amt} moved to {date}":"{amt}이(가) {date}로 넘어갔습니다",
+  "{amt} paid for the class cancelled on {from} was moved to {to}. Use it for this class on {date} instead? {to} goes back to unpaid.":"{from}에 취소된 수업의 수업료 {amt}이(가) {to} 수업으로 넘어가 있습니다. 대신 {date} 수업에 쓸까요? {to} 수업은 다시 미납이 됩니다.",
+  "{amt} is held from the class cancelled on {from}. Use it for this class on {date}?":"{from}에 취소된 수업의 수업료 {amt}이(가) 남아 있습니다. {date} 수업에 쓸까요?",
+  "{amt} from {from} now pays the class on {date}":"{from} 수업료 {amt}을(를) {date} 수업에 썼습니다",
+  "This cancelled class still holds {amt}. If the fee was not received, set it to Unpaid first, then delete it.":"이 취소된 수업에는 받은 수업료 {amt}이(가) 남아 있습니다. 받지 않은 수업료라면 먼저 미납으로 바꾼 뒤 삭제하세요.",
+  "This lesson is paid, and there is no unpaid class of the same fee to move {amt} to. Cancel it instead — the fee is kept — or set it to Unpaid first if the fee was not received.":"납부된 수업인데 {amt}을(를) 넘길 같은 금액의 미납 수업이 없습니다. 삭제 대신 취소하면 수업료가 남습니다. 받지 않은 수업료라면 먼저 미납으로 바꾸세요.",
+  "This lesson is paid. Delete it and move {amt} to the class on {date}?":"납부된 수업입니다. 삭제하고 {amt}을(를) {date} 수업으로 넘길까요?",
+  "paid — {amt} moves to {date}":"납부됨 — {amt}은(는) {date} 수업으로 넘어갑니다",
+  "paid — the fee stays on this date as Cancelled (Paid)":"납부됨 — 수업료는 이 날짜에 취소(납부됨)로 남습니다","No upcoming class — kept as Cancelled (paid)":"다음 수업이 없어 취소(납부됨)로 남겼습니다",
   "Delete this lesson permanently? It disappears from the calendar and won't be regenerated.":"이 수업을 완전히 삭제할까요? 달력에서 사라지고 다시 생성되지 않습니다.",
   "Homework set on {date}":"{date}에 낸 숙제","Partly":"일부","Not yet":"아직",
   "Workbook:|msg":"교재:","Reading:|msg":"읽기:","School HW:|msg":"학교 숙제:","Break time:|msg":"쉬는 시간:",
@@ -6021,7 +6059,7 @@ const gs=id=>students.find(s=>s.id===id);
 // the device's own timezone or system clock setting — this app is for a Korea-based class
 // schedule, so dates shouldn't shift depending on where/how the computer is configured.
 // Bumped on every release; rendered bottom-left so the running version is always visible.
-const APP_VERSION="v229";
+const APP_VERSION="v230";
 // Korean (and other IME) typing: the Enter that finishes a syllable arrives as a keydown with
 // isComposing (Safari: keyCode 229). Every Enter-to-save/search handler checks this first so the
 // half-typed word is not saved or searched early.
@@ -7773,6 +7811,34 @@ function canCarryLessonFee(next,amount){
 function creditMismatchText(amount){
   return tx("The next class has a different fee or a partial payment. {amt} stays on the original date as Cancelled (Paid). Review in Payments.",{amt:won(amount)});
 }
+// (v230) The same rule for a paid class that stops being a class outside the lesson window (cancelled from
+// the Google compare, deleted): the next unpaid class of the same fee takes the money. Says where it went;
+// with nowhere to go, `to` is "" and the caller keeps the fee on the date as Cancelled (Paid).
+function keepReceivedFee(l){
+  const amt=Number(l.amt),nxt=nextUnsettledOccurrence(l.sid,l.date);
+  if(!canCarryLessonFee(nxt,amt))return{to:"",amt,mismatch:!!nxt};
+  const real=materializeOccurrence(nxt);
+  real.status="paid";real.creditFrom=l.date;l.creditTo=real.date;
+  return{to:real.date,amt};
+}
+function keptFeeText(k){return k.to?tx("{amt} moved to {date}",{amt:won(k.amt),date:k.to}):k.mismatch?creditMismatchText(k.amt):tx("No upcoming class — kept as Cancelled (paid)");}
+// (v230) A class was just added where money is waiting (see feeClaimFor). Asked every time, never assumed:
+// Cancelled (Paid) can also mean a fee that was charged for a missed class.
+function offerHeldFee(n){
+  if(!n||n.status!=="unpaid")return"";
+  const c=feeClaimFor(lessons,n),holder=c&&lessons.find(l=>l.id===c.holder);
+  if(!holder)return"";
+  const v={amt:won(c.amt),from:c.from,to:c.holderDate,date:n.date};
+  if(!confirm(c.kind==="carried"
+    ?tx("{amt} paid for the class cancelled on {from} was moved to {to}. Use it for this class on {date} instead? {to} goes back to unpaid.",v)
+    :tx("{amt} is held from the class cancelled on {from}. Use it for this class on {date}?",v)))return"";
+  n.status="paid";n.creditFrom=c.from;
+  if(c.kind==="carried"){
+    holder.status="unpaid";delete holder.creditFrom;
+    lessons.forEach(l=>{if(l.sid===n.sid&&l.date===c.from&&l.creditTo===c.holderDate)l.creditTo=n.date;});
+  }else{holder.status="cancelled";holder.amt=0;holder.creditTo=n.date;}
+  return tx("{amt} from {from} now pays the class on {date}",v);
+}
 function creditIsOffered(){
   return document.getElementById("lm-status")?.value==="cancelled"
     && PAID_STATUSES.includes(lessonOpenStatus)
@@ -7887,6 +7953,7 @@ function saveLesson(){
   };
   let isNewRecord=false;
   let newLessonId=null;
+  let claimMsg="";
   if(editLid){
     const i=lessons.findIndex(l=>l.id===editLid);
     if(i>=0){
@@ -7906,6 +7973,7 @@ function saveLesson(){
   } else {
     materialiseUnclaimedSlots(sid,newDate);   // keep the day's recurring class from being taken over
     newLessonId=uid();lessons.push({id:newLessonId,...obj});isNewRecord=true;
+    claimMsg=offerHeldFee(lessons[lessons.length-1]);   // (v230) a make-up added by hand takes the fee its class left behind
   }
   if(isNewRecord){
     obj.workbooks.forEach(w=>{
@@ -7934,7 +8002,7 @@ function saveLesson(){
     }
   }
   const stored=save();closeModal("mo-lesson");rerender();
-  if(creditMsg)showToast(creditMsg);
+  if(creditMsg||claimMsg)showToast(creditMsg||claimMsg);
   return stored?(newLessonId||editLid):null;
 }
 
@@ -7999,10 +8067,21 @@ function toggleCancelLesson(){
 
 async function deleteLessonFromModal(){
   if(!editLid||isVirtualLesson)return;
-  if(!confirm(tx("Delete this lesson permanently? It disappears from the calendar and won't be regenerated.")))return;
+  // (v230) Deleting used to take the payment with it. A paid lesson hands its fee to the next unpaid class of
+  // the same fee; with none to hand it to — or a cancelled class that still holds its fee — it is not deleted.
+  const l=lessons.find(x=>x.id===editLid);
+  if(l&&l.status==="cancelpaid"&&Number(l.amt)>0){alert(tx("This cancelled class still holds {amt}. If the fee was not received, set it to Unpaid first, then delete it.",{amt:won(l.amt)}));return;}
+  let kept=null;
+  if(feeReceivedFor(l)){
+    const nxt=nextUnsettledOccurrence(l.sid,l.date);
+    if(!canCarryLessonFee(nxt,Number(l.amt))){alert(tx("This lesson is paid, and there is no unpaid class of the same fee to move {amt} to. Cancel it instead — the fee is kept — or set it to Unpaid first if the fee was not received.",{amt:won(l.amt)}));return;}
+    if(!confirm(tx("This lesson is paid. Delete it and move {amt} to the class on {date}?",{amt:won(l.amt),date:nxt.date})))return;
+    kept=keepReceivedFee(l);
+  }else if(!confirm(tx("Delete this lesson permanently? It disappears from the calendar and won't be regenerated.")))return;
   removeLessonRecord(editLid);
   closeModal("mo-lesson");
   rerender();
+  if(kept)showToast(keptFeeText(kept));
 }
 function chStatus(lid,status){const l=lessons.find(x=>x.id===lid);if(!l)return;l.status=status;if(status==="cancelled")l.amt=0;save();rerender();}
 function chHwStatus(hid,status){const h=homework.find(x=>x.id===hid);if(!h)return;h.status=status;save();if(curPage==="sessions")renderCalendar();if(curPage==="dashboard")renderDash();}
@@ -21639,10 +21718,16 @@ function renderGcal(){
   // What a different length does to the fee: shown as old → new, or, for a lesson already paid, a
   // note that the money received is left alone — only the length changes (see gcalSetLength).
   const feeNote=d=>gcalPaid(d.occ)?` <span class="cell-muted2">(${d.occ.status==="partial"?tx("partly paid — fee kept"):tx("paid — fee kept")})</span>`:` <span class="gc-money">${won(d.occ.amt||0)} → ${won(gcalAmountFor(d.s,d.ev.colorId,d.ev.dur,d.toDate||d.date))}</span>`;
+  // (v230) Cancelling a paid lesson: say beforehand where its fee goes.
+  const paidNote=d=>{
+    if(!feeReceivedFor(d.occ))return"";
+    const nxt=nextUnsettledOccurrence(d.sid,d.date);
+    return ` <span class="cell-muted2">(${canCarryLessonFee(nxt,Number(d.occ.amt))?tx("paid — {amt} moves to {date}",{amt:won(d.occ.amt),date:nxt.date}):tx("paid — the fee stays on this date as Cancelled (Paid)")})</span>`;
+  };
   r.diffs.forEach((d,i)=>{
     let g="",a="",act="";
     if(d.type==="add"){g=gLbl(d.ev)+owner(d.ev.title);a=`<span class="cell-muted2">${tx("not in app")}</span>`;act=`<button class="btn btn-xs btn-p" onclick="gcalApply(${i})" title="${tx("Create this lesson in the app")}"><i class="ti ti-plus"></i> ${tx("Add lesson")}</button>`;}
-    else if(d.type==="cancel"){g=`<span class="cell-muted2">${tx("not in Google")}</span>`;a=aLbl(d.occ);act=`<button class="btn btn-xs" onclick="gcalApply(${i})" title="${tx("Mark the app lesson as cancelled")}"><i class="ti ti-ban"></i> ${tx("Cancel in app")}</button>`;}
+    else if(d.type==="cancel"){g=`<span class="cell-muted2">${tx("not in Google")}</span>`;a=aLbl(d.occ)+paidNote(d);act=`<button class="btn btn-xs" onclick="gcalApply(${i})" title="${tx("Mark the app lesson as cancelled")}"><i class="ti ti-ban"></i> ${tx("Cancel in app")}</button>`;}
     else if(d.type==="uncancel"){g=gLbl(d.ev)+owner(d.ev.title);a=aLbl(d.occ);act=`<button class="btn btn-xs" onclick="gcalApply(${i})" title="${tx("The app says cancelled but Google still has it — restore")}"><i class="ti ti-arrow-back-up"></i> ${tx("Restore")}</button>`;}
     else if(d.type==="move"){
       g=gLbl(d.ev)+owner(d.ev.title);a=aLbl(d.occ)+` <span class="cell-muted2">${tx("on {date}",{date:gcalDayLabel(d.date)})}</span>`;
@@ -21697,8 +21782,13 @@ function gcalApplyOne(d){
     materialiseUnclaimedSlots(d.sid,d.date);   // the day's own class keeps its slot
     lessons.push({id:uid(),sid:d.sid,date:d.date,dur:d.ev.dur,amt:gcalAmountFor(d.s,d.ev.colorId,d.ev.dur,d.toDate||d.date),status:"unpaid",topic:"",
       workbooks:[],wbTime:20,books:[],bTime:20,schoolHW:[],shwTime:20,bract:[],brTime:20,note:"",cancel:"",time:d.ev.time,movedFrom:""});
+    return offerHeldFee(lessons[lessons.length-1]);   // (v230) a class that replaces a cancelled, paid one takes its fee
   }else if(d.type==="cancel"){
-    const real=materializeOccurrence(d.occ);real.status="cancelled";
+    const real=materializeOccurrence(d.occ);
+    // (v230) "not in Google" on a paid lesson used to drop the payment. It now goes where the lesson window
+    // sends it: to the next unpaid class of the same fee, or it stays on the date as Cancelled (Paid).
+    if(feeReceivedFor(real)){const k=keepReceivedFee(real);real.status=k.to?"cancelled":"cancelpaid";return keptFeeText(k);}
+    real.status="cancelled";
   }else if(d.type==="uncancel"){
     const real=materializeOccurrence(d.occ);real.status="unpaid";
     if(!(real.amt>0))real.amt=gcalAmountFor(d.s,d.ev.colorId,real.dur||d.ev.dur,d.date);
@@ -21733,7 +21823,7 @@ function gcalSetLength(real,d){
   if(gcalPaid(real))return;
   real.amt=gcalAmountFor(d.s,d.ev.colorId,d.ev.dur,d.toDate||d.date);
 }
-function gcalApply(i){const d=gcalResult?.diffs[i];if(!d)return;gcalApplyOne(d);save();showToast(tx("Applied to the app"));gcalRun(false);}
+function gcalApply(i){const d=gcalResult?.diffs[i];if(!d)return;const note=gcalApplyOne(d);save();showToast(note||tx("Applied to the app"));gcalRun(false);}
 // "Apply all" only covers changes that add a missing lesson, move a start time, or move a class to
 // another day. A different length (and the fee that follows it) or a cancellation is always one
 // deliberate click.

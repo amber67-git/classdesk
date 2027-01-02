@@ -47,6 +47,11 @@ jobs:
         run: |
           source "$RUNNER_TEMP/classdesk-qa/bin/activate"
           python .github/scripts/fee-raise-ui.py
+      - name: Test that a paid class replaced by a make-up stays paid, with a made-up student and made-up calendar events
+        timeout-minutes: 8
+        run: |
+          source "$RUNNER_TEMP/classdesk-qa/bin/activate"
+          python .github/scripts/fee-keep-ui.py
       - name: Test money received in advance on the Payments page, with made-up students and a fixed clock
         timeout-minutes: 8
         run: |
