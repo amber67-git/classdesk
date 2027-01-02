@@ -47,6 +47,9 @@ class Page:
   self.ctx=ctx=self.b.new_context(viewport={'width':width,'height':height},locale='en-US',service_workers='block',device_scale_factor=2 if SHOTS else 1)
   ctx.route('**/*',lambda r:r.continue_() if r.request.url.startswith(root) else r.abort())
   ctx.add_init_script("if(!localStorage.adv){const data="+json.dumps(self.data)+";for(const [k,v] of Object.entries(data))localStorage.setItem('mc_'+k,JSON.stringify(v));localStorage.mc_onboarded='1';localStorage.adv='1';}")
+  # whether a browser lets a page copy differs from machine to machine: the page is given a clipboard that takes anything,
+  # and the one case about a browser that refuses swaps it for one that does
+  ctx.add_init_script("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>Promise.resolve()}});")
   self.p=p=ctx.new_page();p.set_default_timeout(5000);self.dialogs=[];self.accept=True;self.errors=[]
   p.clock.set_fixed_time(NOW)
   p.on('dialog',lambda d:(self.dialogs.append(d.message),d.accept() if self.accept else d.dismiss()))
@@ -124,6 +127,11 @@ def add_and_show(pw):
  title,message=q.request('Fixture One')
  assert message==message0 and title=='Payment message copied! — ₩25,000 received in advance is not taken off this amount',(title,message)
  shot(q,'advance-january-desktop-en.png')
+ # a browser that will not copy shows the message to copy by hand, and says the same about the held amount
+ q.p.evaluate("()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>Promise.reject(new Error('synthetic: no clipboard'))}});}")
+ title,message=q.request('Fixture One')
+ assert message==message0 and title=='Payment message (copy manually) — ₩25,000 received in advance is not taken off this amount',(title,message)
+ q.open();q.go(JAN)
  # paying January by the button still pays the whole month, and the held amount stays held
  q.row('Fixture One').locator('button[onclick^="markAllPaid"]').click()
  assert '(₩120,000)' in q.dialogs[-1],q.dialogs
