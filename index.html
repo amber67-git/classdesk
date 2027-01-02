@@ -1224,6 +1224,10 @@ textarea{height:auto;padding:8px 10px;resize:vertical}
 .pm-carry{font-size:11px;font-weight:500;color:var(--red);margin-top:2px;white-space:normal;line-height:1.35}
 .pm-carry button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 .pm-rm-cf{font-size:11px;font-weight:500;color:var(--txt3);margin-top:2px}
+/* v229: money received ahead of its lessons. A line beside the figures, never part of them. */
+.pm-adv{font-family:var(--font);font-size:11px;font-weight:500;color:var(--pri-t);margin-top:2px;white-space:normal;line-height:1.35}
+.pm-adv button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+.adv-row .cell-main{white-space:normal}.adv-row .cell-muted{font-weight:400}
 .dash-total{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:12px;padding:10px 14px;border:1px solid var(--bdr);border-radius:var(--rl);background:var(--surf);box-shadow:var(--sh);font-size:var(--fs-sm)}
 .dash-total>.ti{color:var(--amb-t);font-size:18px}.dash-total-k{color:var(--txt2);font-weight:600}
 .dash-total-v{display:inline-flex;flex-wrap:wrap;gap:4px 6px;align-items:baseline}.dash-total-v b{font-size:var(--fs-md);font-variant-numeric:tabular-nums}.dash-total-v span{color:var(--txt3)}
@@ -1402,6 +1406,7 @@ button.ph-chip{line-height:1.5}
   .pr>:nth-child(3){grid-area:3/1}.pr>:nth-child(5){grid-area:3/2;justify-content:flex-end}
   .pr>:nth-child(6){grid-area:4/2;justify-content:flex-end}
   .pr>:nth-child(6){flex-wrap:wrap}.pr .pm-carry{flex-basis:100%;text-align:right}   /* v201 carried line under the amount */
+  .pr>:nth-child(5){flex-wrap:wrap}.pr .pm-adv{flex-basis:100%;text-align:right}     /* v229 the same for money received in advance */
   .pr-status{display:contents}
   .pr-status>.badge{grid-area:1/2;justify-self:end;align-self:start}
   .pr-status>.pm-act{grid-area:5/1}.pr-status>.pm-req{grid-area:5/2}
@@ -2021,8 +2026,8 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
     <div id="pm-summary-stats" style="display:none">
       <div class="stats cols-5">
         <div class="sc amb"><div class="sc-lbl" data-i18n>Expected</div><div class="sc-val sm" id="pm-ex">—</div></div>
-        <div class="sc grn"><div class="sc-lbl" data-i18n>Collected</div><div class="sc-val sm" id="pm-pd">—</div></div>
-        <div class="sc red"><div class="sc-lbl" data-i18n>Remaining</div><div class="sc-val sm text-red" id="pm-rm">—</div><div class="pm-rm-cf" id="pm-rm-cf"></div></div>
+        <div class="sc grn"><div class="sc-lbl" data-i18n>Collected</div><div class="sc-val sm" id="pm-pd">—</div><div class="pm-rm-cf" id="pm-pd-adv"></div></div>
+        <div class="sc red"><div class="sc-lbl" data-i18n>Remaining</div><div class="sc-val sm text-red" id="pm-rm">—</div><div class="pm-rm-cf" id="pm-rm-cf"></div><div class="pm-rm-cf" id="pm-rm-adv"></div></div>
         <div class="sc gry"><div class="sc-lbl" data-i18n>Cancelled</div><div class="sc-val" id="pm-cn">—</div></div>
         <div class="sc blu"><div class="sc-lbl" data-i18n>Hours taught</div><div class="sc-val" id="pm-hr">—</div></div>
       </div>
@@ -2038,6 +2043,13 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <button class="btn btn-xs btn-p" onclick="openIncomeModal()" title="Add an amount that is not a lesson fee" data-i18n data-i18n-title><i class="ti ti-plus"></i> Add</button>
         </div>
         <div class="cb p" id="pm-income-body"></div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="ch">
+          <div class="ct" data-i18n><i class="ti ti-cash"></i>Received in advance</div>
+          <button class="btn btn-xs btn-p" onclick="openAdvModal()" title="Add money a parent paid ahead of the lessons it is for" data-i18n data-i18n-title><i class="ti ti-plus"></i> Add</button>
+        </div>
+        <div class="cb p" id="pm-adv-body"></div>
       </div>
     </div>
     <div class="card" style="padding:0" id="pm-tab-calendar">
@@ -2746,6 +2758,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>I deleted something and it came back moments later</dt><dd>An old-version bug, fixed in the current version. If it still happens, check whether another device has an old version of the file open — every device should use the same up-to-date address (amber67-git.github.io/classdesk).</dd>
           <dt>I deleted something by mistake</dt><dd>Right after deleting, an <b>Undo</b> button appears at the bottom for 6 seconds. If you missed it, you can recover by Importing a backup file.</dd>
           <dt>How do I put ClassDesk on my phone/tablet home screen?</dt><dd>Open the ClassDesk address, then — <b>Android (Chrome):</b> menu ⋮ → <b>Add to home screen</b> (or <b>Install app</b>). <b>iPhone/iPad (Safari):</b> Share button → <b>Add to Home Screen</b>. It then opens full-screen like an app, and still opens without internet. On <b>iPhone/iPad</b> the home-screen app gets its own storage, separate from Safari (on Android it shares Chrome's). Signing in brings back only what is in the cloud; anything you entered in Safari without being signed in stays there, so Export it in Safari (Settings → Backup → Export) and Import it in the home-screen app. If the new app shows the sample students (e.g. a Friday class for a student who moved to Thursday) and no payment marks, it simply isn't signed in yet: <b>sign in once inside it</b> (Settings → Account) and your cloud data replaces the samples. <b>Android says "This app is already installed" but ClassDesk is not on the phone (or "Could not open app")?</b> Android Chrome currently installs only one web app per site address (a known Chrome bug), and ClassDesk shares amber67-git.github.io with the owner's other apps, so another app from that address is installed. Type <code>chrome://webapks</code> in Chrome to see which. First Export a backup (Settings → Backup → Export). Then remove that app (phone Settings → Apps → that app → Uninstall) — if Chrome offers to delete site data or storage, say no: that would erase ClassDesk's data too. Then install ClassDesk from Chrome. StudyDesk moved to its own address (amber-studydesk.netlify.app) on Nov 4, 2026, so a StudyDesk installed from there no longer gets in the way. iPhone/iPad and ClassDesk in a PC browser tab are not affected. An app installed on a PC before v116 keeps working but stops getting icon/name updates; to refresh it, Export a backup, remove it (Chrome: chrome://apps → right-click ClassDesk → Remove, leaving "Also clear data from Chrome" unticked) and install again.</dd>
+          <dt>A parent paid more than this month's fee — where does the extra go?</dt><dd>Payments → Summary → <b>Received in advance</b> → Add (v229). It is shown on its own, beside <b>Paid</b> in the month it came in and beside <b>Remaining</b> in the months after. It is not taken off anything by itself: when you have counted it towards lessons, mark those lessons paid as usual and fill in <b>Used in</b>.</dd>
           <dt>A parent paid less last month — does the rest show this month?</dt><dd>Yes (v201). Payments → Summary adds what is still unpaid from earlier months to this month's <b>Remaining</b> and shows the months on a red line under it; tap a month to open it. <b>Request payment</b> bills those lessons together with this month, and <b>All paid</b> settles them together. If the money for the old month already came in, open that month and mark its lessons paid — the carried amount disappears. Months before the student's first saved lesson, months not over yet, and anything more than 12 months back, are not carried.</dd>
           <dt>Does anything remind me about fees that never arrived?</dt><dd>Yes. Last month's fees are expected by the <b>10th of this month</b>; from the <b>11th</b> on, if any of them are still outstanding, a popup lists who owes how much when you open the app, and it comes back <b>every 5 days</b> until you mark the money as received. Only the month immediately before the current one is checked, so it stops on its own when the month rolls over. On phones and tablets the names and amounts are left out of the popup — the same privacy rule the Dashboard and the Payments PIN follow — and "Open Payments" takes you straight to that month. The 5-day pause is remembered per device, so dismissing it on the PC doesn't silence the tablet.</dd>
           <dt>Why are the amounts on the Dashboard hidden (₩ •••••)?</dt><dd>Privacy — so students can't see tuition or who hasn't paid. Tap the small <b>eye icon</b> in the "Expected (month)" card to reveal amounts and Paid/Unpaid badges. On phones and tablets they are hidden again every time you leave and reopen the app. On a PC they're shown by default, and your Show/Hide choice is remembered — unless a <b>Payments PIN</b> is set and that PC is not marked as your own device: there they are hidden every time the app is opened, and showing them asks for the PIN.</dd>
@@ -2783,6 +2796,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>What's new — recent changes</h3>
         <p>Newest first. Only changes that affect how you use the app are listed. The version you are running is shown at the bottom of the sidebar; if it is older than the top entry here, close the app fully and open it again.</p>
         <dl>
+          <dt>v229 · 2027-01-02</dt><dd><b>Payments: money received in advance is shown on its own.</b> When a parent pays more than the month's fee, put the part above it under <b>Payments → Summary → Received in advance → Add</b>: student, month received, amount. That month it stands as a blue line under the student's <b>Paid</b> and under <b>Collected</b> (<i>+ … received in advance</i>); in the months after, under <b>Remaining</b> (<i>Held in advance</i>) until you fill in <b>Used in</b>. It is shown and nothing more: no lesson is marked paid by it, <b>Expected</b>, <b>Collected</b> and <b>Remaining</b> are worked out as before, and <b>Request payment</b> still asks for the whole amount — the copied-message window tells you that an amount is held. Every device needs v229 to show it; an older version keeps the entry and does not display it.</dd>
           <dt>v228 · 2026-12-30</dt><dd><b>Restoring a backup can no longer wipe your records.</b> Until now, Settings → Backup → Import replaced everything on the browser with whatever the file held, so a file that was incomplete (one with the settings only, for example) left the browser with the sample students and no lessons — and, when signed in, the cloud followed. Now the file is <b>checked first</b>. A file without its student list, with a part that is damaged or cut short, or changed after it was made is not restored, and nothing on the browser changes. A file that passes opens <b>Check before restoring</b>: for students, lessons, homework and the rest, how many records are on this browser now and how many there would be afterwards. If a list would end up empty, you tick a line that names it before the button works. Just before the data is replaced, a <b>copy of the data as it was</b> is kept on this browser; the last two are under Settings → Backup → <b>Copies kept before a restore</b>, where each can be put back, downloaded or deleted. If the browser runs out of room part-way, the old data is written back and checked. If a restore is ever cut off in the middle, the app says so the next time it opens, keeps sync off until you choose, and offers that copy. New backup files also carry a list of their own contents, which is how a damaged file is recognised; backups made by earlier versions still restore. This update changes neither your records nor the backup files you already have.<br><br><b>The same lesson changed on two devices: both changes are kept.</b> Until now, when a lesson (or a student, a homework item, any record) was changed on two devices before they had synced — on the tablet in class without a connection and on the computer at home, for example — the copy saved later replaced the other one whole, and what the other device had written was gone without a word. Now the two copies are <b>merged field by field</b>: an observation written on the tablet and a topic changed on the computer are both there afterwards, whichever device comes back online first. If both devices wrote into the <b>same field</b>, the text saved later is the one in use and the other is <b>kept with the record</b>: a bar at the top says so, and <b>Check now</b> (also in Settings → Account) shows both texts side by side with <b>Keep what is in use</b> and <b>Use the other one</b>. The lesson stays one lesson; nothing is copied or doubled. Deleting, restoring a backup and the settings work as before. This needs v228 on <b>every</b> device: a device still on an older version overwrites as before, so open the app on each device once while online to update it.</dd>
           <dt>v227 · 2026-12-30</dt><dd><b>Curriculum: a column for each A–F level.</b> Writing, Speaking and Grammar now have six columns each, A to F, instead of three. Nothing you wrote was changed: what stood under <b>A·B</b> is under <b>A</b>, the old <b>C</b> is under <b>D</b>, and <b>D·E</b> is under <b>F</b> — the levels they compare with. <b>B, C and E are empty</b> and are yours to fill. A text that ran across the three columns runs across all six. The buttons above the sheet are <b>A–F</b>; a student's button shows the column of their A–F level, or, until you set one (Level test → A–F levels), the column of their older level with a *. The monthly note and the lesson record read the same column. A sheet you paste or import with the older headings (Writing A·B, C, D·E) is still read. A device on an older version keeps showing its three columns with the same texts; what is written under B, C and E is not shown there.</dd>
           <dt>v226 · 2026-12-29</dt><dd><b>A–F levels and a vocabulary bank.</b> <b>Level test → A–F levels</b> sets each student's level for the new weekly materials, from A (Pre-K) to F (Grade 4). It is a separate scale: A–E levels, test results and past records are not converted or changed, and a change can be taken back. Weekly print chooses the pages of an A–F pack by that level; older AB / C / DE packs work as before. <b>Curriculum → Vocabulary bank</b> keeps each word by meaning, with the packs it was used in. It starts empty, and a word with no earlier use recorded shows its history as not known.</dd>
@@ -2906,7 +2920,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <!-- Maintainers: every release that changes how the app is used adds a line under "What's new" above
              and sets the version below to APP_VERSION. validate.mjs fails when the two drift apart. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          Guide written against version: <b>v228</b> · FAQ current as of: <b>2026-12-21</b><br/>
+          Guide written against version: <b>v229</b> · FAQ current as of: <b>2026-12-21</b><br/>
           (Each release that changes how the app is used adds a "What's new" line and updates this version)
         </p>
 
@@ -3081,6 +3095,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
           <dt>지운 것이 잠시 뒤에 다시 나타나요</dt><dd>옛 버전의 버그로, 지금 버전에서는 고쳐졌습니다. 그래도 생긴다면 다른 기기에서 옛 버전 파일이 열려 있는지 확인하세요 — 모든 기기가 같은 최신 주소(amber67-git.github.io/classdesk)를 써야 합니다.</dd>
           <dt>실수로 지웠어요</dt><dd>지운 직후 화면 아래에 <b>되돌리기</b> 버튼이 6초 동안 나타납니다. 놓쳤다면 백업 파일을 가져오기해서 되살릴 수 있습니다.</dd>
           <dt>휴대폰·태블릿 홈 화면에 ClassDesk를 두려면요?</dt><dd>ClassDesk 주소를 연 다음 — <b>안드로이드(Chrome):</b> 메뉴 ⋮ → <b>홈 화면에 추가</b>(또는 <b>앱 설치</b>). <b>아이폰/아이패드(Safari):</b> 공유 버튼 → <b>홈 화면에 추가</b>. 그러면 앱처럼 전체 화면으로 열리고, 인터넷 없이도 열립니다. <b>아이폰/아이패드</b>에서는 홈 화면 앱이 Safari와 따로 저장 공간을 씁니다(안드로이드는 Chrome과 같이 씁니다). 로그인하면 클라우드에 있는 내용만 돌아오므로, 로그인하지 않은 채 Safari에서 입력한 내용은 Safari에서 내보내기(설정 → 백업 → 내보내기)한 뒤 홈 화면 앱에서 가져오기하세요. 새 앱에 예시 학생(예: 목요일로 옮긴 학생의 금요일 수업)이 보이고 수업료 표시가 없다면 아직 로그인하지 않은 것뿐입니다: <b>그 앱 안에서 한 번 로그인</b>(설정 → 계정)하면 클라우드 데이터가 예시를 대신합니다. <b>안드로이드에서 "이미 설치된 앱입니다"라는데 휴대폰에 ClassDesk가 없거나 "앱을 열 수 없습니다"가 나온다면?</b> 안드로이드 Chrome은 지금 사이트 주소 하나에 웹 앱 하나만 설치하는데(알려진 Chrome 버그), ClassDesk는 amber67-git.github.io를 운영자의 다른 앱과 함께 쓰기 때문에 그 주소의 다른 앱이 설치되어 있는 것입니다. Chrome에 <code>chrome://webapks</code>를 입력하면 어떤 앱인지 볼 수 있습니다. 먼저 백업을 내보내세요(설정 → 백업 → 내보내기). 그다음 그 앱을 삭제합니다(휴대폰 설정 → 애플리케이션 → 그 앱 → 삭제). Chrome이 사이트 데이터나 저장공간도 지울지 물으면 아니요를 누르세요 — 그러면 ClassDesk 데이터도 지워집니다. 그런 다음 Chrome에서 ClassDesk를 설치하세요. StudyDesk는 2026년 11월 4일에 자기 주소(amber-studydesk.netlify.app)로 옮겼으므로, 그 주소에서 설치한 StudyDesk는 더 이상 방해하지 않습니다. 아이폰/아이패드와 PC 브라우저 탭의 ClassDesk는 영향이 없습니다. v116 전에 PC에 설치한 앱은 계속 동작하지만 아이콘·이름이 더 이상 갱신되지 않습니다. 새로 고치려면 백업을 내보내고, 앱을 제거한 뒤(Chrome: chrome://apps → ClassDesk 오른쪽 클릭 → 삭제, "Chrome에서 데이터도 삭제"는 체크하지 않음) 다시 설치하세요.</dd>
+          <dt>학부모가 이번 달 수업료보다 더 입금했어요. 남는 돈은 어디에 적나요?</dt><dd>수업료 → 요약 → <b>미리 받은 수업료</b> → 추가(v229). 받은 달에는 <b>납부</b> 옆에, 다음 달부터는 <b>미수금</b> 옆에 따로 표시됩니다. 자동으로 빼지는 않습니다. 이 금액을 수업료로 처리했으면 그 수업을 평소처럼 납부로 표시하고 <b>사용한 달</b>을 채우세요.</dd>
           <dt>지난달에 덜 받은 수업료가 이번 달에 나오나요?</dt><dd>네(v201). 수업료 → 요약에서 이전 달에 남은 미수금이 이번 달 <b>미수금</b>에 더해지고, 아래 빨간 줄에 어느 달 것인지 나옵니다. 달을 누르면 그 달로 이동합니다. <b>수업료 안내</b>는 그 수업까지 이번 달과 함께 안내하고, <b>모두 납부</b>는 함께 납부로 표시합니다. 지난달 돈을 이미 받았다면 그 달로 가서 수업을 납부로 바꾸면 이월 금액이 사라집니다. 학생의 첫 수업 기록 이전 달, 아직 끝나지 않은 달, 12개월보다 오래된 달은 넘어오지 않습니다.</dd>
           <dt>들어오지 않은 수업료를 알려 주나요?</dt><dd>네. 지난달 수업료는 <b>이번 달 10일</b>까지 받는 것으로 봅니다. <b>11일</b>부터 아직 남은 수업료가 있으면 앱을 열 때 누가 얼마를 내야 하는지 팝업으로 알려 주고, 받은 것으로 표시할 때까지 <b>5일마다</b> 다시 나옵니다. 바로 지난달만 확인하므로 달이 바뀌면 저절로 멈춥니다. 휴대폰과 태블릿에서는 팝업에 이름과 금액을 빼고 보여 줍니다 — 대시보드와 수업료 PIN과 같은 개인정보 규칙입니다. "수업료 열기"를 누르면 그 달로 바로 갑니다. 5일 쉬기는 기기마다 따로 기억하므로 PC에서 닫아도 태블릿에서는 다시 나옵니다.</dd>
           <dt>대시보드의 금액이 왜 가려져 있나요 (₩ •••••)?</dt><dd>개인정보 보호 — 학생들이 수업료나 미납 여부를 보지 못하게 하려는 것입니다. "이달 예상 수업료" 카드의 작은 <b>눈 아이콘</b>을 누르면 금액과 납부/미납 표시가 보입니다. 휴대폰과 태블릿에서는 앱을 나갔다 다시 열 때마다 다시 가려집니다. PC에서는 기본으로 보이고, 보이기/가리기 선택을 기억합니다. 다만 <b>수업료 PIN</b>이 있고 내 기기로 표시하지 않은 PC에서는 앱을 열 때마다 가려져 있고, 보려면 PIN을 묻습니다.</dd>
@@ -3116,6 +3131,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
         <h3>새로운 기능 — 최근 변경 사항</h3>
         <p>최신순입니다. 앱을 쓰는 방법이 달라진 변경만 적었습니다. 지금 쓰는 버전은 사이드바 맨 아래에 나옵니다. 여기 맨 위 항목보다 낮다면 앱을 완전히 닫았다가 다시 여세요.</p>
         <dl>
+          <dt>v229 · 2027-01-02</dt><dd><b>수업료: 미리 받은 돈을 따로 표시합니다.</b> 학부모가 그달 수업료보다 더 입금하면 남는 금액을 <b>수업료 → 요약 → 미리 받은 수업료 → 추가</b>에 적어 두세요(학생, 받은 달, 금액). 받은 달에는 그 학생의 <b>납부</b> 아래와 <b>수납</b> 아래에 파란 줄로 나오고(<i>+ 미리 받은 금액 …</i>), 다음 달부터는 <b>사용한 달</b>을 채울 때까지 <b>미수금</b> 아래에 나옵니다(<i>미리 받은 금액</i>). 표시만 합니다. 이 금액으로 수업이 납부 처리되지 않고, <b>예상</b>·<b>수납</b>·<b>미수금</b> 계산은 전과 같으며, <b>수업료 안내</b> 메시지도 전체 금액을 그대로 안내합니다(복사 창에 보관 중인 금액이 있다고 알려 줍니다). 모든 기기가 v229여야 보입니다. 이전 버전은 기록을 그대로 두고 화면에만 보이지 않습니다.</dd>
           <dt>v228 · 2026-12-30</dt><dd><b>백업을 복원하다가 기록이 사라지는 일을 막았습니다.</b> 지금까지 설정 → 백업 → 가져오기는 파일에 든 내용으로 브라우저의 모든 데이터를 그대로 바꿨습니다. 그래서 내용이 빠진 파일(예: 설정만 든 파일)을 복원하면 브라우저에 예시 학생만 남고 수업 기록이 사라졌고, 로그인된 상태라면 클라우드도 따라 바뀌었습니다. 이제는 파일을 <b>먼저 검사</b>합니다. 학생 목록이 없는 파일, 일부가 손상되었거나 중간에 잘린 파일, 만든 뒤에 내용이 바뀐 파일은 복원하지 않으며 브라우저의 데이터는 그대로입니다. 검사를 통과한 파일은 <b>복원 전 확인</b> 창이 열려 학생·수업·숙제 등 항목마다 지금 이 브라우저의 기록 수와 복원 후 기록 수를 보여 줍니다. 복원하면 비게 되는 항목이 있으면 그 항목 이름이 적힌 줄에 체크해야 버튼이 눌립니다. 데이터를 바꾸기 직전에 <b>바꾸기 전 데이터의 복사본</b>을 이 브라우저에 보관합니다. 최근 2개가 설정 → 백업 → <b>복원 전 복사본</b>에 있고, 거기서 되돌리거나 내려받거나 삭제할 수 있습니다. 복원 도중 저장 공간이 모자라면 원래 데이터를 다시 써 넣고 확인합니다. 복원이 중간에 끊긴 경우에는 다음에 앱을 열 때 알려 주고, 선택하실 때까지 동기화를 꺼 두며, 그 복사본으로 되돌릴 수 있습니다. 새로 만드는 백업 파일에는 파일 안의 내용 목록이 함께 들어가 손상된 파일을 알아볼 수 있습니다. 이전 버전에서 만든 백업도 그대로 복원됩니다. 이번 업데이트로 선생님의 기록이나 이미 가지고 계신 백업 파일이 바뀌지는 않습니다.<br><br><b>같은 수업을 두 기기에서 고쳐도 양쪽 내용이 모두 남습니다.</b> 지금까지는 두 기기가 서로 동기화되기 전에 같은 수업(또는 학생·숙제 등 모든 기록)을 각각 고치면 — 예를 들어 수업 중 인터넷이 끊긴 태블릿과 집의 컴퓨터에서 — 나중에 저장된 쪽이 다른 쪽을 통째로 덮어써서, 한쪽에서 적은 내용이 아무 알림 없이 사라졌습니다. 이제는 두 사본을 <b>칸별로 합칩니다</b>. 태블릿에서 적은 관찰 메모와 컴퓨터에서 바꾼 주제가, 어느 기기가 먼저 다시 연결되든 둘 다 남습니다. 두 기기가 <b>같은 칸</b>을 고쳤다면 나중에 저장한 내용이 쓰이고, 다른 쪽 내용은 <b>기록과 함께 보관</b>됩니다. 화면 위에 알림이 뜨고, <b>지금 확인</b>(설정 → 계정에도 있음)을 누르면 두 내용을 나란히 보면서 <b>지금 내용 유지</b> 또는 <b>다른 쪽 내용으로 바꾸기</b>를 고를 수 있습니다. 수업은 하나 그대로이고, 복사되거나 두 개로 늘어나지 않습니다. 삭제, 백업 복원, 설정은 전과 같이 동작합니다. <b>모든</b> 기기가 v228이어야 합니다. 이전 버전인 기기는 전처럼 덮어쓰므로, 기기마다 인터넷에 연결된 상태로 앱을 한 번 열어 업데이트해 주세요.</dd>
           <dt>v227 · 2026-12-30</dt><dd><b>커리큘럼: A–F 레벨마다 한 칸.</b> 쓰기·말하기·문법이 세 칸에서 A~F 여섯 칸이 되었습니다. 써 둔 내용은 바뀌지 않았습니다. <b>A·B</b>에 있던 내용은 <b>A</b>에, 예전 <b>C</b>는 <b>D</b>에, <b>D·E</b>는 <b>F</b>에 있습니다(서로 대응하는 레벨). <b>B·C·E는 빈칸</b>이며 직접 채우시면 됩니다. 세 칸에 걸쳐 있던 내용은 여섯 칸에 걸쳐 보입니다. 표 위의 버튼은 <b>A–F</b>이고, 학생 버튼에는 그 학생의 A–F 레벨 칸이 나옵니다. 아직 정하지 않았으면(레벨 테스트 → A–F 레벨) 예전 레벨의 칸이 * 표시와 함께 나옵니다. 월간 안내문과 수업 기록도 같은 칸을 읽습니다. 예전 제목(Writing A·B, C, D·E)으로 된 표를 붙여 넣거나 가져와도 읽습니다. 예전 버전 기기는 세 칸을 같은 내용으로 계속 보여 주며, B·C·E에 쓴 내용은 그 기기에 나오지 않습니다.</dd>
           <dt>v226 · 2026-12-29</dt><dd><b>A–F 레벨과 어휘 은행.</b> <b>레벨 테스트 → A–F 레벨</b>에서 새 주간 자료에 쓸 학생별 레벨을 A(Pre-K)부터 F(Grade 4)까지 정합니다. A–E와는 별개의 기준이어서 A–E 레벨, 테스트 결과, 지난 기록은 변환하거나 바꾸지 않으며, 변경은 되돌릴 수 있습니다. 주간 자료 인쇄는 A–F 자료의 쪽을 이 레벨로 고르고, 예전 AB / C / DE 자료는 전과 같이 동작합니다. <b>커리큘럼 → 어휘 은행</b>은 단어를 뜻별로, 사용한 자료와 함께 보관합니다. 처음에는 비어 있으며, 이전 사용 기록이 없는 단어는 이력을 ‘모름’으로 표시합니다.</dd>
@@ -3238,7 +3254,7 @@ hr{border:none;border-top:1px solid var(--bdr);margin:12px 0}
 
         <!-- Maintainers: keep this Korean copy in step with the English one above. -->
         <p style="margin-top:26px;padding-top:10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--txt3)">
-          설명서 기준 버전: <b>v228</b> · 자주 묻는 질문 기준일: <b>2026-12-21</b><br/>
+          설명서 기준 버전: <b>v229</b> · 자주 묻는 질문 기준일: <b>2026-12-21</b><br/>
           (앱 사용 방법이 바뀌는 릴리스마다 "새로운 기능"에 한 줄을 더하고 이 버전을 올립니다)
         </p>
 
@@ -4287,6 +4303,60 @@ function syncSettle(rec,entry,use){
   return true;
 }
 </script>
+<script id="advance-code">
+// MONEY RECEIVED AHEAD OF ITS LESSONS (v229). The rules only; the card and the window are in the main script.
+// A parent sometimes pays more than the month's fee. The part above it is kept on the student's own record:
+//   student.advances = [{id, month, amt, note, used}]
+//     month  the month the money came in, "YYYY-MM"
+//     amt    the amount, above 0
+//     used   "" while it is still held; the month it was counted towards lessons, once the teacher says so
+// It is a note beside the figures and never one of them. No lesson's status or fee is read or written here, and
+// what a month expects, has collected and still owes is worked out exactly as before. Taking it off a later month
+// by itself is a decision the owner has not made, so nothing here does it.
+function advIsMonth(m){return typeof m==="string"&&/^\d{4}-(0[1-9]|1[0-2])$/.test(m);}
+function advList(s){return Array.isArray(s&&s.advances)?s.advances.filter(a=>a&&typeof a==="object"&&advIsMonth(a.month)&&Number(a.amt)>0):[];}
+function advUsed(a){return a&&advIsMonth(a.used)?a.used:"";}
+// What one month shows for one student.
+//   got   came in during this month. It stays listed there after it was used: that is where the money arrived.
+//   held  came in earlier and was not used before this month. open: those of them not used in this month either.
+// gotAmt and heldAmt are the two sums the page prints; heldAmt counts only what is still open.
+function advForMonth(s,mon){
+  const got=[],held=[];
+  if(advIsMonth(mon))for(const a of advList(s)){
+    const u=advUsed(a);
+    if(a.month===mon)got.push(a);
+    else if(a.month<mon&&!(u&&u<mon))held.push(a);
+  }
+  const sum=l=>l.reduce((t,a)=>t+Number(a.amt),0);
+  const open=held.filter(a=>advUsed(a)!==mon);
+  return{got,held,open,gotAmt:sum(got),heldAmt:sum(open)};
+}
+function advTotals(list,mon){
+  let gotAmt=0,heldAmt=0;
+  for(const s of list||[]){const v=advForMonth(s,mon);gotAmt+=v.gotAmt;heldAmt+=v.heldAmt;}
+  return{gotAmt,heldAmt};
+}
+// Why an entry cannot be saved, or "" when it can.
+function advProblem(rec){
+  if(!rec||!rec.sid)return"student";
+  if(!advIsMonth(rec.month))return"month";
+  const n=Number(rec.amt);
+  if(!isFinite(n)||!(n>0))return"amount";
+  if(rec.used&&!advIsMonth(rec.used))return"used";
+  if(rec.used&&rec.used<rec.month)return"used-before";
+  return"";
+}
+// The student's list with one entry added or changed, and the list without one. Always a new array: the record is
+// not touched until the caller assigns it, so a save that is refused leaves the student as it was. Entries this
+// version cannot read are passed through untouched.
+function advPut(s,rec){
+  const clean={id:rec.id,month:rec.month,amt:Number(rec.amt),note:String(rec.note||"").trim(),used:advIsMonth(rec.used)?rec.used:""};
+  const all=Array.isArray(s&&s.advances)?s.advances:[];
+  const i=all.findIndex(a=>a&&a.id===clean.id);
+  return i<0?[...all,clean]:all.map((a,k)=>k===i?{...a,...clean}:a);
+}
+function advWithout(s,id){return(Array.isArray(s&&s.advances)?s.advances:[]).filter(a=>!(a&&a.id===id));}
+</script>
 <script id="fee-raise-code">
 // A FEE CHANGE FOR MANY STUDENTS AT ONCE, FROM A DATE (v219, v220). The rules only; the window is in the main script.
 // It writes exactly what editing one student and picking a start date writes: the timetable in force until the
@@ -4815,6 +4885,20 @@ const I18N={ko:{
   "Request payment":"수업료 안내","{paid} collected of {exp}":"{exp} 중 {paid} 수납","Mark this lesson paid":"이 수업을 납부로 표시",
   "Nothing for this month yet. Anything you were paid that is not a lesson fee — a platform bonus, for instance — goes here, and counts towards Expected and Collected above.":"이달에는 아직 없습니다. 수업료가 아닌 수입(예: 플랫폼 보너스)을 여기에 적으면 위의 예상·수납에 포함됩니다.",
   "Edit this entry":"이 항목 수정","Edit other income":"기타 수입 수정","Add other income":"기타 수입 추가","Pick a month.":"달을 고르세요.","Enter an amount greater than 0.":"0보다 큰 금액을 입력하세요.",
+  "Received in advance":"미리 받은 수업료","Add money a parent paid ahead of the lessons it is for":"학부모가 수업보다 먼저 낸 금액 추가",
+  "Money a parent paid ahead of the lessons it is for — for example the part of a transfer above the month's fee. It is only shown: lessons stay marked as they are, and Remaining is not reduced.":"학부모가 수업보다 먼저 낸 돈입니다. 예: 그달 수업료보다 더 입금된 금액. 표시만 합니다. 수업의 납부 표시는 그대로이고 미수금도 줄지 않습니다.",
+  "Month received":"받은 달","Used in":"사용한 달",
+  "Leave this empty while you still hold the money. Once you have counted it towards lessons yourself, put that month here: from the month after, it is no longer shown.":"아직 보관 중이면 비워 두세요. 이 금액을 수업료로 직접 처리한 뒤 그 달을 넣으면, 그다음 달부터는 표시되지 않습니다.",
+  "Edit amount received in advance":"미리 받은 수업료 수정","Add amount received in advance":"미리 받은 수업료 추가",
+  "Nothing for this month. When a parent pays more than the month's fee, add the extra here. It is shown apart from Collected, and no lesson is marked paid by it.":"이 달에 표시할 금액이 없습니다. 학부모가 그달 수업료보다 더 입금하면 남는 금액을 여기에 추가하세요. 수납액과 따로 표시되고, 이 금액으로 수업이 납부 처리되지는 않습니다.",
+  "Received this month":"이번 달에 받음","Received and used this month":"이번 달에 받아 이번 달에 사용","Received this month · used in {month}":"이번 달에 받음 · {month}에 사용",
+  "From {month} · used this month":"{month}에 받음 · 이번 달에 사용","Held since {month}":"{month}부터 보관 중",
+  "+ {amt} received in advance":"+ 미리 받은 금액 {amt}","{amt} held in advance, not taken off":"미리 받은 {amt} 보관 중 (빼지 않음)",
+  "+ {amt} in advance":"+ 미리 받음 {amt}","Held in advance {amt}":"미리 받은 금액 {amt}",
+  "Paid this month ahead of later lessons. It is not part of Paid.":"이번 달에 이후 수업분으로 먼저 받은 돈입니다. 납부 금액에는 들어가지 않습니다.",
+  "Received in an earlier month and not used yet. It is not taken off Remaining — tap a month to open it.":"이전 달에 받아 아직 쓰지 않은 돈입니다. 미수금에서 빼지 않습니다. 달을 누르면 열립니다.",
+  "The month it was used in cannot be before the month it was received.":"사용한 달은 받은 달보다 앞설 수 없습니다.",
+  "{amt} received in advance is not taken off this amount":"미리 받은 {amt}은 이 금액에서 빼지 않았습니다",
   "Delete this entry?":"이 항목을 삭제할까요?","Money you were paid that is not a lesson fee — a platform bonus, for example. It is treated as already received, so it adds to both Expected and Collected and never appears as outstanding.":"수업료가 아닌 수입입니다(예: 플랫폼 보너스). 이미 받은 돈으로 처리되어 예상과 수납에 모두 더해지고 미납으로는 잡히지 않습니다.",
   "What for":"내용","Platform bonus":"플랫폼 보너스",
   "{name} — mark {n} paid lesson(s) in {month} as unpaid again?":"{name} — {month}의 납부 수업 {n}회를 다시 미납으로 바꿀까요?",
@@ -5937,7 +6021,7 @@ const gs=id=>students.find(s=>s.id===id);
 // the device's own timezone or system clock setting — this app is for a Korea-based class
 // schedule, so dates shouldn't shift depending on where/how the computer is configured.
 // Bumped on every release; rendered bottom-left so the running version is always visible.
-const APP_VERSION="v228";
+const APP_VERSION="v229";
 // Korean (and other IME) typing: the Enter that finishes a syllable arrives as a keydown with
 // isComposing (Safari: keyCode 229). Every Enter-to-save/search handler checks this first so the
 // half-typed word is not saved or searched early.
@@ -8877,7 +8961,10 @@ function copyPayMsg(sid,month){
     .replace(/\[expected_amount\]/g,won(totalOwed))
     .replace(/\[paid_amount\]/g,won(c.paidT))
     .replace(/\[remaining_amount\]/g,won(totalOwed));
-  navigator.clipboard.writeText(tmpl).then(()=>showMsgPreview(tx("Payment message copied!"),tmpl)).catch(()=>showMsgPreview(tx("Payment message (copy manually)"),tmpl));
+  // (v229) The message asks for what the lessons owe. Money held in advance is not taken off it, so say so beside it.
+  const heldAdv=advForMonth(s,month).heldAmt;
+  const advNote=heldAdv>0?" — "+tx("{amt} received in advance is not taken off this amount",{amt:won(heldAdv)}):"";
+  navigator.clipboard.writeText(tmpl).then(()=>showMsgPreview(tx("Payment message copied!")+advNote,tmpl)).catch(()=>showMsgPreview(tx("Payment message (copy manually)")+advNote,tmpl));
 }
 // Formats a duration in hours, dropping a trailing ".0" (e.g. 1 -> "1hr", 1.5 -> "1.5hr").
 function fmtHours(h){
@@ -10367,9 +10454,13 @@ function renderPayments(){
   // Summary must too, or the two totals disagree.
   const firsts=firstLessonMonths();let totCF=0;
   // A student who still owes from an earlier month stays listed (archived or not) until it is paid.
-  const ss=students.map(s=>({s,cf:carryM(s.id,mon,firsts)})).filter(({s,cf})=>!s.archived||cf.amt>0||getOccurrencesForMonth(s.id,mon).length>0).map(({s,cf})=>{const c=calcM(s.id,mon);totE+=c.exp;totP+=c.paidT;totC+=c.cancelled;totH+=c.hours;totCH+=c.cancHours;totCA+=c.cancAmt;totCF+=cf.amt;return{s,c,cf};}).sort((a,b)=>{const o={unpaid:0,partial:1,paid:2,cancelled:3};const k=r=>r.cf.amt>0?0:(o[r.c.ov]??4);return k(a)-k(b);});
+  const ss=students.map(s=>({s,cf:carryM(s.id,mon,firsts)})).filter(({s,cf})=>!s.archived||cf.amt>0||getOccurrencesForMonth(s.id,mon).length>0||advShown(s,mon)).map(({s,cf})=>{const c=calcM(s.id,mon);totE+=c.exp;totP+=c.paidT;totC+=c.cancelled;totH+=c.hours;totCH+=c.cancHours;totCA+=c.cancAmt;totCF+=cf.amt;return{s,c,cf,av:advForMonth(s,mon)};}).sort((a,b)=>{const o={unpaid:0,partial:1,paid:2,cancelled:3};const k=r=>r.cf.amt>0?0:(o[r.c.ov]??4);return k(a)-k(b);});
   const oi=otherIncome(mon);totE+=oi;totP+=oi;
   const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  // (v229) Received in advance stands beside Collected and Remaining. It is added to neither and taken off neither.
+  const advT=advTotals(students,mon);
+  set("pm-pd-adv",advT.gotAmt>0?tx("+ {amt} received in advance",{amt:won(advT.gotAmt)}):"");
+  set("pm-rm-adv",advT.heldAmt>0?tx("{amt} held in advance, not taken off",{amt:won(advT.heldAmt)}):"");
   renderPinState();
   set("pm-ex",won(totE));set("pm-pd",won(totP));set("pm-rm",won(Math.max(0,totE-totP)+totCF));set("pm-rm-cf",totCF>0?tx("incl. {amt} carried over",{amt:won(totCF)}):"");set("pm-hr",tx("{h} hrs",{h:fmtHoursPlain(totH)}));
   const cnEl=document.getElementById("pm-cn");
@@ -10381,7 +10472,7 @@ function renderPayments(){
   const pl=document.getElementById("pm-lbl");if(pl)pl.textContent=tx("{paid} collected of {exp}",{paid:won(totP),exp:won(totE)})+` (${pct}%)`;
   applyCustomLabelsToHeader("payments");
   // Student rows
-  document.getElementById("pm-rows").innerHTML=ss.map(({s,c,cf})=>`<div class="pr">
+  document.getElementById("pm-rows").innerHTML=ss.map(({s,c,cf,av})=>`<div class="pr">
     <div>
       <div style="font-weight:600;font-size:13px">${s.name}${s.archived?' <span class="std-arch-badge">'+tx("Archived")+'</span>':''}</div>
       <div class="cell-muted">${s.k} · ${schedLabel(s.sched)}</div>
@@ -10389,8 +10480,8 @@ function renderPayments(){
     <div class="tm" style="text-align:center" title="${tx("lessons · hours")}" data-l="${tx("Lessons")}">${c.count}${c.hours?` · ${fmtHours(c.hours)}`:""}</div>
     <div class="tm" style="text-align:center;color:var(--txt3)" data-l="${tx("Cancelled")}">${c.cancelled||"—"}</div>
     <div class="tm" data-l="${tx("Expected")}">${won(c.exp)}</div>
-    <div class="tm" data-l="${tx("Paid")}">${won(c.paidT)}</div>
-    <div class="tm" style="color:${c.diff+cf.amt>0?"var(--red)":"var(--txt3)"}" data-l="${tx("Remaining")}">${c.diff+cf.amt>0?won(c.diff+cf.amt):"—"}${cf.amt>0?`<div class="pm-carry" title="${tx("Unpaid from earlier months — tap a month to open it")}">${tx("Carried over {amt}",{amt:won(cf.amt)})} · ${cf.months.map(x=>`<button type="button" onclick="pmGoMonth('${x.m}')">${carryMonthLbl(x.m)}</button>`).join(", ")}</div>`:""}</div>
+    <div class="tm" data-l="${tx("Paid")}">${won(c.paidT)}${av.got.length?`<div class="pm-adv" title="${tx("Paid this month ahead of later lessons. It is not part of Paid.")}">${av.got.map(a=>`<button type="button" onclick="openAdvModal('${s.id}','${a.id}')">${tx("+ {amt} in advance",{amt:won(+a.amt)})}</button>`).join("<br/>")}</div>`:""}</div>
+    <div class="tm" style="color:${c.diff+cf.amt>0?"var(--red)":"var(--txt3)"}" data-l="${tx("Remaining")}">${c.diff+cf.amt>0?won(c.diff+cf.amt):"—"}${cf.amt>0?`<div class="pm-carry" title="${tx("Unpaid from earlier months — tap a month to open it")}">${tx("Carried over {amt}",{amt:won(cf.amt)})} · ${cf.months.map(x=>`<button type="button" onclick="pmGoMonth('${x.m}')">${carryMonthLbl(x.m)}</button>`).join(", ")}</div>`:""}${av.open.length?`<div class="pm-adv" title="${tx("Received in an earlier month and not used yet. It is not taken off Remaining — tap a month to open it.")}">${tx("Held in advance {amt}",{amt:won(av.heldAmt)})} · ${av.open.map(a=>`<button type="button" onclick="openAdvModal('${s.id}','${a.id}')">${carryMonthLbl(a.month)}</button>`).join(", ")}</div>`:""}</div>
     <div class="pr-status">
       ${c.count===0&&!c.cancelled?'<span class="badge bc">'+tx("No lessons")+'</span>':bdg(c.ov)}
       ${c.diff+cf.amt>0
@@ -10402,6 +10493,7 @@ function renderPayments(){
     </div>
   </div>`).join("");
   renderIncomeCard(mon);
+  renderAdvCard(mon);
   renderPaymentCalendar(mon);
 }
 
@@ -15281,6 +15373,91 @@ function ltApplyHeld(){
   });
   save();
   if(curPage==="leveltest")renderLevelTest();
+}
+
+// ── Received in advance (v229) ────────────────────────────────────────────────
+// The rules are in advance-code. Everything here shows or edits the student's own list; no lesson is marked by it.
+let editAdv=null;      // {sid,id} while an existing entry is open, null for a new one
+function advShown(s,mon){const v=advForMonth(s,mon);return v.got.length>0||v.held.length>0;}
+function advRowsFor(mon){
+  const rows=[];
+  students.forEach(s=>{
+    const v=advForMonth(s,mon);
+    v.got.forEach(a=>rows.push({s,a,kind:"got"}));
+    v.held.forEach(a=>rows.push({s,a,kind:advUsed(a)===mon?"used":"held"}));
+  });
+  return rows;
+}
+function advKindLbl(r,mon){
+  const u=advUsed(r.a);
+  if(r.kind==="got")return !u?tx("Received this month"):u===mon?tx("Received and used this month"):tx("Received this month · used in {month}",{month:carryMonthLbl(u)});
+  if(r.kind==="used")return tx("From {month} · used this month",{month:carryMonthLbl(r.a.month)});
+  return tx("Held since {month}",{month:carryMonthLbl(r.a.month)});
+}
+function renderAdvCard(mon){
+  const box=document.getElementById("pm-adv-body");if(!box)return;
+  const rows=advRowsFor(mon);
+  if(!rows.length){
+    box.innerHTML='<div class="u-hint">'+tx("Nothing for this month. When a parent pays more than the month's fee, add the extra here. It is shown apart from Collected, and no lesson is marked paid by it.")+'</div>';
+    return;
+  }
+  box.innerHTML=rows.map(r=>`<div class="inc-row adv-row">
+      <div class="cell-main">${escapeHTMLBasic(r.s.name)}<div class="cell-muted">${escapeHTMLBasic(advKindLbl(r,mon)+(r.a.note?" · "+r.a.note:""))}</div></div>
+      <div class="tm">${won(+r.a.amt)}</div>
+      <button class="bic" onclick="openAdvModal('${r.s.id}','${r.a.id}')" title="${tx("Edit this entry")}"><i class="ti ti-pencil"></i></button>
+    </div>`).join("");
+}
+function openAdvModal(sid,id){
+  const s=sid?gs(sid):null;
+  const rec=s&&id?(Array.isArray(s.advances)?s.advances:[]).find(a=>a&&a.id===id):null;
+  editAdv=rec?{sid,id}:null;
+  const mon=document.getElementById("pm-mon")?.value||tm();
+  const set=(i,v)=>{const e=document.getElementById(i);if(e)e.value=v;};
+  const t=document.getElementById("am-title");if(t)t.textContent=rec?tx("Edit amount received in advance"):tx("Add amount received in advance");
+  const sel=document.getElementById("am-sid");
+  if(sel){
+    // Current students, and the one this entry belongs to even when archived since.
+    const list=students.filter(x=>!x.archived||(rec&&x.id===sid)).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+    sel.innerHTML='<option value="">'+escapeHTMLBasic(tx("Select a student"))+'</option>'+list.map(x=>`<option value="${escapeAttr(x.id)}">${escapeHTMLBasic(x.name)}${x.k?" · "+escapeHTMLBasic(x.k):""}</option>`).join("");
+    sel.value=rec?sid:(s&&!s.archived?sid:"");
+    sel.disabled=!!rec;          // an entry stays with its student; to move it, delete it and add it again
+  }
+  set("am-month",rec?rec.month:mon);
+  set("am-amt",rec?(rec.amt||""):"");
+  set("am-note",rec?(rec.note||""):"");
+  set("am-used",rec?advUsed(rec):"");
+  const del=document.getElementById("am-delete");if(del)del.style.display=rec?"":"none";
+  openModal("mo-advance");
+}
+function saveAdv(){
+  const v=i=>document.getElementById(i)?.value??"";
+  const rec={sid:editAdv?editAdv.sid:v("am-sid"),id:editAdv?editAdv.id:uid(),month:v("am-month"),amt:parseMoney(v("am-amt")),note:v("am-note").trim(),used:v("am-used")};
+  const why=advProblem(rec);
+  if(why){
+    const msg={student:tx("Select a student"),month:tx("Pick a month."),amount:tx("Enter an amount greater than 0."),used:tx("Pick a month."),"used-before":tx("The month it was used in cannot be before the month it was received.")};
+    alert(msg[why]);return;
+  }
+  const s=gs(rec.sid);if(!s){alert(tx("Select a student"));return;}
+  const had=Object.prototype.hasOwnProperty.call(s,"advances"),before=s.advances;
+  s.advances=advPut(s,rec);
+  if(!save()){if(had)s.advances=before;else delete s.advances;return;}     // not saved: the student is as it was
+  closeModal("mo-advance");
+  // Stay on the month on screen when the entry shows there; otherwise go to the month it came in, or it seems lost.
+  const inp=document.getElementById("pm-mon");
+  if(inp){const v=advForMonth(s,inp.value||tm());if(![...v.got,...v.held].some(a=>a.id===rec.id))inp.value=rec.month;}
+  renderPayments();
+  showToast(tx("Saved"));
+}
+function deleteAdv(){
+  if(!editAdv)return;
+  const s=gs(editAdv.sid);if(!s)return;
+  if(!confirm(tx("Delete this entry?")))return;
+  const before=s.advances,next=advWithout(s,editAdv.id);
+  if(next.length)s.advances=next;else delete s.advances;
+  if(!save()){s.advances=before;return;}
+  closeModal("mo-advance");
+  renderPayments();
+  showToast(tx("Deleted"));
 }
 
 // ── Other income (v109) ───────────────────────────────────────────────────────
@@ -22104,6 +22281,21 @@ document.addEventListener("DOMContentLoaded",()=>{
       <span class="u-hint" style="margin:0" data-i18n>Dates you type on the student card are never overwritten.</span>
       <div style="display:flex;gap:8px"><button class="btn" onclick="closeModal('mo-gcal-first')" data-i18n>Close</button><button class="btn btn-p" id="gcf-apply" onclick="gcalFirstApplyClean()" style="display:none"></button></div>
     </div>
+  </div>
+</div>
+<div class="mo" id="mo-advance">
+  <div class="mb" style="max-width:420px">
+    <div class="mt"><span id="am-title" data-i18n>Received in advance</span><button class="bic" onclick="closeModal('mo-advance')" title="Close" data-i18n-title><i class="ti ti-x"></i></button></div>
+    <div>
+      <p class="u-hint" style="margin-bottom:12px" data-i18n>Money a parent paid ahead of the lessons it is for — for example the part of a transfer above the month's fee. It is only shown: lessons stay marked as they are, and Remaining is not reduced.</p>
+      <div class="fg"><label data-i18n>Student</label><select id="am-sid"></select></div>
+      <div class="fg"><label data-i18n>Month received</label><input id="am-month" type="month"/></div>
+      <div class="fg"><label data-i18n>Amount ({cur})</label><input id="am-amt" type="number" data-money min="0" placeholder="30000"/></div>
+      <div class="fg"><label data-i18n>Note</label><input id="am-note" type="text" maxlength="60"/></div>
+      <div class="fg"><label data-i18n>Used in</label><input id="am-used" type="month"/>
+        <div class="u-hint" style="margin-top:4px" data-i18n>Leave this empty while you still hold the money. Once you have counted it towards lessons yourself, put that month here: from the month after, it is no longer shown.</div></div>
+    </div>
+    <div class="mf"><button id="am-delete" class="btn btn-d modal-delete-btn" onclick="deleteAdv()" data-i18n><i class="ti ti-trash"></i> Delete</button><button class="btn" onclick="closeModal('mo-advance')" data-i18n>Cancel</button><button class="btn btn-p" onclick="saveAdv()" data-i18n>Save</button></div>
   </div>
 </div>
 <div class="mo" id="mo-income">
